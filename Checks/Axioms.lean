@@ -416,3 +416,12 @@ import J2
 #print axioms J2.TwoHundred.Seven.exclude
 #print axioms J2.Sieve.to206
 #print axioms J2.jc2_le_206
+#print axioms J2.Eightfold.Light.Positions.square
+#print axioms J2.Eightfold.Angle.law
+#print axioms J2.Eightfold.Mother.no_pair
+#print axioms J2.Eightfold.noncancel18
+#print axioms J2.Poles.Data.bounds_of_residue
+#print axioms J2.Eightfold.Many.impossible_small
+#print axioms J2.Eightfold.exclude207
+#print axioms J2.Sieve.to209
+#print axioms J2.jc2_le_209
