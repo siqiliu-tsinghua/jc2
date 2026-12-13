@@ -60,19 +60,24 @@ theorem weight (h : PowerRow n P q f) (hn : 1 < n) (hm : 0 < m) (hp : Starts P (
   rw [← hd]
   exact Bound.order_row hu (hd.trans_ne h.nz)
 
+theorem initial_order (h : PowerRow n P q f) (hn : 1 < n) (hm : 0 < m)
+    (hp : Starts P (n*m)) (hb : Bound (inward a b) P (-((a:ℤ)*↑(n*m:ℕ)))) (hb' : 0 < b) :
+    (n-1)*m ≤ f.natTrailingDegree ∨ a*(n*m) ≤ b*q+a*f.natTrailingDegree := by
+  rcases le_total (a*m) (b*q) with hle|hle
+  · exact .inr (h.weight hn hm hp hb hle)
+  have hw := h.weight hn hm hp (weaken (u := q) (v := m) hb hb' (by
+    rw [mul_comm q,mul_comm m]; exact hle)) (mul_comm _ _).le
+  rw [show n*m = (n-1)*m+m by rw [← Nat.succ_mul,show (n-1).succ = n by omega],
+    mul_add,mul_comm m q] at hw
+  exact .inl (Nat.le_of_mul_le_mul_left (by omega) h.pos)
+
 theorem order (h : PowerRow n P q f) (hn : 1 < n) (hm : 0 < m)
     (path : Shifts r s c l (center z P) Q U V) (hp : Starts U (n*m))
     (hb : Bound (inward a b) U (-((a:ℤ)*↑(n*m:ℕ)))) (hb' : 0 < b) :
     (n-1)*m ≤ f.rootMultiplicity z ∨ a*(n*m) ≤ b*q+a*f.rootMultiplicity z := by
   rw [Polynomial.rootMultiplicity_eq_natTrailingDegree]
   have h' := (h.at_center z).shifts path
-  rcases le_total (a*m) (b*q) with hle|hle
-  · exact .inr (h'.weight hn hm hp hb hle)
-  have hw := h'.weight hn hm hp (weaken (u := q) (v := m) hb hb' (by
-    rw [mul_comm q,mul_comm m]; exact hle)) (mul_comm _ _).le
-  rw [show n*m = (n-1)*m+m by rw [← Nat.succ_mul,show (n-1).succ = n by omega],
-    mul_add,mul_comm m q] at hw
-  exact .inl (Nat.le_of_mul_le_mul_left (by omega) h.pos)
+  exact h'.initial_order hn hm hp hb hb'
 
 end PowerRow
 end J2
