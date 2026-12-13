@@ -14,22 +14,22 @@ variable {K : Type*} [Field K] {P Q H : Plane K} {c d a z : K} {e l : ℕ}
 
 def adjust (c d : K) := subst (x K) (y K+C c*x K^3+C d*x K^5)
 
-def Regular (P : Plane K) (e : ℕ) (c d : K) :=
-  Bound (inward 7 1) (adjust c d P) (-(↑(e*14:ℕ):ℤ))
+def RegularAt (P : Plane K) (e : ℕ) (c d : K) :=
+  Bound (inward 7 1) (adjust c d P) (-(↑(e:ℕ):ℤ))
 
-theorem original (h : Bound (mixed 7 2) P (↑(e*14:ℕ))) (v : K) :
-    Regular (C v*reindex (mixed 7 2) (↑(e*14:ℕ)) 1 P) e 0 0 := by
-  simp only [Regular,adjust,map_zero,zero_mul,add_zero,subst_id]
+theorem originalAt (h : Bound (mixed 7 2) P (↑(e:ℕ))) (v : K) :
+    RegularAt (C v*reindex (mixed 7 2) (↑(e:ℕ)) 1 P) e 0 0 := by
+  simp only [RegularAt,adjust,map_zero,zero_mul,add_zero,subst_id]
   apply Bound.C_mul
   intro m hm
   obtain ⟨n,hn,rfl⟩ := reindex_hit hm
   rw [wt_inward,idx_left,idx_right,Int.toNat_of_nonneg (sub_nonneg.mpr (h _ hn)),wt_mixed]
   omega
 
-theorem Regular.shift (h : Regular P e c d) (hl : 2 ≤ l) (hz : z = 0 ∨ l ≡ 1 [MOD 2]) :
-    Regular (subst (x K) (shiftY l z) P) e
+theorem RegularAt.shift (h : RegularAt P e c d) (hl : 2 ≤ l) (hz : z = 0 ∨ l ≡ 1 [MOD 2]) :
+    RegularAt (subst (x K) (shiftY l z) P) e
       (if l = 3 then c-z else c) (if l = 5 then d-z else d) := by
-  unfold Regular at *
+  unfold RegularAt at *
   rcases hz with rfl|hz
   · simpa [shiftY] using h
   unfold Nat.ModEq at hz
@@ -49,6 +49,11 @@ theorem Regular.shift (h : Regular P e c d) (hl : 2 ≤ l) (hz : z = 0 ∨ l ≡
     ring
   rw [ite_eq_right (by omega),ite_eq_right (by omega),← hc]
   exact h.subst (bound_x _ _) (bound_shiftY (by simp; omega) _)
+
+abbrev Regular (P : Plane K) (e : ℕ) := RegularAt P (e*14)
+
+theorem original (h : Bound (mixed 7 2) P (↑(e*14:ℕ))) (v : K) :
+    Regular (C v*reindex (mixed 7 2) (↑(e*14:ℕ)) 1 P) e 0 0 := originalAt h v
 
 theorem Regular.low (h : Regular P e c d) :
     Bound (inward 1 1) P (-(↑(e*2:ℕ):ℤ)) := by

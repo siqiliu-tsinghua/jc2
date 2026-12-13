@@ -13,12 +13,14 @@ variable {K : Type*} [Field K] {P U V L : Plane K} {a t u c d r : K} {e : ℕ}
 
 namespace Test
 
+variable {k : ℕ}
+
 abbrev axisT (U : Plane K) := (embed K (x K)^2)⁻¹*embed K U
 abbrev axisZ (L : Plane K) (t : K) := embed K (x K)^2*embed K L-base K t
 
-theorem out_eval (h : Test a t u c d r U V L) (hp : Side P e a c d) :
-    ∃ S : Plane K, atPair (base K) (axisZ L t) (axisT U) (out a t u e P) = embed K S := by
-  obtain ⟨S,hS⟩ := h.cover hp
+theorem out_eval (h : Test k a t u c d r U V L) (hp : Cyclic P 2 e) (hr : RegularAt P e c d) :
+    ∃ S : Plane K, atPair (base K) (axisZ L t) (axisT U) (change a t u (back 2 e P)) = embed K S := by
+  obtain ⟨S,hS⟩ := h.cover hr
   have hx := sx_ne K
   have hs : embed K (x K)^3*embed K L ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ hx) ((map_ne_zero_iff _ (inj K)).mpr h.ln)
@@ -34,13 +36,13 @@ theorem out_eval (h : Test a t u c d r U V L) (hp : Side P e a c d) :
     simp only [one_div]
     linear_combination he
   refine ⟨S,?_⟩
-  rw [out,change,at_subst,map_add,at_x,at_C,offset,map_add,map_add,at_y,at_C,map_mul,
-    at_C,map_pow,at_x,hw,hh,hp.cover.back_at _ hx hs]
+  rw [change,at_subst,map_add,at_x,at_C,offset,map_add,map_add,at_y,at_C,map_mul,
+    at_C,map_pow,at_x,hw,hh,hp.back_at _ hx hs]
   have he := congrArg (embed K) hS
   rw [map_subst,map_mul,map_pow,map_mul,map_pow] at he
   rw [show base K = (embed K).comp C from rfl,he,inv_mul_cancel_left₀ (pow_ne_zero _ hx)]
 
-theorem argument (h : Test a t u c d r U V L) :
+theorem argument (h : Test 3 a t u c d r U V L) :
     ((axisT U)^5)⁻¹ *
     atPair (base K) (axisT U) ((embed K (x K)^4)⁻¹*embed K V)
       (drift t c (tail a t u c d)) = axisZ L t := by
@@ -52,9 +54,10 @@ theorem argument (h : Test a t u c d r U V L) :
   field_simp
   linear_combination embed K (x K)^2 * hw
 
-theorem upper (h : Test a t u c d r U V L) (hp : Side P e a c d) (hd : Double (out a t u e P) e) :
+theorem upper (h : Test 3 a t u c d r U V L) (hp : Side P e a c d) (hd : Double (out a t u e P) e) :
     Bound (dir 1 2) (moved t c (tail a t u c d) e (out a t u e P)) (↑(e*4:ℕ)) := by
-  obtain ⟨S,hS⟩ := h.out_eval hp
+  obtain ⟨S,hS⟩ := h.out_eval hp.cover hp.reg
+  change atPair (base K) (axisZ L t) (axisT U) (out a t u e P) = embed K S at hS
   have hu : axisT U ≠ 0 := mul_ne_zero (inv_ne_zero (pow_ne_zero _ (sx_ne K)))
     ((map_ne_zero_iff _ (inj K)).mpr h.un)
   have hh : readAt (dir 2 4) (moved t c (tail a t u c d) e (out a t u e P)) U V =
