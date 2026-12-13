@@ -392,3 +392,13 @@ import J2
 #print axioms J2.TwoSeven.exclude
 #print axioms J2.jc2_le_195
 #print axioms J2.OneNinetySix.double_family
+#print axioms J2.Check.shear_row
+#print axioms J2.OneNinetySix.Input.actual
+#print axioms J2.OneNinetySix.Head.eliminate
+#print axioms J2.OneNinetySix.integral_irreducible
+#print axioms J2.OneNinetySix.Actual.point
+#print axioms J2.OneNinetySix.Point.normalize
+#print axioms J2.OneNinetySix.Reduced.contradiction
+#print axioms J2.OneNinetySix.exclude
+#print axioms J2.Sieve.to199
+#print axioms J2.jc2_le_199
