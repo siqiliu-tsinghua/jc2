@@ -117,6 +117,80 @@ theorem start (h : Solution σ cornerRows) (ha : value σ (code 3 0 5) = 1)
     save('Initial',body)
 
 
+def var(db,x):
+    return db.get(x,{x:one})
+
+
+def source(db,n,j):
+    result = {}
+    cols = [(0,1,1),(1,0,M),(2,0,A),(3,0,C)]
+    for i,k,x in cols:
+        for l,b,y in cols:
+            if k+b+1==j and i+l in [n,n-1]:
+                merge(result,1,mul(var(db,x),var(db,y)),shift=E**(n-i-l))
+        if k+1==j and i+3==n:
+            merge(result,1,var(db,x),shift=E**2*D)
+    return mul(db[J],result)
+
+
+def layer(db,n):
+    variables = [code(s,n,j) for s in (3,5) for j in range(2*s+1) if get(db,s,n,j)]
+    if n==2:
+        variables.extend([M*M,A])
+    if n==3:
+        variables.append(C)
+    rows = {}
+    for s in (3,5):
+        if n>s:
+            continue
+        for j in range(2*s+1):
+            if n+3*j<s:
+                row = {}
+                for v in range(n//2+1):
+                    for u in range(n-2*v+1):
+                        k = j+u+v
+                        t = (-1)**(u+v)*comb(k,j)*comb(u+v,u)
+                        merge(row,t,get(db,s,n-2*v-u,k),shift=M**u*A**v)
+                rows[n,10*s-10+j] = row
+            if j<2*n and n<s:
+                row = {}
+                for i in range(n+1):
+                    for v in range(min(n-i,j)+1):
+                        t = (-1)**(n-i)*comb(s-i,s-n)*comb(n-i,v)
+                        merge(row,t,get(db,s,i,2*s-j+v),shift=E**(n-i-v)*D**v)
+                rows[n,10*s+30+j] = row
+    for j in range(1,17):
+        row = bracket(db,n,j)
+        merge(row,-1,source(db,n,j))
+        if row:
+            rows[n,j] = row
+    return rows,variables
+
+
+def insert_layers(H,db):
+    body = header('Three successive weight layers over the pure corner',
+                  'TwoTen.Ten.Initial TwoTen.Ten.Rows')
+    residual = []
+    prev = 'faceData'
+    for n in range(1,4):
+        rows,variables = layer(db,n)
+        s = Stage(H,rows)
+        rs = s.solve(variables,db,5 if n==3 else 0,[M*M] if n==2 else [])
+        residual = [(n,r) for r in rs[::-1]] + residual
+        tag = f'level{n}'
+        body += s.lean(tag,prev,'system')
+        last = 'hb' if n==1 else f'(knows{n-1} hz hb hs)'
+        body += f"""
+theorem knows{n} (hz : Check.eval σ (digits key 64 relation) = 0) (hb : Knows σ key faceData)
+    (hs : Solution σ system) : Knows σ key {tag} :=
+  {last}.stage (by decide : 0 < 37) hz hs {tag}Ok
+"""
+        prev = tag
+    save('Layers',body)
+    return residual
+
+
 if __name__=='__main__':
     H,db = data()
     initial(H,db)
+    residual = insert_layers(H,db)
