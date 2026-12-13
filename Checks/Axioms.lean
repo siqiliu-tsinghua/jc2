@@ -380,3 +380,14 @@ import J2
 #print axioms J2.Sieve.known_excludes
 #print axioms J2.Sieve.remaining_complete
 #print axioms J2.OneNinetyTwo.reduce
+#print axioms J2.OneNinetyTwo.triples
+#print axioms J2.OneNinetyTwo.eleven
+#print axioms J2.OneNinetyTwo.twelve
+#print axioms J2.OneNinetyTwo.five_pairs
+#print axioms J2.OneNinetyTwo.pairs
+#print axioms J2.TwoSeven.joint
+#print axioms J2.TwoSeven.Joint.point
+#print axioms J2.TwoSeven.Point.normalize
+#print axioms J2.TwoSeven.Reduced.contradiction
+#print axioms J2.TwoSeven.exclude
+#print axioms J2.jc2_le_195
