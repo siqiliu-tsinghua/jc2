@@ -2,6 +2,7 @@ module
 
 public import J2.Cover.Cyclic
 public import J2.Cover.Input
+public import J2.Poles.Face
 
 /-! # A full crossing on the cover of arbitrary degree -/
 
@@ -59,19 +60,16 @@ theorem original_bound {E : ℕ} (h : Bound (mixed u v) P E) (a : K) :
   have : 0 ≤ (v:ℤ)*d 0 := by positivity
   omega
 
-theorem full_coordinates [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
-    (hγ : γ = u+v) (he : D+v*g = B*γ) :
-    ∃ (b d : K) (R : Plane K) (J : K), Poles.Data r s D c B γ
+theorem face_coordinates [CharZero K] (h : Branch P Q H z g r s M B u v D c k) :
+    ∃ b d J : K, b ≠ 0 ∧ d ≠ 0 ∧ Poles.Face r s D c B
       (C b*reindex (mixed u v) (↑(r*D:ℕ)) 1 P)
-      (C d*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q) R (GD.unitLeading (col H)) J := by
+      (C d*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q) (GD.unitLeading (col H)) J := by
   let U := reindex (mixed u v) (↑(r*D:ℕ)) 1 P
   let V := reindex (mixed u v) (↑(s*D:ℕ)) 1 Q
   obtain ⟨p,q,hp,hq,hf,hg⟩ := h.powers
   obtain ⟨J,hJ,hj⟩ := h.minimal.keller
   have hu := h.leading_left.bound
   have hv := h.leading_right.bound
-  have hU := level hγ he h.degrees.left hu
-  have hV := level hγ he h.degrees.right hv
   let a := (col H).leadingCoeff⁻¹
   let b := a^r/p
   let d := a^s/q
@@ -96,25 +94,39 @@ theorem full_coordinates [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
     rw [map_mul,border_C,ht,← mul_assoc,← map_mul,show d*q = a^s from div_mul_cancel₀ _ hq,
       map_pow,mul_comm]
     exact (mul_pow _ _ _).symm
+  have h' := h.chart
+  have hb : b ≠ 0 := div_ne_zero (pow_ne_zero _ ha) hp
+  have hd : d ≠ 0 := div_ne_zero (pow_ne_zero _ ha) hq
+  refine ⟨b,d,b*d*(-(v:K)*J),hb,hd,h'.left,h'.right,h'.coprime,h'.dp,h'.bound,hm,h₁,
+    Clock_scaled (clock h) ha,h₃,h₄,mul_ne_zero (mul_ne_zero hb hd)
+        (mul_ne_zero (neg_ne_zero.mpr (Nat.cast_ne_zero.mpr h.edge.pos.ne')) hJ),?_⟩
+  rw [localJac_scale]
+  have hc : (c:ℤ) = (u:ℤ)-v := by have := h.edge.sum; have := h.edge.slope; omega
+  rw [column_source hu hv hj,Int.cast_natCast,← hc,← Nat.cast_add,← add_mul,
+    ← Nat.cast_sub h'.bound,Int.toNat_natCast,← mul_assoc,← map_mul]
+
+theorem full_coordinates [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
+    (hγ : γ = u+v) (he : D+v*g = B*γ) :
+    ∃ (b d : K) (R : Plane K) (J : K), Poles.Data r s D c B γ
+      (C b*reindex (mixed u v) (↑(r*D:ℕ)) 1 P)
+      (C d*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q) R (GD.unitLeading (col H)) J := by
+  let U := reindex (mixed u v) (↑(r*D:ℕ)) 1 P
+  let V := reindex (mixed u v) (↑(s*D:ℕ)) 1 Q
+  obtain ⟨b,d,J,_,_,g⟩ := face_coordinates h
+  have hU := level hγ he h.degrees.left h.leading_left.bound
+  have hV := level hγ he h.degrees.right h.leading_right.bound
+  let f := GD.unitLeading (col H)
   have hγ' : 0 < γ := by have := h.edge.up; omega
   have hU' := hU.C_mul b
   have hV' := hV.C_mul d
   have hw : MonicY (C b*U) (r*B) := by
     refine ⟨hU'.axis_of_level (by simpa using hγ'),?_⟩
-    have hd' : (f^r).natDegree = r*B := by rw [Polynomial.natDegree_pow,h₁]
+    have hd' : (f^r).natDegree = r*B := by rw [Polynomial.natDegree_pow,g.degree]
     change Bound (dir 1 γ) _ ((↑(r*B:ℕ))*(γ:ℤ)) at hU'
-    rw [hU'.slice_corner,h₃,← hd',Polynomial.coeff_natDegree,(hm.pow r).leadingCoeff,map_one]
+    rw [hU'.slice_corner,g.first,← hd',Polynomial.coeff_natDegree,(g.monic.pow r).leadingCoeff,map_one]
   obtain ⟨R,hr⟩ := table hw (Nat.mul_pos h.degrees.left_pos (by have := h.edge.height; omega))
     hγ' hU' hV'
-  have h' := h.chart
-  refine ⟨b,d,R,b*d*(-(v:K)*J),h'.left,h'.right,h'.coprime,h'.dp,h'.bound,hm,h₁,
-    Clock_scaled (clock h) ha,h₃,h₄,mul_ne_zero (mul_ne_zero (div_ne_zero (pow_ne_zero _ ha) hp)
-      (div_ne_zero (pow_ne_zero _ ha) hq))
-        (mul_ne_zero (neg_ne_zero.mpr (Nat.cast_ne_zero.mpr h.edge.pos.ne')) hJ),?_,hr⟩
-  rw [localJac_scale]
-  have hc : (c:ℤ) = (u:ℤ)-v := by have := h.edge.sum; have := h.edge.slope; omega
-  rw [column_source hu hv hj,Int.cast_natCast,← hc,← Nat.cast_add,← add_mul,
-    ← Nat.cast_sub h'.bound,Int.toNat_natCast,← mul_assoc,← map_mul]
+  exact ⟨b,d,R,J,g.withTable hr⟩
 
 theorem full [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
     (hγ : γ = u+v) (he : D+v*g = B*γ) :
