@@ -391,3 +391,4 @@ import J2
 #print axioms J2.TwoSeven.Reduced.contradiction
 #print axioms J2.TwoSeven.exclude
 #print axioms J2.jc2_le_195
+#print axioms J2.OneNinetySix.double_family

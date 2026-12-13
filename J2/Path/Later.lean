@@ -3,6 +3,7 @@ module
 public import J2.Path.Last
 public import J2.Direct.Later
 public import J2.OneSeventyFive.Doubles
+public import J2.OneNinetySix.Double
 public import J2.TwoRoots.End
 public import J2.Approx.DoubleTest
 
@@ -22,15 +23,17 @@ def known (g r s M B u v D c k : ℕ) : Bool :=
   decide (g = 25 ∧ M = 20 ∧ B = 5 ∧ u = 5 ∧ v = 1 ∧ D = 5 ∧ c = 4 ∧ k = 2 ∧ s+1 = r*2) ||
   decide (g = 16 ∧ M = 12 ∧ B = 4 ∧ u = 4 ∧ v = 1 ∧ D = 4 ∧ c = 3 ∧ k = 3 ∧
     ((r = 9 ∧ s = 13) ∨ (r = 11 ∧ s = 16))) ||
-  (decide (r = 2 ∧ s = 3 ∧ B = D ∧ k = 2) && doubleTest g M D u v c ((5*D-c)/3))
+  (decide (r = 2 ∧ s = 3 ∧ B = D ∧ k = 2) && doubleTest g M D u v c ((5*D-c)/3)) ||
+  decide (g = 28 ∧ M = 21 ∧ B = 7 ∧ u = 7 ∧ v = 2 ∧ D = 7 ∧ c = 5 ∧ k = 2 ∧ s+1 = r*2)
 
 theorem known_excludes {P Q H : Plane K} {z : K} {g r s M B u v D c k : ℕ}
     (h : Branch P Q H z g r s M B u v D c k) (ht : known g r s M B u v D c k = true) :
     False := by
   simp only [known,Bool.and_eq_true,Bool.or_eq_true,decide_eq_true_eq,Bool.not_eq_true'] at ht
-  rcases ht with ((⟨⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,hd,hk,hc⟩,he⟩ |
+  rcases ht with (((⟨⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,hd,hk,hc⟩,he⟩ |
     ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,hs⟩) |
-    ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,hr⟩) | ⟨⟨rfl,rfl,rfl,rfl⟩,he⟩
+    ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,hr⟩) | ⟨⟨rfl,rfl,rfl,rfl⟩,he⟩) |
+    ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,hs⟩
   · apply TwoRoots.exclude h hd hk rfl _ he
     intro i _ hi
     exact hc.dvd_of_dvd_mul_left (by exact_mod_cast hi)
@@ -39,6 +42,7 @@ theorem known_excludes {P Q H : Plane K} {z : K} {g r s M B u v D c k : ℕ}
     · exact Direct.Four.exclude h
     · exact Direct.Five.exclude h
   · exact h.no_doubles he
+  · exact OneNinetySix.double_family h hs
 
 def Track.known (t : Track) : Bool :=
   let w := t.candidate.shape

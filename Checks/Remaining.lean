@@ -1,8 +1,7 @@
 import J2.Path.Later
-import J2.OneNinetyTwo.Last
 
-/-! Diagnostic only. The inputs are the last track of OneNinetyTwo.reduce
-and the same filtered lists as in Sieve.remaining_complete. -/
+/-! Diagnostic counts above degree 195 after the filters proved in
+Sieve.remaining_complete. -/
 
 open J2 Sieve
 
@@ -31,6 +30,5 @@ def countRemaining (table : List Track) := Id.run do
 
 def main : IO Unit := do
   IO.println "range  (degrees, pairs, branches, tracks, profiles, marks)"
-  IO.println s!"192–195  {countRemaining [OneNinetyTwo.lastTrack]}"
   for (lo,hi) in [(196,200),(201,250),(251,300),(301,350),(351,400),(401,404)] do
     IO.println s!"{lo}–{hi}  {countRemaining (remaining lo hi)}"
