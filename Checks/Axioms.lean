@@ -430,3 +430,16 @@ import J2
 #print axioms J2.TwoTen.Ten.exclude
 #print axioms J2.Sieve.to215
 #print axioms J2.jc2_le_215
+#print axioms J2.Sieve.afterNine_complete
+#print axioms J2.Horizontal.large_pole
+#print axioms J2.Horizontal.crossing_shift
+#print axioms J2.Seven.exclude_single
+#print axioms J2.TwoSixteen.first
+#print axioms J2.TwoSixteen.second
+#print axioms J2.TwoSixteen.third_track
+#print axioms J2.TwoSixteen.fourth
+#print axioms J2.TwoSixteen.fifth
+#print axioms J2.TwoSixteen.sixth
+#print axioms J2.TwoSixteen.seventh
+#print axioms J2.Sieve.to219
+#print axioms J2.jc2_le_219
