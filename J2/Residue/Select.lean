@@ -14,9 +14,9 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 /-- All other roots of the selected denominator fail the pole inequality.
 Orders are tested separately, so a large collection of small roots is allowed. -/
-theorem Piece.select (h : Piece P Q B R m N)
+theorem Piece.select_power (h : Piece P Q B R m N)
     (hz : (border B).rootMultiplicity z = k) (hk : 0 < k) (hm : k < m)
-    (hi : i+2*E < N) (hj : Source P Q E F c)
+    (hi : i+2*E < N) (hj : PowerSource P Q E F c)
     (hs : ∀ t, t ≠ z → 0 < (border B).rootMultiplicity t →
       c*(border B).rootMultiplicity t ≤ E ∧ ((E:ℤ)+i-F)*(border B).rootMultiplicity t < E) :
     Value (center z P) (center z Q) k N i (entry R i (m-1)) := by
@@ -37,8 +37,16 @@ theorem Piece.select (h : Piece P Q B R m N)
         rootMultiplicity_eq_zero (by simp [IsRoot,sub_ne_zero.mpr hne]),zero_add,ha]
     obtain ⟨hc,hd⟩ := hs t hne (by omega)
     rw [ho] at hc hd
-    exact hd.not_ge (hW.weight hl hT hi h₀ (hj.centered t) hc)
+    exact hd.not_ge (hW.power_weight hl hT hi h₀ (hj.centered t) hc)
   rwa [he,hh,add_zero]
+
+theorem Piece.select (h : Piece P Q B R m N)
+    (hz : (border B).rootMultiplicity z = k) (hk : 0 < k) (hm : k < m)
+    (hi : i+2*E < N) (hj : Source P Q E F c)
+    (hs : ∀ t, t ≠ z → 0 < (border B).rootMultiplicity t →
+      c*(border B).rootMultiplicity t ≤ E ∧ ((E:ℤ)+i-F)*(border B).rootMultiplicity t < E) :
+    Value (center z P) (center z Q) k N i (entry R i (m-1)) := by
+  exact h.select_power hz hk hm hi hj.single hs
 
 theorem Piece.select_zero (h : Piece P Q B R m N)
     (hz : (border B).rootMultiplicity 0 = k) (hk : 0 < k) (hm : k < m)
