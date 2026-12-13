@@ -105,14 +105,17 @@ theorem endpoint (hp : Level (dir k 1) P m) :
   · rw [hz,mul_zero] at hr; omega
   · rw [show r = 1 by omega,mul_one] at hr; omega
 
-theorem cap (hp : Level (dir k 1) P m) : Bound (axis 0) P E := by
+omit hk in
+theorem cap_of_endpoint (hk : 1 ≤ k) (hp : Level (dir k 1) P m)
+    (hend : (faceCol (dir k 1) m P).rootMultiplicity 0 = m ∨
+      (faceCol (dir k 1) m P).rootMultiplicity 0 = E) : Bound (axis 0) P E := by
   have hE := h.ep
   have hk' : 0 < (k:ℤ) := by omega
   have hmk : (m:ℤ) = k*(E:ℤ)+E := by exact_mod_cast hm
   have ht : Top (dir k 1) P m := top_of_mem (by simpa [Level] using hp) h.vertex (by simp [wt_idx])
   let g := faceCol (dir k 1) m P
   have hn : g ≠ 0 := ht.faceCol_ne (by simp; omega)
-  have h₀ : g.rootMultiplicity 0 = m ∨ g.rootMultiplicity 0 = E := h.endpoint hk hm hp
+  have h₀ : g.rootMultiplicity 0 = m ∨ g.rootMultiplicity 0 = E := hend
   rw [row_order_zero] at h₀
   obtain ⟨p,hv,hy⟩ := profile_hit (i := 1) (Polynomial.coeff_natTrailingDegree_ne_zero.mpr hn)
   obtain ⟨hv,hx⟩ := mem_face_iff.mp hv
@@ -203,6 +206,9 @@ theorem cap (hp : Level (dir k 1) P m) : Bound (axis 0) P E := by
       (faceCol_gaps hpos (by omega) L P).order_at_zero hn' hord
     have := hdv z hz
     omega
+
+theorem cap (hp : Level (dir k 1) P m) : Bound (axis 0) P E :=
+  h.cap_of_endpoint hm (by omega) hp (h.endpoint hk hm hp)
 
 end OuterOrders
 
