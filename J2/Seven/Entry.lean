@@ -42,21 +42,24 @@ theorem terminal_nonzero (hw : Piece P (x K^21*Q) B (zoom 1 2 V) 14 32)
 
 variable [IsAlgClosed K]
 
-theorem no_vanish (h : Column 4 3 8 7 P Q f J) (hw : Vanishes P Q 14 32 4) : False := by
+theorem no_vanish_chart (hc : Chart P Q 2 3 4 3 7) (hw : Vanishes P Q 14 32 4) : False := by
   obtain ⟨B,V,hp,hb,hv⟩ := hw
-  have hc := h.chart (by decide)
-  have t := HundredEight.seven h
+  obtain ⟨J,hn,hj⟩ := hc.equation
+  have t := HundredEight.seven_chart hc
   have hw := hp.zoom (by decide) hb (by decide : 0 < 1) (by decide : 0 < 2) t.first
     (by decide : 1*(2*7)+32 ≤ 2*32)
   have hq := t.second
   rw [← Nat.cast_mul] at hq
   rw [zoom_eq hq] at hw
-  have he := inward_source t.first t.second h.equation
+  have he := inward_source t.first t.second hj
   have hd := degree_at_slope (by decide : 0 < 2) hc.first (by simpa using t.first)
   have hd' := degree_at_slope (by decide : 0 < 2) hc.second (by simpa using t.second)
   norm_num at hw he hd hd'
   rw [← map_mul MvPolynomial.C] at he
-  exact terminal_nonzero hw hd hd' he (mul_ne_zero (by norm_num) h.jn) hv
+  exact terminal_nonzero hw hd hd' he (mul_ne_zero (by norm_num) hn) hv
+
+theorem no_vanish (h : Column 4 3 8 7 P Q f J) (hw : Vanishes P Q 14 32 4) : False :=
+  no_vanish_chart (h.chart (by decide)) hw
 
 theorem entry_four (h : Strip 4 3 8 7 5 P Q R f J) : entry R 4 15 ≠ 0 := by
   intro hr

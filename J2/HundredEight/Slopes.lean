@@ -117,8 +117,7 @@ theorem double_terminal (h : Chart P Q 2 3 4 5 2) :
   obtain ⟨_,_,v,_,h'⟩ := h'.descend t u he hH hm
   exact absurd (v.accept (h'.survives v.smaller.le)) (by decide +kernel)
 
-theorem seven (h : Column 4 3 8 7 P Q f J) : Tie P Q 2 3 7 1 2 := by
-  have hc := h.chart (by decide)
+theorem seven_chart (hc : Chart P Q 2 3 4 3 7) : Tie P Q 2 3 7 1 2 := by
   obtain ⟨a,b,t⟩ := hc.tie
   obtain ⟨d,e,u⟩ := hc.cut t
   rcases u.bound.eq_or_lt with he|he
@@ -135,5 +134,8 @@ theorem seven (h : Column 4 3 8 7 P Q f J) : Tie P Q 2 3 7 1 2 := by
     omega
   obtain ⟨_,_,v,_,h'⟩ := hc.descend t u he hH hm
   exact absurd (v.accept (h'.survives v.smaller.le)) (by decide +kernel)
+
+theorem seven (h : Column 4 3 8 7 P Q f J) : Tie P Q 2 3 7 1 2 :=
+  seven_chart (h.chart (by decide))
 
 end J2.HundredEight
