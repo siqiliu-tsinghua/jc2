@@ -377,3 +377,6 @@ import J2
 #print axioms J2.Sieve.to191
 #print axioms J2.OneEightyNine.exclude
 #print axioms J2.jc2_le_191
+#print axioms J2.Sieve.known_excludes
+#print axioms J2.Sieve.remaining_complete
+#print axioms J2.OneNinetyTwo.reduce
