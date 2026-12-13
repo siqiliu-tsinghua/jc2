@@ -47,12 +47,12 @@ structure Sheet (s : ℕ) (δ z c a m : K) (U : Plane K) : Prop where
   height : Bound (axis 1) U ↑(2*s)
   top : slice U (2*s) = (Polynomial.C (z^2)*(1+Polynomial.X))^s
   origin : ∃ P, Box P (6*s) (2*s) δ ∧ U = tableOf (6*s) 1 c a m (chart (6*s) δ P) ∧
-    LowSide (6*s) 1 c a m (chart (6*s) δ P)
+    LowSide (6*s) 1 c a m (chart (6*s) δ P) ∧ Upper s 1 z (chart (6*s) δ P)
 
 theorem Ready.sheet [CharZero K] {s : ℕ} (h : Ready s δ z 1 P) (hz : z ≠ 0)
     (hl : LowSide (6*s) 1 c a m (chart (6*s) δ P)) :
     Sheet s δ z c a m (tableOf (6*s) 1 c a m (chart (6*s) δ P)) :=
-  ⟨h.upper.width hl,h.upper.high c a m,by simpa using h.upper.row hz hl,_,h.box,rfl,hl⟩
+  ⟨h.upper.width hl,h.upper.high c a m,by simpa using h.upper.row hz hl,_,h.box,rfl,hl,h.upper⟩
 
 theorem sheets [CharZero K] [IsAlgClosed K] {R : Plane K}
     (g : Input P Q R z J) (hz : z ≠ 0) :
