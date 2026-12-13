@@ -1,8 +1,8 @@
 """Weighted local bracket for two sevenfold centers. No input from previous runs."""
 from math import comb
 from pathlib import Path
-from linear import prime_labels, product, combine, lean_list, literal
-from modular import clean, echelon, ideal, shifted
+from linear import prime_labels, product, combine
+from modular import clean, echelon, ideal, shifted, lean_stage, lean_powers
 
 PRIME = 1009
 LABELS = prime_labels()
@@ -73,28 +73,6 @@ end J2.TwoSeven
 """)
 
 
-def lean_stage(n, rows, solved, residual):
-    fresh = [(m,1,f) for m,(f,_) in solved.items()] + [(0,1,f) for f,_ in residual]
-    certs = [[(i,1,a) for i,a in sorted(c.items())]
-             for _,c in list(solved.values()) + residual]
-    prev = 'start σ' if n == 1 else f'holds{n-1} h'
-    return f"""
-def lines{n} : Lines := {literal(list(rows))}
-
-def fresh{n} : Book := {lean_list(fresh)}
-
-def certs{n} : List Combo := {lean_list(certs)}
-
-def db{n} := fresh{n} ++ db{n-1}
-
-theorem step{n} : modStage 1009 system db{n-1} lines{n} fresh{n} certs{n} = true := by
-  decide +kernel
-
-theorem holds{n} (h : Solution σ system) : Holds σ db{n} :=
-  (h.modStage ({prev}) step{n}).append ({prev})
-"""
-
-
 def generate():
     db, weights, equations = {}, {H:1, D:2}, []
     parent = 'Rows'
@@ -105,7 +83,7 @@ def generate():
         db.update({m: f for m, (f, _) in solved.items()})
         weights.update({m: n for m in free})
         equations = [(n,f) for f,_ in residual] + equations
-        content += lean_stage(n, rows, solved, residual)
+        content += lean_stage(n, rows, solved, residual, PRIME)
         if n in (4,6,7,8):
             name = f'Layer{n}'
             module(name, parent, content)
@@ -113,62 +91,12 @@ def generate():
     return weights, equations
 
 
-def blocks(rows, width):
-    return [rows[i:i+width] for i in range(0,len(rows),width)]
-
-
 def powers(weights, equations):
     """Use a single large combination, then substitute each proved zero."""
     assert list(weights.values()) == [1,2,1,2,3,3,4,4]
     assert len(list(shifted(equations, weights, 8))) == 157
     assert len(ideal(equations, weights, 8, PRIME).basis) == 149
-    body = '\ndef constraints0 := residual db8\n'
-    proof = ['  have r0 := hd.residual']
-    gone = []
-    while weights:
-        choices = []
-        for n in range(1,9):
-            basis = ideal(equations, weights, n, PRIME)
-            for m, w in weights.items():
-                if n % w:
-                    continue
-                left, combination = basis.reduce({m**(n//w):1})
-                if not left:
-                    size = sum(len(equations[i][1]) for i,_ in combination)
-                    choices.append((size, m, combination))
-            if choices:
-                break
-        _, x, cert = min(choices)
-        k = n // weights.pop(x)
-        grouped = blocks(blocks([(i,m,a) for (i,m),a in sorted(cert.items())], 5), 5)
-        t = len(gone)
-        body += f"""
-def proof{t} : Groups := {lean_list(grouped)}
-
-theorem power{t} : modPower 1009 constraints{t} {x} {k} proof{t} = true := by
-  decide +kernel
-"""
-        proof.append(f'  have h{t} := r{t}.modPower power{t}')
-        if weights:
-            body += f'\ndef constraints{t+1} := constraints{t}.map (remove {x})\n'
-            proof.append(f'  have r{t+1} : Zeroes σ constraints{t+1} := r{t}.erase h{t}')
-        gone.append(x)
-        equations = [(d,{m:a for m,a in f.items() if m % x}) for d,f in equations]
-    body += f"""
-def parameters : List ℕ := {literal(gone)}
-
-theorem kill (hd : Holds σ db8) : ∀ i ∈ parameters, value σ i = 0 := by
-{chr(10).join(proof)}
-  intro i hi
-  simp only [parameters,List.mem_cons,List.not_mem_nil,or_false] at hi
-  rcases hi with {'|'.join('rfl' for _ in gone)} <;> assumption
-
-theorem all_clear : cleared db8 parameters = true := by decide +kernel
-
-theorem Reduced.contradiction {{P Q : Plane K}} {{h d : K}} (g : Reduced P Q h d) : False := by
-  have hd := holds8 g.solution
-  exact g.impossible hd (kill hd) all_clear
-"""
+    body = lean_powers(weights, equations, PRIME, 8, 'h d')
     module('Powers','Layer8',body)
 
 

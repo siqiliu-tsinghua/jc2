@@ -1,6 +1,6 @@
 """Sparse linear combinations over a prime field, checked in J2.Check.Modular."""
 from math import prod
-from linear import combine
+from linear import combine, lean_list, literal
 from macaulay import monomials
 
 
@@ -67,3 +67,82 @@ def ideal(equations, weights, degree, prime):
     for t, f in shifted(equations, weights, degree):
         span.insert(f, {t: 1})
     return span
+
+
+def lean_stage(n, rows, solved, residual, prime):
+    fresh = [(m,1,f) for m,(f,_) in solved.items()] + [(0,1,f) for f,_ in residual]
+    certs = [[(i,1,a) for i,a in sorted(c.items())]
+             for _,c in list(solved.values()) + residual]
+    prev = 'start σ' if n == 1 else f'holds{n-1} h'
+    return f"""
+def lines{n} : Lines := {literal(list(rows))}
+
+def fresh{n} : Book := {lean_list(fresh)}
+
+def certs{n} : List Combo := {lean_list(certs)}
+
+def db{n} := fresh{n} ++ db{n-1}
+
+theorem step{n} : modStage {prime} system db{n-1} lines{n} fresh{n} certs{n} = true := by
+  decide +kernel
+
+theorem holds{n} (h : Solution σ system) : Holds σ db{n} :=
+  (h.modStage ({prev}) step{n}).append ({prev})
+"""
+
+
+def blocks(rows, width):
+    return [rows[i:i+width] for i in range(0,len(rows),width)]
+
+
+def lean_powers(weights, equations, prime, last, params):
+    """Emit verifiable power memberships, specializing away each proved zero."""
+    weights = dict(weights)
+    body = f'\ndef constraints0 := residual db{last}\n'
+    proof = ['  have r0 := hd.residual']
+    gone = []
+    while weights:
+        choices = []
+        for n in range(1, last+1):
+            basis = ideal(equations, weights, n, prime)
+            for m, w in weights.items():
+                if n % w:
+                    continue
+                left, combination = basis.reduce({m**(n//w):1})
+                if not left:
+                    size = sum(len(equations[i][1]) for i,_ in combination)
+                    choices.append((size, m, combination))
+            if choices:
+                break
+        _, x, cert = min(choices)
+        k = n // weights.pop(x)
+        grouped = blocks(blocks([(i,m,a) for (i,m),a in sorted(cert.items())], 5), 5)
+        t = len(gone)
+        body += f"""
+def proof{t} : Groups := {lean_list(grouped)}
+
+theorem power{t} : modPower {prime} constraints{t} {x} {k} proof{t} = true := by
+  decide +kernel
+"""
+        proof.append(f'  have h{t} := r{t}.modPower power{t}')
+        if weights:
+            body += f'\ndef constraints{t+1} := constraints{t}.map (remove {x})\n'
+            proof.append(f'  have r{t+1} : Zeroes σ constraints{t+1} := r{t}.erase h{t}')
+        gone.append(x)
+        equations = [(d,{m:a for m,a in f.items() if m % x}) for d,f in equations]
+    body += f"""
+def parameters : List ℕ := {literal(gone)}
+
+theorem kill (hd : Holds σ db{last}) : ∀ i ∈ parameters, value σ i = 0 := by
+{chr(10).join(proof)}
+  intro i hi
+  simp only [parameters,List.mem_cons,List.not_mem_nil,or_false] at hi
+  rcases hi with {'|'.join('rfl' for _ in gone)} <;> assumption
+
+theorem all_clear : cleared db{last} parameters = true := by decide +kernel
+
+theorem Reduced.contradiction {{P Q : Plane K}} {{{params} : K}} (g : Reduced P Q {params}) : False := by
+  have hd := holds{last} g.solution
+  exact g.impossible hd (kill hd) all_clear
+"""
+    return body
