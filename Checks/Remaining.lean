@@ -30,5 +30,5 @@ def countRemaining (table : List Track) := Id.run do
 
 def main : IO Unit := do
   IO.println "range  (degrees, pairs, branches, tracks, profiles, marks)"
-  for (lo,hi) in [(224,250),(251,300),(301,350),(351,400),(401,404)] do
+  for (lo,hi) in [(225,250),(251,300),(301,350),(351,400),(401,404)] do
     IO.println s!"{lo}–{hi}  {countRemaining (afterNine lo hi)}"
