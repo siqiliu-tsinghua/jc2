@@ -48,10 +48,22 @@ theorem clock [CharZero K] (h : Branch P Q H z g r s M B u v D c k) :
   push_cast at ht
   linear_combination -Polynomial.C (v:K)⁻¹*ht + col H*hv
 
-theorem full [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
+theorem original_bound {E : ℕ} (h : Bound (mixed u v) P E) (a : K) :
+    Bound (inward u 1) (C a*reindex (mixed u v) E 1 P) (-(E:ℤ)) := by
+  apply Bound.C_mul
+  intro t ht
+  obtain ⟨d,hd,rfl⟩ := reindex_hit ht
+  have hh := h _ hd
+  rw [wt_inward,idx_left,idx_right,Int.toNat_of_nonneg (sub_nonneg.mpr hh),wt_mixed,
+    one_mul]
+  have : 0 ≤ (v:ℤ)*d 0 := by positivity
+  omega
+
+theorem full_coordinates [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
     (hγ : γ = u+v) (he : D+v*g = B*γ) :
-    ∃ U V R : Plane K, ∃ J : K, Poles.Data r s D c B γ U V R (GD.unitLeading (col H)) J ∧
-      Character u v (r*D) U ∧ Character u v (s*D) V := by
+    ∃ (b d : K) (R : Plane K) (J : K), Poles.Data r s D c B γ
+      (C b*reindex (mixed u v) (↑(r*D:ℕ)) 1 P)
+      (C d*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q) R (GD.unitLeading (col H)) J := by
   let U := reindex (mixed u v) (↑(r*D:ℕ)) 1 P
   let V := reindex (mixed u v) (↑(s*D:ℕ)) 1 Q
   obtain ⟨p,q,hp,hq,hf,hg⟩ := h.powers
@@ -95,16 +107,22 @@ theorem full [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
   obtain ⟨R,hr⟩ := table hw (Nat.mul_pos h.degrees.left_pos (by have := h.edge.height; omega))
     hγ' hU' hV'
   have h' := h.chart
-  refine ⟨C b*U,C d*V,R,b*d*(-(v:K)*J),⟨h'.left,h'.right,h'.coprime,h'.dp,h'.bound,hm,h₁,
+  refine ⟨b,d,R,b*d*(-(v:K)*J),h'.left,h'.right,h'.coprime,h'.dp,h'.bound,hm,h₁,
     Clock_scaled (clock h) ha,h₃,h₄,mul_ne_zero (mul_ne_zero (div_ne_zero (pow_ne_zero _ ha) hp)
       (div_ne_zero (pow_ne_zero _ ha) hq))
-        (mul_ne_zero (neg_ne_zero.mpr (Nat.cast_ne_zero.mpr h.edge.pos.ne')) hJ),?_,hr⟩,
-    from_mixed h.edge.pos hu _,from_mixed h.edge.pos hv _⟩
+        (mul_ne_zero (neg_ne_zero.mpr (Nat.cast_ne_zero.mpr h.edge.pos.ne')) hJ),?_,hr⟩
   rw [localJac_scale]
-  unfold U V
   have hc : (c:ℤ) = (u:ℤ)-v := by have := h.edge.sum; have := h.edge.slope; omega
   rw [column_source hu hv hj,Int.cast_natCast,← hc,← Nat.cast_add,← add_mul,
     ← Nat.cast_sub h'.bound,Int.toNat_natCast,← mul_assoc,← map_mul]
+
+theorem full [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
+    (hγ : γ = u+v) (he : D+v*g = B*γ) :
+    ∃ U V R : Plane K, ∃ J : K, Poles.Data r s D c B γ U V R (GD.unitLeading (col H)) J ∧
+      Character u v (r*D) U ∧ Character u v (s*D) V := by
+  obtain ⟨b,d,R,J,ht⟩ := full_coordinates h hγ he
+  exact ⟨_,_,R,J,ht,from_mixed h.edge.pos h.leading_left.bound b,
+    from_mixed h.edge.pos h.leading_right.bound d⟩
 
 end Cover
 end J2
