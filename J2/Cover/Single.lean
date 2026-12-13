@@ -47,15 +47,16 @@ theorem Cover.single (h : Branch P Q H z g r s M B u 1 D c k)
   obtain ⟨ht,hl⟩ := Cover.other_orbits h hc hs
   exact ⟨ht _ (pow_one _),by simpa using hl⟩
 
-theorem Poles.Data.isolate_below (h : Poles.Data r s D c B γ P Q R f J)
+theorem Poles.Data.isolate_multiple {G W : Plane K} (h : Poles.Data r s D c B γ P Q R f J)
+    (hw : Piece P (G*Q) P W (r*B) N)
     (hz : f.rootMultiplicity z = k) (hn : z ≠ 0) (hk : 0 < k) (h₀ : 0 < f.rootMultiplicity 0)
     (hl : ∀ a : K, a ≠ z → f.rootMultiplicity a ≤ l)
     (hi : i+2*(r*D) < N)
     (ht : ∀ j : ℕ, 0 < j → j ≤ l → c*j ≤ D ∧
       ((↑(r*D:ℕ):ℤ)+i-↑(s*D:ℕ))*↑(r*j:ℕ) < ↑(r*D:ℕ)) :
-    Value (center z P) (center z Q) (r*k) N i (entry R i (r*B-1)) := by
+    Value (center z P) (center z (G*Q)) (r*k) N i (entry W i (r*B-1)) := by
   have hr : 0 < r := Nat.lt_trans (by decide) h.left
-  obtain ⟨w,hw,hv⟩ := (h.table.forward N).gather h.first h.monic h.degree
+  obtain ⟨w,hw,hv⟩ := hw.gather h.first h.monic h.degree
     ((rootMultiplicity_pos h.monic.ne_zero).mp h₀) hr (by omega : i < N)
     (xs := [z]) (by simp [hn.symm]) (by intro a ha; rw [List.mem_singleton.mp ha,hz]; exact hk)
     (by
@@ -64,10 +65,20 @@ theorem Poles.Data.isolate_below (h : Poles.Data r s D c B γ P Q R f J)
       rintro v ⟨U,V,hp,hb,he⟩
       by_contra hn
       apply not_le_of_gt h₂
-      apply hp.weight (Nat.mul_pos hr ha) hb hi (he.trans_ne hn) (h.source.centered a)
+      apply hp.power_weight (Nat.mul_pos hr ha) hb hi (he.trans_ne hn) ((h.source.multiple G).centered a)
       exact_mod_cast (show c*(r*f.rootMultiplicity a) ≤ r*D by
         rw [mul_left_comm]; exact Nat.mul_le_mul_left _ h₁))
   simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero] at hw
   simpa only [hw,hz] using hv z (by simp)
+
+theorem Poles.Data.isolate_below (h : Poles.Data r s D c B γ P Q R f J)
+    (hz : f.rootMultiplicity z = k) (hn : z ≠ 0) (hk : 0 < k) (h₀ : 0 < f.rootMultiplicity 0)
+    (hl : ∀ a : K, a ≠ z → f.rootMultiplicity a ≤ l)
+    (hi : i+2*(r*D) < N)
+    (ht : ∀ j : ℕ, 0 < j → j ≤ l → c*j ≤ D ∧
+      ((↑(r*D:ℕ):ℤ)+i-↑(s*D:ℕ))*↑(r*j:ℕ) < ↑(r*D:ℕ)) :
+    Value (center z P) (center z Q) (r*k) N i (entry R i (r*B-1)) := by
+  have hh : Piece P (1*Q) P R (r*B) N := by simpa using h.table.forward N
+  simpa only [one_mul] using h.isolate_multiple hh hz hn hk h₀ hl hi ht
 
 end J2
