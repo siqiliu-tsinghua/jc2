@@ -69,13 +69,28 @@ theorem Bound.cover_lift (h : Bound (mixed u v) P E) (a : K) :
 theorem Residue.Fraction.cover (h : Fraction P Q m A R) (hp : Top (axis 1) P m)
     (hm : 0 < m) (hv : 0 < v) (h₁ : Bound (mixed u v) P E) (h₂ : Bound (mixed u v) Q F)
     (ha : a ≠ 0) (hb : b ≠ 0) (he : F+u = E+e) (hN : 0 < N)
-    (ht : (slice (C a*reindex (mixed u v) E 1 P) m).eval 0 = 1) :
+    (ht : (slice (C a*reindex (mixed u v) E 1 P) m).eval 0 ≠ 0) :
     ∃ B W, Piece (C a*reindex (mixed u v) E 1 P) (C b*reindex (mixed u v) F 1 Q)
-        B W m N ∧ border B = border (C a*reindex (mixed u v) E 1 P) ∧
+        B W m N ∧
+      border (C a*reindex (mixed u v) E 1 P) =
+        Polynomial.C ((slice (C a*reindex (mixed u v) E 1 P) m).eval 0)*border B ∧
       Expansion (Polynomial.expand K v (slice R (m-1))) (Polynomial.expand K v (A*slice P m))
         (slice W (m-1)) e N := by
-  have hw := (h.ramified v).column (ramify_top hp hv) hm ((reindex_y _ hp.bound).C_mul _)
-    (h₁.cover_lift a) (h₂.cover_lift b) ha hb he ht hN
-  rwa [slice_ramify,slice_ramify,← map_mul] at hw
+  let U := C a*reindex (mixed u v) E 1 P
+  let V := C b*reindex (mixed u v) F 1 Q
+  have hu : Bound (axis 1) U m := (reindex_y _ hp.bound).C_mul _
+  obtain ⟨_,hw⟩ := bound_exists V (axis 1)
+  obtain ⟨k,S,g⟩ := fraction hu hm hw
+  obtain ⟨B,W,hT,hU,hdiv⟩ := g.jet hu hm ht hw hN
+  have hc := (h.ramified v).column_cross g (ramify_top hp hv) hm hu
+    (h₁.cover_lift a) (h₂.cover_lift b) he
+  rw [slice_ramify,slice_ramify,← map_mul] at hc
+  refine ⟨B,W,hT,hU,⟨_,_,a/b,div_ne_zero ha hb,?_,hc,?_⟩⟩
+  · simp only [Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_pow]
+    exact mul_ne_zero hb (mul_ne_zero (pow_ne_zero _ ht) ht)
+  convert dvd_mul_of_dvd_right hdiv (Polynomial.C a) using 1
+  have hx : Polynomial.C b*Polynomial.C (a/b) = Polynomial.C a := by
+    rw [← map_mul,mul_div_cancel₀ _ hb]
+  linear_combination -((slice U m)^k*slice U m*slice W (m-1))*hx
 
 end J2
