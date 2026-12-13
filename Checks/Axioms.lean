@@ -425,3 +425,8 @@ import J2
 #print axioms J2.Eightfold.exclude207
 #print axioms J2.Sieve.to209
 #print axioms J2.jc2_le_209
+#print axioms J2.TwoTen.Triple.exclude
+#print axioms J2.TwoTen.Nine.exclude
+#print axioms J2.TwoTen.Ten.exclude
+#print axioms J2.Sieve.to215
+#print axioms J2.jc2_le_215

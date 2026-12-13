@@ -1,6 +1,6 @@
 import J2.Path.Later
 
-/-! Diagnostic counts above degree 209 after the filters proved in
+/-! Diagnostic counts above degree 215 after the filters proved in
 Sieve.remaining_complete. -/
 
 open J2 Sieve
@@ -30,5 +30,5 @@ def countRemaining (table : List Track) := Id.run do
 
 def main : IO Unit := do
   IO.println "range  (degrees, pairs, branches, tracks, profiles, marks)"
-  for (lo,hi) in [(210,250),(251,300),(301,350),(351,400),(401,404)] do
+  for (lo,hi) in [(216,250),(251,300),(301,350),(351,400),(401,404)] do
     IO.println s!"{lo}–{hi}  {countRemaining (remaining lo hi)}"
