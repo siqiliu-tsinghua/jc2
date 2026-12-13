@@ -62,14 +62,12 @@ theorem constant_y (h : pderiv 1 W = 0) : W = along (slice W 0) := by
     rw [ite_eq_right (by omega)]
     exact (mul_eq_zero.mp hh.symm).resolve_left (Nat.cast_ne_zero.mpr (by omega))
 
-theorem primitive (hj : localJac E F P Q = C J*x K^n) :
+theorem primitive_of_derivative (hj : localJac E F P Q = pderiv 1 W) :
     ∃ S : Plane K, pderiv 1 S = P*pderiv 1 Q ∧
-      ∃ T : Polynomial K, radial (E+F:ℤ) S - P*radial F Q - C J*x K^n*y K = along T := by
+      ∃ T : Polynomial K, radial (E+F:ℤ) S - P*radial F Q - W = along T := by
   obtain ⟨S,hS⟩ := partial_surjective 1 (P*pderiv 1 Q)
   refine ⟨S,hS,_,constant_y ?_⟩
-  rw [map_sub,map_sub,pderiv_mul,pderiv_mul]
-  have hx : pderiv 1 (C J*x K^n) = 0 := by simp [x]
-  rw [hx,show pderiv 1 (y K) = 1 by simp [y]]
+  rw [map_sub,map_sub,pderiv_mul]
   unfold localJac radial at hj
   unfold radial
   simp only [Int.cast_natCast] at hj
@@ -77,6 +75,11 @@ theorem primitive (hj : localJac E F P Q = C J*x K^n) :
     show pderiv 1 (x K) = 0 by simp [x],Derivation.map_natCast]
   rw [pderiv_comm 1 0 S,hS,pderiv_mul,pderiv_comm 1 0 Q]
   linear_combination hj
+
+theorem primitive (hj : localJac E F P Q = C J*x K^n) :
+    ∃ S : Plane K, pderiv 1 S = P*pderiv 1 Q ∧
+      ∃ T : Polynomial K, radial (E+F:ℤ) S - P*radial F Q - C J*x K^n*y K = along T :=
+  primitive_of_derivative (by rw [hj]; simp [x,y])
 
 omit [CharZero K] in
 theorem radial_row (P : Plane K) (E i : ℕ) :
@@ -86,24 +89,38 @@ theorem radial_row (P : Plane K) (E i : ℕ) :
     coeff_eulerOp,one_mul,Int.cast_sub,Int.cast_natCast,Int.cast_natCast]
 
 omit [CharZero K] in
+theorem primitive_row {S : Plane K} {T : Polynomial K}
+    (h : radial (E+F:ℤ) S - P*radial F Q - W = along T)
+    (hgap : ∀ i j : ℕ, i+j = E+F → i ≠ E →
+      (slice P 0).coeff i = 0 ∨ (slice Q 0).coeff j = 0) :
+    T.coeff (E+F) = -(slice W 0).coeff (E+F) := by
+  have ht := congrArg (fun U : Plane K => slice U 0) h
+  simp only [slice_sub,slice_mul,zero_add,Finset.range_one,Finset.sum_singleton,
+    Nat.sub_zero,slice_along,ite_true,← Nat.cast_add] at ht
+  rw [← ht,Polynomial.coeff_sub,Polynomial.coeff_sub,radial_row,sub_self,zero_mul,
+    Polynomial.coeff_mul,Finset.sum_eq_zero,sub_zero,zero_sub]
+  rintro ⟨i,j⟩ hij
+  rw [Finset.mem_antidiagonal] at hij
+  change i+j = E+F at hij
+  change (slice P 0).coeff i*(slice (radial F Q) 0).coeff j = 0
+  rw [radial_row]
+  by_cases hi : i = E
+  · rw [show j = F by omega,sub_self,zero_mul,mul_zero]
+  rcases hgap i j hij hi with hv|hv
+  · rw [hv,zero_mul]
+  · rw [hv,mul_zero,mul_zero]
+
+omit [CharZero K] in
 theorem primitive_constant {S : Plane K} {T : Polynomial K}
     (h : radial (E+F:ℤ) S - P*radial F Q - C J*x K^n*y K = along T)
     (hp : ∀ i < E, (slice P 0).coeff i = 0)
     (hq : ∀ i < F, (slice Q 0).coeff i = 0) : T.coeff (E+F) = 0 := by
-  have ht := congrArg (fun W : Plane K => slice W 0) h
+  have ht := primitive_row h (by
+    intro i j he hi
+    exact (lt_or_gt_of_ne hi).elim (fun h => Or.inl (hp i h)) (fun _ => Or.inr (hq j (by omega))))
   have hy : slice (y K) 0 = 0 := by simpa using slice_y_pow (K := K) 1 0
-  simp only [slice_sub,slice_mul,zero_add,Finset.range_one,Finset.sum_singleton,
-    Nat.sub_zero,hy,mul_zero,sub_zero,slice_along,ite_true,← Nat.cast_add] at ht
-  rw [← ht,Polynomial.coeff_sub,radial_row,sub_self,zero_mul,zero_sub,neg_eq_zero,
-    Polynomial.coeff_mul,Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => (slice P 0).coeff i*(slice (radial F Q) 0).coeff j)]
-  apply Finset.sum_eq_zero
-  intro i hi
-  rcases lt_trichotomy i E with hi'|hi'|hi'
-  · rw [hp i hi',zero_mul]
-  · rw [hi',Nat.add_sub_cancel_left,radial_row,sub_self,zero_mul,mul_zero]
-  · have hi := Finset.mem_range.mp hi
-    rw [radial_row,hq _ (by omega),mul_zero,mul_zero]
+  rw [ht,slice_mul]
+  simp [hy]
 
 theorem Base.center_resonance (d : Base K) (hj : localJac E F d.P Q = C J*x K^n)
     (hn : J ≠ 0) (he : c+n = E+F)
