@@ -16,7 +16,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 /-- Outside the distinguished center, strict failure of the pole weight bound
 forces the entire residue to concentrate at the distinguished center. -/
-theorem Piece.isolate (h : Piece P Q B R (r*m) N)
+theorem Piece.isolate_power (h : Piece P Q B R (r*m) N)
     (hb : border B = f^r) (hf : f.Monic) (hd : f.natDegree = m)
     (hr : 0 < r) (hm : 0 < m) (hi : i+2*E < N) (hs : (w::xs).Nodup)
     (hl : ∀ z ∈ w::xs, 0 < f.rootMultiplicity z)

@@ -402,3 +402,17 @@ import J2
 #print axioms J2.OneNinetySix.exclude
 #print axioms J2.Sieve.to199
 #print axioms J2.jc2_le_199
+#print axioms J2.Residue.Piece.isolate_power
+#print axioms J2.TwoHundred.to_pairs
+#print axioms J2.TwoHundred.exclude_six
+#print axioms J2.TwoHundred.Seven.model
+#print axioms J2.TwoHundred.Seven.Model.compatibility
+#print axioms J2.Good.Balance.rigid
+#print axioms J2.Good.specialize
+#print axioms J2.TwoHundred.Seven.Model.reduce
+#print axioms J2.Check.eval_jet
+#print axioms J2.TwoHundred.Seven.Cert.read_delta
+#print axioms J2.TwoHundred.Seven.Cert.invalid
+#print axioms J2.TwoHundred.Seven.exclude
+#print axioms J2.Sieve.to206
+#print axioms J2.jc2_le_206

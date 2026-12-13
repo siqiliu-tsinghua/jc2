@@ -46,7 +46,7 @@ theorem total : ([w,0,t].map (fun z => f.rootMultiplicity z)).sum = 10 := by
 theorem order21 (h : Input P Q R f J) (ht : Table Q (P^2) S 40 (30*2) 6)
     (he : entry S 21 39 = 0) :
     Vanishes (center w Q) ((center w P)^2) 24 200 21 := by
-  have hv := (ht.forward 200).isolate (i := 21) h.second h.monic h.degree
+  have hv := (ht.forward 200).isolate_power (i := 21) h.second h.monic h.degree
     (by decide) (by decide) (by decide) p.nd p.pos p.total (h.source.swap.power 2)
     (by intro z hz; simp at hz; rcases hz with rfl|rfl
         · rw [p.origin]; decide
@@ -59,7 +59,7 @@ theorem order12 (h : Input P Q R f J) :
     Vanishes (center w P) (center w Q) 18 200 12 := by
   have he := h.vanish (i := 12) (E := 150) (F := 200) (u := 54)
     (by decide) rfl rfl (by decide) rfl (by decide)
-  have hv := (h.table.forward 200).isolate (i := 12) h.first h.monic h.degree
+  have hv := (h.table.forward 200).isolate_power (i := 12) h.first h.monic h.degree
     (by decide) (by decide) (by decide) p.nd p.pos p.total h.source.single
     (by intro z hz; simp at hz; rcases hz with rfl|rfl
         · rw [p.origin]; decide
