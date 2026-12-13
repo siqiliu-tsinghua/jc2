@@ -4,7 +4,7 @@ public import J2.Poles.Adjacent
 public import J2.Poles.Leading
 public import J2.OneFortySeven.Scale
 
-/-! # Normalization at two consecutive integral edges -/
+/-! # Normalization at two integral edges -/
 
 @[expose] public section
 noncomputable section
@@ -13,12 +13,13 @@ open MvPolynomial Poles
 
 variable {K : Type*} [Field K] {P : Plane K} {a b n j r : ℕ} {u : ℤ} {t z : K}
 
-theorem Bound.consecutive (hu : Bound (mixed (u+1) 1) P (a:ℤ))
-    (hv : Bound (mixed u 1) P (b:ℤ)) (he : a = b+n) :
-    Bound (inward 1 1) (reindex (mixed (u+1) 1) a 1 P) (-(n:ℤ)) ∧
-    inner n (reindex (mixed (u+1) 1) a 1 P) = reindex (mixed u 1) b 1 P := by
+theorem Bound.integral_gap {d : ℕ} (hu : Bound (mixed (u+d) 1) P (a:ℤ))
+    (hv : Bound (mixed u 1) P (b:ℤ)) (he : a = b+d*n) :
+    Bound (inward d 1) (reindex (mixed (u+d) 1) a 1 P) (-((d:ℤ)*n)) ∧
+    reindex (inward d 1) (-((d:ℤ)*n)) 1 (reindex (mixed (u+d) 1) a 1 P) =
+      reindex (mixed u 1) b 1 P := by
   have hw (m : Exponent) (hm : m ∈ P.support) :
-      -(n:ℤ)-wt (inward 1 1) (idx (a-wt (mixed (u+1) 1) m).toNat (m 1)) =
+      -((d:ℤ)*n)-wt (inward d 1) (idx (a-wt (mixed (u+d) 1) m).toNat (m 1)) =
         b-wt (mixed u 1) m := by
     rw [wt_inward,idx_left,idx_right,Int.toNat_of_nonneg (sub_nonneg.mpr (hu m hm)),
       wt_mixed,wt_mixed,he]
@@ -28,10 +29,17 @@ theorem Bound.consecutive (hu : Bound (mixed (u+1) 1) P (a:ℤ))
   · intro d hd
     obtain ⟨m,hm,rfl⟩ := reindex_hit hd
     exact sub_nonneg.mp ((hw m hm).symm ▸ sub_nonneg.mpr (hv m hm))
-  · rw [inner,P.as_sum,map_sum,map_sum,map_sum]
+  · rw [P.as_sum,map_sum,map_sum,map_sum]
     apply Finset.sum_congr rfl
     intro m hm
     rw [reindex_monomial,reindex_monomial,reindex_monomial,idx_right,hw m hm]
+
+theorem Bound.consecutive (hu : Bound (mixed (u+1) 1) P (a:ℤ))
+    (hv : Bound (mixed u 1) P (b:ℤ)) (he : a = b+n) :
+    Bound (inward 1 1) (reindex (mixed (u+1) 1) a 1 P) (-(n:ℤ)) ∧
+    inner n (reindex (mixed (u+1) 1) a 1 P) = reindex (mixed u 1) b 1 P := by
+  simpa [inner] using Bound.integral_gap (u := u) (d := 1)
+    (by simpa using hu : Bound (mixed (u+↑(1:ℕ)) 1) P (a:ℤ)) hv (by simpa using he : a = b+1*n)
 
 namespace Poles
 

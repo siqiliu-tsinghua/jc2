@@ -13,27 +13,35 @@ open MvPolynomial Poles
 variable {K : Type*} [Field K] {P Q H U : Plane K} {z : K} {k l : ℕ}
 
 open Polynomial in
+theorem two_equal [IsAlgClosed K] {f : Polynomial K} (hk : 0 < k)
+    (hn : f ≠ 0) (hd : f.natDegree = k+k) (hz : f.rootMultiplicity 0 = k)
+    (ho : ∀ β : K, k ∣ f.rootMultiplicity β) :
+    ∃ a t : K, a ≠ 0 ∧ t ≠ 0 ∧ f = Polynomial.C a*(Polynomial.X^k*(Polynomial.X-Polynomial.C t)^k) := by
+  obtain ⟨g,hg,he⟩ := order_factor hn 0
+  rw [hz,map_zero,sub_zero] at hg
+  have hgn : g ≠ 0 := fun h => he (by rw [h,Polynomial.eval_zero])
+  have hgd : g.natDegree = k := by
+    rw [hg,natDegree_mul (monic_X_pow _).ne_zero hgn,natDegree_X_pow] at hd
+    omega
+  obtain ⟨β,hβ⟩ := IsAlgClosed.exists_root _ (show g.degree ≠ 0 by
+    rw [degree_eq_natDegree hgn,hgd]; simp [hk.ne'])
+  have hb : β ≠ 0 := by intro h; subst β; exact he hβ
+  have ht := ho β
+  rw [hg,rootMultiplicity_mul (hg ▸ hn),
+    rootMultiplicity_eq_zero (by simp [IsRoot,hb] : ¬ ((Polynomial.X:Polynomial K)^k).IsRoot β),
+    zero_add] at ht
+  have hu := Nat.le_of_dvd ((rootMultiplicity_pos hgn).mpr hβ) ht
+  obtain ⟨a,ha,ha'⟩ := full_multiplicity hgn hgd (le_antisymm ((order_le_degree g β).trans_eq hgd) hu)
+  refine ⟨a,β,ha,hb,?_⟩
+  rw [hg,ha',mul_left_comm]
+
+open Polynomial in
 theorem twin_factor [IsAlgClosed K] {f : Polynomial K}
     (hn : f ≠ 0) (hd : f.natDegree = 10) (hz : f.rootMultiplicity 0 = 5)
     (ho : ∀ β : K, 5 ∣ f.rootMultiplicity β) :
     ∃ a t : K, a ≠ 0 ∧ t ≠ 0 ∧ f = Polynomial.C a*(Polynomial.X^5*(Polynomial.X+Polynomial.C t)^5) := by
-  obtain ⟨g,hg,he⟩ := order_factor hn 0
-  rw [hz,map_zero,sub_zero] at hg
-  have hgn : g ≠ 0 := fun h => he (by rw [h,Polynomial.eval_zero])
-  have hgd : g.natDegree = 5 := by
-    rw [hg,natDegree_mul (monic_X_pow _).ne_zero hgn,natDegree_X_pow] at hd
-    omega
-  obtain ⟨β,hβ⟩ := IsAlgClosed.exists_root _ (show g.degree ≠ 0 by
-    rw [degree_eq_natDegree hgn,hgd]; simp)
-  have hb : β ≠ 0 := by intro h; subst β; exact he hβ
-  have ht := ho β
-  rw [hg,rootMultiplicity_mul (hg ▸ hn),
-    rootMultiplicity_eq_zero (by simp [IsRoot,hb] : ¬ ((Polynomial.X:Polynomial K)^5).IsRoot β),
-    zero_add] at ht
-  have hu := Nat.le_of_dvd ((rootMultiplicity_pos hgn).mpr hβ) ht
-  obtain ⟨a,ha,ha'⟩ := full_multiplicity hgn hgd (le_antisymm ((order_le_degree g β).trans_eq hgd) hu)
-  refine ⟨a,-β,ha,neg_ne_zero.mpr hb,?_⟩
-  rw [hg,ha',map_neg,← sub_eq_add_neg,mul_left_comm]
+  obtain ⟨a,t,ha,ht,he⟩ := two_equal (by decide : 0 < 5) hn hd hz ho
+  exact ⟨a,-t,ha,neg_ne_zero.mpr ht,by rw [map_neg,← sub_eq_add_neg,← he]⟩
 
 open Polynomial in
 theorem recover {f : Polynomial K} (hf : f ≠ 0) (r : ℕ) (a : K) :
