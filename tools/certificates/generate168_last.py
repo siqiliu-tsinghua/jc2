@@ -1,0 +1,184 @@
+"""The 11/5 split in degree 168, a quartic and a sextic.
+
+Solve in increasing powers of X. Two square identities control
+the first two steps, then the coefficient of X^6 Y^2 in the local
+bracket supplies a cancellable factor. All identities are checked
+against the actual local bracket by Lean.
+"""
+from pathlib import Path
+
+from linear import prime_labels, stage, expand, product, form, literal, clear, Span
+
+labels = prime_labels()
+
+
+def p(i, j):
+    return labels[16*j+i]
+
+
+def q(i, j):
+    return labels[128+16*j+i]
+
+
+def row(n, j):
+    return [(p(i,k),q(n-i,j-k),(8-i)*(j-k)-k*(12-n+i))
+            for i in range(n+1) for k in range(j+1)
+            if 6<=i+3*k and i+2*k<=8 and
+               9<=n-i+3*(j-k) and n-i+2*(j-k)<=12 and
+               (8-i)*(j-k)!=k*(12-n+i)]
+
+
+def rows(n):
+    return {(n,j): row(n,j) for j in range(2,10)
+            if j>3 or (j==3 and n!=6) or (j==2 and n==14)}
+
+
+seed = [(p(0,4),1,{1:1}),(p(0,3),1,{1:4}),(p(0,2),1,{1:4}),
+        (q(0,6),1,{1:1}),(q(0,5),1,{1:6}),(q(0,4),1,{1:12}),(q(0,3),1,{1:8})]
+
+# Y degrees with a linear pivot in the sextic.
+pivots = {1:[5,4,3],2:[5,4,3],3:[4,3,2],4:[3,2],5:[3,2],6:[3,2,1],7:[2,1],
+          8:[1],9:[1,0],10:[1,0],11:[0]}
+
+
+class Replay:
+    def __init__(self):
+        self.db = seed
+        self.idx = 0
+        self.body = ''
+
+    def step(self, eq, facts):
+        l,cs=stage(eq,self.db,facts)
+        self.body+=f'''  have t{self.idx+1} := h.solution.step (l := {literal(l)})
+    (fresh := {literal(facts)}) (cs := {literal(cs)}) t{self.idx} (by decide +kernel)
+'''
+        self.idx+=1
+        self.db=facts+self.db
+
+    def pivot(self,n):
+        eq=rows(n)
+        xs=[q(n,j) for j in pivots[n]]
+        span=Span([expand(self.db,r)[1] for r in eq.values()],xs)
+        facts=[]
+        for x in xs:
+            f,_=span.reduce({x:1})
+            assert set(f).isdisjoint(xs), (n,x,f)
+            facts.append((x,*clear(f)))
+        self.step(eq,facts)
+
+    def derive(self,n,fact,nonzero=None):
+        tgt=form(fact)
+        factor,proof=nonzero if nonzero else (tgt,None)
+        l,[(d,c)]=stage(rows(n),self.db,[(0,1,product(factor,tgt))])
+        op='cancel' if proof else 'square'
+        self.body+=f'''  have t{self.idx+1} := h.solution.{op} (l := {literal(l)})
+    (f := {literal(fact)}) (c := {d}) (lin := {literal(c)}) t{self.idx}{' '+proof if proof else ''} (by decide +kernel)
+'''
+        self.db=[fact]+self.db
+        self.idx+=1
+
+    def keep(self, retain):
+        db=[f for f in self.db if f[0] in retain]
+        self.body+=f'''  have t{self.idx+1} := t{self.idx}.keep (db' := {literal(db)}) (by decide +kernel)
+'''
+        self.db=db
+        self.idx+=1
+
+    def remove(self,x):
+        from linear import specialize
+        self.derive(7 if x==p(1,3) else 8, (x,1,{}), (self.E2,'he₂'))
+        self.body+=f'''  have t{self.idx+1} := t{self.idx}.erase (m := {x})
+    (t{self.idx}.reduced (c := (1,[(0,1,1)])) (by decide +kernel))
+'''
+        self.idx+=1
+        self.db=specialize(self.db,x)
+        self.E={m:a for m,a in self.E.items() if m%x}
+        self.E2=product(self.E,self.E)
+
+    def nonzero(self):
+        self.E={p(3,1):1,p(3,2):-2}
+        if not any(x==p(1,3) for x,_,_ in self.db):
+            self.E[p(1,3)*p(2,3)]=1
+        self.E2=product(self.E,self.E)
+        D,r=expand(self.db,row(6,3))
+        assert r=={m:-15*D*a for m,a in self.E2.items()}, (r,self.E2)
+        self.body+=f'''  have he := t{self.idx}.row_ne (d := {D}) (c := {-15*D}) (p := {literal(self.E)})
+    h.first (by decide) (by decide +kernel)
+  have he₂ : eval σ (mul {literal(self.E)} {literal(self.E)}) ≠ 0 := by
+    rw [eval_mul]
+    exact mul_ne_zero he he
+'''
+
+
+def run():
+    s=Replay()
+    base=[x for x,_,_ in seed]
+    s.pivot(1)
+    s.derive(2,(p(1,2),1,{p(1,3):2}))
+    base+=[p(1,2)]
+    s.keep(base)
+    for i in range(1,4):s.pivot(i)
+    s.derive(4,(p(2,2),4,{p(1,3)**2:1,p(2,3):8}))
+    base+=[p(2,2)]
+    s.keep(base)
+    for i in range(1,7):s.pivot(i)
+    s.nonzero()
+    s.remove(p(1,3))
+    s.nonzero()
+    s.derive(7,(p(4,1),2,{p(4,2):4,p(2,3)**2:-1}),(s.E,'he'))
+    s.pivot(7)
+    s.remove(p(2,3))
+    s.derive(8,(p(5,1),1,{}),(s.E,'he'))
+    base+=[p(1,3),p(4,1),p(2,3),p(5,1)]
+    s.keep(base)
+    for i in range(1,11):s.pivot(i)
+    s.derive(11,(q(8,2),4,{q(4,4)*p(4,2):4,p(4,2)**2:-3}),(s.E,'he'))
+    base+=[q(8,2)]
+    s.keep(base)
+    for i in range(1,12):s.pivot(i)
+    s.derive(14,(p(7,0),2,{p(3,2)*p(4,2):1}))
+    base+=[p(7,0)]
+    s.keep(base)
+    for i in range(1,12):s.pivot(i)
+    D,r=expand(s.db,row(17,1))
+    assert not r,r
+    s.body+=f'''  exact h.last (t{s.idx}.row_zero (d := {D}) (by decide) (by decide +kernel))'''
+    return s.body
+
+
+if __name__=='__main__':
+    path=Path('J2/Sixfold/Last/Elimination.lean')
+    path.write_text(f'''module
+
+public import J2.Sixfold.Last.Normalize
+public import J2.Check.Radical
+
+/-! Generated by tools/certificates/generate168_last.py.
+The three square tests and the successive linear pivots use only the
+rows of the local bracket at the specified X and Y exponents.
+-/
+
+@[expose] public section
+namespace J2.Sixfold.Last
+open Check
+
+set_option maxRecDepth 12000
+set_option maxHeartbeats 4000000
+
+def seed : Book := {literal(seed)}
+
+theorem Normal.impossible {{K : Type*}} [Field K] [CharZero K] {{σ : ℕ → K}}
+    (h : Normal σ) : False := by
+  have t0 : Holds σ seed := by
+    have p4 : value σ {p(0,4)} = 1 := h.p₄
+    have p3 : value σ {p(0,3)} = 4 := h.p₃
+    have p2 : value σ {p(0,2)} = 4 := h.p₂
+    have q6 : value σ {q(0,6)} = 1 := h.q₆
+    have q5 : value σ {q(0,5)} = 6 := h.q₅
+    have q4 : value σ {q(0,4)} = 12 := h.q₄
+    have q3 : value σ {q(0,3)} = 8 := h.q₃
+    norm_num [seed,Holds,eval_form,eval,value_one,p4,p3,p2,q6,q5,q4,q3]
+{run()}
+
+end J2.Sixfold.Last
+''')
