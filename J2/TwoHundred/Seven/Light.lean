@@ -100,6 +100,7 @@ theorem Light.extract (h : Light T (α*g.coeff 0^6) (6*α*g.coeff 0^5*g.coeff 1)
 
 /-- After eliminating the auxiliary quotients only coefficients 0 to 3 occur. -/
 structure Constraints (f p t : Polynomial K) (d c b : K) : Prop where
+  p0 : p.coeff 0 = 6*d*f.coeff 0
   first : p.coeff 1 = 5*d*f.coeff 1+3*b*f.coeff 0
   t0 : t.coeff 0 = (6*c+15*d^2)*f.coeff 0
   t1 : t.coeff 1 = (5*c+10*d^2)*f.coeff 1+5*d*(p.coeff 1-5*d*f.coeff 1)
@@ -109,7 +110,7 @@ structure Constraints (f p t : Polynomial K) (d c b : K) : Prop where
 
 theorem ExchangeData.constraints (h : ExchangeData 3 P T a g) :
     Constraints (strip 3 T 0) (strip 3 T 1) (strip 3 T 2) (g.coeff 2) (g.coeff 1) (g.coeff 0) := by
-  obtain ⟨_,hf,_,ht⟩ := h.constants (by decide)
+  obtain ⟨_,hf,hs,ht⟩ := h.constants (by decide)
   obtain ⟨L,ld,hl⟩ := h.quotient (by decide : 1 ≤ 2*3)
   obtain ⟨M,md,hm⟩ := h.quotient (by decide : 2 ≤ 2*3)
   obtain ⟨N,nd,hn⟩ := h.quotient (by decide : 3 ≤ 2*3)
@@ -120,6 +121,7 @@ theorem ExchangeData.constraints (h : ExchangeData 3 P T a g) :
   obtain ⟨f₃,p₃,t₃⟩ := h.top_three (by decide) (by decide : 3 ≤ 2*3) nd hn
   norm_num at p₁ p₂ p₃ t₁ t₂ t₃ ht
   constructor
+  · norm_num [strip] at hs ⊢; exact hs
   · rw [f₁,p₁,u]; ring
   · rw [ht]; norm_num [strip]
   · rw [f₁,p₁,t₁,v]; ring
