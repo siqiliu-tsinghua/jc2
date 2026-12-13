@@ -84,8 +84,8 @@ theorem regular (h : Tall P E c f) (hq : Layer 0 1 F Q F g)
     exact hh'.after ha'' hb'' hb' (hh.symm ▸ ht.translate hfull)
 
 omit [IsAlgClosed K] in
-theorem counterpart (hp : Starts P k) (hk : 0 < k) (he : E = l*k) (hl : 0 < l)
-    (hj : localJac E F P Q = C J*x K^n) (hn : E+F ≤ (n:ℤ)) (hJ : J ≠ 0)
+theorem counterpart_at (hp : Starts P k) (hk : 0 < k) (he : E = l*k) (hl : 0 < l)
+    (hj : localJac E F P Q = C J*x K^n) (hn : E+F ≤ (n:ℤ)+l) (hJ : J ≠ 0)
     (hb : Deep l (l*k) P) : Bound (inward l 1) Q (-F) := by
   have hq : Q ≠ 0 := by
     intro hq
@@ -112,6 +112,12 @@ theorem counterpart (hp : Starts P k) (hk : 0 < k) (he : E = l*k) (hl : 0 < l)
     exact hrel.elim (mul_ne_zero (Int.cast_ne_zero.mpr hpos.ne') (hQ.ne (by decide)))
       (mt Polynomial.derivative_eq_zero.mp (by rw [hd]; omega))
   exact hQ.top.bound.mono (by omega)
+
+omit [IsAlgClosed K] in
+theorem counterpart (hp : Starts P k) (hk : 0 < k) (he : E = l*k) (hl : 0 < l)
+    (hj : localJac E F P Q = C J*x K^n) (hn : E+F ≤ (n:ℤ)) (hJ : J ≠ 0)
+    (hb : Deep l (l*k) P) : Bound (inward l 1) Q (-F) :=
+  counterpart_at hp hk he hl hj (by omega) hJ hb
 
 end Arc
 end J2
