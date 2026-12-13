@@ -14,7 +14,7 @@ open Polynomial Residue Cluster Poles
 variable {K : Type*} [Field K] {P U : Plane K} {f g : Polynomial K} {t w : K}
   {q : ℕ}
 
-abbrev child (U : Plane K) := focus 3 2 18 U
+abbrev child (U : Plane K) := focus 3 2 (3*6) U
 
 structure Fork (U : Plane K) : Prop where
   cube : ∃ g : Polynomial K, g.natDegree = 6 ∧ border (child U) = g^3
