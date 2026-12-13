@@ -24,23 +24,19 @@ theorem arc (path : Shifts r s c k (center z P) (center z P) U V) :
 
 variable [CharZero K]
 
-theorem companion (hp : Starts P k) (hk : 0 < k) (he : E = a*k) (hc : c < a)
-    (hj : localJac E F P Q = C J*x K^(E+F-c)) (hn : J ≠ 0)
+theorem unit_companion {W : Plane K} (hp : Starts P k) (hk : 0 < k) (he : E = a*k) (hc : c < a)
+    (hj : localJac E F P Q = x K^(E+F-c)*W) (hn : (border W).eval 0 ≠ 0)
     (hb : Deep a E P) : Deep a F Q := by
   have hq : Q ≠ 0 := by
     intro hq
     simp only [hq,localJac,radial,map_zero,mul_zero,sub_zero] at hj
-    exact mul_ne_zero (C_ne_zero.mpr hn) (pow_ne_zero _ (X_ne_zero _)) hj.symm
+    exact mul_ne_zero (pow_ne_zero _ (X_ne_zero _))
+      (show W ≠ 0 from fun h => hn (by rw [h,map_zero,Polynomial.eval_zero])) hj.symm
   obtain ⟨B,g,hg⟩ := layer_exists a 1 F hq
   have hB : B ≤ 0 := by
     by_contra! hpos
     have hce : c ≤ E := (le_of_lt hc).trans ((Nat.le_mul_of_pos_right a hk).trans_eq he.symm)
-    have hl : Layer a 1 (↑E+↑F) (localJac E F P Q) c (Polynomial.C J) := by
-      have hx := (layer_x_pow (K := K) a 1 (E+F-c)).C_mul hn
-      rw [hj]
-      constructor <;> rw [show (c:ℤ)-1*(↑E+↑F) = 0-1*↑(E+F-c:ℕ) by omega]
-      · exact hx.top
-      · rw [hx.row,mul_one]
+    have hl := GD.unit_layer (by omega : 0 < a) (by decide : 0 < 1) hn hj
     have hu : Bound (inward a (↑(1:ℕ))) P (-((a:ℤ)*k)) := by
       rw [Nat.cast_one,← Nat.cast_mul,← he]; exact hb
     let f := border (reindex (inward a (↑(1:ℕ))) (-((a:ℤ)*k)) 1 P)
@@ -56,24 +52,41 @@ theorem companion (hp : Starts P k) (hk : 0 < k) (he : E = a*k) (hc : c < a)
       (mt Polynomial.derivative_eq_zero.mp (by rw [hd]; omega))
   exact hg.top.bound.mono (by omega)
 
-theorem probes [IsAlgClosed K] (hp : Bound ordinary P E) (hq : Bound ordinary Q F)
-    (hs : Starts (center z P) k) (hz : z ≠ 0) (hk : 0 < k) (he : E = a*k)
-    (hc : c < a) (hj : localJac E F P Q = C J*x K^(E+F-c)) (hn : J ≠ 0)
+theorem companion (hp : Starts P k) (hk : 0 < k) (he : E = a*k) (hc : c < a)
+    (hj : localJac E F P Q = C J*x K^(E+F-c)) (hn : J ≠ 0)
+    (hb : Deep a E P) : Deep a F Q :=
+  unit_companion hp hk he hc (hj.trans (mul_comm _ _)) (by simpa using hn) hb
+
+theorem unit_arc [IsAlgClosed K] {W : Plane K}
+    (hs : Starts (center z P) k) (hk : 0 < k) (he : E = a*k) (hc : c < a)
+    (hj : localJac E F P Q = x K^(E+F-c)*W) (hn : (border W).eval z ≠ 0)
     (ht : GD.lightTest E c k = false) :
-    ∃ v : Probe K, v.z = z⁻¹ ∧ Deep a E (v.app (turn E P)) ∧ Deep a F (v.app (turn F Q)) := by
-  have hj' : localJac E F (center z P) (center z Q) = C J*x K^(E+F-c) := by
+    ∃ p : Polynomial K, p.eval 0 = z ∧
+      Deep a E (subst (x K) (y K+along p) P) ∧
+      Deep a F (subst (x K) (y K+along p) Q) := by
+  have hj' : localJac E F (center z P) (center z Q) = x K^(E+F-c)*center z W := by
     rw [center,localJac_subst_y,hj]; simp [y]
-  obtain ⟨U,path,hu,hb⟩ := GD.light_lower hs hk (he ▸ Nat.mul_lt_mul_of_pos_right hc hk)
-    hj' hn ht
+  have hu' : (border (center z W)).eval 0 ≠ 0 := by simpa [border_center,Polynomial.eval_comp]
+  obtain ⟨U,path,hu,hb⟩ := GD.unit_lower hs hk (he ▸ Nat.mul_lt_mul_of_pos_right hc hk)
+    hj' hu' ht
   have hd : Deep a E U := by
     have hw := weaken (u := a) (v := 1) hb hk (by rw [one_mul,he])
     rw [Nat.cast_one,← Nat.cast_mul,← he] at hw
     exact hw
   obtain ⟨p,heq,rfl⟩ := arc path
+  refine ⟨p,heq,hd,unit_companion hu hk he hc
+    (W := subst (x K) (y K+along p) W) ?_ ?_ hd⟩
+  · rw [localJac_subst_y,hj]; simp [along_dy,y]
+  · simpa [border_subst,border_along,Polynomial.eval_comp,heq]
+
+theorem probes [IsAlgClosed K] (hp : Bound ordinary P E) (hq : Bound ordinary Q F)
+    (hs : Starts (center z P) k) (hz : z ≠ 0) (hk : 0 < k) (he : E = a*k)
+    (hc : c < a) (hj : localJac E F P Q = C J*x K^(E+F-c)) (hn : J ≠ 0)
+    (ht : GD.lightTest E c k = false) :
+    ∃ v : Probe K, v.z = z⁻¹ ∧ Deep a E (v.app (turn E P)) ∧ Deep a F (v.app (turn F Q)) := by
+  obtain ⟨p,heq,hd,hv⟩ := unit_arc hs hk he hc (hj.trans (mul_comm _ _)) (by simpa using hn) ht
   let W := y K+along p
   have hw : border W = Polynomial.X+Polynomial.C z := by simp [W,border_along,heq]
-  have hv := companion (Q := subst (x K) W Q) (F := F) hu hk he hc
-    (by rw [show y K+along p = W from rfl,localJac_subst_y,hj]; simp [W,along_dy,y]) hn hd
   obtain ⟨I,hi⟩ := inverse_to (W := W) (a := a) (by omega) hz (by simp [hw]) (E+F+a+1)
   obtain ⟨hI,ht'⟩ := inverse_border hz hw hi (by omega)
   exact ⟨⟨I,I,hI.trans_ne (inv_ne_zero hz),ht'⟩,hI,pull hp (hi.mono (by omega)) hd,
