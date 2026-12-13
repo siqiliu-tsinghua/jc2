@@ -6,7 +6,7 @@ public import J2.Coefficients.Scale
 /-!
 # Clearing the leading polynomial without Laurent series
 
-Write H be squarefree with H(0) ≠ 0. Scale the second variable by r = X³H² and the
+Let H(0) ≠ 0. Scale the second variable by r = X³H² and the
 two components by s² and s³, where s = XH⁵. Each resulting coefficient
 is polynomial. For degree eight of the second component one additional
 factor H is needed, supplied by the Jacobian at degree thirteen.
@@ -60,8 +60,8 @@ theorem dvd_orders [IsAlgClosed K] {p q : Polynomial K} (hp : p ≠ 0)
 theorem Family.nonzero {z : K} (α : Family K) (h : α.poly.eval z = 0) : z ≠ 0 :=
   fun he => α.nz (he ▸ h)
 
-theorem Family.order {z : K} (α : Family K) (h : α.poly.eval z = 0) :
-    α.poly.rootMultiplicity z = 1 := simple_order h (α.simple z h)
+theorem Family.Simple.order {z : K} {α : Family K} (hs : α.Simple) (h : α.poly.eval z = 0) :
+    α.poly.rootMultiplicity z = 1 := simple_order h (hs z h)
 
 theorem next_dvd [CharZero K] [IsAlgClosed K] (hp : Block U 2 α) (hq : Block V 3 α)
     (hj : jac U V = -(MvPolynomial.C J*y K)) :
@@ -71,27 +71,29 @@ theorem next_dvd [CharZero K] [IsAlgClosed K] (hp : Block U 2 α) (hq : Block V 
   have he := next_row hp hq hj
   change 8 * derivative (H^2) * _ - 6 * H^2 * _ + 9 * _ * H^3 -
     5 * _ * derivative (H^3) = 0 at he
-  have hd : H ∣ 16*derivative H*slice V 8 := by
-    refine ⟨6*derivative (slice V 8)-9*derivative (slice U 5)*H+15*slice U 5*derivative H,?_⟩
+  let R := 2*slice V 8-3*H*slice U 5
+  have hr : RowRel 3 8 H R := by
+    norm_num [RowRel,R,derivative_mul,derivative_pow,map_ofNat] at he ⊢
     apply mul_left_cancel₀ hn
-    norm_num [derivative_pow,map_ofNat] at he
-    linear_combination he
-  by_cases hv : slice V 8 = 0
-  · rw [hv]; exact dvd_zero _
-  apply dvd_orders α.ne
-  intro z
-  by_cases hz : α.poly.eval z = 0
-  · have hr := (dvd_iff_isRoot).mp ((dvd_iff_isRoot.mpr hz).trans
-      ((dvd_mul_left α.poly (X^8)).trans hd))
-    rw [IsRoot,eval_mul,eval_mul,eval_ofNat] at hr
-    have hh : (derivative H).eval z = z^8 * (derivative α.poly).eval z := by
-      simp [H,derivative_mul,hz]
-    rw [hh] at hr
-    rw [α.order hz]
-    apply (rootMultiplicity_pos hv).mpr
-    exact (mul_eq_zero.mp hr).resolve_left
-      (mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero _ (α.nonzero hz)) (α.simple _ hz)))
-  · rw [rootMultiplicity_eq_zero hz]; exact Nat.zero_le _
+    linear_combination -he
+  have hd : H ∣ R := by
+    by_cases hz : R = 0
+    · rw [hz]; exact dvd_zero _
+    have hh : 0 < H.natDegree := by
+      rw [show H = _ from rfl,natDegree_mul (pow_ne_zero 8 X_ne_zero) α.ne,natDegree_X_pow]
+      omega
+    apply dvd_orders hn
+    intro z
+    have := hr.orders (by decide) hn hz hh z
+    omega
+  have hd' : H ∣ 2*slice V 8 := by
+    rw [show 2*slice V 8 = R+3*H*slice U 5 by unfold R; ring]
+    exact dvd_add hd (dvd_mul_of_dvd_left (dvd_mul_left _ _) _)
+  have hx : C (2:K)⁻¹*2 = 1 := by
+    rw [← map_ofNat (C : K →+* Polynomial K) 2,← map_mul,inv_mul_cancel₀ (by norm_num),map_one]
+  replace hd' := dvd_mul_of_dvd_right hd' (C (2:K)⁻¹)
+  rw [← mul_assoc,hx,one_mul] at hd'
+  exact (dvd_mul_left α.poly (X^8)).trans hd'
 
 theorem coprime (α : Family K) : IsCoprime X α.poly := by
   simpa using Residue.coprime_linear α.nz

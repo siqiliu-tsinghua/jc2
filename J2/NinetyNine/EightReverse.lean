@@ -74,19 +74,23 @@ theorem revX_jac (heq : localJac 6 9 P Q = C J*x K^13)
   have hxy : jac (y K) (x K) = -1 := by rw [jac_swap,jac_x,y,pderiv_X_self]
   norm_num [jac_subst,ht,hxy]
 
-/-- A simple factor disjoint from the eightfold root and a choice of
+/-- A factor disjoint from the eightfold root and a choice of
 weight for the scaled cubic. -/
 structure Family (K : Type*) [Field K] where
   poly : Polynomial K
   step : ℕ
   nz : poly.eval 0 ≠ 0
-  simple : ∀ z, poly.eval z = 0 → (Polynomial.derivative poly).eval z ≠ 0
+
+/-- Squarefreeness is needed for the light-root argument, but is not
+needed to clear the leading factors or compare the scaled rows. -/
+def Family.Simple (F : Family K) : Prop :=
+  ∀ z, F.poly.eval z = 0 → (Polynomial.derivative F.poly).eval z ≠ 0
 
 theorem Family.ne (F : Family K) : F.poly ≠ 0 :=
   fun he => F.nz (by rw [he,Polynomial.eval_zero])
 
 def linear (α : K) (ha : α ≠ 0) : Family K :=
-  ⟨Polynomial.X-Polynomial.C α,5,by simp [ha],by intros; simp⟩
+  ⟨Polynomial.X-Polynomial.C α,5,by simp [ha]⟩
 
 /-- The bounds on each coefficient before clearing the leading polynomial. -/
 structure Block (U : Plane K) (e : ℕ) (F : Family K) : Prop where

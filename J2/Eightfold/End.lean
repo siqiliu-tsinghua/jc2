@@ -29,9 +29,9 @@ theorem quartic_block (hd : F.poly.natDegree = 4) (hs : F.step = 10)
 variable [CharZero K] [IsAlgClosed K]
 
 theorem Data.family (h : Data P Q R f J) :
-    ∃ F : Family K, F.poly.natDegree = 4 ∧ F.step = 10 ∧ f = X^8*F.poly := by
+    ∃ F : Family K, F.Simple ∧ F.poly.natDegree = 4 ∧ F.step = 10 ∧ f = X^8*F.poly := by
   obtain ⟨M,hm,hd,hn,he⟩ := h.mother
-  refine ⟨⟨M,10,hn,?_⟩,hd,rfl,he⟩
+  refine ⟨⟨M,10,hn⟩,?_,hd,rfl,he⟩
   intro z hz
   have h₁ : z ≠ 0 := fun h₀ => hn (h₀ ▸ hz)
   have h₂ : (border P).rootMultiplicity z = 2*M.rootMultiplicity z := by
@@ -43,17 +43,18 @@ theorem Data.family (h : Data P Q R f J) :
   have h₅ := h.small (z := z) (by omega)
   obtain ⟨B,hB,hb⟩ := order_factor hm.ne_zero z
   rw [show M.rootMultiplicity z = 1 by omega,pow_one] at hB
+  change (derivative M).eval z ≠ 0
   rw [hB,derivative_mul,derivative_X_sub_C]
   simpa using hb
 
-theorem no_table (h : Small S T L F J G) (hd : F.poly.natDegree = 4)
+theorem no_table (h : Small S T L F J G) (hF : F.Simple) (hd : F.poly.natDegree = 4)
     (hs : F.step = 10) (hj : J ≠ 0) : False := by
-  obtain ⟨W,V,A,p,d,hw,_,hA,hp,he,hV,hb⟩ := h.relation (by omega) (by omega) hj
+  obtain ⟨W,V,A,p,d,hw,_,hA,hp,he,hV,hb⟩ := h.relation hF (by omega) (by omega) hj
   exact aux_impossible hd (show V.natDegree = 3 by omega) he hj fun _ _ hr h₀ =>
     shape hd hw (by omega) hA hp hr h₀
 
 theorem Data.no_box (h : Data P Q R f J) (b : Box P Q) : False := by
-  obtain ⟨F,hd,hs,hf⟩ := h.family
+  obtain ⟨F,hF,hd,hs,hf⟩ := h.family
   have ht : Top (dir 1 1) P 24 := top_of_mem b.diagonal h.vertex (by simp [wt_idx])
   obtain ⟨a,ha,ha'⟩ := h.guide (by decide) (by decide) ht
   have hp := quartic_block (e := 2) hd hs b.first b.diagonal b.lowP (h.first.trans (by rw [hf]))
@@ -62,7 +63,7 @@ theorem Data.no_box (h : Data P Q R f J) (b : Box P Q) : False := by
   have hj := revX_jac h.equation b.first b.second
   obtain ⟨_,_,h₁,h₂⟩ := scaled_pair hp hq hj
   obtain ⟨_,_,_,_,hh⟩ := NinetyNine.Eight.small h₁ h₂ hj
-  exact no_table hh hd hs h.jn
+  exact no_table hh hF hd hs h.jn
 
 theorem exclude (h : Branch P Q H z 45 2 3 33 12 3 1 3 2 8) : False := by
   obtain ⟨_,_,_,_,_,hh⟩ := input h

@@ -14,7 +14,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 theorem Eight.Small.impossible (ha : α ≠ 0) (h : Eight.Small S T L (Eight.linear α ha) J G)
     (hj : J ≠ 0) : False := by
-  obtain ⟨L',_,H,p,d,hl,_,hH,hp,_,hG,hb⟩ := h.relation (by simp [linear]) (by simp [linear]) hj
+  obtain ⟨L',_,H,p,d,hl,_,hH,hp,_,hG,hb⟩ := h.relation (by intro z _; simp [linear]) (by simp [linear]) (by simp [linear]) hj
   simp only [linear,natDegree_X_sub_C] at hG hb
   exact no_fourth hl (by omega) hH hp
 

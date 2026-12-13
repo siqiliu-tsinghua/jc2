@@ -35,7 +35,7 @@ theorem light_zero (hw : Piece P Q B R m 30) (hm : 0 < m) (hb : (border B).eval 
 theorem residue_of_piece (hw : Piece P Q B R m 30) (he : border B = border P)
     (hd : m = 2*f.natDegree) :
     entry R 3 (m-1) ≠ 0 := by
-  obtain ⟨F,hpos,hf,_⟩ := h.family
+  obtain ⟨F,_,hpos,hf,_⟩ := h.family
   have hg := h.monic
   rw [hf] at hg
   have hfm := (monic_X_pow 8).of_mul_monic_left hg

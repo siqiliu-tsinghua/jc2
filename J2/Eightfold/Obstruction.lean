@@ -75,14 +75,14 @@ theorem chart (h : Column P Q f J) : Chart P Q 2 3 3 2 8 :=
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem family (h : Column P Q f J) :
-    ∃ F : Family K, 0 < F.poly.natDegree ∧ f = X^8*F.poly ∧
+    ∃ F : Family K, F.Simple ∧ 0 < F.poly.natDegree ∧ f = X^8*F.poly ∧
       F.step = P.totalDegree + Q.totalDegree + (1+5*F.poly.natDegree)*3 := by
   obtain ⟨M,hh,hn⟩ := order_factor h.monic.ne_zero 0
   rw [h.root,map_zero,sub_zero] at hh
   have hm : M ≠ 0 := fun he => hn (by rw [he,eval_zero])
   have hd := h.degree
   rw [hh,natDegree_mul (pow_ne_zero _ X_ne_zero) hm,natDegree_X_pow] at hd
-  refine ⟨⟨M,P.totalDegree+Q.totalDegree+(1+5*M.natDegree)*3,hn,?_⟩,show 0 < M.natDegree by omega,hh,rfl⟩
+  refine ⟨⟨M,P.totalDegree+Q.totalDegree+(1+5*M.natDegree)*3,hn⟩,?_,show 0 < M.natDegree by omega,hh,rfl⟩
   intro z hz
   have h₁ : z ≠ 0 := fun h₀ => hn (h₀ ▸ hz)
   have h₂ := h.simple z h₁
@@ -90,18 +90,19 @@ theorem family (h : Column P Q f J) :
   have h₃ := (rootMultiplicity_pos hm).mpr hz
   obtain ⟨B,hB,hb⟩ := order_factor hm z
   rw [show M.rootMultiplicity z = 1 by omega,pow_one] at hB
+  change (derivative M).eval z ≠ 0
   rw [hB,derivative_mul,derivative_X_sub_C]
   simpa using hb
 
 theorem impossible (h : Column P Q f J) (hp : Bound (axis 0) P 6)
     (hq : Bound (axis 0) Q 9) : False := by
-  obtain ⟨F,hd,hF,hs⟩ := h.family
+  obtain ⟨F,hreg,hd,hF,hs⟩ := h.family
   have ht := tie h.chart
   have h₁ := arbitrary_block (F := F) (e := 2) hp (by simpa using ht.first)
     (h.first.trans (by rw [hF])) (by omega)
   have h₂ := arbitrary_block (F := F) (e := 3) hq (by simpa using ht.second)
     (h.second.trans (by rw [hF])) (by omega)
-  exact Light.impossible h₁ h₂ (revX_jac h.eqn hp hq) hd h.jn
+  exact Light.impossible hreg h₁ h₂ (revX_jac h.eqn hp hq) hd h.jn
 
 end Column
 end J2.Eightfold

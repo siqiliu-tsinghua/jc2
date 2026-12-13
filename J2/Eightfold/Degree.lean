@@ -90,12 +90,12 @@ theorem quintic (hf : f.natDegree = 5) (hg : g.natDegree = 1)
   apply mul_ne_zero hp₀ hg₁
   linear_combination hh/10
 
-theorem impossible [IsAlgClosed K] {U V : Plane K} {F : Family K}
+theorem impossible [IsAlgClosed K] {U V : Plane K} {F : Family K} (hF : F.Simple)
     (hp : Block U 2 F) (hq : Block V 3 F)
     (hj : jac U V = -(MvPolynomial.C J*y K)) (hd : 0 < F.poly.natDegree) (hn : J ≠ 0) :
     False := by
   obtain ⟨_,_,h₁,h₂⟩ := scaled_pair hp hq hj
-  obtain ⟨f,g,a,b,ha,hs,he,hdeg⟩ := relation h₁ h₂ hj hd hn
+  obtain ⟨f,g,a,b,ha,hs,he,hdeg⟩ := relation hF h₁ h₂ hj hd hn
   by_cases h : F.poly.natDegree ≤ 4
   · rcases (show F.poly.natDegree = 1 ∨ F.poly.natDegree = 4 by omega) with h|h
     · exact linear h ha hs

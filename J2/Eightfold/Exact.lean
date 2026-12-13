@@ -34,7 +34,7 @@ theorem power (hl : F.poly^7 = u*D) (ht : u^3*t = F.poly^22*H)
 
 variable [IsAlgClosed K]
 
-theorem exact_order (h : Cuts F.poly G A B u t) (hl : F.poly^7 = u*D)
+theorem exact_order (hF : F.Simple) (h : Cuts F.poly G A B u t) (hl : F.poly^7 = u*D)
     (he : t^3+A*t+B = 0) (ht : t = F.poly*D^3*H)
     (hu : 4*u-3*(A+3*t^2)^2 = C d*X^4*F.poly^6*D^2) : D.natDegree = 0 := by
   by_contra hn
@@ -57,10 +57,10 @@ theorem exact_order (h : Cuts F.poly G A B u t) (hl : F.poly^7 = u*D)
   have hh := eighth (h.restrict hm) hv he hc
   have hy := (le_rootMultiplicity_iff (pow_ne_zero 7 F.ne)).mpr
     (hh.trans (show u ∣ F.poly^7 by rw [hl]; exact dvd_mul_right _ _))
-  rw [order_pow F.ne,F.order hf] at hy
+  rw [order_pow F.ne,hF.order hf] at hy
   omega
 
-theorem relation {U V P Q : Plane K} (hp : Scaled U P 2 F) (hq : Scaled V Q 3 F)
+theorem relation {U V P Q : Plane K} (hF : F.Simple) (hp : Scaled U P 2 F) (hq : Scaled V Q 3 F)
     (hj : jac U V = -(MvPolynomial.C J*y K)) (hd : 0 < F.poly.natDegree) (hn : J ≠ 0) :
     ∃ (f g : Polynomial K) (a b : K), a ≠ 0 ∧
       3*f^2 = C a*F.poly-C b*X^4 ∧ C J = -3*aux F.poly g ∧
@@ -73,9 +73,9 @@ theorem relation {U V P Q : Plane K} (hp : Scaled U P 2 F) (hq : Scaled V Q 3 F)
   obtain ⟨d,hs⟩ := h.fourth_power h₂ h₁
   obtain ⟨t,hv,ht,hw,hr⟩ := factor hu h₂ h₁
   rw [hv,← mul_assoc (slice T 2^2),← pow_succ] at he
-  obtain ⟨D,g,hl,_,hD,hg,hj',hdeg⟩ := product_shape hd hn he
+  obtain ⟨D,g,hl,_,hD,hg,hj',hdeg⟩ := product_shape hF hd hn he
   obtain ⟨ht',hu'⟩ := power hD hg hr hs
-  have hd' := exact_order (recovered h.toBase hp h₀ hv hw) hD ht ht' hu'
+  have hd' := exact_order hF (recovered h.toBase hp h₀ hv hw) hD ht ht' hu'
   obtain ⟨H,f,hH,hf⟩ := fourth_divide hl (by omega) hD hr hs
   obtain ⟨a,ha⟩ := natDegree_eq_zero.mp hd'
   rw [← ha] at hH hf hl

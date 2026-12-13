@@ -57,7 +57,7 @@ theorem third (g : Principal 3 2 12 8 6 P Q f W J) : W.coeff 3 ≠ 0 := by
   exact strong (g.chart (by decide)) g.equation g.jn hp hb hv
 
 theorem family (g : Column 3 2 12 8 P Q f J) :
-    ∃ F : Family K, F.poly.natDegree = 4 ∧ F.step = 11 ∧ f = X^8*F.poly := by
+    ∃ F : Family K, F.Simple ∧ F.poly.natDegree = 4 ∧ F.step = 11 ∧ f = X^8*F.poly := by
   obtain ⟨M,he,hn⟩ := order_factor g.monic.ne_zero 0
   rw [g.root,map_zero,sub_zero] at he
   have hm := g.monic
@@ -65,7 +65,7 @@ theorem family (g : Column 3 2 12 8 P Q f J) :
   have hm' := (monic_X_pow 8).of_mul_monic_left hm
   have hd := g.deg
   rw [he,natDegree_mul (pow_ne_zero _ X_ne_zero) hm'.ne_zero,natDegree_X_pow] at hd
-  refine ⟨⟨M,11,hn,?_⟩,show M.natDegree = 4 by omega,rfl,he⟩
+  refine ⟨⟨M,11,hn⟩,?_,show M.natDegree = 4 by omega,rfl,he⟩
   intro z hz
   have hz' : z ≠ 0 := fun h₀ => hn (h₀ ▸ hz)
   have ho : f.rootMultiplicity z = M.rootMultiplicity z := by
@@ -81,6 +81,7 @@ theorem family (g : Column 3 2 12 8 P Q f J) :
     interval_cases M.rootMultiplicity z <;> revert ht <;> decide +kernel
   obtain ⟨B,hB,hb⟩ := order_factor hm'.ne_zero z
   rw [h₃,pow_one] at hB
+  change (derivative M).eval z ≠ 0
   rw [hB,derivative_mul,derivative_X_sub_C]
   simpa using hb
 
@@ -98,9 +99,9 @@ theorem wide_block (hd : F.poly.natDegree = 4) (hs : F.step = 11)
   rw [wt_axis,idx_right] at hh
   omega
 
-theorem no_table (h : Small S T L F J G) (hd : F.poly.natDegree = 4)
+theorem no_table (h : Small S T L F J G) (hF : F.Simple) (hd : F.poly.natDegree = 4)
     (hs : F.step = 11) (hj : J ≠ 0) : False := by
-  obtain ⟨W,V,A,p,d,hw,_,hA,hp,he,hV,hb⟩ := h.relation (by omega) (by omega) hj
+  obtain ⟨W,V,A,p,d,hw,_,hA,hp,he,hV,hb⟩ := h.relation hF (by omega) (by omega) hj
   exact Eightfold.aux_impossible hd (show V.natDegree = 3 by omega) he hj fun _ _ hr h₀ =>
     Eightfold.shape hd hw (by omega) hA hp hr h₀
 
@@ -127,13 +128,13 @@ theorem exclude33 (h : Branch P Q H z 48 2 3 33 12 3 1 3 2 8)
   have hd' := le_antisymm hd (le_natDegree_of_ne_zero hh)
   obtain ⟨P',Q',g',h₁⟩ := g.lower hn hd' (l := 4) hp
   have h₂ := narrow g' h₁
-  obtain ⟨F,hd,hs,hf⟩ := family g'.toColumn
+  obtain ⟨F,hF,hd,hs,hf⟩ := family g'.toColumn
   have t := (eight (g'.chart (by decide))).1
   have hu := wide_block (e := 2) hd hs h₁ g'.poly.height t.first (g'.first.trans (by rw [hf]))
   have hv := wide_block (e := 3) hd hs h₂ g'.secondHeight t.second (g'.second.trans (by rw [hf]))
   have hj := revX_jac (show localJac 6 9 P' Q' = MvPolynomial.C J*x K^13 from g'.equation) h₁ h₂
   obtain ⟨_,_,ha,hb⟩ := scaled_pair hu hv hj
   obtain ⟨_,_,_,_,hc⟩ := NinetyNine.Eight.small ha hb hj
-  exact no_table hc hd hs g'.jn
+  exact no_table hc hF hd hs g'.jn
 
 end J2.OneFortyFour

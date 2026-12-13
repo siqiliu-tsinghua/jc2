@@ -54,7 +54,7 @@ theorem child_step (h : Bound (inward 1 1) P (-(n:ℤ))) (hi : 1 < i) (z : K) :
   simp
 
 def linearSix (z : K) (hz : z ≠ 0) : Family K :=
-  ⟨X-C z,6,by simp [hz],by intros; simp⟩
+  ⟨X-C z,6,by simp [hz]⟩
 
 theorem inner_block (hz : z ≠ 0)
     (hp : Bound (axis 0) P (↑(3*e:ℕ))) (hq : Bound (mixed 1 1) P (↑(9*e:ℕ)))
@@ -147,7 +147,7 @@ theorem no_box (g : Stage P Q R J) (hp : Level (dir 1 1) P 24)
     (by rw [localJac_scale,g.equation h.lowP h.lowQ,← mul_assoc,← map_mul]) h₁ h₂
   obtain ⟨_,_,ha,hb⟩ := scaled_pair u v hj
   obtain ⟨_,_,_,_,hc⟩ := NinetyNine.Eight.small ha hb hj
-  obtain ⟨L',_,H,p,d,hl,_,hH,hp,_,hG,hd⟩ := hc.relation
+  obtain ⟨L',_,H,p,d,hl,_,hH,hp,_,hG,hd⟩ := hc.relation (by intro x _; simp [linearSix])
     (by simp [linearSix]) (by simp [linearSix])
     (mul_ne_zero (mul_ne_zero (inv_ne_zero h.an) (inv_ne_zero h.bn)) g.jn)
   simp only [linearSix,natDegree_X_sub_C] at hd hG

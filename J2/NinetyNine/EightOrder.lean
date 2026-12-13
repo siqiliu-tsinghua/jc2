@@ -1,6 +1,7 @@
 module
 
 public import J2.NinetyNine.EightRows
+public import J2.Lower.Exact
 
 /-!
 # Order twenty-two at every light root
@@ -55,34 +56,54 @@ theorem euler_le (a b : ℤ) (p : Polynomial K) : (eulerOp a b p).natDegree ≤ 
 
 variable [CharZero K]
 
-theorem order_eq (hz : F.poly.eval z = 0) (hj : J ≠ 0) (hf : f ≠ 0)
-    (he : C J*F.poly^22 = -3*ode F 13 f) : f.rootMultiplicity z = 22 := by
+theorem order_at (hz : F.poly.eval z = 0) (ha : ¬ 3 ∣ F.poly.rootMultiplicity z)
+    (hj : J ≠ 0) (hf : f ≠ 0) (he : C J*F.poly^22 = -3*ode F 13 f) :
+    f.rootMultiplicity z = 21*F.poly.rootMultiplicity z+1 := by
   classical
   obtain ⟨H,hH,h₀⟩ := order_factor F.ne z
-  rw [F.order hz,pow_one] at hH
   obtain ⟨g,hg,hn⟩ := order_factor hf z
   let k := f.rootMultiplicity z
-  let W := 13*M F*g - 3*X*H*((k:Polynomial K)*g+(X-C z)*derivative g)
+  let a := F.poly.rootMultiplicity z
+  let T := X-C z
+  let U := (a:Polynomial K)*H+T*derivative H
+  let V := (k:Polynomial K)*g+T*derivative g
+  let W := 13*(T*H+5*X*U)*g-3*X*H*V
+  have hU : T*derivative F.poly = T^a*U := at_order_derivative hH
+  have hV : T*derivative f = T^k*V := at_order_derivative hg
   have hh : W.eval z ≠ 0 := by
-    have ht : W.eval z = ((65-3*k:ℤ):K)*z*H.eval z*g.eval z := by
-      simp [W,M,hH,derivative_mul,eval_ofNat]
+    have ht : W.eval z = ((65*a-3*k:ℤ):K)*z*H.eval z*g.eval z := by
+      simp [W,T,U,V,eval_ofNat]
       ring
     rw [ht]
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (Int.cast_ne_zero.mpr (by omega))
-      (F.nonzero hz)) h₀) hn
-  have hn' : W ≠ 0 := fun h => hh (by rw [h,eval_zero])
-  have h₁ : C J*F.poly^22 = C (-3:K)*((X-C z)^k*W) := by
-    rw [he,ode_factor hH hg,map_neg,map_ofNat]
+    have : ¬ 3 ∣ a := ha
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (Int.cast_ne_zero.mpr (by omega)) (F.nonzero hz))
+      h₀) hn
+  have ht : T*ode F 13 f = T^(a+k)*W := by
+    rw [ode,M,D,Int.cast_ofNat,pow_add]
+    change F.poly = T^a*H at hH
+    change f = T^k*g at hg
+    calc
+      _ = 13*(T*F.poly+5*X*(T*derivative F.poly))*f-3*X*F.poly*(T*derivative f) := by ring
+      _ = _ := by rw [hU,hV,hH,hg]; unfold W; ring
+  have hw : W ≠ 0 := fun h => hh (by rw [h,eval_zero])
+  have h₁ : T*(C J*F.poly^22) = C (-3:K)*(T^(a+k)*W) := by
+    rw [he,← ht,map_neg,map_ofNat]
+    ring
   have h₂ := congrArg (rootMultiplicity z) h₁
-  have hα := X_sub_C_ne_zero z
-  rw [rootMultiplicity_mul (mul_ne_zero (C_ne_zero.mpr hj) (pow_ne_zero _ F.ne)),
+  have hα : T ≠ 0 := X_sub_C_ne_zero z
+  have hT : T.rootMultiplicity z = 1 := by simp [T,rootMultiplicity_X_sub_C]
+  rw [rootMultiplicity_mul (mul_ne_zero hα (mul_ne_zero (C_ne_zero.mpr hj) (pow_ne_zero _ F.ne))),
+    rootMultiplicity_mul (mul_ne_zero (C_ne_zero.mpr hj) (pow_ne_zero _ F.ne)),
     rootMultiplicity_mul (mul_ne_zero (C_ne_zero.mpr (by norm_num : (-3:K) ≠ 0))
-      (mul_ne_zero (pow_ne_zero _ hα) hn')),
-    rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ hα) hn'),rootMultiplicity_C,
-    rootMultiplicity_C,order_pow F.ne,F.order hz,order_pow hα,rootMultiplicity_X_sub_C,
-    ite_eq_left rfl,rootMultiplicity_eq_zero hh] at h₂
-  change k = 22
+      (mul_ne_zero (pow_ne_zero _ hα) hw)),
+    rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ hα) hw),rootMultiplicity_C,
+    rootMultiplicity_C,order_pow F.ne,order_pow hα,hT,rootMultiplicity_eq_zero hh] at h₂
+  unfold a k at h₂
   omega
+
+theorem order_eq (hs : F.Simple) (hz : F.poly.eval z = 0) (hj : J ≠ 0) (hf : f ≠ 0)
+    (he : C J*F.poly^22 = -3*ode F 13 f) : f.rootMultiplicity z = 22 := by
+  rw [order_at hz (by rw [hs.order hz]; decide) hj hf he,hs.order hz]
 
 theorem aux_degree (hd : 0 < f.natDegree) (hg : g ≠ 0)
     (he : C J = -3*aux f g) : f.natDegree+3*g.natDegree = 13 := by
@@ -103,7 +124,7 @@ theorem aux_degree (hd : 0 < f.natDegree) (hg : g ≠ 0)
 
 variable [IsAlgClosed K]
 
-theorem product_shape (hf : 0 < F.poly.natDegree) (hj : J ≠ 0)
+theorem product_shape (hs : F.Simple) (hf : 0 < F.poly.natDegree) (hj : J ≠ 0)
     (he : C J*F.poly^22 = -3*ode F 13 (U^3*t)) :
     ∃ L G : Polynomial K, L ≠ 0 ∧ G ≠ 0 ∧ F.poly^7 = U*L ∧
       U^3*t = F.poly^22*G ∧ C J = -3*aux F.poly G ∧ F.poly.natDegree+3*G.natDegree = 13 := by
@@ -117,9 +138,9 @@ theorem product_shape (hf : 0 < F.poly.natDegree) (hj : J ≠ 0)
     intro z
     by_cases hz : U.eval z = 0
     · have hv := root hj he hz
-      have hh := order_eq hv hj hn he
+      have hh := order_eq hs hv hj hn he
       rw [rootMultiplicity_mul hn,order_pow hu] at hh
-      rw [order_pow F.ne,F.order hv]
+      rw [order_pow F.ne,hs.order hv]
       omega
     · rw [rootMultiplicity_eq_zero hz]; exact Nat.zero_le _
   have h₂ : F.poly^22 ∣ U^3*t := by
@@ -127,7 +148,7 @@ theorem product_shape (hf : 0 < F.poly.natDegree) (hj : J ≠ 0)
     intro z
     rw [order_pow F.ne]
     by_cases hz : F.poly.eval z = 0
-    · rw [F.order hz,order_eq hz hj hn he,mul_one]
+    · rw [hs.order hz,order_eq hs hz hj hn he,mul_one]
     · rw [rootMultiplicity_eq_zero hz,mul_zero]; exact Nat.zero_le _
   obtain ⟨L,hL⟩ := h₁
   obtain ⟨G,hG⟩ := h₂
@@ -137,12 +158,12 @@ theorem product_shape (hf : 0 < F.poly.natDegree) (hj : J ≠ 0)
     exact mul_left_cancel₀ (pow_ne_zero _ F.ne) he
   exact ⟨L,G,right_ne_zero_of_mul (hL ▸ pow_ne_zero 7 F.ne),hg,hL,hG,hh,aux_degree hf hg hh⟩
 
-theorem degree_budget (hf : 0 < F.poly.natDegree) (hj : J ≠ 0)
+theorem degree_budget (hs : F.Simple) (hf : 0 < F.poly.natDegree) (hj : J ≠ 0)
     (he : C J*F.poly^22 = -3*ode F 13 (U^3*t)) (ht : t.natDegree ≤ F.step) :
     ∃ L G : Polynomial K, L ≠ 0 ∧ G ≠ 0 ∧ F.poly^7 = U*L ∧ C J = -3*aux F.poly G ∧
       F.poly.natDegree+3*G.natDegree = 13 ∧
       F.poly.natDegree+G.natDegree+3*L.natDegree ≤ F.step := by
-  obtain ⟨L,G,hl,hg,hL,hG,hh,hd⟩ := product_shape hf hj he
+  obtain ⟨L,G,hl,hg,hL,hG,hh,hd⟩ := product_shape hs hf hj he
   have hu : U ≠ 0 := left_ne_zero_of_mul (hL ▸ pow_ne_zero 7 F.ne)
   have ht' : t ≠ 0 := right_ne_zero_of_mul (hG.symm ▸ mul_ne_zero (pow_ne_zero 22 F.ne) hg)
   have h₁ := congrArg natDegree hL

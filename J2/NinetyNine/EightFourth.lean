@@ -75,10 +75,10 @@ theorem small_dvd (hl : L₀ ≠ 0) (hd : L₀.natDegree ≤ 1) (h : F.poly^7 = 
     rw [← ha]
     exact (isUnit_C.mpr (isUnit_iff_ne_zero.mpr hn)).dvd
 
-theorem fourth_divide (hl : L₀ ≠ 0) (hd : L₀.natDegree ≤ 1) (h : F.poly^7 = U*L₀)
+theorem fourth_factor (hl : L₀ ≠ 0) (hd : L₀ ∣ F.poly) (h : F.poly^7 = U*L₀)
     (hr : 4*R = (U*f)^2) (he : U^3-3*R = C d*s F^4) :
     ∃ H p, F.poly = L₀*H ∧ 3*p^2 = 4*H-C (4*d)*X^4*L₀^2 := by
-  obtain ⟨H,hH⟩ := small_dvd hl hd h
+  obtain ⟨H,hH⟩ := hd
   have h₁ : 3*f^2 = F.poly^6*(4*H-C (4*d)*X^4*L₀^2) := by
     have hw : 4*(U*L₀)^3-3*((U*L₀)*f)^2*L₀ = C (4*d)*s F^4*L₀^3 := by
       rw [map_mul,map_ofNat]
@@ -97,7 +97,12 @@ theorem fourth_divide (hl : L₀ ≠ 0) (hd : L₀.natDegree ≤ 1) (h : F.poly^
   rw [hp] at h₁
   linear_combination h₁
 
-theorem Small.relation [IsAlgClosed K] (h : Small S T L F J G)
+theorem fourth_divide (hl : L₀ ≠ 0) (hd : L₀.natDegree ≤ 1) (h : F.poly^7 = U*L₀)
+    (hr : 4*R = (U*f)^2) (he : U^3-3*R = C d*s F^4) :
+    ∃ H p, F.poly = L₀*H ∧ 3*p^2 = 4*H-C (4*d)*X^4*L₀^2 :=
+  fourth_factor hl (small_dvd hl hd h) h hr he
+
+theorem Small.relation [IsAlgClosed K] (h : Small S T L F J G) (hF : F.Simple)
     (hf : 0 < F.poly.natDegree) (hs : 3*F.step < 2*F.poly.natDegree+31) (hj : J ≠ 0) :
     ∃ (L' G' H p : Polynomial K) (d : K),
       L' ≠ 0 ∧ G' ≠ 0 ∧ F.poly = L'*H ∧ 3*p^2 = 4*H-C d*X^4*L'^2 ∧
@@ -113,7 +118,7 @@ theorem Small.relation [IsAlgClosed K] (h : Small S T L F J G)
   have hdeg := cubic_degree (m := F.step)
     (h.level.slice_degree (by rw [dir_one]; push_cast; omega))
     (h.level.slice_degree (by rw [dir_one]; push_cast; omega)) ht
-  obtain ⟨L',G',hl,hg,hL,hh,hG,hb⟩ := degree_budget hf hj he hdeg
+  obtain ⟨L',G',hl,hg,hL,hh,hG,hb⟩ := degree_budget hF hf hj he hdeg
   obtain ⟨H,p,hH,hp⟩ := fourth_divide hl (by omega) hL hr hd
   exact ⟨L',G',H,p,4*d,hl,hg,hH,hp,hh,hG,hb⟩
 
