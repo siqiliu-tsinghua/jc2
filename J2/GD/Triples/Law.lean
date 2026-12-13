@@ -2,6 +2,7 @@ module
 
 public import J2.GD.Triples.Factor
 public import J2.Poles.Triple
+public import J2.Poles.Face
 
 /-! # A common quadratic equation for the fifth powers of the individual residues -/
 
@@ -70,8 +71,8 @@ theorem law (h : Relation A H L c) (hc : c ≠ 0) (hz : A.IsRoot z)
     rw [← he]
     ring
 
-theorem at_triple [IsAlgClosed K] {P Q R : Plane K} {γ : ℕ}
-    (h : Poles.Data 3 4 4 3 12 γ P Q R f J)
+theorem at_triple [IsAlgClosed K] {P Q : Plane K}
+    (h : Poles.Face 3 4 4 3 12 P Q f J)
     (he : f = A^3 * H) (hr : Relation A H L c) (hc : c ≠ 0)
     (hz : A.IsRoot z) (hn : f.rootMultiplicity z = 3)
     (hv : Value (center z P) (center z Q) 9 40 5 v) :
