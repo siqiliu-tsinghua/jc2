@@ -25,11 +25,11 @@ theorem impossible18 (h : Data 2 3 3 2 18 γ P Q R f J) (hγ : 0 < γ)
     (hz : f.rootMultiplicity 0 = 1)
     (ho : ∀ z : K, f.rootMultiplicity z ≤ 1 ∨ f.rootMultiplicity z = 8)
     (ht : f.rootMultiplicity z = 8) : False := by
-  have hr := noncancel18 h rfl hz ho ht
+  have hr := noncancel18 h.toFace (h.table.forward 30) rfl rfl hz ho ht
   obtain ⟨U,V,W,g,hu,hv⟩ := h.bounds_of_residue (z := z) hγ (by decide)
     (by decide) (p := 5) (by decide) rfl (by omega) (by omega) hr
-  have hm : Many 18 γ (center z U) (center z V) (center z W) (f.comp (X+C z)) J := by
-    refine ⟨g.translate z,?_,?_⟩
+  have hm : Many 18 (center z U) (center z V) (f.comp (X+C z)) J := by
+    refine ⟨g.toFace.translate z,?_,?_⟩
     · rw [order_comp h.monic.ne_zero (by simp),eval_add,eval_X,eval_C,zero_add,ht]
     intro a
     rw [order_comp h.monic.ne_zero (by simp)]

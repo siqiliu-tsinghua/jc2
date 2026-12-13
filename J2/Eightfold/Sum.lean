@@ -2,6 +2,7 @@ module
 
 public import J2.Eightfold.MotherAffine
 public import J2.OneFifty.Endgame
+public import J2.Poles.Face
 
 /-! # Summing the third residues over all eightfold roots -/
 
@@ -11,8 +12,8 @@ namespace J2.Eightfold
 open Polynomial Residue Poles
 
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
-  {P Q R : Plane K} {f : Polynomial K} {J z a b v : K} {B γ : ℕ}
-  (h : Data 2 3 3 2 B γ P Q R f J)
+  {P Q R T : Plane K} {f : Polynomial K} {J z a b v : K} {B : ℕ}
+  (h : Face 2 3 3 2 B P Q f J)
 include h
 
 theorem silent (hz : f.rootMultiplicity z = 1) :
@@ -37,12 +38,15 @@ theorem angle_law (hz : f.rootMultiplicity z = 8)
   norm_num at form
   exact Angle.law form hn (mul_ne_zero (by norm_num) h.jn) hT hT' hdiv
 
+variable (hw : Piece P Q T R (2*B) 30) (hborder : border T = border P)
+include hw hborder
+
 theorem sum_law {xs : List K} (hz : f.IsRoot 0) (hn : (0::xs).Nodup)
     (ht : ∀ z ∈ xs, f.rootMultiplicity z = 8)
     (hl : ∀ z : K, z ∉ xs → f.rootMultiplicity z ≤ 1) :
     ∃ w : K → K, (xs.map w).sum = entry R 3 (2*B-1) ∧
       ∀ z ∈ xs, Angle.Law (3*J) (amplitude f 8 z) (w z) := by
-  obtain ⟨w,hw,hv⟩ := (h.table.forward 30).gather h.first h.monic h.degree hz
+  obtain ⟨w,hw,hv⟩ := hw.gather (hborder.trans h.first) h.monic h.degree hz
     (by decide) (by decide : 3 < 30) hn (by intro z h; rw [ht z h]; decide)
     (by intro z ho he; exact silent h (by have := hl z he; omega))
   refine ⟨w,hw,?_⟩
@@ -56,7 +60,7 @@ theorem noncancel18 (hd : B = 18) (hz : f.rootMultiplicity 0 = 1)
   have ha' : a ≠ 0 := by rintro rfl; omega
   have hz' := (rootMultiplicity_pos h.monic.ne_zero).mp (show 0 < f.rootMultiplicity 0 by omega)
   by_cases hs : ∀ z : K, z ≠ a → f.rootMultiplicity z ≤ 1
-  · obtain ⟨w,hw,hv⟩ := sum_law h (xs := [a]) hz' (by simp [Ne.symm ha'])
+  · obtain ⟨w,hw,hv⟩ := sum_law h hw hborder (xs := [a]) hz' (by simp [Ne.symm ha'])
       (by simpa using ha) (by simpa using hs)
     simp at hw
     rw [← hw]
@@ -71,7 +75,7 @@ theorem noncancel18 (hd : B = 18) (hz : f.rootMultiplicity 0 = 1)
     have := three_orders h.monic.ne_zero hm.1 hm.2 hne.symm
     have := h.degree
     rcases ho z with ho|ho <;> omega
-  obtain ⟨w,hw,hv⟩ := sum_law h (xs := [a,b]) hz'
+  obtain ⟨w,hw,hv⟩ := sum_law h hw hborder (xs := [a,b]) hz'
     (by simp [Ne.symm ha',Ne.symm hb',Ne.symm hne])
     (by simp [ha,ht]) hl
   intro he

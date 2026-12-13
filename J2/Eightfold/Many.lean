@@ -3,7 +3,7 @@ module
 public import J2.Eightfold.Square
 public import J2.Eightfold.Obstruction
 public import J2.Cover.Orbit
-public import J2.Poles.Translate
+public import J2.Poles.Face
 
 /-! # Applying the shared square obstruction to a column with several eightfold roots -/
 
@@ -14,15 +14,15 @@ open Polynomial Residue NinetyNine.Eight Double.Cubic
 
 variable {K : Type*} [Field K]
 
-structure Many (B γ : ℕ) (P Q R : Plane K) (f : Polynomial K) (J : K) : Prop extends
-    Poles.Data 2 3 3 2 B γ P Q R f J where
+structure Many (B : ℕ) (P Q : Plane K) (f : Polynomial K) (J : K) : Prop extends
+    Poles.Face 2 3 3 2 B P Q f J where
   origin : f.rootMultiplicity 0 = 8
   orders : ∀ z : K, f.rootMultiplicity z ≤ 1 ∨ f.rootMultiplicity z = 8
 
 namespace Many
 
 variable {f : Polynomial K} {F : Family K}
-  {P Q R : Plane K} {B γ : ℕ} {J : K} (h : Many B γ P Q R f J)
+  {P Q : Plane K} {B : ℕ} {J : K} (h : Many B P Q f J)
 include h
 
 theorem family :
