@@ -75,4 +75,35 @@ theorem PowerContact.descend (e : PowerContact n P z (n*m) a b U)
   rw [rootMultiplicity_eq_natTrailingDegree]
   exact (e.shift h).descend hn hm e.start e.bound hb ht hg hsq
 
+/-- A lower bound for every possible new error row lifts any sufficiently
+accurate approximation through the split. -/
+theorem Approx.focus_lift {l : ℕ} {S : Plane K}
+    (hn : 1 < n) (hm : 0 < m) (hp : Starts P (n*m))
+    (hb : Bound (inward a b) P (-((a:ℤ)*↑(n*m:ℕ)))) (hb' : 0 < b)
+    (ht : a*m < b*q) (hg : g.natDegree = m)
+    (hsq : border (focus a b (n*m) P) = g^n) (hd : x K^q ∣ P-S^n)
+    (test : ∀ {u : ℕ} {L : Polynomial K}, PowerRow n (focus a b (n*m) P) u L →
+      b*q+a*L.natDegree ≤ u+a*(n*m) → l ≤ u) :
+    ∃ W, x K^l ∣ focus a b (n*m) P-W^n := by
+  have hq : 0 < q := Nat.pos_of_mul_pos_left (Nat.zero_le _ |>.trans_lt ht)
+  by_cases hz : P-S^n = 0
+  · have hs := (starts_pow hp hd.choose_spec (by omega) hn.le).power_bound
+      hp hm hn hb hd ht.le (by omega)
+    refine ⟨focus a b m S,?_⟩
+    rw [sub_eq_zero.mp hz,focus,focus,show -((a:ℤ)*↑(n*m:ℕ)) = n * -((a:ℤ)*m) by
+        push_cast; ring,hs.reindex_pow,sub_self]
+    exact dvd_zero _
+  obtain ⟨i,T,he,hT⟩ := first_nonzero_row hz
+  have hi : q ≤ i := by
+    by_contra! hlt
+    have hh := x_dvd_entry hd hlt
+    rw [he] at hh
+    exact hT (Polynomial.ext fun j => (entry_row _ _ _).symm.trans (hh j))
+  have hr : PowerRow n P i (border T) := ⟨by omega,hT,S,T,he,rfl⟩
+  obtain ⟨u,L,hu,h₁,_⟩ := hr.descend hn hm hp hb hb' (ht.trans_le (Nat.mul_le_mul_left b hi))
+    hg hsq
+  have hl := test hu ((Nat.add_le_add_right (Nat.mul_le_mul_left b hi) _).trans h₁)
+  obtain ⟨W,V,hW,_⟩ := hu.repr
+  exact ⟨W,(pow_dvd_pow _ hl).trans ⟨V,hW⟩⟩
+
 end J2
