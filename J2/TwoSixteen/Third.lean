@@ -3,7 +3,7 @@ module
 public import J2.Eightfold.Mark
 public import J2.Path.SideExpansion
 public import J2.Residue.RamifiedGap
-public import J2.Cover.Full
+public import J2.Residue.AtFace
 
 /-! # A pole bound for the three eightfold tracks of height eighteen -/
 
@@ -22,23 +22,17 @@ def Third (r d : Polynomial K) : Prop :=
 theorem direct (h : Branch P Q H z 72 2 3 51 18 3 1 3 2 8)
     (hp : Top (axis 1) P 36) (hr : Fraction P Q 36 A R) (hd : A*slice P 36 ≠ 0) :
     Third (slice R 35) (A*slice P 36) := by
-  obtain ⟨a,b,J,ha,hb,hf⟩ := Cover.face_coordinates h
   have hm := mark h (by decide) (by decide) (by decide +kernel)
-  have ht : (slice (MvPolynomial.C a*reindex (mixed ↑(3:ℕ) ↑(1:ℕ)) (↑(2*3:ℕ)) 1 P) 36).eval 0 = 1 := by
-    rw [slice_border,hf.first,← (show ((GD.unitLeading (col H))^2).natDegree = 36 by
-      rw [natDegree_pow,hf.degree]),coeff_natDegree,(hf.monic.pow 2).leadingCoeff]
-  obtain ⟨T,W,hw,hT,hx⟩ := hr.cover hp (by decide) (by decide : 0 < 1)
-    h.leading_left.bound h.leading_right.bound ha hb (e := 6) rfl (N := 30) (by decide)
-    (ht.trans_ne one_ne_zero)
-  rw [ht,map_one,one_mul] at hT
+  obtain ⟨U,V,T,W,J,hf,hw,hT,hx⟩ :=
+    h.face_piece hp (by decide) (e := 6) rfl (N := 30) (by decide) hr
   have h₁ : X^3 ∣ slice W 35 := X_pow_dvd_iff.mpr fun i hi => by
     rw [slice_coeff]
     exact earlier hf hm hw hi
   have h₂ : (slice W 35).coeff 3 ≠ 0 := by
     rw [slice_coeff]
-    exact third hf hm hw hT.symm
+    exact third hf hm hw hT
   obtain ⟨h₃,h₄⟩ := hx.ramified_order (by decide) hd (by decide : 3 < 30) h₁ h₂
-  rw [show 36-1 = 35 from rfl] at h₄
+  rw [show 2*18-1 = 35 from rfl,show 2*18 = 36 from rfl] at h₄
   exact ⟨h₃,by omega⟩
 
 omit [CharZero K] [IsAlgClosed K] in
