@@ -443,3 +443,14 @@ import J2
 #print axioms J2.TwoSixteen.seventh
 #print axioms J2.Sieve.to219
 #print axioms J2.jc2_le_219
+#print axioms J2.TwoTwenty.no_resonance
+#print axioms J2.TwoTwenty.branch_model
+#print axioms J2.TwoTwenty.Model.reweight
+#print axioms J2.TwoTwenty.Near.exceptional
+#print axioms J2.TwoTwenty.Verify.checkedTen
+#print axioms J2.TwoTwenty.Verify.checkedTwo
+#print axioms J2.TwoTwenty.Verify.checkedMixed
+#print axioms J2.TwoTwenty.Verify.checkedDirection
+#print axioms J2.TwoTwenty.exclude
+#print axioms J2.Sieve.to223
+#print axioms J2.jc2_le_223
