@@ -325,7 +325,7 @@ import J2
 #print axioms J2.Moment.quiet
 #print axioms J2.Moment.Mark.translate
 #print axioms J2.OneSixtyFive.Seven.mixed
-#print axioms J2.OneSixtyFive.Seven.Frame.sixth
+#print axioms J2.OneSixtyFive.Seven.LeadingFrame.sixth
 #print axioms J2.OneSixtyFive.Seven.Frame.impossible
 #print axioms J2.OneSixtyFive.exclude_seven
 #print axioms J2.jc2_le_167
@@ -454,3 +454,17 @@ import J2
 #print axioms J2.TwoTwenty.exclude
 #print axioms J2.Sieve.to223
 #print axioms J2.jc2_le_223
+#print axioms J2.Sieve.to224
+#print axioms J2.TwoTwentyFour.first
+#print axioms J2.TwoTwentyFour.second
+#print axioms J2.TwoTwentyFour.third
+#print axioms J2.TwoTwentyFour.fourth
+#print axioms J2.TwoTwentyFour.fifth
+#print axioms J2.ThreeFives.angular
+#print axioms J2.ThreeFives.Case.reduce
+#print axioms J2.ThreeFives.Cert.invalid
+#print axioms J2.TwoTwentyFour.sixth
+#print axioms J2.TwoTwentyFour.seventh
+#print axioms J2.TwoTwentyFour.eighth
+#print axioms J2.ThreeFives.Quintic.exclude
+#print axioms J2.jc2_le_224
