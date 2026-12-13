@@ -56,11 +56,10 @@ theorem reverse_translate (hd : p.natDegree < d) :
       reindex_term,wt_axis,idx_left,idx_right]
     simp
 
-theorem Bound.swap (h : Bound (dir 1 d) P r) (hd : p.natDegree < d)
-    (hv : x K^m ∣ J2.subst (x K) (x K^d*y K+along p) P) :
-    ∃ u : Polynomial K, u.eval 0 = 0 ∧
-      Bound (axis 0) (J2.translateY u (reindex (dir 1 d) r 1 P)) (r-m) := by
-  obtain ⟨u,hu,he⟩ := reverse_translate hd
+theorem Bound.swap_fixed {u : Polynomial K} (h : Bound (dir 1 d) P r) (hd : p.natDegree < d)
+    (hv : x K^m ∣ J2.subst (x K) (x K^d*y K+along p) P)
+    (he : reindex (axis 0) d 1 (x K^d*y K+along p) = y K+along u) :
+    Bound (axis 0) (J2.translateY u (reindex (dir 1 d) r 1 P)) (r-m) := by
   have hx : Bound (axis 0) (x K) ((dir 1 d) 0) := bound_x K _
   have hy : Bound (axis 0) (x K^d*y K+along p) ((dir 1 d) 1) := by
     apply Bound.add
@@ -71,7 +70,6 @@ theorem Bound.swap (h : Bound (dir 1 d) P r) (hd : p.natDegree < d)
     rw [show x K = monomial (idx 1 0) 1 by simp [monomial_pair],reindex_term]
     simp)
   rw [dir_one,he] at hw
-  refine ⟨u,hu,?_⟩
   rw [J2.translateY,← hw]
   intro e he
   obtain ⟨v,hv',rfl⟩ := reindex_hit he
@@ -80,6 +78,13 @@ theorem Bound.swap (h : Bound (dir 1 d) P r) (hd : p.natDegree < d)
   rw [wt_axis] at hv''
   rw [wt_axis,idx_left,wt_axis]
   omega
+
+theorem Bound.swap (h : Bound (dir 1 d) P r) (hd : p.natDegree < d)
+    (hv : x K^m ∣ J2.subst (x K) (x K^d*y K+along p) P) :
+    ∃ u : Polynomial K, u.eval 0 = 0 ∧
+      Bound (axis 0) (J2.translateY u (reindex (dir 1 d) r 1 P)) (r-m) := by
+  obtain ⟨u,hu,he⟩ := reverse_translate hd
+  exact ⟨u,hu,h.swap_fixed hd hv he⟩
 
 theorem truncate_shift (hd : 0 < d)
     (hv : x K^m ∣ subst (x K) (x K^d*y K+along p) P) :
