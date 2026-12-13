@@ -36,7 +36,7 @@ def absentDB : Book := [
   (331,1,[(1,1)]),
   (73,1,[])]
 
-theorem absent_rows (h : Frame σ) (he : value σ (tag 0 42 2 16) = 0) :
+theorem absent_rows (h : LeadingFrame σ) (he : value σ (tag 0 42 2 16) = 0) :
     Holds σ absentDB := by
   have t0 := h.start₀ he
   have t1 := h.solution.step (l := [(2,51,1)])
@@ -77,7 +77,7 @@ theorem absent_rows (h : Frame σ) (he : value σ (tag 0 42 2 16) = 0) :
     (fresh := [(1019,9,[(103,6),(6889,-1)])]) (cs := [(1,[(0,1,1)])]) t17 (by decide +kernel)
   exact t18
 
-theorem Frame.unit (h : Frame σ) : value σ (tag 0 42 2 16) = 1 := by
+theorem LeadingFrame.unit (h : LeadingFrame σ) : value σ (tag 0 42 2 16) = 1 := by
   refine h.either.resolve_left fun he => ?_
   have hd : value σ (103^5) = 0 := (absent_rows h he).reduced
     (c := (11485719,[(8,880547,-243084),(8,969127,-70227),(8,58894061,20257),(8,64818601,-43758),(9,1029073,731187),(9,68827999,-53352),(9,75751859,107406),(10,1092727,-425397),(10,73085401,20257),(10,80437541,-12663),(10,88529281,-35802)])) (by decide +kernel)

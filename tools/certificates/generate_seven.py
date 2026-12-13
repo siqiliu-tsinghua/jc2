@@ -42,7 +42,7 @@ def leading(unit):
     sub='₁' if unit else '₀'
     s=f"""def {pre}DB : Book := {lean_list(db)}
 
-theorem {pre}_rows (h : Frame σ) (he : value σ (tag 0 42 2 16) = {n}) :
+theorem {pre}_rows (h : LeadingFrame σ) (he : value σ (tag 0 42 2 16) = {n}) :
     Holds σ {pre}DB := by
   have t0 := h.start{sub} he
 """
@@ -62,7 +62,7 @@ theorem {pre}_rows (h : Frame σ) (he : value σ (tag 0 42 2 16) = {n}) :
     cert=lean_combo({(index[i],m):v for (i,m),v in comb.items()})
     certify(list(map(form,db)),{d**5:-1},cert)
     s+=f"""
-theorem Frame.unit (h : Frame σ) : value σ (tag 0 42 2 16) = 1 := by
+theorem LeadingFrame.unit (h : LeadingFrame σ) : value σ (tag 0 42 2 16) = 1 := by
   refine h.either.resolve_left fun he => ?_
   have hd : value σ ({d}^5) = 0 := (absent_rows h he).reduced
     (c := {literal(cert)}) (by decide +kernel)
@@ -80,9 +80,9 @@ def cornerBasis : List Check.Sum := {lean_list(T.polys)}
 
 def reduction : List Cert := {lean_list(certs)}
 
-theorem Frame.leading (h : Frame σ) : Holds σ mainDB := main_rows h h.unit
+theorem LeadingFrame.leading (h : LeadingFrame σ) : Holds σ mainDB := main_rows h h.unit
 
-theorem Frame.reduced (h : Frame σ) : Zeroes σ cornerBasis :=
+theorem LeadingFrame.reduced (h : LeadingFrame σ) : Zeroes σ cornerBasis :=
   h.leading.zeros.divide (m := {d}^3) (cs := reduction)
     (by rw [value_pow]; exact pow_ne_zero 3 h.last) (by decide +kernel)
 """
@@ -101,7 +101,7 @@ theorem Frame.reduced (h : Frame σ) : Zeroes σ cornerBasis :=
         cert=lean_combo(c)
         certify([{slot:1}]+T.polys+list(map(form,db)),{1:1},cert)
         s+=f"""
-theorem Frame.{key} (h : Frame σ) : value σ ({tagref}) ≠ 0 := by
+theorem LeadingFrame.{key} (h : LeadingFrame σ) : value σ ({tagref}) ≠ 0 := by
   intro he
   change value σ {slot} = 0 at he
   have hz := (h.reduced.append h.leading.zeros).cons (p := [({slot},1)]) (by simp [eval,he])

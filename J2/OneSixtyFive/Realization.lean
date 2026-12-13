@@ -37,7 +37,7 @@ structure Actual (P Q A B : Plane K) (u v : K) (σ : ℕ → K) : Prop where
   a : Strip σ A 96 26 u v
   b : Strip σ B 144 40 (u^2) v
 
-theorem actual (t : Tie P Q 3 5 7 2 5) (h : Quotients P Q A B) (u v : K) :
+theorem actual {m n : ℕ} (t : Tie P Q 3 5 7 2 5) (h : QuotientPair P Q A B m n) (u v : K) :
     Actual P Q A B u v (fun k => vector P Q A B u v (decode k)) := by
   constructor
   · apply as_strip t.first (by decide) (by decide)
@@ -84,6 +84,20 @@ theorem normalize [IsAlgClosed K] (u a : K) :
   refine ⟨v,fun hz => inv_ne_zero h (by rw [← hv,hz]; simp),.inr ?_⟩
   rw [hv,mul_right_comm,mul_inv_cancel₀ h]
 
+theorem leading_frame [CharZero K] [IsAlgClosed K] {m n : ℕ} {q : K}
+    (hn : q ≠ 0) (hp : entry P 0 21 = q^3) (hq : entry Q 0 35 = q^5)
+    (htie : Tie P Q 3 5 7 2 5) (heq : localJac 9 15 P Q = MvPolynomial.C J*x K^22)
+    (hj : J ≠ 0) (h' : QuotientPair P Q A B m n) :
+    ∃ u v : K, ∃ σ : ℕ → K, u ≠ 0 ∧ v ≠ 0 ∧ Actual P Q A B u v σ ∧ LeadingFrame σ := by
+  obtain ⟨v,hv,he⟩ := normalize q⁻¹ (entry P 2 16)
+  have hh := actual htie h' q⁻¹ v
+  refine ⟨_,_,_,inv_ne_zero hn,hv,hh,as_solution hh.p hh.q hh.a hh.b h' heq,
+    ?_,?_,?_,last hh.p hh.q heq hj (inv_ne_zero hn) hv⟩
+  · rw [hh.p.read 0 21 (by decide) (by decide),hp,pow_zero,mul_one,← mul_pow,inv_mul_cancel₀ hn,one_pow]
+  · rw [hh.q.read 0 35 (by decide) (by decide),hq,pow_zero,mul_one,← mul_pow,inv_mul_cancel₀ hn,one_pow]
+  · rw [hh.p.read 2 16 (by decide) (by decide)]
+    exact he
+
 theorem realize_of [CharZero K] [IsAlgClosed K] (hm : f.Monic) (hdg : f.natDegree = 9) (hc : ∃ S, Clock 2 3 f S 1)
     (hr : f.rootMultiplicity 0 = 7)
     (h₁ : border P = f^3) (h₂ : border Q = f^5) (htie : Tie P Q 3 5 7 2 5)
@@ -91,16 +105,10 @@ theorem realize_of [CharZero K] [IsAlgClosed K] (hm : f.Monic) (hdg : f.natDegre
     (h' : Quotients P Q A B) :
     ∃ u v : K, ∃ σ : ℕ → K, u ≠ 0 ∧ v ≠ 0 ∧ Actual P Q A B u v σ ∧ Frame σ := by
   obtain ⟨q,hn,hp,hq,ht⟩ := border_terms hm hdg hc hr h₁ h₂
-  obtain ⟨v,hv,he⟩ := normalize q⁻¹ (entry P 2 16)
-  have hh := actual htie h' q⁻¹ v
-  refine ⟨_,_,_,inv_ne_zero hn,hv,hh,as_solution hh.p hh.q hh.a hh.b h' heq,
-    ?_,?_,?_,last hh.p hh.q heq hj (inv_ne_zero hn) hv,?_⟩
-  · rw [hh.p.read 0 21 (by decide) (by decide),hp,pow_zero,mul_one,← mul_pow,inv_mul_cancel₀ hn,one_pow]
-  · rw [hh.q.read 0 35 (by decide) (by decide),hq,pow_zero,mul_one,← mul_pow,inv_mul_cancel₀ hn,one_pow]
-  · rw [hh.p.read 2 16 (by decide) (by decide)]
-    exact he
-  · rw [hh.p.read 0 22 (by decide) (by decide)]
-    exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero hn)) (pow_ne_zero _ hv)) ht
+  obtain ⟨u,v,σ,hu,hv,hh,hf⟩ := leading_frame hn hp hq htie heq hj h'
+  refine ⟨u,v,σ,hu,hv,hh,hf,?_⟩
+  rw [hh.p.read 0 22 (by decide) (by decide)]
+  exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ hu) (pow_ne_zero _ hv)) ht
 
 theorem realize [CharZero K] [IsAlgClosed K] (h : Data P Q R f J) (h' : Quotients P Q A B) :
     ∃ u v : K, ∃ σ : ℕ → K, u ≠ 0 ∧ v ≠ 0 ∧ Actual P Q A B u v σ ∧ Frame σ :=

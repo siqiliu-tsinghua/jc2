@@ -11,12 +11,14 @@ open Check
 
 /-- The leading coefficients are one. The next horizontal coefficient
 is either zero or normalized to one by rescaling the parameter. -/
-structure Frame {K : Type*} [Field K] (σ : ℕ → K) : Prop where
+structure LeadingFrame {K : Type*} [Field K] (σ : ℕ → K) : Prop where
   solution : Solution σ system
   first : value σ (tag 0 42 0 21) = 1
   second : value σ (tag 48 70 0 35) = 1
   either : value σ (tag 0 42 2 16) = 0 ∨ value σ (tag 0 42 2 16) = 1
   last : value σ (tag 0 42 8 1) ≠ 0
+
+structure Frame {K : Type*} [Field K] (σ : ℕ → K) : Prop extends LeadingFrame σ where
   next : value σ (tag 0 42 0 22) ≠ 0
 
 def extra : System := fun i j =>
@@ -39,14 +41,14 @@ theorem Frame.extra (h : Frame σ) (ha : value σ (tag 96 26 4 4) = 0)
   · simp [rowValue,hb]
   · exact h.solution i j
 
-theorem Frame.start₀ (h : Frame σ) (he : value σ (tag 0 42 2 16) = 0) :
+theorem LeadingFrame.start₀ (h : LeadingFrame σ) (he : value σ (tag 0 42 2 16) = 0) :
     Holds σ [(67,1,[(1,1)]),(331,1,[(1,1)]),(73,1,[])] := by
   change value σ 73 = 0 at he
   have hu : value σ 67 = 1 := h.first
   have hv : value σ 331 = 1 := h.second
   simp [Holds,eval_form,eval,value_one,he,hu,hv]
 
-theorem Frame.start₁ (h : Frame σ) (he : value σ (tag 0 42 2 16) = 1) :
+theorem LeadingFrame.start₁ (h : LeadingFrame σ) (he : value σ (tag 0 42 2 16) = 1) :
     Holds σ [(67,1,[(1,1)]),(331,1,[(1,1)]),(73,1,[(1,1)])] := by
   change value σ 73 = 1 at he
   have hu : value σ 67 = 1 := h.first

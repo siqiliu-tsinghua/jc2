@@ -114,9 +114,9 @@ theorem y_six {N : ℕ} (hd : x K^N ∣ y K^6*P-Q) (hi : i < N) (hj : 6 ≤ j) :
   rw [entry_sub,sub_eq_zero] at ht
   rw [← ht,← slice_coeff,← slice_coeff,← Moment.slice_y P 6 (j-6),Nat.sub_add_cancel hj]
 
-theorem as_solution (hp : Strip σ P 0 42 (u^3) v) (hq : Strip σ Q 48 70 (u^5) v)
+theorem as_solution {m n : ℕ} (hp : Strip σ P 0 42 (u^3) v) (hq : Strip σ Q 48 70 (u^5) v)
     (ha : Strip σ A 96 26 u v) (hb : Strip σ B 144 40 (u^2) v)
-    (h : Quotients P Q A B) (he : localJac 9 15 P Q = C J*x K^22) :
+    (h : QuotientPair P Q A B m n) (he : localJac 9 15 P Q = C J*x K^22) :
     Solution σ system := by
   intro i j
   unfold system

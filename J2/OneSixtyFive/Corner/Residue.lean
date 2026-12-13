@@ -13,13 +13,13 @@ set_option maxHeartbeats 3000000
 
 variable {K : Type*} [Field K] [CharZero K] {σ : ℕ → K}
 
-theorem Frame.firstMoment (h : Frame σ) : value σ (tag 96 26 4 3) ≠ 0 := by
+theorem LeadingFrame.firstMoment (h : LeadingFrame σ) : value σ (tag 96 26 4 3) ≠ 0 := by
   intro he
   change value σ 653 = 0 at he
   have hz := (h.reduced.append h.leading.zeros).cons (p := [(653,1)]) (by simp [eval,he])
   exact hz.finish (c := (287540668020375,[(0,1,4728987798813258057),(0,83,-38474495817565161123),(0,97,104531441579681589207),(0,103,-143954667990188138349),(0,6889,68685906952952248806),(0,8051,-329066291390667834528),(0,8549,455629894139111223735),(0,9409,274174809804778499253),(0,9991,-515047014100751878746),(1,1,-11012651427441438),(2,1,3793227644530528),(4,1,-121348234917),(5,1,-12346484005),(7,1,3904186),(14,1,525443088757028673),(14,83,-4274943979729462347),(14,97,11614604619964621023),(14,103,-15994963110020904261),(14,6889,7631767439216916534),(14,8051,-36562921265629759392),(14,8549,50625543793234580415),(14,9409,30463867756086499917),(14,9991,-57227446011194653194)])) (by decide +kernel)
 
-theorem Frame.sixth (h : Frame σ) : value σ (tag 144 40 6 5) ≠ 0 := by
+theorem LeadingFrame.sixth (h : LeadingFrame σ) : value σ (tag 144 40 6 5) ≠ 0 := by
   intro he
   change value σ 1009 = 0 at he
   have hz := (h.reduced.append h.leading.zeros).cons (p := [(1009,1)]) (by simp [eval,he])
