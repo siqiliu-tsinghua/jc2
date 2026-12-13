@@ -63,6 +63,7 @@ structure Centered (P Q : Plane K) (h B d e : Polynomial K) : Prop where
   form : P = sextic h B d e
   monic : MonicY Q 8
   source : ∃ a : K, a ≠ 0 ∧ TopSource P Q a
+  origin : ∃ m : Polynomial K, m.natDegree = 2 ∧ (slice (moveBy (-m) P) 0).natDegree ≤ 3
 
 theorem remainder (hp : Bound (dir 1 2) P 5) (hh : h.natDegree = 4) :
     ∃ B d e : Polynomial K, B.natDegree ≤ 1 ∧ d.natDegree ≤ 3 ∧ e.natDegree ≤ 5 ∧
@@ -112,6 +113,55 @@ theorem center (h : Normal P Q) : ∃ U V h B d e, Centered (K := K) U V h B d e
   obtain ⟨a,ha,ht⟩ := source h
   exact ⟨moveBy m (turn 12 P),moveBy m (turn 16 Q),_,_,_,_,h₂,db,dd,de,
     by rw [add_sub_cancel] at hg; exact hg,monic_move (h.q.invert (δ := 2) h.right.high) m,
-    a,ha,ht.move m⟩
+    ⟨a,ha,ht.move m⟩,m,hm,by
+      have hi : moveBy (-m) (moveBy m (turn 12 P)) = turn 12 P := by
+        simp only [moveBy,moveY,subst_subst,subst_x,map_sub,subst_y,subst_along,map_neg,
+          sub_neg_eq_add,add_sub_cancel_right,subst_id]
+      rw [hi]
+      apply natDegree_le_iff_coeff_eq_zero.mpr
+      intro i h₀
+      rw [slice_coeff]
+      by_contra hh
+      obtain ⟨j,hj,hj'⟩ := reindex_hit (MvPolynomial.mem_support_iff.mpr hh)
+      rw [idx_eq_iff] at hj'
+      have hu := h.left.low _ hj
+      have hv := h.left.high _ hj
+      rw [wt_inward] at hu
+      rw [wt_dir] at hv
+      rw [wt_dir] at hj'
+      omega⟩
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Centered.geometry (g : Centered P Q h B d e) :
+    ∃ m : Polynomial K, m.natDegree = 2 ∧ (h+m^2).natDegree ≤ 1 ∧ (e+m*d).natDegree ≤ 3 := by
+  obtain ⟨m,hm,hl⟩ := g.origin
+  have hy : slice (y K) 0 = 0 := by simpa using slice_y_pow (K := K) 1 0
+  have he : slice (moveBy (-m) P) 0 = (h+m^2)^3 + B*(h+m^2) + (e+m*d) := by
+    rw [g.form,sextic]
+    simp only [moveBy,moveY,map_add,map_mul,map_pow,subst_along,subst_y,map_neg,sub_neg_eq_add]
+    simp only [pow_succ _ 2,sq,slice_add,slice_mul,Finset.sum_range_succ,Finset.sum_range_zero,
+      Nat.sub_zero,slice_along,ite_true,hy,zero_add]
+    ring
+  rw [he] at hl
+  have hn := (natDegree_add_le h (m^2)).trans (max_le g.dh.le (by rw [natDegree_pow,hm]))
+  have hb := natDegree_mul_le (p := B) (q := h+m^2)
+  have hd : (e+m*d).natDegree ≤ 5 := (natDegree_add_le ..).trans
+    (max_le g.de (natDegree_mul_le.trans ((Nat.add_le_add hm.le g.dd).trans (by decide))))
+  have hu : (h+m^2).natDegree ≤ 1 := by
+    have ht := (natDegree_sub_le ((h+m^2)^3+B*(h+m^2)+(e+m*d)) (e+m*d)).trans
+      (max_le_max hl hd)
+    rw [add_sub_cancel_right] at ht
+    have hv := (natDegree_sub_le ((h+m^2)^3+B*(h+m^2)) (B*(h+m^2))).trans (max_le_max ht hb)
+    rw [add_sub_cancel_right,natDegree_pow] at hv
+    have := g.db
+    omega
+  refine ⟨m,hm,hu,?_⟩
+  have hv := natDegree_add_le ((h+m^2)^3) (B*(h+m^2))
+  rw [natDegree_pow] at hv
+  have ht := (natDegree_sub_le ((h+m^2)^3+B*(h+m^2)+(e+m*d)) ((h+m^2)^3+B*(h+m^2))).trans
+    (max_le_max hl hv)
+  rw [add_sub_cancel_left] at ht
+  have := g.db
+  omega
 
 end J2.TwoTwentyFour.Seventh
