@@ -27,6 +27,8 @@ def grid (e : ℕ) : Check.Table := fun i j =>
 def coords (P Q : Plane K) (J t A B D E : K) (k : ℕ) : K :=
   if k = 300 then J else if k = 301 then t else if k = 302 then A else
     if k = 303 then B else if k = 304 then D else if k = 305 then E else
+    if k = 400 then entry P 1 2*entry P 2 1-2*entry P 0 1 else
+    if k = 401 then entry P 1 2*entry P 3 3-4*entry P 0 1 else
     entry (if k < 100 then P else Q) (k%100/10) (k%10)
 
 def inputs (P Q : Plane K) (J t A B D E : K) (k : ℕ) := coords P Q J t A B D E (decode k)
@@ -64,6 +66,21 @@ theorem readD (P Q : Plane K) (J t A B D E : K) :
 theorem readE (P Q : Plane K) (J t A B D E : K) :
     value (inputs P Q J t A B D E) mE = E := by
   unfold inputs mE
+  rw [value_label _ (by decide)]
+  rfl
+
+def b₀ := label 400
+def s₀ := label 401
+
+theorem readb (P Q : Plane K) (J t A B D E : K) :
+    value (inputs P Q J t A B D E) b₀ = entry P 1 2*entry P 2 1-2*entry P 0 1 := by
+  unfold inputs b₀
+  rw [value_label _ (by decide)]
+  rfl
+
+theorem reads₀ (P Q : Plane K) (J t A B D E : K) :
+    value (inputs P Q J t A B D E) s₀ = entry P 1 2*entry P 3 3-4*entry P 0 1 := by
+  unfold inputs s₀
   rw [value_label _ (by decide)]
   rfl
 
