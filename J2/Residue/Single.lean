@@ -1,7 +1,7 @@
 module
 
 public import J2.Residue.Horizontal
-public import J2.Cover.Orbit
+public import J2.Path.UniqueCenter
 public import J2.GD.Orders
 
 /-! # A single heavy centre bounds decay at infinity -/
@@ -18,14 +18,9 @@ variable {K : Type*} [Field K] [CharZero K] {P Q T R : Plane K} {B : Polynomial 
 the only point capable of contributing a pole. -/
 theorem only_center (h : Horizontal P Q T r s A b) (hc : Centered P Q r s A b M)
     (hm : A ≤ M+b) : ∀ t : K, t ≠ 0 → (row T).rootMultiplicity t ≤ b := by
-  have hb := h.bottom 0
-  simp only [translateX,map_zero,add_zero,subst_id] at hb
-  have h₀ : (row T).rootMultiplicity 0 = M := by
-    apply Nat.mul_left_cancel h.data.left_pos
-    exact_mod_cast neg_injective (hb.unique hc.lower)
   intro t ht
   have hh := Cover.two_orders h.ne ht
-  rw [h.degree,h₀] at hh
+  rw [h.degree,h.order_zero hc] at hh
   omega
 
 /-- With only one heavy centre a pole bound gives an upper bound on the
