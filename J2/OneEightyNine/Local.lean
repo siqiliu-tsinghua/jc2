@@ -23,8 +23,8 @@ theorem AtEight.bound (h : AtEight r d) (hd : d ≠ 0) :
   obtain ⟨hr,ht⟩ := hW.order hd (by decide) hw hn
   exact ⟨hr,by omega⟩
 
-theorem at_eight [CharZero K] [IsAlgClosed K]
-    (h : Branch P Q H z 63 2 3 24 9 3 1 3 2 8)
+theorem at_eight [CharZero K] [IsAlgClosed K] {g : ℕ}
+    (h : Branch P Q H z g 2 3 24 9 3 1 3 2 8)
     (hp : Top (axis 1) P 18) (hr : Fraction P Q 18 A R) :
     AtEight (slice R 17) (A*slice P 18) := by
   obtain ⟨U,V,T,W,f,J,hm,hd,hk,hf,hg,hn,hj,hw,ht,ha⟩ :=
