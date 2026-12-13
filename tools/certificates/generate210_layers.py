@@ -176,7 +176,7 @@ def insert_layers(H,db):
         rows,variables = layer(db,n)
         s = Stage(H,rows)
         rs = s.solve(variables,db,5 if n==3 else 0,[M*M] if n==2 else [])
-        residual = [(n,r) for r in rs[::-1]] + residual
+        residual = [(n,r) for r in rs] + residual
         tag = f'level{n}'
         body += s.lean(tag,prev,'system')
         last = 'hb' if n==1 else f'(knows{n-1} hz hb hs)'
@@ -190,7 +190,68 @@ theorem knows{n} (hz : Check.eval σ (digits key 64 relation) = 0) (hb : Knows �
     return residual
 
 
+def finish(H,residual):
+    # Degree five in scale, center separation and quadratic displacement.
+    weights = (E,D,M)
+    span = Space(H)
+    for i,(n,r) in enumerate(residual):
+        for es in monomials(5-n,(1,1,1)):
+            k = prod(t**j for t,j in zip(weights,es))
+            span.insert({m*k:v for m,v in r.items()},{(i,k):one})
+    stage = Stage(H,{i:r for i,(_,r) in enumerate(residual)})
+    for k in weights:
+        r,coef = span.solve(k**5)
+        assert not r
+        stage.prove(k**5,{},coef)
+    return stage
+
+
+def last(H,db,residual):
+    s = finish(H,residual)
+    body = header('Annihilation in degree five and the two final linear layers',
+                  'TwoTen.Ten.Layers Check.PackedZero')
+    body += f"""
+def deaths : Database := {lean_list(s.fresh)}
+def proofs : List Witness := {lean_list(s.cert)}
+
+theorem fifth : batch 37 relation (leftover level3) deaths proofs = true := by
+  decide +kernel
+
+def params := [scaleCode,delta,beta]
+def reduced := [(scaleCode,[]),(delta,[]),(beta,[])] ++ Packed.erase params level3
+
+theorem zeros (hz : Check.eval σ (digits key 64 relation) = 0) (hb : Knows σ key level3) :
+    Knows σ key reduced := by
+  have h := hb.leftover.batch (by decide : 0 < 37) hz fifth
+  have he := h.power (x := scaleCode) (n := 5) (by decide +kernel)
+  have hd := h.power (x := delta) (n := 5) (by decide +kernel)
+  have hm := h.power (x := beta) (n := 5) (by decide +kernel)
+  have hr : ∀ i ∈ params, value σ i = 0 := by
+    simp only [params,List.mem_cons,List.not_mem_nil,or_false]
+    rintro i (rfl|rfl|rfl) <;> assumption
+  have h0 := ((Knows.single (k := key) he).append (Knows.single hd)).append (Knows.single hm)
+  exact h0.append (hb.erase hr)
+"""
+    for x,r in list(db.items()):
+        if all(any(t%y==0 for y in [E,D,M]) for t in r):
+            db[x] = {}
+    tables = {(n,j):bracket(db,n,j) for n in [4,5] for j in range(1,12) if n==4 or j>1}
+    tails = Stage(H,tables)
+    variables = [code(5,n,k) for n in [4,5] for k in range(11) if (n,k)!=(5,0)]
+    tails.solve(variables,db)
+    assert all(not db[x] for x in variables)
+    body += tails.lean('tails','reduced','system')
+    body += """
+theorem all_rows (h : Solution σ cornerRows) (ha : value σ (code 3 0 5) = 1)
+    (hv : value σ (code 3 0 1) ≠ 0) (hs : Solution σ system) : Knows σ key tails := by
+  obtain ⟨hz,hb⟩ := start h ha hv
+  exact (zeros hz (knows3 hz hb hs)).stage (by decide : 0 < 37) hz hs tailsOk
+"""
+    save('Death',body)
+
+
 if __name__=='__main__':
     H,db = data()
     initial(H,db)
     residual = insert_layers(H,db)
+    last(H,db,residual)
