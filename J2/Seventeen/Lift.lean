@@ -1,7 +1,7 @@
 module
 
 public import J2.Seventeen.Integral
-public import J2.Seventeen.Mixed
+public import J2.Seventeen.Ninth
 public import J2.Seventeen.Seventh
 
 /-! # Characteristic-zero moment tests, including a correction divisible by seven -/
@@ -37,21 +37,23 @@ theorem lift_test {R : ValuationSubring K} (φ : R →+* E) {F S : Polynomial R}
   simpa only [map_add,map_mul,map_pow,map_intCast,map_zero,coeff_map] using congrArg φ hw
 
 structure Angle (f s : K[X]) : Prop extends Units s where
-  jet : Jet 1 2 9 f s
+  jet : Jet 1 2 10 f s
+  next_hankel : NextHankel s
   seventh : s.coeff 7 ≠ 0
   paired : 5*s.coeff 6*s.coeff 8 ≠ 6*(s.coeff 7)^2
   test : Test f s
 
 theorem angle [CharZero K] [IsAlgClosed K] (t : Terminal 2 3 17 3 28 P Q f g u L) :
     ∃ s, Angle f s := by
-  obtain ⟨s,hs,hd⟩ := jet_truncate 1 (by decide : 0 < 2) (by decide : 0 < 9) t.jet.base
+  obtain ⟨s,hs,hd⟩ := jet_truncate 1 (by decide : 0 < 2) (by decide : 0 < 10) t.jet.base
   obtain ⟨R,hR⟩ := over_prime K (by decide : Nat.Prime 7)
   let E := AlgebraicClosure (IsLocalRing.ResidueField R)
   let φ := (algebraMap (IsLocalRing.ResidueField R) E).comp (IsLocalRing.residue R)
-  obtain ⟨a,F,S,G,H,A,B,_,hf,hu,q,h₀,hh⟩ := reduce φ t hs (by omega)
-  have hv := lift_test φ hf hu ((q.noMixedZero h₀ hh).test _)
+  obtain ⟨a,F,S,G,H,A,B,_,hf,hu,q,h₀,hh⟩ := reduce (n := 9) φ t hs (by omega) (by decide)
+  have hv := lift_test φ hf hu ((q.noMixedZero h₀ (hh.lower (by decide))).test _)
   have p := pair t
-  refine ⟨s,⟨p.sixth (hs.lower (by decide)),?_,?_⟩,hs,p.seventh (hs.lower (by decide)),?_,hv⟩
+  refine ⟨s,⟨p.sixth (hs.lower (by decide)),?_,?_⟩,hs,lift_hankel φ hu (q.next_hankel h₀ hh),
+    p.seventh (hs.lower (by decide)),?_,hv⟩
   · intro he
     apply hv 1 (-1) 0 (by decide) (by decide) (by decide)
     push_cast

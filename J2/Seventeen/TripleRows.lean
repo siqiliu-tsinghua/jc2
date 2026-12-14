@@ -20,7 +20,8 @@ theorem triple_input (a b : K) :
     (tripleBase a b).coeff 5 = 3*a^2*b^3-2*b^5 ∧
     (tripleBase a b).coeff 6 = 0 ∧
     (tripleBase a b).coeff 7 = a^7 ∧
-    (tripleBase a b).coeff 8 = -a^8-a^7*b := by
+    (tripleBase a b).coeff 8 = -a^8-a^7*b ∧
+    (tripleBase a b).coeff 9 = 3*a^9-3*a^8*b+3*a^7*b^2 := by
   unfold tripleBase
   simp only [convolution]
   norm_num only [Finset.sum_range_succ,Finset.sum_range_zero,Nat.reduceSub,Nat.reduceAdd]
@@ -30,11 +31,13 @@ theorem triple_input (a b : K) :
   all_goals grind
 
 set_option maxHeartbeats 800000 in
-theorem triple_rows (h0 : s.coeff 0 = 1) (h : Agree 9 (s^2) (tripleBase a b)) :
+theorem triple_coeffs (h0 : s.coeff 0 = 1) (h : Agree 9 (s^2) (tripleBase a b)) :
     s.coeff 6 = a^6-a^4*b^2+2*a^2*b^4-3*a*b^5+2*b^6 ∧
     s.coeff 7 = -2*a^7+2*b^7 ∧
-    s.coeff 8 = 2*a^7*b-2*b^8 := by
-  obtain ⟨v1,v2,v3,v4,v5,v6,v7,v8⟩ := triple_input a b
+    s.coeff 8 = 2*a^7*b-2*b^8 ∧
+    (Agree 10 (s^2) (tripleBase a b) →
+      s.coeff 9 = -3*a^9-a^8*b+2*a^7*b^2+3*a^2*b^7+a*b^8-2*b^9) := by
+  obtain ⟨v1,v2,v3,v4,v5,v6,v7,v8,v9⟩ := triple_input a b
   have h1 := (h.coeff (by decide : 1 < 9)).trans v1
   have h2 := (h.coeff (by decide : 2 < 9)).trans v2
   have h3 := (h.coeff (by decide : 3 < 9)).trans v3
@@ -77,6 +80,19 @@ theorem triple_rows (h0 : s.coeff 0 = 1) (h : Agree 9 (s^2) (tripleBase a b)) :
     rw [e1,e2,e3,e4,e5,e6,e7] at h8
     clear * - h8
     grind
-  exact ⟨e6,e7,e8⟩
+  refine ⟨e6,e7,e8,?_⟩
+  intro h'
+  have h9 := (h'.coeff (by decide : 9 < 10)).trans v9
+  rw [sq,convolution] at h9
+  norm_num [Finset.sum_range_succ,h0,e1,e2,e3,e4,e5,e6,e7,e8] at h9
+  clear * - h9
+  grind
+
+theorem triple_rows (h0 : s.coeff 0 = 1) (h : Agree 9 (s^2) (tripleBase a b)) :
+    s.coeff 6 = a^6-a^4*b^2+2*a^2*b^4-3*a*b^5+2*b^6 ∧
+    s.coeff 7 = -2*a^7+2*b^7 ∧
+    s.coeff 8 = 2*a^7*b-2*b^8 := by
+  obtain ⟨h₆,h₇,h₈,_⟩ := triple_coeffs h0 h
+  exact ⟨h₆,h₇,h₈⟩
 
 end J2.Seventeen

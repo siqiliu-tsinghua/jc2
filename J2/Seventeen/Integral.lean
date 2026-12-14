@@ -47,9 +47,11 @@ theorem map_difference [CharZero K] (φ : R →+* E)
   simpa only [W,Polynomial.map_sub,Polynomial.map_pow,Polynomial.map_mul,map_C,map_X] using
     congrArg (Polynomial.map φ) he
 
-theorem map_square (φ : R →+* E) (h : Jet 1 2 9 f s)
+variable {n : ℕ}
+
+theorem map_square (φ : R →+* E) (h : Jet 1 2 (n+1) f s)
     (hf : F.map R.subtype = dilate a f) (hs : S.map R.subtype = dilate a s) :
-    (S.map φ).coeff 0 = 1 ∧ Agree 9 ((S.map φ)^2) (F.map φ) := by
+    (S.map φ).coeff 0 = 1 ∧ Agree (n+1) ((S.map φ)^2) (F.map φ) := by
   have hi : S.coeff 0 = 1 := by
     apply R.subtype_injective
     rw [← coeff_map,hs,coeff_dilate,pow_zero,mul_one,coeff_zero_eq_eval_zero,h.value,map_one]
@@ -60,8 +62,8 @@ theorem map_square (φ : R →+* E) (h : Jet 1 2 9 f s)
   rw [Polynomial.map_pow,hs,hf]
   simpa only [Agree,pow_one] using (jet_dilate h a).agree
 
-theorem one_of_square [CharP E 7] {T : E[X]} (ht : T.coeff 0 = 1) (hd : T.natDegree ≤ 8)
-    (he : Agree 9 (T^2) 1) : T = 1 := by
+theorem one_of_square [CharP E 7] {T : E[X]} (ht : T.coeff 0 = 1) (hd : T.natDegree ≤ n)
+    (he : Agree (n+1) (T^2) 1) : T = 1 := by
   rw [Agree,show T^2-1 = (T+1)*(T-1) by ring] at he
   apply eq_of_low_congr hd (by simp)
   refine (xpow_cancel (f := T+1) ?_).mp he
@@ -70,11 +72,11 @@ theorem one_of_square [CharP E 7] {T : E[X]} (ht : T.coeff 0 = 1) (hd : T.natDeg
 
 theorem reduce [CharZero K] [IsAlgClosed K] [CharP E 7] [IsAlgClosed E]
     (φ : R →+* E) (t : Terminal 2 3 17 3 28 P Q f g u L)
-    (r : Jet 1 2 9 f s) (ds : s.natDegree ≤ 8) :
+    (r : Jet 1 2 (n+1) f s) (ds : s.natDegree ≤ n) (hn : n ≤ 17) :
     ∃ (a : K) (F S : Polynomial R) (G H A B : E[X]), a ≠ 0 ∧
       F.map R.subtype = dilate a f ∧ S.map R.subtype = dilate a s ∧
       Quartics (F.map φ) G H A B ∧ (S.map φ).coeff 0 = 1 ∧
-      Agree 9 ((S.map φ)^2) (F.map φ) := by
+      Agree (n+1) ((S.map φ)^2) (F.map φ) := by
   obtain ⟨c,hc,he⟩ := t.bracket
   have p := pair t
   obtain ⟨l,hl,dl⟩ := balance (by decide : 0 < 3) (by decide : 0 < 2)
@@ -87,7 +89,7 @@ theorem reduce [CharZero K] [IsAlgClosed K] [CharP E 7] [IsAlgClosed E]
     · exact p.first.le.trans (by decide)
     · exact p.second.le
     · exact dl'.trans (by decide)
-    · exact ds.trans (by decide)
+    · exact ds.trans hn
   have h0 (i : Fin 4) : (v i).coeff 0 = 1 := by
     fin_cases i
     · exact hl.f0
