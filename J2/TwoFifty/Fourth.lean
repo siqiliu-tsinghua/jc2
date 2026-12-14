@@ -43,8 +43,8 @@ theorem Late.approx (l : Late U V H z) (p : TwoHundred.Positions f w t)
     (h : Four P Q R f J) (hl : Level (dir 1 1) P 40)
     (path : Shifts 4 5 4 6 (center w P) (center w Q) U V) :
     ∃ T, x K^3 ∣ inner U-T^4 := by
-  obtain ⟨A,hA⟩ := light h p.origin
-  obtain ⟨B,hB⟩ := light h p.light
+  obtain ⟨A,hA⟩ := light h p.origin 4
+  obtain ⟨B,hB⟩ := light h p.light 4
   obtain ⟨g,hg,h₆⟩ := l.power
   have hU : PowerContact 4 P w (4*6) 3 2 U :=
     path.powerContact l.chart.first l.tie.first

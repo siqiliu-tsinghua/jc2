@@ -15,8 +15,8 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R S : Plane K}
 
 abbrev Four (P Q R : Plane K) (f : Polynomial K) (J : K) := Data 4 5 10 4 10 6 P Q R f J
 
-theorem light (h : Four P Q R f J) (hz : f.rootMultiplicity z = 2) :
-    ∃ U, PowerContact 4 P z (4*2) 5 1 U := by
+theorem light (h : Four P Q R f J) (hz : f.rootMultiplicity z = 2) (n : ℕ) :
+    ∃ U, PowerContact n P z (4*2) 5 1 U := by
   have hp : Starts (center z P) (4*2) := row_center_starts
     (h.first.trans_ne (pow_ne_zero _ h.monic.ne_zero)) (by
       rw [h.first,order_pow h.monic.ne_zero,hz])
