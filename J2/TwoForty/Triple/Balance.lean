@@ -27,6 +27,46 @@ theorem character (h : Congruent P 2 n) : Cover.Character 1 2 n P := by
   rw [entry,idx_eta] at he
   rw [Cover.unity ht (h _ (mem_support_iff.mpr he)),inv_mul_cancel₀ (pow_ne_zero n hn),one_mul]
 
+theorem balanced [CharZero K] {m : ℕ} (ha₀ : a ≠ 0) (hm₀ : 0 < m)
+    (ht : MonicY P (m+(m+m))) (h₁ : Bound ordinary P (↑(m+(m+m):ℕ)))
+    (hp : border P = base a^m) (hg₀ : Congruent P 2 m)
+    (hb : Bound ordinary W (↑d:ℤ)) (hc : Congruent W 2 n)
+    (hd : d < i+(m+(m+m)-1)) (hi : i < 512) (he : m+i ≡ n+1 [MOD 2]) :
+    ∃ v w : K, Value P W m 512 i v ∧ Value (center a P) (center a W) m 512 i w ∧
+      v+w+w = 0 := by
+  obtain ⟨R,t⟩ := table ht (by omega) (by decide : 0 < 1) (Cover.diag h₁)
+    (Cover.diag hb)
+  have hz : entry R i (m+(m+m)-1) = 0 := by
+    by_contra hn
+    have := t.numerator _ (MvPolynomial.mem_support_iff.mpr hn)
+    rw [wt_dir,idx_left,idx_right] at this
+    omega
+  let g := (X-C a)*(X-C (-a))
+  have hm : g.Monic := (monic_X_sub_C _).mul (monic_X_sub_C _)
+  have hg : g.natDegree = 2 := by
+    rw [show g = _ from rfl,(monic_X_sub_C a).natDegree_mul (monic_X_sub_C _)]
+    simp
+  have hb₀ : border P = (X-C 0)^m*g^m := by
+    rw [hp,base,map_zero,sub_zero,mul_assoc,mul_pow]
+  have h₀ := coprime_linear (z := (0:K)) (v := g) (by simp [g,ha₀])
+  obtain ⟨B,D,S,T,hB,hD,hu,hv,hs⟩ := (t.forward 512).split
+    hm₀ (by omega : 0 < (m+m)) ((monic_X_sub_C _).pow _) (by simp)
+    (hm.pow m) (by rw [natDegree_pow,hg];omega) hb₀ h₀.pow hi
+  have h₁ := coprime_linear (z := a) (v := X-C (-a)) (by simp [ha₀])
+  rw [show g = _ from rfl,mul_pow] at hv
+  obtain ⟨A,L,U,V,hA,hL,ha,hl,ht⟩ := hD.split
+    hm₀ hm₀ ((monic_X_sub_C _).pow _) (by simp)
+    ((monic_X_sub_C _).pow _) (by simp) hv h₁.pow hi
+  have hx := hA.centered hm₀ ha i
+  have hy := hL.centered hm₀ hl i
+  have heq := Cover.agree (character hg₀) (character hc) (by decide)
+    (a := 1) (by decide) he hm₀ hi ha₀ (neg_sq a) hx hy
+  refine ⟨entry S i (m-1),_,?_,hx,?_⟩
+  · simpa [center,subst_id] using hB.centered hm₀ hu i
+  rw [show entry R i (m+(m+m)-1) = 0 from hz,show entry T i ((m+m)-1) = _ from ht,← heq,
+    ← add_assoc] at hs
+  exact hs.symm
+
 namespace Frame
 variable (h : Frame P Q a J f)
 include h
@@ -37,39 +77,8 @@ theorem monicY : MonicY P 36 :=
 theorem balance [CharZero K] (hb : Bound ordinary W (↑d:ℤ)) (hc : Congruent W 2 n)
     (hd : d < i+35) (hi : i < 512) (he : 12+i ≡ n+1 [MOD 2]) :
     ∃ v w : K, Value P W 12 512 i v ∧ Value (center a P) (center a W) 12 512 i w ∧
-      v+w+w = 0 := by
-  obtain ⟨R,t⟩ := table h.monicY (by decide) (by decide : 0 < 1) (Cover.diag h.first)
-    (Cover.diag hb)
-  have hz : entry R i (36-1) = 0 := by
-    by_contra hn
-    have := t.numerator _ (MvPolynomial.mem_support_iff.mpr hn)
-    rw [wt_dir,idx_left,idx_right] at this
-    omega
-  let g := (X-C a)*(X-C (-a))
-  have hm : g.Monic := (monic_X_sub_C _).mul (monic_X_sub_C _)
-  have hg : g.natDegree = 2 := by
-    rw [show g = _ from rfl,(monic_X_sub_C a).natDegree_mul (monic_X_sub_C _)]
-    simp
-  have hb₀ : border P = (X-C 0)^12*g^12 := by
-    rw [h.left.first,base,map_zero,sub_zero,mul_assoc,mul_pow]
-  have h₀ := coprime_linear (z := (0:K)) (v := g) (by simp [g,h.nz])
-  obtain ⟨B,D,S,T,hB,hD,hu,hv,hs⟩ := (t.forward 512).split
-    (by decide : 0 < 12) (by decide : 0 < 24) ((monic_X_sub_C _).pow _) (by simp)
-    (hm.pow 12) (by rw [natDegree_pow,hg]) hb₀ h₀.pow hi
-  have h₁ := coprime_linear (z := a) (v := X-C (-a)) (by simp [h.nz])
-  rw [show g = _ from rfl,mul_pow] at hv
-  obtain ⟨A,L,U,V,hA,hL,ha,hl,ht⟩ := hD.split
-    (by decide : 0 < 12) (by decide : 0 < 12) ((monic_X_sub_C _).pow _) (by simp)
-    ((monic_X_sub_C _).pow _) (by simp) hv h₁.pow hi
-  have hx := hA.centered (by decide) ha i
-  have hy := hL.centered (by decide) hl i
-  have heq := Cover.agree (character h.left.parity) (character hc) (by decide)
-    (a := 1) (by decide) he (by decide) hi h.nz (neg_sq a) hx hy
-  refine ⟨entry S i (12-1),_,?_,hx,?_⟩
-  · simpa [center,subst_id] using hB.centered (by decide) hu i
-  rw [show entry R i (12+24-1) = 0 from hz,show entry T i (24-1) = _ from ht,← heq,
-    ← add_assoc] at hs
-  exact hs.symm
+      v+w+w = 0 :=
+  balanced h.nz (by decide) h.monicY h.first h.left.first h.left.parity hb hc hd hi he
 
 theorem equation_at (z : K) :
     localJac 36 48 (center z P) (center z Q) = MvPolynomial.C J*x K^77 := by
