@@ -4,7 +4,7 @@ public import J2.TwoFiftyTwo.DoubleCover.Orbit
 public import J2.TwoForty.Triple.Away
 public import J2.Poles.Five
 public import J2.Poles.EndForm
-public import J2.Cover.Single
+public import J2.TwoForty.Triple.Balance
 public import J2.Residue.Descend
 
 /-! # The integral splittings of the ninefold point -/
@@ -18,14 +18,24 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q H : Plane K}
     {z : K} {L : Polynomial K} {a b d e j : ℕ}
 
 /-- The two halves agree at index 24. -/
-theorem twenty_four (h : Branch P Q H z 84 2 3 63 21 7 2 21 5 9) :
-    ∃ U V : Plane K, Chart U V 2 3 21 5 9 ∧ Value U V 18 512 24 0 := by
-  obtain ⟨U,V,R,J,g,hU,hV⟩ := Cover.full h (γ := 9) rfl rfl
+theorem twenty_four {J : K} (h : Branch P Q H z 84 2 3 63 21 7 2 21 5 9)
+    {U V : Plane K} (g : Cover.Data 2 3 21 5 2 U V (GD.unitLeading (col H)) J) :
+    ∃ w : K, w ≠ 0 ∧ Chart (center w U) (center w V) 2 3 21 5 9 ∧
+      Value (center w U) (center w V) 18 512 24 0 := by
   obtain ⟨h₀,w,hn,hw,hw',hl⟩ := orbit h (by decide)
-  have hv := g.vanish (i := 24) (E := 336) (F := 504) (u := 174)
-    (by decide) rfl rfl (by decide) rfl (by decide)
-  refine ⟨_,_,g.chart hw (by decide),Cover.orbit_zero (g.table.forward 512) g.first
-    g.monic g.degree ((rootMultiplicity_pos g.monic.ne_zero).mp (by omega)) (by decide)
+  have hU := TwoForty.First.character g.left
+  have hV := TwoForty.First.character g.right
+  obtain ⟨R,tab⟩ := table g.first_monic (by decide) (by decide : 0 < 1)
+    (Cover.diag g.first) (Cover.diag g.second)
+  have hv : entry R 24 (2*21-1) = 0 := by
+    by_contra hh
+    have := tab.numerator _ (MvPolynomial.mem_support_iff.mpr hh)
+    rw [wt_dir,idx_left,idx_right] at this
+    norm_num at this
+  have hj : Source U V 42 63 5 := ⟨J,g.axis.equation⟩
+  refine ⟨w,hn,g.chart hw (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide),Cover.orbit_zero (tab.forward 512) g.axis.first g.monic g.degree
+    ((rootMultiplicity_pos g.monic.ne_zero).mp (by omega)) (by decide)
     hU hV (by decide) (a := 1) (by decide) (by decide) (by decide) (by decide) hn hw ?_ ?_ hv⟩
   · intro t ht
     rcases sq_eq_sq_iff_eq_or_eq_neg.mp ht with rfl|rfl
@@ -36,7 +46,7 @@ theorem twenty_four (h : Branch P Q H z 84 2 3 63 21 7 2 21 5 9) :
   have := hl t (fun h => he (by rw [h])) (fun h => he (by rw [h,neg_sq]))
   by_contra hx
   have := hr.weight (by omega) hb (by decide : 24+2*(2*21) < 512)
-    (hh.trans_ne hx) (g.source.centered t) (by omega)
+    (hh.trans_ne hx) (hj.centered t) (by omega)
   omega
 
 theorem five (h : Chart P Q 2 3 12 4 5) (hv : Value P Q 10 160 14 0) : False := by
