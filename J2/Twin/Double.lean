@@ -36,6 +36,20 @@ theorem Side.anchor (h : Side P Q f J 5 4) :
 
 variable [CharZero K] [IsAlgClosed K]
 
+theorem Side.before_six {i : ℕ} (h : Side P Q f J 5 4)
+    (hc : ∀ z, f.rootMultiplicity z ≤ 3)
+    (hv : Moment P Q G i v) (hi : i < 6) : v = 0 := by
+  apply h.silent hv (by omega)
+  intro z hz
+  have := hc z
+  rcases (show f.rootMultiplicity z = 1 ∨ f.rootMultiplicity z = 2 ∨ f.rootMultiplicity z = 3
+    by omega) with h₁|h₂|h₃
+  · rw [h₁]; exact h.light (by decide) (by omega) (by omega) _ _
+  · rw [h₂]; exact h.double_delay h₂ (by omega) _
+  · rw [h₃]
+    exact h.delay h₃ (by decide) (by decide +kernel) (by decide : Nat.Coprime 3 2)
+      (by decide) (by omega) (by decide) _
+
 theorem Side.zero_six (h : Side P Q f J 5 4) (hc : ∀ z, f.rootMultiplicity z ≤ 3)
     (hv : Moment P Q G 6 v) (hg : ∀ z, f.rootMultiplicity z = 3 → (border G).eval z = 0) :
     v = 0 := by
@@ -48,25 +62,30 @@ theorem Side.zero_six (h : Side P Q f J 5 4) (hc : ∀ z, f.rootMultiplicity z �
   · rw [h₂]; exact h.double_delay h₂ (by decide) _
   · rw [h₃]; exact h.late h₃ (hg z h₃)
 
-theorem Front.double (h : Front P Q f J) (ht : f.rootMultiplicity t = 2)
-    (hv : Moment (inner 10 P) (inner 15 Q) G 7 0) (hg : border G = 1) : False := by
+theorem Side.double (h : Side P Q f J 5 4) (hc : ∃ S, Clock 4 5 f S 1)
+    (hz : f.rootMultiplicity 0 = 1) (ht : f.rootMultiplicity t = 2)
+    (hv : Moment P Q G 7 0) (hg : border G = 1) : False := by
   obtain ⟨B,R,hh,hr⟩ := hv
-  apply OneSeventyFive.obstruction h.monic h.deg h.clock h.zero ht
+  apply OneSeventyFive.obstruction h.monic h.degree hc hz ht
   intro xs hx h₁ h₂
   have hz := (Polynomial.rootMultiplicity_pos h.monic.ne_zero).mp (show 0 < f.rootMultiplicity 0 by
-    rw [h.zero]; decide)
-  obtain ⟨w,hw,hv⟩ := hh.gather (h.side.denominator hh) h.monic h.deg hz
+    rw [hz]; decide)
+  obtain ⟨w,hw,hv⟩ := hh.gather (h.denominator hh) h.monic h.degree hz
     (by decide) (by decide : 7 < 128) hx (by intro z h; rw [h₁ z h]; decide) (by
       intro z hp hn
       have := h₂ z hn
       rw [show f.rootMultiplicity z = 1 by omega]
-      exact h.side.light (by decide) (by decide) (by decide) _ _)
+      exact h.light (by decide) (by decide) (by decide) _ _)
   refine ⟨-(3*J)/9,w,by norm_num [h.jn],hw.trans hr,?_⟩
   intro z hz'
   have ht' := hv z hz'
   rw [h₁ z hz'] at ht'
   apply (eq_div_iff (by norm_num : (9:K) ≠ 0)).mpr
-  linear_combination h.side.double_law (h₁ z hz') (by rw [hg,Polynomial.eval_one]) ht'
+  linear_combination h.double_law (h₁ z hz') (by rw [hg,Polynomial.eval_one]) ht'
+
+theorem Front.double (h : Front P Q f J) (ht : f.rootMultiplicity t = 2)
+    (hv : Moment (inner 10 P) (inner 15 Q) G 7 0) (hg : border G = 1) : False :=
+  h.side.double h.clock h.zero ht hv hg
 
 theorem Front.exclude_double (h : Front P Q f J) (hp : Level (dir 1 1) P 20)
     (hq : Level (dir 1 1) Q 30) (ht : f.rootMultiplicity t = 2) : False := by
