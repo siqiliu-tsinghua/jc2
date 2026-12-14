@@ -636,3 +636,17 @@ import J2
 #print axioms J2.IntegralAxis.Model.no_four
 #print axioms J2.TwoSixty.second
 #print axioms J2.jc2_le_263
+#print axioms J2.Sieve.to269
+#print axioms J2.IntegralAxis.Model.no_five
+#print axioms J2.TwoSixty.third
+#print axioms J2.Pivot.Point.cross_bound
+#print axioms J2.SevenOrbit.realize
+#print axioms J2.SevenOrbit.High.positive
+#print axioms J2.SevenOrbit.Rows.period
+#print axioms J2.SevenOrbit.High.cusp
+#print axioms J2.SevenOrbit.Model.jet
+#print axioms J2.SevenOrbit.Jet.combo
+#print axioms J2.SevenOrbit.Model.negative
+#print axioms J2.SevenOrbit.Model.impossible
+#print axioms J2.TwoSixty.fourth
+#print axioms J2.jc2_le_269
