@@ -24,14 +24,18 @@ theorem fibres_dvd {q : Polynomial F} (h : ∀ a ∈ s.image x, sites (fibre s x
   rw [sites_fibre,sites_fibre]
   exact (isCoprime_X_sub_C_of_isUnit_sub (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hn))).pow
 
-theorem Spread.leading [CharP F p] [Fact p.Prime] {b : F} (h : Spread s x)
-    (hp : s.card ≤ p+1) (hb : b ≠ 0) (U : F → Polynomial F)
+def FlatTest (s : Finset ι) (x : ι → F) : Prop :=
+  ∃ R : Polynomial F, R.natDegree = s.card-1 ∧
+    ∀ a, sites (fibre s x a) x ∣ R-C (R.eval a)
+
+theorem Spread.leading_of_flat {b : F} (h : Spread s x)
+    (hp : FlatTest s x) (hb : b ≠ 0) (U : F → Polynomial F)
     (hd : ∀ a ∈ s.image x, (U a).natDegree < (fibre s x a).card)
     (hn : ∀ a ∈ s.image x, (U a).eval a ≠ 0)
     (hu : ∀ a ∈ s.image x, sites (fibre s x a) x ∣
       U a * sites (s \ fibre s x a) x - C b) :
     ∃ a ∈ s.image x, (U a).coeff ((fibre s x a).card-1) ≠ 0 := by
-  obtain ⟨R,hR,he⟩ := h.flat hp
+  obtain ⟨R,hR,he⟩ := hp
   let g (a : F) := C (R.eval a)*(U a*sites (s \ fibre s x a) x)
   have hh : sites s x ∣ ∑ a ∈ s.image x, g a - C b*R := by
     apply fibres_dvd
@@ -71,8 +75,29 @@ theorem Spread.leading [CharP F p] [Fact p.Prime] {b : F} (h : Spread s x)
   rw [hu',natDegree_C_mul hb,hR] at hl'
   omega
 
+theorem Spread.leading [CharP F p] [Fact p.Prime] {b : F} (h : Spread s x)
+    (hp : s.card ≤ p+1) (hb : b ≠ 0) (U : F → Polynomial F)
+    (hd : ∀ a ∈ s.image x, (U a).natDegree < (fibre s x a).card)
+    (hn : ∀ a ∈ s.image x, (U a).eval a ≠ 0)
+    (hu : ∀ a ∈ s.image x, sites (fibre s x a) x ∣
+      U a * sites (s \ fibre s x a) x - C b) :
+    ∃ a ∈ s.image x, (U a).coeff ((fibre s x a).card-1) ≠ 0 :=
+  h.leading_of_flat (h.flat hp) hb U hd hn hu
+
 variable {A : Type*} [CommRing A] [IsDomain A] [IsLocalRing A]
     {y : ι → A} {w : ι → ℤ} {V : Polynomial A} {c : A} {b : ResidueField A}
+
+theorem Signed.unit_of_flat
+    (h : Signed s y w c V) (hi : Set.InjOn y s)
+    (hb : V.map (residue A) = C b) (bn : b ≠ 0)
+    (hs : Spread s (red y)) (hp : FlatTest s (red y)) :
+    ∃ a ∈ s.image (red y), ∃ d : A, IsUnit d ∧
+      ((∑ i ∈ fibre s (red y) a, w i : ℤ) : A) = c*d := by
+  choose! U hd _ hu he hn using fun a (ha : a ∈ s.image (red y)) => h.restrict hi hb bn ha
+  obtain ⟨a,ha,hv⟩ := hs.leading_of_flat hp bn (fun a => (U a).map (residue A))
+    (fun a ha => natDegree_map_le.trans_lt (hd a ha)) hn he
+  rw [coeff_map] at hv
+  exact ⟨a,ha,_,(residue_ne_zero_iff_isUnit _).mp hv,hu a ha⟩
 
 theorem Signed.unit [CharP (ResidueField A) p] [Fact p.Prime]
     (h : Signed s y w c V) (hi : Set.InjOn y s)
@@ -80,10 +105,6 @@ theorem Signed.unit [CharP (ResidueField A) p] [Fact p.Prime]
     (hs : Spread s (red y)) (hp : s.card ≤ p+1) :
     ∃ a ∈ s.image (red y), ∃ d : A, IsUnit d ∧
       ((∑ i ∈ fibre s (red y) a, w i : ℤ) : A) = c*d := by
-  choose! U hd _ hu he hn using fun a (ha : a ∈ s.image (red y)) => h.restrict hi hb bn ha
-  obtain ⟨a,ha,hv⟩ := hs.leading hp bn (fun a => (U a).map (residue A))
-    (fun a ha => natDegree_map_le.trans_lt (hd a ha)) hn he
-  rw [coeff_map] at hv
-  exact ⟨a,ha,_,(residue_ne_zero_iff_isUnit _).mp hv,hu a ha⟩
+  exact h.unit_of_flat hi hb bn hs (hs.flat hp)
 
 end J2.ClockReduction

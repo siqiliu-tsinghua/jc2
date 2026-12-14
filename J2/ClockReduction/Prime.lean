@@ -23,13 +23,13 @@ theorem Signed.injective (h : Signed s x w u (C v)) (hu : u ≠ 0) (hv : v ≠ 0
     (sub_eq_zero.mpr he),mul_zero] at hx
   exact mul_ne_zero hu hv hx.symm
 
-/-- When the number of positions is p+1, the first moment is zero
-while the p-th moment is the source. Frobenius identifies these. -/
-theorem Signed.frobenius [CharP F p] [Fact p.Prime]
-    (h : Signed s x w u (C v)) (hv : v ≠ 0) (hc : s.card = p+1) : u = 0 := by
+/-- The m-th moment vanishes, whereas the mp-th moment is the source. -/
+theorem Signed.frobenius_mul [CharP F p] [Fact p.Prime] {m : ℕ}
+    (h : Signed s x w u (C v)) (hv : v ≠ 0) (hm : 0 < m) (hc : s.card = m*p+1) :
+    u = 0 := by
   by_contra hu
-  have hh (j : ℕ) (hj : j ≤ p) : (∑ i ∈ s, (w i:F)*x i^j) =
-      u * (C v*X^j).coeff p := by
+  have hh (j : ℕ) (hj : j ≤ m*p) : (∑ i ∈ s, (w i:F)*x i^j) =
+      u * (C v*X^j).coeff (m*p) := by
     have ht : (C v*X^j).natDegree < s.card := by
       rw [hc,natDegree_C_mul hv,natDegree_X_pow]; omega
     have he := sum_gap (v := fun i => (w i:F)*x i^j) (c := u)
@@ -37,12 +37,19 @@ theorem Signed.frobenius [CharP F p] [Fact p.Prime]
     · rwa [hc,Nat.add_sub_cancel] at he
     rw [mul_right_comm,h i hi,eval_C,eval_mul,eval_C,eval_pow,eval_X,mul_assoc]
   have hp : 1 < p := (Fact.out : p.Prime).one_lt
-  have h₁ := congrArg (_root_.frobenius F p) (hh 1 hp.le)
-  rw [coeff_C_mul_X_pow,ite_eq_right hp.ne',mul_zero,map_zero,map_sum] at h₁
-  simp only [pow_one,map_mul,map_intCast,frobenius_def] at h₁
-  have h₂ := hh p le_rfl
+  have hl : m < m*p := by simpa only [mul_one] using Nat.mul_lt_mul_of_pos_left hp hm
+  have h₁ := congrArg (_root_.frobenius F p) (hh m hl.le)
+  rw [coeff_C_mul_X_pow,ite_eq_right hl.ne',mul_zero,map_zero,map_sum] at h₁
+  simp only [map_mul,map_intCast,frobenius_def,← pow_mul] at h₁
+  have h₂ := hh (m*p) le_rfl
   rw [coeff_C_mul_X_pow,ite_eq_left rfl,h₁] at h₂
   exact mul_ne_zero hu hv h₂.symm
+
+/-- When the number of positions is p+1, the first moment is zero
+while the p-th moment is the source. Frobenius identifies these. -/
+theorem Signed.frobenius [CharP F p] [Fact p.Prime]
+    (h : Signed s x w u (C v)) (hv : v ≠ 0) (hc : s.card = p+1) : u = 0 := by
+  exact h.frobenius_mul (p := p) hv (by decide : 0 < 1) (by simpa using hc)
 
 variable [CommRing A] [IsDomain A] [IsLocalRing A] [CharP (ResidueField A) p] [Fact p.Prime]
     {y : ι → A} {c : A} {V : Polynomial A} {b : ResidueField A}
