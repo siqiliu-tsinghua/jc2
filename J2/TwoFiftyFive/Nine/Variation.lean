@@ -13,10 +13,10 @@ variable {K : Type*} [Field K] {B a b c d a' b' c' d' : K}
 open Moment (hankel skew)
 variable {l v z L : K}
 
-def minor (l a b c : K) := l*c-a*b
-def cubic (l a b c d : K) := 2*l*a*d-3*l*b*c-2*a^2*c+3*a*b^2
+def minor {R : Type*} [CommRing R] (l a b c : R) := l*c-a*b
+def cubic {R : Type*} [CommRing R] (l a b c d : R) := 2*l*a*d-3*l*b*c-2*a^2*c+3*a*b^2
 
-def obstruction (l a b c d : K) :=
+def obstruction {R : Type*} [CommRing R] (l a b c d : R) :=
   2*hankel a b c*cubic l a b c d-3*skew a b c d*minor l a b c
 
 /-- First variation, with denominators cleared. -/

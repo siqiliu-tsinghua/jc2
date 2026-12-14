@@ -45,7 +45,7 @@ theorem Layers.variation_law [CharZero K] (h : Layers B L g l p q)
   · rw [hg]; linear_combination u.coeff 7*ht
   rw [hh]; linear_combination u.coeff 8*ht
 
-def test (u : Polynomial K) := u.coeff 6*Moment.hankel (u.coeff 6) (u.coeff 7) (u.coeff 8)*
+def test {R : Type*} [CommRing R] (u : Polynomial R) := u.coeff 6*Moment.hankel (u.coeff 6) (u.coeff 7) (u.coeff 8)*
     obstruction (u.coeff 5) (u.coeff 6) (u.coeff 7) (u.coeff 8) (u.coeff 9)
 
 structure Terminal (g l u : Polynomial K) (L : K) : Prop where
