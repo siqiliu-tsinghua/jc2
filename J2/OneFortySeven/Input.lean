@@ -12,9 +12,9 @@ open Opposite
 
 variable {K : Type*} [Field K] {P Q H : Plane K} {r e : ℕ} {z : K}
 
-theorem reverse_bound (h : Routed P Q H z r 7 15 6 15 6 3 1 3 2 (r+2) ⟨15,3,[]⟩) :
+theorem reverse_bound {s k : ℕ} (h : Routed P Q H z r s 15 6 15 6 3 1 3 2 k ⟨15,3,[]⟩) :
     ∃ a : K, Bound (reverseDir 1 2) (shift a P) (↑(r*3:ℕ)) ∧
-      Bound (reverseDir 1 2) (shift a Q) (↑(7*3:ℕ)) := by
+      Bound (reverseDir 1 2) (shift a Q) (↑(s*3:ℕ)) := by
   obtain ⟨F,a,G,p,j,w,hf,_,hm⟩ := h.reverse
   change _ ∈ marks 15 6 3 1 at hm
   rw [show marks 15 6 3 1 = [⟨1,2,3,3,[3]⟩,⟨1,2,3,0,[3,3]⟩,⟨1,2,3,0,[6]⟩] by
