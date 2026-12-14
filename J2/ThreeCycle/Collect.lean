@@ -40,18 +40,24 @@ theorem Cycle.disjoint (h : Cycle u xs) (g : Cycle v ys) (hn : u ≠ v) :
   rintro z hz _ ht rfl
   exact hn ((h.roots _ hz).symm.trans (g.roots _ ht))
 
-theorem Cycle.total (h : Cycle u xs) (hp : Cover.Character 2 3 0 P)
-    (hq : Cover.Character 2 3 0 Q) (hi : i < 120) (he : i ≡ 2 [MOD 3]) (w : K → K)
-    (hw : ∀ z ∈ xs, Value (center z P) (center z Q) 2 120 i (w z)) (hx : x ∈ xs) :
+theorem Cycle.total_at {a b E F m N : ℕ} (h : Cycle u xs)
+    (hp : Cover.Character a 3 E P) (hq : Cover.Character a 3 F Q)
+    (hb : b*a ≡ 1 [MOD 3]) (he : E+i ≡ F+a [MOD 3]) (hm : 0 < m) (hi : i < N)
+    (w : K → K) (hw : ∀ z ∈ xs, Value (center z P) (center z Q) m N i (w z)) (hx : x ∈ xs) :
     (xs.map w).sum = 3*w x := by
   have hn : x ≠ 0 := by intro hx'; exact h.ne ((h.roots _ hx).symm.trans (by simp [hx']))
   have hl : xs.map w = List.replicate xs.length (w x) := by
     rw [← List.map_const']
     apply List.map_congr_left
     intro z hz
-    exact (Cover.agree hp hq (by decide) (a := 2) (by decide) (by simpa using he)
-      (by decide) hi hn ((h.roots _ hz).trans (h.roots _ hx).symm) (hw _ hx) (hw _ hz)).symm
+    exact (Cover.agree hp hq (by decide) hb he hm hi hn ((h.roots _ hz).trans (h.roots _ hx).symm) (hw _ hx) (hw _ hz)).symm
   rw [hl,List.sum_replicate,h.length,nsmul_eq_mul,Nat.cast_ofNat]
+
+theorem Cycle.total (h : Cycle u xs) (hp : Cover.Character 2 3 0 P)
+    (hq : Cover.Character 2 3 0 Q) (hi : i < 120) (he : i ≡ 2 [MOD 3]) (w : K → K)
+    (hw : ∀ z ∈ xs, Value (center z P) (center z Q) 2 120 i (w z)) (hx : x ∈ xs) :
+    (xs.map w).sum = 3*w x := by
+  exact h.total_at hp hq (b := 2) (by decide) (by simpa using he) (by decide) hi w hw hx
 
 theorem collect [IsAlgClosed K] (a : Cycle u xs) (b : Cycle v ys) (hn : u ≠ v)
     (hp : border P = C α*f^2) (ha : α ≠ 0) (hf : f.Monic) (hd : f.natDegree = 6)
