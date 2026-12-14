@@ -14,7 +14,7 @@ variable {K : Type*} [Field K] {P : Plane K} {m M l : ℕ} {z : K}
 
 abbrev blow (P : Plane K) (m : ℕ) := reindex (inward 1 1) (-(m:ℤ)) 1 P
 
-theorem Box.diagonal (_h : Box P m M) (hp : Bound (dir 1 1) P M) :
+theorem Box.diagonal_turn_bound (_h : Box P m M) (hp : Bound (dir 1 1) P M) :
     Bound (inward 1 1) (turn m M P) (-(m:ℤ)) := by
   intro t ht
   obtain ⟨d,hd,rfl⟩ := turn_hit ht
@@ -25,7 +25,7 @@ theorem Box.diagonal (_h : Box P m M) (hp : Bound (dir 1 1) P M) :
 
 theorem Box.face (h : Box P m M) (hp : Bound (dir 1 1) P M) (hm : m ≤ M) :
     faceCol (dir 1 1) M P = X^(M-m)*border (blow (turn m M P) m) := by
-  have ht := h.diagonal hp
+  have ht := h.diagonal_turn_bound hp
   have hf (j : ℕ) (hj : j < M-m ∨ M < j) : (faceCol (dir 1 1) M P).coeff j = 0 := by
     by_contra hn
     obtain ⟨d,hd,rfl⟩ := profile_hit (i := 1) hn

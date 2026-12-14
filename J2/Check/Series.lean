@@ -3,6 +3,7 @@ module
 public import J2.Check.Jet
 public import J2.Check.Labels
 public import J2.Check.Block
+public import J2.Check.Frobenius
 
 /-! # Sparse coefficient formulas for polynomial differential equations -/
 
@@ -15,7 +16,6 @@ abbrev Series := ℕ → Sum
 
 def atom (i : ℕ) : Sum := [(label i,1)]
 def scaleSum (n : ℤ) (v : Sum) : Sum := times (1,n) v
-def minus (u v : Sum) := add u (scaleSum (-1) v)
 
 namespace Series
 
@@ -45,11 +45,6 @@ theorem eval_atom (v : ℕ → K) {i : ℕ} (hi : i < 512) :
 theorem eval_scaleSum (σ : ℕ → K) (n : ℤ) (u : Sum) :
     eval σ (scaleSum n u) = (n:K)*eval σ u := by
   rw [scaleSum,eval_times,value_one,mul_one]
-
-theorem eval_minus (σ : ℕ → K) (u v : Sum) :
-    eval σ (minus u v) = eval σ u - eval σ v := by
-  rw [minus,eval_add,eval_scaleSum]
-  simp [sub_eq_add_neg]
 
 def ModelsCoeffs (σ : ℕ → K) (s : Series) (f : Polynomial K) := ∀ i, eval σ (s i) = f.coeff i
 

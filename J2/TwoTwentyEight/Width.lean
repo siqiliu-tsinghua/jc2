@@ -26,7 +26,7 @@ theorem diagonal_width (hp : Box P 8 32) (hq : Box Q 12 48)
     change localJac 32 48 A B = MvPolynomial.C (-J)*x K^79*y K^2 at ho
     change localJac 32 48 A B = _
     rw [ho]; ring
-  have ha := hp.diagonal ht
+  have ha := hp.diagonal_turn_bound ht
   have hu := GD.unit_zoom (a := 1) (b := 1) (k := 8) ha (by decide : 1*8 ≤ 1*32)
     (by decide : 1*8 ≤ 1+1*79) he
   have hc : localJac 24 48 (center z (blow A 8)) (center z (zoom 1 1 B)) =
