@@ -85,4 +85,10 @@ theorem Mother.place (hm : Mother f M) (h : Twin P Q R f J) :
   obtain ⟨a,b,T,hb,he,hd,ht⟩ := hm.normal h
   exact ⟨a,b,hb,he,ClockSystem.choice (ClockSystem.read hd ht)⟩
 
+theorem Mother.split_place (hm : Mother f M) (h : Twin P Q R f J) :
+    ∃ a b : K, b ≠ 0 ∧ M = C b⁻¹*quadratic a b ∧
+      ∃ A : ValuationSubring K, CharP (ResidueField A) 5189 ∧ Red A a 60 ∧ Red A b 4215 := by
+  obtain ⟨a,b,T,hb,he,hd,ht⟩ := hm.normal h
+  exact ⟨a,b,hb,he,ClockSystem.split_choice (ClockSystem.read hd ht)⟩
+
 end J2.TwoTwentyEight
