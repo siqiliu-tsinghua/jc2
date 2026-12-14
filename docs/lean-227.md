@@ -35,4 +35,4 @@ $$
 
 [共同伸缩](../J2/TwoTwentyFive/First/Initial.lean)使全部正层系数整，至少一个约化为一。[六层消元](../J2/TwoTwentyFive/First/Layers.lean)只用 $n=1,2$，由第四、五层余式推出 $\tau^7=0$，继而 $\upsilon^2=0$。逐层代回使全部正层系数为零，得到矛盾。脚本只生成组合系数和候选多项式，Lean 内核核验全部等式。
 
-[外部检查](../Checks/Degree227.lean)直接以偏导行列式和多项式自同构表述。[剩余路径统计](lean-paths.md)从 228 次开始。
+[外部检查](../Checks/Degree227.lean)直接以偏导行列式和多项式自同构表述。下一段见 [228 至 230 次证明导读](lean-230.md)。
