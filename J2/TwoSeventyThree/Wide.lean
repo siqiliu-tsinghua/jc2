@@ -16,7 +16,7 @@ open DoubleTests
 
 theorem fifth (g : Routed P Q H z 2 3 65 26 65 26 13 5 13 8 2 ⟨65,13,[]⟩) : False := by
   have r := roots g.toBranch (by decide) (by decide +kernel)
-  obtain ⟨_,_,_,_,t,_,hw⟩ := chart g.toBranch (γ := 18) rfl rfl (A := 2) (by decide)
+  obtain ⟨_,_,_,_,t,_,_,hw⟩ := chart g.toBranch (γ := 18) rfl rfl (A := 2) (by decide)
     (τ := 3) (by decide) (by decide) (by decide) (by decide) (by decide)
     (q := 2) rfl (by decide) rfl (by decide +kernel) r.zero
   apply r.exclude t.toFace rfl (by decide) (by decide) (by decide) (l := 8)
@@ -28,7 +28,7 @@ theorem fifth (g : Routed P Q H z 2 3 65 26 65 26 13 5 13 8 2 ⟨65,13,[]⟩) : 
 
 theorem seventh (g : Routed P Q H z 2 3 70 21 70 21 7 2 7 5 2 ⟨70,7,[]⟩) : False := by
   have r := roots g.toBranch (by decide) (by decide +kernel)
-  obtain ⟨_,_,_,_,t,_,hw⟩ := chart g.toBranch (γ := 9) rfl rfl (A := 1) (by decide)
+  obtain ⟨_,_,_,_,t,_,_,hw⟩ := chart g.toBranch (γ := 9) rfl rfl (A := 1) (by decide)
     (τ := 1) (by decide) (by decide) (by decide) (by decide) (by decide)
     (q := 3) rfl (by decide) rfl (by decide +kernel) r.zero
   apply r.exclude t.toFace rfl (by decide) (by decide) (by decide) (l := 7)

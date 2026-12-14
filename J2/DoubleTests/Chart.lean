@@ -21,8 +21,9 @@ theorem chart (h : Branch P Q G z g r s M B u d D c k) (hγ : γ = u+d)
     (hq : q*τ = 1+d) (hw : Spaced c q τ d)
     (hz : (GD.unitLeading (col G)).rootMultiplicity 0 = 1) :
     ∃ U V R : Plane K, ∃ J : K, Data r s D c B τ U V R (GD.unitLeading (col G)) J ∧
-      Grid U A d ↑(r*D:ℕ) ∧ Width (invert τ (r*B) U) (d*(r*D)) := by
-  obtain ⟨U,V,R,J,t,hs⟩ := on_grid h hγ he ha
+      Grid U A d ↑(r*D:ℕ) ∧ Grid V A d ↑(s*D:ℕ) ∧
+        Width (invert τ (r*B) U) (d*(r*D)) := by
+  obtain ⟨U,V,R,J,t,hs,hs'⟩ := on_grid h hγ he ha
   have h₁ : 0 < (GD.unitLeading (col G)).rootMultiplicity 0 := by omega
   have h₂ : (GD.unitLeading (col G)).rootMultiplicity 0 < B := by have := t.dp; omega
   have h₃ := ht.trans_le hc
@@ -35,7 +36,7 @@ theorem chart (h : Branch P Q G z g r s M B u d D c k) (hγ : γ = u+d)
       (hp : Level w P (r*B)) : ∃ a : K, PureRow w P (r*B) a :=
     hw.pure ht hτ (e.outer_orders h₃ hd hl h₁ h₂).2 hg hm (Nat.mul_lt_mul_of_pos_left hl hr)
       e.equation e.jn (by rw [Nat.sub_add_cancel e.bound,add_mul]) h₃ hx hy hp
-  obtain ⟨_,_,_,e,hg⟩ := descend t h₃ hd hl h₁ h₂ ht ht' hs aux
-  exact ⟨_,_,_,_,e,hg,reverse_width e ht hc hd hl h₁ h₂ h.edge.pos hg hτ hn⟩
+  obtain ⟨_,_,_,e,hg,hg'⟩ := descend t h₃ hd hl h₁ h₂ ht ht' hs hs' aux
+  exact ⟨_,_,_,_,e,hg,hg',reverse_width e ht hc hd hl h₁ h₂ h.edge.pos hg hτ hn⟩
 
 end J2.DoubleTests
