@@ -20,10 +20,10 @@ theorem first_single (h : Data 3 11 3 2 6 4 P Q R f J)
     False := by
   obtain ⟨_,_,_,g⟩ := h.diagonal_data (by decide) (by decide) (by decide) (by decide)
     (z := 0) (by omega) (by omega)
-  obtain ⟨_,_,_,α,u,hs⟩ := g.double_side (by decide) rfl (z := 0) (by omega) (by omega)
+  obtain ⟨_,_,_,α,u,hs⟩ := g.double_side (by decide) (by decide) rfl (z := 0) (by omega) (by omega)
   obtain ⟨S,ht⟩ := u.table.power_table (by decide : 0 < 3) (by decide) (by decide)
     (quad_level α)
-  have he := u.table.double_moment u.source rfl rfl (by decide) (by decide) hs
+  have he := u.table.double_moment u.source (by decide) (by decide) rfl rfl (by decide) hs
     (by decide) (q := 6) rfl ht
   have hv := u.single_moment ht (by decide) hz (by decide) (by decide) hl
     (by decide) (N := 200) (by decide) (by decide) he

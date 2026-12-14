@@ -36,15 +36,15 @@ theorem quad_face (α : K) : faceCol (dir 1 1) 2 (quadWeight α) =
   simp [quadWeight]
 
 theorem Table.double_moment [CharZero K] [IsAlgClosed K] (t : Table P Q R m n 1)
-    (s : Source P Q E F 2) (hm : m = 2*E) (hn : n = 2*F)
-    (he : 0 < E) (hf : E < F) (h : Data.DoubleSide P m E α)
+    {c : ℤ} (s : Source P Q E F c) (hc₀ : 1 ≤ c) (hc : c ≤ (E:ℤ)+F)
+    (hm : m = 2*E) (hn : n = 2*F)
+    (he : 0 < E) (h : Data.DoubleSide P m E α)
     (hp : 0 < p) (hq : p*E+q = F)
     (g : Table (P^p) (quadWeight α*Q) S (p*m) (2+n) 1) :
     entry S (q+2) (p*m-1) = 0 := by
   have h₁ : p*m = 2*(p*E) := by rw [hm,mul_left_comm]
   have h₂ := Nat.mul_pos hp he
   have hd : q+2+(q+1)+(p*m-1)*1 = (2+n)*1 := by omega
-  have hc : (2:ℤ) ≤ (E:ℤ)+F := by omega
   rcases h with ⟨rfl,h⟩|⟨ha,h₀,h₁'⟩
   · have hg : Level (dir 2 1) (quadWeight (0:K)) 2 := by
       simp only [quadWeight,map_zero,zero_mul,sub_zero]
@@ -52,12 +52,12 @@ theorem Table.double_moment [CharZero K] [IsAlgClosed K] (t : Table P Q R m n 1)
     have hl : 2*F-1+1*2 = 2*(q+1)+1*(p*m-1) := by omega
     apply t.weighted_kill g s hc (L := E) (H := F) (by omega) (by omega) (by omega)
       (a := 1) (b := 2) (quad_level _) hg h (by decide) (by decide) hp (by omega) hd hl
-      (by decide) (by omega) (k := 0) (by omega)
+      (by omega) (by omega) (k := 0) (by omega)
     exact .inl (by omega)
   have hl : q+1+0*2 = 1*(q+1)+0*(p*m-1) := by omega
   apply t.weighted_kill g s hc (L := E) (H := F) (by omega) (by omega) (by omega)
     (a := 1) (b := 1) (quad_level _) (quad_level _) t.first (by decide) (by decide) hp (by omega)
-    hd hl (by decide) (by omega) (k := E) (by omega)
+    hd hl (by omega) (by omega) (k := E) (by omega)
   refine .inr ⟨by omega,fun z => ?_⟩
   simp only [Nat.cast_one,Nat.cast_ofNat,mul_one,quad_face,eval_mul,eval_sub,eval_X,eval_C]
   by_cases hz : z = 0

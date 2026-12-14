@@ -51,7 +51,7 @@ theorem guide_four (hd : D.Coprime 4) (hl : D < B) (hz : 0 < f.rootMultiplicity 
   push_cast at he ⊢
   linear_combination he
 
-theorem lower_four (hd : D.Coprime 4) (hl : D < B) (hv : B = 3*D)
+theorem lower_four (hd : D.Coprime 4) (hl : D < B) (hv : B = 2*D ∨ B = 3*D)
     (hz : 0 < f.rootMultiplicity z) (hu : f.rootMultiplicity z < B)
     (hj : 1 ≤ l) (hγ : l ≤ γ) (hp : Level (dir 1 l) P (r*B)) :
     ∃ U V W, Data r s D 4 B γ U V W f J ∧ Level (dir 1 1) U (r*B) := by
@@ -61,8 +61,11 @@ theorem lower_four (hd : D.Coprime 4) (hl : D < B) (hv : B = 3*D)
     have pure {U V W : Plane K} {v : Weight} (g : Data r s D 4 B γ U V W f J)
         (hx : 0 < v 0) (hy : v 0 < v 1) (hb : Level v U (r*B)) :
         ∃ a : K, PureRow v U (r*B) a := by
-      by_contra hh
       have ho := (g.outer_orders (by decide) hd hl hz hu).2
+      rcases hv with hv|hv
+      · exact ho.pure_four (by rw [hv]; ring) g.equation g.jn
+          (by rw [Nat.sub_add_cancel g.bound,add_mul]) hx hy hb
+      by_contra hh
       rcases ho.triple_four (by rw [hv]; ring) g.equation g.jn
         (by rw [Nat.sub_add_cancel g.bound,add_mul]) hx (hx.trans hy)
         (by omega) hb hh with ⟨he,_⟩|he <;> omega
@@ -78,7 +81,7 @@ theorem lower_four (hd : D.Coprime 4) (hl : D < B) (hv : B = 3*D)
     have : (1:ℤ) ≤ j := by omega
     nlinarith
 
-theorem triple_four_level (hd : D.Coprime 4) (hb : B = 3*D) (hγ : 1 ≤ γ)
+theorem four_level (hd : D.Coprime 4) (hb : B = 2*D ∨ B = 3*D) (hγ : 1 ≤ γ)
     (hz : 0 < f.rootMultiplicity z) (hu : f.rootMultiplicity z < B) :
     ∃ U V W, Data r s D 4 B 1 U V W f J := by
   have hl : D < B := by have := h.dp; omega

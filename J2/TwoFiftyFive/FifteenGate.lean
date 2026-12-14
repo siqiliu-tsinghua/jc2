@@ -56,7 +56,7 @@ theorem fifteen_column (g : Branch P Q H z 85 2 3 70 15 5 1 5 4 k)
   have ho := g.column_positions hp
   rw [hd] at ho
   have h₀ : (GD.unitLeading (col H)).rootMultiplicity 0 = 1 := ho.order_zero
-  obtain ⟨U',V',R',h'⟩ := h.triple_four_level (by decide) rfl (by decide)
+  obtain ⟨U',V',R',h'⟩ := h.four_level (by decide) (.inr rfl) (by decide)
     (z := 0) (by omega) (by omega)
   obtain ⟨U'',V'',R'',h'',hl⟩ := h'.triple_four_side (by decide) rfl
     (z := 0) (by omega) (by omega)

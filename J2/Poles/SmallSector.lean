@@ -31,16 +31,16 @@ def DoubleSide (P : Plane K) (m E : ℕ) (a : K) : Prop :=
 def TripleSide (P : Plane K) (m E : ℕ) : Prop :=
   Level (dir 3 2) P m ∨ (faceCol (dir 1 1) m P).rootMultiplicity 0 = 2*E
 
-theorem double_side (h : Data r s D 2 B 1 P Q R f J) (hd : D.Coprime 2) (hb : B = 2*D)
+theorem double_side {c : ℕ} (h : Data r s D c B 1 P Q R f J) (hc : 0 < c) (hd : D.Coprime c) (hb : B = 2*D)
     (hz : 0 < f.rootMultiplicity z) (hu : f.rootMultiplicity z < B) :
-    ∃ U V W a, Data r s D 2 B 1 U V W f J ∧ DoubleSide U (r*B) (r*D) a := by
+    ∃ U V W a, Data r s D c B 1 U V W f J ∧ DoubleSide U (r*B) (r*D) a := by
   have hl : D < B := by have := h.dp; omega
   have hm : r*B = 2*(r*D) := by rw [hb]; ring
-  have ho := (h.outer_orders (by decide) hd hl hz hu).2
+  have ho := (h.outer_orders hc hd hl hz hu).2
   have hp : Level (dir 1 1) P (r*B) := h.table.first
   obtain ⟨a,ha⟩ := ho.choose_root hm hp
   have g := h.shear (l := 1) (by decide) le_rfl a
-  have hs := (g.outer_orders (by decide) hd hl hz hu).2
+  have hs := (g.outer_orders hc hd hl hz hu).2
   rcases ha with ha|ha
   · have ht := top_of_mem hp ho.vertex (by simp [wt_idx])
     have hc : PureRow (dir 1 1) P (r*B) a := full_multiplicity (ht.faceCol_ne (by decide))
