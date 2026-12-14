@@ -47,8 +47,8 @@ theorem Box.mark (hp : Box P m M) (hq : Box Q n N) (hz : Box Z l d)
   obtain ⟨L,hL,hv,_⟩ := extract hp.right hm hl
   exact ⟨hp.right,L,hL,hv⟩
 
-theorem Model.clear_power [CharZero K] [IsAlgClosed K] (h : Model P B u m t)
-    (hm : 0 < m) (hq : Bound (axis 1) Q n) (hpow : Power P Q M N 1)
+theorem Model.clear_ratio [CharZero K] [IsAlgClosed K] (h : Model P B u m t)
+    (hm : 0 < m) (hq : Bound (axis 1) Q n) (hpow : Ratio P Q M N 1)
     (hs : m ≤ M) (hl : l+2*M < t) (hw : ((M:ℤ)+l-N)*m < M) (hd : m+d = n) :
     ∃ Z, Box Z l d ∧ x K^(l+1) ∣ Q-P*Z := by
   have hh : Quiet B (along u*Q) m (l+1) := by
@@ -57,23 +57,26 @@ theorem Model.clear_power [CharZero K] [IsAlgClosed K] (h : Model P B u m t)
     by_contra hn
     have h₁ := h.piece hr
     obtain ⟨z,k,U,V,hk,hkm,_,h₂,hu,hv⟩ := h₁.pole hm (by omega : r < t) hn
-    have hs' : Power P (L*Q) M N 1 := by
-      obtain ⟨A,b,p,hp,he,ho⟩ := hpow
-      exact ⟨A,b,p,dvd_mul_of_dvd_right hp _,he,ho⟩
-    have ht := weight h₂ hk hu (by omega) hv (hs'.centered z) (by omega)
+    have ht := Ratio.weight h₂ hk hu (by omega) hv ((hpow.multiply L).centered z) (by omega)
     apply (shrink_weight hw hk hkm).not_ge
     exact ht.trans (mul_le_mul_of_nonneg_right (by omega) (by omega))
   obtain ⟨T,hT,hx,he⟩ := h.clear hm (by omega : l+1 ≤ t) hq hh
   exact ⟨T,⟨hx.mono (by omega),hT.mono (by omega)⟩,he⟩
 
+theorem Model.clear_power [CharZero K] [IsAlgClosed K] (h : Model P B u m t)
+    (hm : 0 < m) (hq : Bound (axis 1) Q n) (hpow : Power P Q M N 1)
+    (hs : m ≤ M) (hl : l+2*M < t) (hw : ((M:ℤ)+l-N)*m < M) (hd : m+d = n) :
+    ∃ Z, Box Z l d ∧ x K^(l+1) ∣ Q-P*Z :=
+  h.clear_ratio hm hq hpow.as_ratio hs hl hw hd
+
 variable [CharZero K] [IsAlgClosed K]
 
 /-- For (j+1)m < M the j-th moment has no finite poles, and degree at most
 n-m. The leading coefficient of P in Y can have the full X-degree m. -/
-theorem Box.moment (hp : Box P m M) (hq : Box Q n N)
+theorem Box.ratio_moment (hp : Box P m M) (hq : Box Q n N)
     (hs : (slice P M).eval 0 = 1) (hm : 0 < m) (hd : m+d = n)
     (hf : M ≤ j+1+N) (hw : (j+1)*m < M)
-    (hj : Power (turn m M P) (turn n N Q) M N 1) :
+    (hj : Ratio (turn m M P) (turn n N Q) M N 1) :
     ∃ W, Mark P (y K^j*Q) M W ∧ W.natDegree ≤ d := by
   let l := j+1+N-M
   have hi : M+l = j+1+N := Nat.add_sub_of_le hf
@@ -82,10 +85,17 @@ theorem Box.moment (hp : Box P m M) (hq : Box Q n N)
     exact_mod_cast hw
   have hb := (Nat.le_mul_of_pos_left m (Nat.succ_pos j)).trans hw.le
   obtain ⟨B,u,h⟩ := model (turn_bound m M P).right (hp.turn_top hs) (l+2*M+1)
-  obtain ⟨Z,hz,he⟩ := h.clear_power hm (turn_bound n N Q).right hj hb
+  obtain ⟨Z,hz,he⟩ := h.clear_ratio hm (turn_bound n N Q).right hj hb
     (by omega : l+2*M < _) hc hd
   exact ⟨_,hp.mark hq hz hi hd (by omega) he,
     (turn_bound l d Z).left.slice_degree (by simp)⟩
+
+theorem Box.moment (hp : Box P m M) (hq : Box Q n N)
+    (hs : (slice P M).eval 0 = 1) (hm : 0 < m) (hd : m+d = n)
+    (hf : M ≤ j+1+N) (hw : (j+1)*m < M)
+    (hj : Power (turn m M P) (turn n N Q) M N 1) :
+    ∃ W, Mark P (y K^j*Q) M W ∧ W.natDegree ≤ d :=
+  hp.ratio_moment hq hs hm hd hf hw hj.as_ratio
 
 theorem Box.cutoff (hp : Box P m M) (hq : Box Q n N)
     (hs : (slice P M).eval 0 = 1) (hm : 0 < m) (hd : m+d = n)
