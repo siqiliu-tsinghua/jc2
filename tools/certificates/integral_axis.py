@@ -49,7 +49,7 @@ def fourth(f, p, n):
 
 
 def step(k, i, root, b, S, T, E, L):
-    """L_i L_{i-1} L_{i-2} after the affine constant is eliminated."""
+    """Coefficient of the third variation S_{2k} S_k S_0 after the affine constant is eliminated."""
     v = i*(b-(k-i)*(2*k-i)*S)*root[i]
     v -= 3*(k+1-i)*(i-1)*(2*k-i)*T*root[i-1]
     v += 3*(k+2-i)*(k+1-i)**2*E*root[i-2]
