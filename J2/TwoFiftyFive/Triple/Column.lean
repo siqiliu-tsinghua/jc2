@@ -21,12 +21,13 @@ theorem eval_amplitude (hf : f = ∏ i ∈ s, (X-C i)^m i) (hi : i ∈ s) :
   rw [amplitude_factor hf]
   simp [weightProduct,eval_prod]
 
-theorem column_powers (h : TripleColumn f)
-    (hs : fibre s m 3 = group f 3) (hu : (group f 3).card ≤ 4)
+theorem affine_powers {l : ℕ} (h : PowerMoments f 3 7 l)
+    (ha : 0 < (group f 3).card)
+    (hs : fibre s m 3 = group f 3) (hu : (group f 3).card ≤ l+2)
     (hf : f = ∏ i ∈ s, (X-C i)^m i) :
-    ∃ a b c : K, Powers s id m a b c ∧ (num s m 3 = 3 → b = 0) := by
-  obtain ⟨c,w,hc,hw,hl,hn⟩ := h.law.witness (by decide)
-  obtain ⟨R,hR,he⟩ := hw.interpolate (Finset.card_pos.mp (lt_of_lt_of_le (by decide) h.lower)) hn
+    ∃ a b c : K, Powers s id m a b c ∧ (num s m 3 = l+1 → b = 0) := by
+  obtain ⟨c,w,hc,hw,hl,hn⟩ := h.witness (by decide)
+  obtain ⟨R,hR,he⟩ := hw.interpolate (Finset.card_pos.mp ha) hn
   refine ⟨R.coeff 0,R.coeff 1,c,⟨hc,fun i hi hm => ?_⟩,?_⟩
   · have hg : i ∈ group f 3 := hs ▸ (mem_fibre.mpr ⟨hi,hm⟩ : i ∈ fibre s m 3)
     have e := hl i hg
@@ -44,6 +45,12 @@ theorem column_powers (h : TripleColumn f)
   intro hh
   rw [num,hs] at hh
   exact coeff_eq_zero_of_natDegree_lt (by omega)
+
+theorem column_powers (h : TripleColumn f)
+    (hs : fibre s m 3 = group f 3) (hu : (group f 3).card ≤ 4)
+    (hf : f = ∏ i ∈ s, (X-C i)^m i) :
+    ∃ a b c : K, Powers s id m a b c ∧ (num s m 3 = 3 → b = 0) :=
+  affine_powers h.law (by have := h.lower; omega) hs hu hf
 
 variable [CharZero K] [IsAlgClosed K]
 
