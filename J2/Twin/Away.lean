@@ -31,8 +31,22 @@ theorem base_away : base K = (Polynomial.X-Polynomial.C (-1))^5*Polynomial.X^5 :
   simp only [base,map_neg,map_one,sub_neg_eq_add]
   ring
 
-theorem Front.right (h : Front P Q f J) :
-    Chart (center (-1) P) (center (-1) Q) 2 3 10 5 5 := by
+structure Mothers (P Q : Plane K) (J : K) (D c : ℕ) : Prop where
+  pos : 0 < D
+  heavy : D < c*5
+  bound : c ≤ (2+3)*D
+  first : border P = base K^2
+  second : border Q = base K^3
+  jn : J ≠ 0
+  eqn : localJac (↑(2*D:ℕ)) (↑(3*D:ℕ)) P Q = C J*x K^((2+3)*D-c)
+
+variable {D c : ℕ}
+
+theorem Front.mothers (h : Front P Q f J) : Mothers P Q J 10 5 :=
+  ⟨by decide,by decide,by decide,h.first,h.second,h.jn,h.eqn⟩
+
+theorem Mothers.right (h : Mothers P Q J D c) :
+    Chart (center (-1) P) (center (-1) Q) 2 3 D c 5 := by
   classical
   have hs : (base K).rootMultiplicity (-1) = 5 := by
     rw [base_away,Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ (Polynomial.X_sub_C_ne_zero _)) (Polynomial.monic_X_pow _).ne_zero),
@@ -42,13 +56,16 @@ theorem Front.right (h : Front P Q f J) :
   have he : ((base K).comp (Polynomial.X+Polynomial.C (-1))).rootMultiplicity 0 = 5 := by
     rw [Polynomial.rootMultiplicity_eq_natTrailingDegree,map_zero,add_zero,Polynomial.comp_X,
       ← Polynomial.rootMultiplicity_eq_natTrailingDegree,hs]
-  refine ⟨by decide,by decide,by decide,by decide,by decide,by decide,
+  refine ⟨by decide,by decide,by decide,h.pos,h.heavy,h.bound,
     Double.Column.starts ?_ hn he,Double.Column.starts ?_ hn he,J,h.jn,?_⟩
   · rw [border_center,h.first,Polynomial.pow_comp]
   · rw [border_center,h.second,Polynomial.pow_comp]
-  · change localJac 20 30 _ _ = C J*x K^45
-    rw [center,localJac_subst_y,h.eqn]
+  · rw [center,localJac_subst_y,h.eqn]
     simp [y]
+
+theorem Front.right (h : Front P Q f J) :
+    Chart (center (-1) P) (center (-1) Q) 2 3 10 5 5 :=
+  h.mothers.right
 
 open Polynomial in
 theorem normalized {p : K} (hp : Bound (inward a b) U (-((a:ℤ)*↑(r*5:ℕ))))
@@ -72,21 +89,20 @@ open Cluster Opposite
 open scoped Classical
 variable [CharZero K]
 
-theorem Front.away_side (h : Front P Q f J)
-    (path : Shifts 2 3 5 5 (center (-1) P) (center (-1) Q) U V)
-    (t : Tie U V 2 3 5 a b) (u : Cut 2 3 10 5 5 a b d e) (s : Split U V H 2 3 5 a b) :
+theorem Mothers.away_side (h : Mothers P Q J D c)
+    (path : Shifts 2 3 c 5 (center (-1) P) (center (-1) Q) U V)
+    (t : Tie U V 2 3 5 a b) (u : Cut 2 3 D c 5 a b d e) (s : Split U V H 2 3 5 a b) :
     Side (child a b 10 U) (-(child a b 15 V)) (GD.unitLeading (col H)) (-(b:K)*J) d e := by
   obtain ⟨_,_,_,_,hp,hq⟩ := s.powers
   have hn := s.col_ne t.bp
   have hd := s.degree t.bp
-  have hs : localJac (↑(2*10:ℕ)) (↑(3*10:ℕ)) (center (-1) P) (center (-1) Q) =
-      C J*x K^((2+3)*10-5) := by
-    change localJac 20 30 _ _ = C J*x K^45
+  have hs : localJac (↑(2*D:ℕ)) (↑(3*D:ℕ)) (center (-1) P) (center (-1) Q) =
+      C J*x K^((2+3)*D-c) := by
     rw [center,localJac_subst_y,h.eqn]; simp [y]
   have hh := inward_source t.first t.second (path.keep hs)
   rw [u.external,u.external] at hh
-  have he : -((a:ℤ)*(2*5:ℕ)) + -((a:ℤ)*(3*5:ℕ)) + a + b*↑((2+3)*10-5:ℕ) = ↑((2+3)*d-e:ℕ) := by
-    have hi := u.diff (by decide)
+  have he : -((a:ℤ)*(2*5:ℕ)) + -((a:ℤ)*(3*5:ℕ)) + a + b*↑((2+3)*D-c:ℕ) = ↑((2+3)*d-e:ℕ) := by
+    have hi := u.diff h.bound
     rw [inward_zero,inward_one] at hi
     rw [Nat.cast_sub u.bound]
     linear_combination -hi
@@ -103,8 +119,14 @@ theorem Front.away_side (h : Front P Q f J)
     rw [neg_mul,map_neg,neg_mul]
     exact ht
 
+theorem Front.away_side (h : Front P Q f J)
+    (path : Shifts 2 3 5 5 (center (-1) P) (center (-1) Q) U V)
+    (t : Tie U V 2 3 5 a b) (u : Cut 2 3 10 5 5 a b d e) (s : Split U V H 2 3 5 a b) :
+    Side (child a b 10 U) (-(child a b 15 V)) (GD.unitLeading (col H)) (-(b:K)*J) d e :=
+  h.mothers.away_side path t u s
+
 omit [CharZero K] in
-theorem parent (h : Chart U V 2 3 10 5 5) : Parent U 2 10 5 := by
+theorem parent (h : Chart U V 2 3 D c 5) : Parent U 2 D 5 := by
   intro d e _ hd
   have hx := hd 0
   rw [row_order_zero,h.first.ord] at hx
