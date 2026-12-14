@@ -1,6 +1,6 @@
 module
 
-public import J2.TwoTwentyEight.Degrees
+public import J2.TwoTwentyEight.Short
 public import J2.Transfer.Head
 
 /-! # The variance and linear coefficient constraint at the conjugate pair -/
@@ -93,7 +93,7 @@ end
 inductive Regime (M D E N : Polynomial K) : Prop
   | full (hn : N.natDegree ≤ 2) (hv : (16*E-7*D^2).natDegree ≤ 4)
   | line (hn : N.natDegree ≤ 1) (hv : (16*E-7*D^2).natDegree ≤ 6)
-  | short (hn : N.natDegree ≤ 1) (hd : D.natDegree ≤ 4)
+  | short (hn : N.natDegree ≤ 1) (hd : D.natDegree ≤ 4) (hv : (16*E-7*D^2).natDegree ≤ 7)
   | pair (hd : D.natDegree ≤ 4) (hl : 16*D.coeff 3+(18-14*M.coeff 1)*D.coeff 4 = 0)
       (hv : (32*E-15*D^2).natDegree ≤ 6)
 
@@ -105,7 +105,7 @@ theorem Rows.regime (r : Rows P M D E) (hm : Mother f M) (h : Twin P Q R f J)
   · have p := (h.boxes hp).1
     rcases t.degree h hp hn with hl|⟨he,G,hG⟩
     · rcases h.alternative hp with he|⟨G,hG⟩
-      · exact .short hl (r.first_bound hm (quadratic_degree he rfl))
+      · exact .short hl (r.first_bound hm (quadratic_degree he rfl)) (r.short_bound hm h hp he)
       exact .line hl (r.variance hm h.first p (a := 3) hG)
     exact .full he.le (r.variance hm h.first p (a := 4) hG)
   have hl : Bound (dir 2 1) P 32 := hp

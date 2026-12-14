@@ -57,7 +57,8 @@ theorem Constraints.reduce (h : Constraints M D E L R) (hm : RedPoly A M M')
   cases h with
   | full h₁ h₂ => exact .full ((hl.add hr).of_eq_zero h₁) (hv.degree h₂)
   | line h₁ h₂ h₃ => exact .line (hl.of_eq_zero h₁) (hr.of_eq_zero h₂) (hv.degree h₃)
-  | short h₁ h₂ h₃ => exact .short (hl.of_eq_zero h₁) (hr.of_eq_zero h₂) (hD.degree h₃)
+  | short h₁ h₂ h₃ h₄ =>
+    exact .short (hl.of_eq_zero h₁) (hr.of_eq_zero h₂) (hD.degree h₃) (hv.degree h₄)
   | pair h₁ h₂ h₃ =>
     refine .pair (hD.degree h₁) ?_ ((((RedPoly.ofNat A 32).mul hE).sub
       ((RedPoly.ofNat A 15).mul (hD.pow 2))).degree h₃)
