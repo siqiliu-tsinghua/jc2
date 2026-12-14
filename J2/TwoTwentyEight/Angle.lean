@@ -105,8 +105,8 @@ theorem next_zero [IsAlgClosed K] (hp : Bound (inward 1 4) P (-33))
       coeffX_x_vertical,ite_eq_right (by decide)]
   rwa [first_product,hy,zero_mul,add_zero,map_mul,map_pow,border_y] at hv'
 
-theorem Full.stationary [IsAlgClosed K] {R : Plane K}
-    (h : Full P Q R f J) (cap : Bound (axis 0) P 9) (hf : f = X^11*g)
+theorem Full.stationary [IsAlgClosed K] {R : Plane K} {p : ℕ}
+    (h : Full P Q R f J p) (cap : Bound (axis 0) P 9) (hf : f = X^11*g)
     (hg : g.eval 0 ≠ 0) : g.coeff 1 = 0 := by
   have hz := next_zero h.tie.first h.tie.second h.equation (h.third cap) (h.form hf) hg
     (mul_ne_zero (by norm_num) h.jn)

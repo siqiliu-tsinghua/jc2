@@ -7,7 +7,7 @@ public import J2.Residue.Select
 public import J2.Path.SingleOrbit
 public import J2.Cover.Full
 
-/-! # The direct elevenfold column and its third moment at (171,228) -/
+/-! # The direct elevenfold column and its third moment at heights divisible by three -/
 
 @[expose] public section
 noncomputable section
@@ -17,18 +17,24 @@ open Polynomial Poles Residue
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
     {f g : Polynomial K} {J z : K}
 
-structure Full (P Q R : Plane K) (f : Polynomial K) (J : K) : Prop extends
-    Poles.Data 3 4 3 2 15 4 P Q R f J where
+structure Full (P Q R : Plane K) (f : Polynomial K) (J : K) (p : ℕ := 4) : Prop extends
+    Poles.Data 3 4 3 2 (p*3+3) 4 P Q R f J where
+  lower : 4 ≤ p
   root : f.rootMultiplicity 0 = 11
   simple : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 1
 
 namespace Full
 
-theorem input (h : Branch P Q H z 57 3 4 42 15 3 1 3 2 11) :
-    ∃ U V W : Plane K, ∃ F : Polynomial K, ∃ j : K, Full U V W F j := by
-  obtain ⟨hz,hl⟩ := h.single_orbit (l := 1) (by decide) (by decide +kernel)
-  obtain ⟨_,_,_,_,g,_,_⟩ := Cover.full h (γ := 4) rfl rfl
-  refine ⟨_,_,_,_,_,g.translate (z^3),?_,?_⟩
+variable {p : ℕ}
+
+theorem input {M d : ℕ} (h : Branch P Q H z d 3 4 M (p*3+3) 3 1 3 2 11)
+    (hp : 4 ≤ p) (he : 3+1*d = (p*3+3)*4)
+    (hc : ((Sieve.Edge.mk M (p*3+3) 3 1 3 2 11).corners 3 4).all (fun t =>
+      decide (t.2.sum < 11+11) && t.2.all fun i => decide (i ≤ 1 ∨ i = 11)) = true) :
+    ∃ U V W : Plane K, ∃ F : Polynomial K, ∃ j : K, Full U V W F j p := by
+  obtain ⟨hz,hl⟩ := h.single_orbit (l := 1) (by decide) hc
+  obtain ⟨_,_,_,_,g,_,_⟩ := Cover.full h (γ := 4) rfl he
+  refine ⟨_,_,_,_,_,g.translate (z^3),hp,?_,?_⟩
   · rw [order_comp g.monic.ne_zero (by rw [derivative_add,derivative_C]; simp),
       eval_add,eval_X,eval_C,zero_add,hz]
   intro t ht
@@ -36,7 +42,7 @@ theorem input (h : Branch P Q H z 57 3 4 42 15 3 1 3 2 11) :
     eval_add,eval_X,eval_C]
   exact hl _ (by simpa using ht)
 
-variable (h : Full P Q R f J)
+variable (h : Full P Q R f J p)
 include h
 
 theorem tie : Tie P Q 3 4 11 1 4 := by
@@ -66,10 +72,11 @@ theorem light (ht : z ≠ 0) : (border P).rootMultiplicity z ≤ 3 := by
   have := h.simple z ht
   omega
 
-theorem pole : entry R 3 44 ≠ 0 := by
+theorem pole : entry R 3 (3*(p*3+3)-1) ≠ 0 := by
+  have hmin := h.lower
   obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero 0
   rw [h.root,map_zero,sub_zero] at hg
-  have hv := (h.table.forward 40).select_zero h.heavy (by decide) (by decide)
+  have hv := (h.table.forward 40).select_zero h.heavy (by decide) (by omega)
     (i := 3) (by decide) h.source (by
       intro z hz _
       have := h.light hz
@@ -78,24 +85,26 @@ theorem pole : entry R 3 44 ≠ 0 := by
   exact Eleven.value_nonzero hv (by decide) h.tie.first h.tie.second (h.form hg)
     hn (mul_ne_zero (by norm_num) h.jn)
 
-theorem capped : ∃ U V W, Full U V W f J ∧ Bound (axis 0) U 9 ∧ Bound (axis 0) V 12 := by
+theorem capped : ∃ U V W, Full U V W f J p ∧ Bound (axis 0) U 9 ∧ Bound (axis 0) V 12 := by
   have hz := h.root
-  obtain ⟨U,V,W,h',hp,hq⟩ := h.bounds_of_residue (p := 4) (z := 0) (by decide)
-    (by decide) (by decide) (by decide) rfl (by omega) (by omega) h.pole
-  exact ⟨U,V,W,⟨h',hz,h.simple⟩,hp,hq⟩
+  have hmin := h.lower
+  obtain ⟨U,V,W,h',hp,hq⟩ := h.bounds_of_residue (p := p) (z := 0) (by decide)
+    (by decide) (by decide) hmin rfl (by omega) (by omega) h.pole
+  exact ⟨U,V,W,⟨h',hmin,hz,h.simple⟩,hp,hq⟩
 
 theorem third (cap : Bound (axis 0) P 9) : Value P (y K^3*Q) 33 40 4 0 := by
   have hz := h.root
-  have ho := (h.outer_orders (z := 0) (by decide) (by decide) (by decide)
+  have hmin := h.lower
+  have ho := (h.outer_orders (z := 0) (by decide) (by decide) (by omega)
     (by omega) (by omega)).2
-  obtain ⟨S,hs⟩ := table h.table.monic (by decide) (by decide : 0 < 4) h.table.first
-    (n := 3+4*15) (Q := y K^3*Q) (by
+  obtain ⟨S,hs⟩ := table h.table.monic (by omega) (by decide : 0 < 4) h.table.first
+    (n := 3+4*(p*3+3)) (Q := y K^3*Q) (by
       rw [Nat.cast_add,add_mul]
       exact ((bound_y K _).pow 3).mul h.table.second)
-  have he := ho.capped_moment cap (t := 5) rfl h.table h.source
-    (by decide) (G := 171) rfl (H := 228) rfl (by decide) (by decide) (by decide)
-    hs (by decide) (i := 4) (by decide)
-  have hv := (hs.forward 40).select_power h.heavy (by decide) (by decide)
+  have he := ho.capped_moment cap (t := p+1) (by omega) h.table h.source
+    (by decide) (G := 36*p+27) (by omega) (H := 48*p+36) (by omega)
+    (by decide) (by decide) (by omega) hs (by omega) (i := 4) (by decide)
+  have hv := (hs.forward 40).select_power h.heavy (by decide) (by omega)
     (i := 4) (by decide) (h.source.multiple (y K^3)) (by
       intro z ht _
       have := h.light ht
