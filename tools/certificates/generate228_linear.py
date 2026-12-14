@@ -97,6 +97,81 @@ theorem {name}_cert :
 """
 
 
+def second_rows(a, b, k, x, e, V):
+    # x holds the linear parameters. e holds E(0) and E(1).
+    coeff, _ = solve_first()
+    solved = coeff * matrix([x])
+    u = [0] * 23
+    for j, v in zip(free, x):
+        u[j] = v
+    for i, j in enumerate(pivots):
+        u[j] = int(solved[i, 0])
+    D = nmod_poly(u[17:23], p)
+    F = 9 * D**2 - op(4, 19, 5, V)
+    H = S * M.derivative() * V + D**2
+    upper = a * F - b * D**2
+    rows = [int(F(i)) - 16*e[i] for i in range(2)]
+    for i in range(2):
+        slope = (9*speed(i) - 10*(2*i-1))*e[i] + 12*u[4+i]*int(M(i))*u[i]
+        rows.append(int(F.derivative()(i)) - 16*slope)
+    rows.extend(int(H(j)) for j in (2253, 2382))
+    rows.extend(int(upper[j]) for j in range(k+1, 15))
+    return rows
+
+
+def second_book(a, b, k):
+    def sample(x=(0, 0, 0, 0), e=(0, 0), V=X*0):
+        return second_rows(a, b, k, x, e, V)
+
+    # Polarization gives the coefficient columns for the ten quadratics.
+    columns = {labels[2]: sample(e=[1, 0]), labels[3]: sample(e=[0, 1])}
+    axes = [[int(i == j) for j in free] for i in free]
+    singles = [sample(x=t) for t in axes]
+    for i in range(4):
+        pi = labels[free[i]]
+        columns[pi*pi] = singles[i]
+        for j in range(i):
+            both = sample(x=[u+v for u, v in zip(axes[i], axes[j])])
+            columns[pi*labels[free[j]]] = [r-s-t for r, s, t in zip(both, singles[i], singles[j])]
+    # The endpoint equations, the two roots and degrees 8..14 form a basis.
+    basis = [*range(6), *range(13-k, 20-k)]
+    extra = list(range(6, 13-k))
+    Vmat = matrix([sample(V=X**j) for j in range(13)])
+    data = matrix(columns.values())
+
+    def restrict(mat, indices):
+        return nmod_mat([mat.tolist()[i] for i in indices], p)
+
+    change = -restrict(Vmat, basis).inv()
+    if extra:
+        labels_out = [0]*len(extra)
+        transform = restrict(Vmat, extra) * change
+        rows = [[int(i == h) + (int(transform[j, basis.index(h)]) if h in basis else 0)
+                 for h in range(20-k)] for j, i in enumerate(extra)]
+        ops = nmod_mat(rows, p)
+        assert (ops * Vmat).rank() == 0
+    else:
+        labels_out = labels[23:36]
+        ops = change
+    coeff = ops * data
+    book = [(x, 1, {mon: int(coeff[i, j]) for j, mon in enumerate(columns) if coeff[i, j]})
+            for i, x in enumerate(labels_out)]
+    return book, combos(ops)
+
+
+systems = dict(common=(1, 7, 7), paired=(2, 15, 7), fullQ=(1, 7, 4), lineQ=(1, 7, 6), pairQ=(2, 15, 6))
+
+
+def generate_second():
+    buf = header("SecondRows", "Projection of the second two-factor system")
+    for name, (a, b, k) in systems.items():
+        buf += batch(name, f"secondRows {a} {b} {k}", *second_book(a, b, k))
+    buf += """
+end J2.TwoTwentyEight.Candidate
+"""
+    (out / "SecondSolve.lean").write_text(buf)
+
+
 if __name__ == "__main__":
     buf = header("Coordinates", "Inverting the first two-factor system at the split place")
     buf += batch("first", "firstRows", *first_book())
@@ -110,3 +185,4 @@ theorem first_solved {K : Type*} [Field K] [CharP K 5189] (c : Candidate K) :
 end J2.TwoTwentyEight.Candidate
 """
     (out / "FirstSolve.lean").write_text(buf)
+    generate_second()
