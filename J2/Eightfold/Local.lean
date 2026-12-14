@@ -1,6 +1,8 @@
 module
 
 public import J2.Eightfold.Full
+public import J2.Eightfold.Cancellation
+public import J2.Eightfold.Five.Exclude
 public import J2.Eightfold.Pole
 public import J2.Residue.Ramify
 
@@ -14,13 +16,13 @@ open Polynomial Residue Poles
 variable {K : Type*} [Field K] {P Q T R : Plane K} {f : Polynomial K} {J z a v : K}
     {B i b : ℕ}
 
-/-- One selected eightfold root. A second one is allowed in degree 18. -/
+/-- One selected eightfold root. A second one is allowed in degrees 18 and 21. -/
 structure Mark (B : ℕ) (f : Polynomial K) (a : K) : Prop where
   size : 8 < B
   zero : f.rootMultiplicity 0 = 1
   here : f.rootMultiplicity a = 8
   orders : ∀ z : K, f.rootMultiplicity z ≤ 1 ∨ f.rootMultiplicity z = 8
-  rest : B = 18 ∨ ∀ z : K, z ≠ a → f.rootMultiplicity z ≤ 1
+  rest : (B = 18 ∨ B = 21) ∨ ∀ z : K, z ≠ a → f.rootMultiplicity z ≤ 1
 
 variable [CharZero K] [IsAlgClosed K]
 
@@ -50,8 +52,12 @@ theorem earlier (h : Face 2 3 3 2 B P Q f J) (hs : Mark B f a)
 theorem third (h : Face 2 3 3 2 B P Q f J) (hs : Mark B f a)
     (hw : Piece P Q T R (2*B) 30) (ht : border T = border P) :
     entry R 3 (2*B-1) ≠ 0 := by
-  rcases hs.rest with h₁|h₁
+  rcases hs.rest with (h₁|h₁)|h₁
   · exact noncancel18 h hw ht h₁ hs.zero hs.orders hs.here
+  · intro he
+    obtain ⟨M,G,hg,hc⟩ := chart_of_cancel h hw ht (m := 5) (n := 7) h₁ (by decide) rfl
+      hs.zero hs.orders hs.here he
+    exact Mother.Five.exclude hg hc
   have ha : a ≠ 0 := by
     have := hs.here
     rintro rfl

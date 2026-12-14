@@ -1,6 +1,7 @@
 module
 
 public import J2.Eightfold.Local
+public import J2.Eightfold.Five.Factor
 
 /-! # Recognizing eightfold crossings and applying the square obstruction -/
 
@@ -13,7 +14,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H : Plane K} {J z a : K} {f : Polynomial K} {M B g : ℕ}
 
 theorem mark (h : Branch P Q H z g 2 3 M B 3 1 3 2 8)
-    (hb : 8 < B) (hu : B < 16 ∨ B = 18)
+    (hb : 8 < B) (hu : B < 16 ∨ B = 18 ∨ B = 21)
     (hc : ((Sieve.Edge.mk M B 3 1 3 2 8).corners 2 3).all
       (fun t => t.2.all fun i => decide (i = 1 ∨ i = 8)) = true) :
     Mark B (GD.unitLeading (col H)) (z^3) := by
@@ -53,8 +54,16 @@ theorem Mark.impossible (hs : Mark B f a) (g : Face 2 3 3 2 B P Q f J)
     exact hs.orders _
   have h₁ := center_bound hp a
   have h₂ := center_bound hq a
-  rcases hs.rest with h₃|h₃
+  rcases hs.rest with (h₃|h₃)|h₃
   · exact hm.impossible_small hs.size (by omega) (by rw [h₃]; decide) h₁ h₂
+  · subst B
+    have h₀ : (f.comp (X+C a)).rootMultiplicity (-a) = 1 := by
+      rw [order_comp g.monic.ne_zero (by simp),eval_add,eval_X,eval_C,neg_add_cancel,hs.zero]
+    obtain ⟨b,M,_,s,hd⟩ := hm.paired (by decide) (by decide) ⟨-a,h₀⟩ h₁ h₂
+    obtain ⟨S,hc⟩ := hm.clock
+    obtain ⟨L,G,d,dl,hl,hg⟩ := Mother.from_square hc s (k := 1) (n := 7)
+      (by omega) (by decide) rfl (by intro t; rcases hm.orders t with h|h <;> omega)
+    exact Mother.Five.no_factor dl hl hg
   have hc : Column (center a P) (center a Q) (f.comp (X+C a)) J := by
     refine ⟨hm.monic,hm.degree.symm ▸ hs.size,hm.origin,?_,hm.first,hm.second,hm.jn,hm.equation⟩
     intro t he
