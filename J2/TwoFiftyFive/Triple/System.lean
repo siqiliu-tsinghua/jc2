@@ -31,17 +31,17 @@ structure System (n d l g : ℕ) (p : Bool) (T D L G : Polynomial F) (r u c : F)
   eqn : bracket T D L G = C u
   phase : T ∣ amplitudePoly T D L (line r p)-C c
 
-theorem Problem.shift (h : Problem s x m a b c u) (q : F) :
-    Problem s (fun i => x i+q) m (a-b*q) b c u := by
+theorem PointSystem.shift (h : PointSystem s x m a b c u) (q : F) :
+    PointSystem s (fun i => x i+q) m (a-b*q) b c u := by
   refine ⟨fun i hi j hj e => h.distinct hi hj (add_right_cancel e),?_,h.source,
-    ⟨h.powers.ne,?_⟩,h.cases⟩
+    ⟨h.powers.ne,?_⟩⟩
   · intro i hi
     simpa only [gap,add_sub_add_right_eq_sub,eval_C] using h.signed i hi
   intro i hi hm
   rw [show a-b*q+b*(x i+q) = a+b*x i by ring]
   simpa only [phase,weightProduct,add_sub_add_right_eq_sub] using h.powers.eqn i hi hm
 
-theorem Problem.monic_line (h : Problem s x m a b c u) (hn : 0 < num s m 3)
+theorem PointSystem.monic_line (h : PointSystem s x m a b c u) (hn : 0 < num s m 3)
     (hm : ∀ i ∈ s, m i ≤ 3) :
     ∃ r c' : F, ∃ p : Bool, (p = false ↔ b = 0) ∧ c' ≠ 0 ∧
       let f := part s x m
@@ -69,7 +69,7 @@ theorem Problem.monic_line (h : Problem s x m a b c u) (hn : 0 < num s m 3)
   exact ⟨-(a/b),_,true,by simp [hb],h₀.ne,
     by simpa [line,sub_eq_add_neg,add_comm] using h₀.amplitude hm hi⟩
 
-theorem Problem.system (h : Problem s x m a b c u) (hs : Shape s m n d l g)
+theorem PointSystem.system (h : PointSystem s x m a b c u) (hs : Shape s m n d l g)
     (hn : 0 < n) (hc : (n:F) ≠ 0) :
     ∃ (q r w : F) (p : Bool), (p = false ↔ b = 0) ∧
       let f := part s (fun i => x i+q) m

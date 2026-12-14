@@ -15,11 +15,14 @@ open scoped Classical
 
 variable {ι K F : Type*} [Field K] [Field F] {s t : Finset ι} {m : ι → ℕ}
 
-structure Problem (t : Finset ι) (v : ι → F) (m : ι → ℕ) (α β c u : F) : Prop where
+structure PointSystem (t : Finset ι) (v : ι → F) (m : ι → ℕ) (α β c u : F) : Prop where
   distinct : Set.InjOn v t
   signed : Signed t v (sign m) u (C 1)
   source : u ≠ 0
   powers : Powers t v m α β c
+
+structure Problem (t : Finset ι) (v : ι → F) (m : ι → ℕ) (α β c u : F) : Prop
+    extends PointSystem t v m α β c u where
   cases : Cases t m (β = 0)
 
 variable {A : ValuationSubring K} {x : ι → A} {u : A} {a b c : K}
@@ -79,7 +82,7 @@ theorem selection (h : Distribution s m) (g : Configuration s x (sign m) u 11)
   obtain ⟨e,y,he,hd,hc⟩ := center_resolution hd₀ hn ((num_sub m hs 3).trans h.bounds.1)
   obtain ⟨α,β,w,hp,hl,h₁,hex⟩ := p.reduce hd rfl hn
   obtain ⟨v,hv,hv'⟩ := hd.signed
-  refine ⟨z,y,e,d,α,β,w,v,he.trans he₀,hd,⟨hd.distinct,hv',hv,hp,?_⟩,hc,h₁,hex⟩
+  refine ⟨z,y,e,d,α,β,w,v,he.trans he₀,hd,⟨⟨hd.distinct,hv',hv,hp⟩,?_⟩,hc,h₁,hex⟩
   unfold Cases at hh ⊢
   exact hh.imp_right (fun h => h.imp_right (fun h => h.imp_right (fun h =>
     h.imp_right (fun h => ⟨hl (hb h.1),h.2⟩))))

@@ -113,16 +113,16 @@ def facts (steps : List Step) : Book := steps.map fun x => x.2.2
 
 /-- A triangular substitution is supported by one nonconstant coefficient
 of the clock, after the substitutions below it have been checked. -/
-def triangular (m : Profile) : List Step → Bool
+def triangular (p : ℕ) (m : Profile) : List Step → Bool
   | [] => true
   | (i,k,f)::rest =>
     0 < i && f.2.1 == 1 &&
-    modZero 11 (minus (form f) (scaleSum k (rows m (facts rest) i))) && triangular m rest
+    modZero p (minus (form f) (scaleSum k (rows m (facts rest) i))) && triangular p m rest
 
-variable [CharP F 11]
+variable {p : ℕ} [CharP F p]
 
 theorem System.triangular (h : System m.n m.d m.l m.g m.linear T D L G r u c)
-    (hs : m.small = true) {steps : List Step} (he : Triple.triangular m steps = true) :
+    (hs : m.small = true) {steps : List Step} (he : Triple.triangular p m steps = true) :
     Holds (env T D L G r) (facts steps) ∧ (facts steps).all (fun x => x.2.1 == 1) = true := by
   induction steps with
   | nil => exact ⟨start _,rfl⟩
@@ -138,7 +138,7 @@ theorem System.triangular (h : System m.n m.d m.l m.g m.linear T D L G r u c)
     rwa [eval_minus,eval_scaleSum,hw,mul_zero,sub_zero] at hz
 
 theorem System.checked (h : System m.n m.d m.l m.g m.linear T D L G r u c)
-    (hs : m.small = true) {steps : List Step} (he : Triple.triangular m steps = true) :
+    (hs : m.small = true) {steps : List Step} (he : Triple.triangular p m steps = true) :
     Model m (facts steps) T D L G r := by
   obtain ⟨hb,hu⟩ := h.triangular hs he
   exact h.model hs hb hu
