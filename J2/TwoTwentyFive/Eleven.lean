@@ -15,6 +15,20 @@ open Polynomial Poles Residue
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H L W : Plane K} {z J : K} {f : Polynomial K} {B : ℕ}
 
+theorem eleven_value {j : ℕ} {v : K} (h : Chart P Q 2 3 15 3 11)
+    (hv : Value P Q 22 120 j v) : (j < 16 → v = 0) ∧ (j = 16 → v ≠ 0) := by
+  obtain ⟨U,V,path,h',t⟩ := h.forced
+    (by decide +kernel) (by decide : Nat.Coprime 4 3) rfl
+  constructor
+  · intro hj
+    exact (hv.shifts (by decide) path).early (by decide) t.ap t.bp
+      t.first t.second (by omega) (by decide)
+  rintro rfl rfl
+  refine h'.no_sparse_gap t (d := 1) rfl (by decide) rfl (l := 7) (by decide)
+    (by decide) (by decide) ?_ rfl (by decide) (hv.shifts (by decide) path)
+  intro j hj hk
+  interval_cases j <;> decide
+
 theorem eleven (h : Face 2 3 15 3 B P Q f J) (hw : Piece P Q L W (2*B) 120)
     (hl : border L = border P) (hb : 11 < B)
     (hz : f.rootMultiplicity z = 11) (ho : ∀ t, t ≠ z → f.rootMultiplicity t ≤ 4) :
@@ -32,19 +46,9 @@ theorem eleven (h : Face 2 3 15 3 B P Q f J) (hw : Piece P Q L W (2*B) 120)
     apply lt_of_le_of_lt (mul_le_mul_of_nonneg_right
       (show (↑(2*15:ℕ):ℤ)+j-↑(3*15:ℕ) ≤ 1 by omega) (Int.natCast_nonneg _))
     omega
-  obtain ⟨U,V,path,h',t⟩ := (h.chart hz (by decide)).forced
-    (by decide +kernel) (by decide : Nat.Coprime 4 3) rfl
-  constructor
-  · intro j hj
-    exact ((hv j hj.le).shifts (by decide) path).early (by decide) t.ap t.bp
-      t.first t.second (by omega) (by decide)
-  intro hx
-  have hh := hv 16 le_rfl
-  rw [hx] at hh
-  refine h'.no_sparse_gap t (d := 1) rfl (by decide) rfl (l := 7) (by decide)
-    (by decide) (by decide) ?_ rfl (by decide) (hh.shifts (by decide) path)
-  intro j hj hk
-  interval_cases j <;> decide
+  have hc := h.chart hz (by decide)
+  exact ⟨fun j hj => (eleven_value hc (hv j hj.le)).1 hj,
+    (eleven_value hc (hv 16 le_rfl)).2 rfl⟩
 
 theorem eighth (h : Branch P Q H z 75 2 3 45 15 4 1 15 3 11)
     (hc : Centered P Q 2 3 60 15 45) : False := by
