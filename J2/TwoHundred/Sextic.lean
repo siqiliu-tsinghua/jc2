@@ -98,19 +98,24 @@ theorem six_rows (hf : f.Monic) (hd : f.natDegree = 6) (ho : Orbits f L 2 0)
   · linear_combination e₅
   · linear_combination e₆
 
-theorem Stage.sextic [IsAlgClosed K] (s : Stage P Q f) (hp : Pairs f) :
+theorem Pairs.sextic [IsAlgClosed K] {κ₀ : K} (hp : Pairs f) (hm : f.Monic)
+    (hf : f.natDegree = 6) (hs : ∃ S, Clock 5 2 f S κ₀) :
     ∃ d : K, d ≠ 0 ∧ f.coeff 4 = 8*d ∧ f.coeff 2 = 40*d^2 ∧ f.coeff 0 = 48*d^3 := by
-  obtain ⟨S,hS⟩ := s.clock
-  obtain ⟨T,hT,hd,he⟩ := hS.simple_bracket (m := 3) (n := 2) (by rw [s.degree]; decide) hp.simple
+  obtain ⟨S,hS⟩ := hs
+  obtain ⟨T,hT,hd,he⟩ := hS.simple_bracket (m := 3) (n := 2) (by rw [hf]; decide) hp.simple
   obtain ⟨L,ho,_⟩ := hp
   have hd' : (unitLeading T).natDegree = 9 := by
     rw [unit_degree hT]
-    rw [s.degree] at hd
+    rw [hf] at hd
     omega
-  have he' : theta 3 2 f (unitLeading T) = C (T.leadingCoeff⁻¹*(-(↑(2:ℕ):K)/↑(3:ℕ)))*X := by
+  have he' : theta 3 2 f (unitLeading T) = C (T.leadingCoeff⁻¹*κ₀)*X := by
     rw [unitLeading,mul_comm T,theta_scale,he,map_mul,mul_assoc]
-  apply (six_rows s.monic s.degree ho (unit_monic hT) hd' he').solve
+  apply (six_rows hm hf ho (unit_monic hT) hd' he').solve
   rw [coeff_zero_eq_eval_zero,ho.split,pow_zero,one_mul,expand_eval,zero_pow (by decide : 2 ≠ 0)]
   exact ho.nz
+
+theorem Stage.sextic [IsAlgClosed K] (s : Stage P Q f) (hp : Pairs f) :
+    ∃ d : K, d ≠ 0 ∧ f.coeff 4 = 8*d ∧ f.coeff 2 = 40*d^2 ∧ f.coeff 0 = 48*d^3 :=
+  hp.sextic s.monic s.degree s.clock
 
 end J2.TwoHundred

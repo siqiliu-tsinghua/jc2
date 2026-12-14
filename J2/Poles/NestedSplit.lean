@@ -42,10 +42,10 @@ theorem diagonal_shift {i : ℕ} {d : ℤ} (h : Bound (dir (-1) 1) P d) (z : K) 
 variable [CharZero K] [IsAlgClosed K]
 
 omit [IsAlgClosed K] in
-theorem normalized_child (h : Chart P Q r s D c k) (t : Tie P Q r s k 1 1)
-    (u : Cut r s D c k 1 1 d e) (g : Split P Q H r s k 1 1) :
+theorem normalized_child {i j : ℕ} (h : Chart P Q r s D c k) (t : Tie P Q r s k i j)
+    (u : Cut r s D c k i j d e) (g : Split P Q H r s k i j) :
     ∃ a b J : K, a ≠ 0 ∧ b ≠ 0 ∧ Face r s d e k
-      (MvPolynomial.C a*focus 1 1 (r*k) P) (MvPolynomial.C b*focus 1 1 (s*k) Q)
+      (MvPolynomial.C a*focus i j (r*k) P) (MvPolynomial.C b*focus i j (s*k) Q)
         (GD.unitLeading (col H)) J := by
   obtain ⟨hm,hd,⟨α,hα,hp⟩,⟨β,hβ,hq⟩⟩ := g.normalized t
   obtain ⟨J,hJ,hj⟩ := Cluster.source h t u

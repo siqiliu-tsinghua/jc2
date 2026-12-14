@@ -17,21 +17,26 @@ variable {K : Type*} [Field K] [CharZero K] {d z v J α β : K}
 def Normalized (f : Polynomial K) (d : K) : Prop :=
   f = X^6+C (8*d)*X^4+C (40*d^2)*X^2+C (48*d^3)
 
-theorem Stage.normalized [IsAlgClosed K] (s : Stage P Q f) (h : Pairs f) :
+theorem Pairs.normalized [IsAlgClosed K] {κ₀ : K} (h : Pairs f) (hm : f.Monic)
+    (hf : f.natDegree = 6) (hs : ∃ S, Clock 5 2 f S κ₀) :
     ∃ d : K, d ≠ 0 ∧ Normalized f d := by
-  obtain ⟨d,hd,ha,hb,hc⟩ := s.sextic h
+  obtain ⟨d,hd,ha,hb,hc⟩ := h.sextic hm hf hs
   obtain ⟨L,ho,_⟩ := h
   have hi (i : ℕ) (hi : i%2 ≠ 0) : f.coeff i = 0 := by
     by_contra hn
     apply hi
     have ht := ho.supported i hn
-    rw [s.degree,Nat.ModEq] at ht
+    rw [hf,Nat.ModEq] at ht
     exact ht
   have hh := f.as_sum_range_C_mul_X_pow
-  have ht : f.coeff 6 = 1 := s.degree ▸ s.monic.coeff_natDegree
-  rw [s.degree] at hh
+  have ht : f.coeff 6 = 1 := hf ▸ hm.coeff_natDegree
+  rw [hf] at hh
   norm_num [Finset.sum_range_succ,ht,ha,hb,hc,hi] at hh
   exact ⟨d,hd,by simp only [Normalized,map_mul,map_pow]; linear_combination hh⟩
+
+theorem Stage.normalized [IsAlgClosed K] (s : Stage P Q f) (h : Pairs f) :
+    ∃ d : K, d ≠ 0 ∧ Normalized f d :=
+  h.normalized s.monic s.degree s.clock
 
 omit [CharZero K] in
 theorem Normalized.values (h : Normalized f d) (hd : d ≠ 0) (hz : f.rootMultiplicity z = 1) :
