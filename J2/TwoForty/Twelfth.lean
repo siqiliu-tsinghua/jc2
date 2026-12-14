@@ -1,0 +1,123 @@
+module
+
+public import J2.TwoTwentyEight.First
+public import J2.Moment.BoxQuotient
+public import J2.Poles.Light
+public import J2.Poles.PrincipalBound
+
+/-! # The elevenfold branch with a complementary horizontal root -/
+
+@[expose] public section
+noncomputable section
+namespace J2.TwoForty
+open Polynomial Poles Residue
+
+variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
+    {P Q H T : Plane K} {z : K} {f g W : Polynomial K} {J : K}
+open TwoTwentyEight
+
+structure Wide (P Q : Plane K) (f W : Polynomial K) (J : K) : Prop extends
+    Principal 3 4 3 2 15 11 9 P Q f W J where
+  simple : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 1
+
+namespace Wide
+variable (h : Wide P Q f W J)
+include h
+
+theorem tie : Tie P Q 3 4 11 1 4 := by
+  have ht := h.chart (by decide) (by decide) (by decide) (by decide) (by decide)
+  obtain ⟨_,_,path,_,t⟩ := ht.forced (by decide +kernel)
+    (by decide : Nat.Coprime 1 4) (by decide)
+  obtain ⟨rfl,rfl⟩ := path.trivial ht (by decide)
+  exact t
+
+theorem form (hf : f = X^11*g) :
+    EndForm 3 4 11 4 (initialCol P 1 4 33) (initialCol Q 1 4 44) (g.eval 0) (4*J) := by
+  have hc : center (0:K) = AlgHom.id K (Plane K) := by
+    ext i; fin_cases i <;> simp [center]
+  have path : Shifts 3 4 2 11 (center 0 P) (center 0 Q) P Q := by rw [hc]; exact .refl
+  have ht := h.tie.endForm (h.chart (by decide) (by decide) (by decide) (by decide) (by decide)) path h.first h.second (n := 19)
+    (by rw [hc,AlgHom.id_apply,AlgHom.id_apply]; exact h.equation)
+    (g := g) (by simpa using hf) (d := 1) rfl (by decide) rfl
+  simpa using ht
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem heavy : (border P).rootMultiplicity 0 = 33 := by
+  rw [h.first,order_pow h.monic.ne_zero,h.root]
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem light (ht : z ≠ 0) : (border P).rootMultiplicity z ≤ 3 := by
+  rw [h.first,order_pow h.monic.ne_zero]
+  have := h.simple z ht
+  omega
+
+theorem pole : W.coeff 3 ≠ 0 := by
+  obtain ⟨B,R,hb,hu,hv⟩ := h.poly.jet h.pos (by decide : 0 < 40)
+  rw [← hv 3 (by decide)]
+  obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero 0
+  rw [h.root,map_zero,sub_zero] at hg
+  have hv := hb.select_zero (show (border B).rootMultiplicity 0 = 33 by rw [hu,h.heavy]) (by decide) (by decide)
+    (i := 3) (by decide) h.source (by
+      intro z hz _
+      rw [hu]
+      have := h.light hz
+      norm_num
+      omega)
+  exact Eleven.value_nonzero hv (by decide) h.tie.first h.tie.second (h.form hg)
+    hn (mul_ne_zero (by norm_num) h.jn)
+
+theorem third (cap : Bound (axis 0) P 9) : Value P (y K^3*Q) 33 40 4 0 := by
+  have h₁ : Moment.Box P 9 45 := ⟨cap,h.poly.height⟩
+  have h₂ : Moment.Box Q 12 60 :=
+    ⟨h.right (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) cap,
+     h.secondHeight⟩
+  obtain ⟨B,R,hb,hu,he⟩ := h₁.cutoff h₂ h.poly.origin (by decide) (d := 3) rfl
+    (j := 3) (by decide) (by decide) h.equation (k := 1) (by decide)
+    (i := 4) (by decide) (t := 40) (by decide)
+  have hv := hb.select_power (show (border B).rootMultiplicity 0 = 33 by rw [hu,h.heavy]) (by decide) (by decide)
+    (i := 4) (by decide) (h.source.multiple (y K^3)) (by
+      intro z ht _
+      rw [hu]
+      have := h.light ht
+      norm_num
+      omega)
+  simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply,he] using hv
+
+theorem stationary (cap : Bound (axis 0) P 9) (hf : f = X^11*g)
+    (hg : g.eval 0 ≠ 0) : g.coeff 1 = 0 := by
+  have hz := next_zero h.tie.first h.tie.second h.equation (h.third cap) (h.form hf) hg
+    (mul_ne_zero (by norm_num) h.jn)
+  have hp : (coeffX (stretch 33 P) 1).coeff 34 = 0 := by rw [hz,coeff_zero]
+  rw [next_row (m := 33) h.tie.first,
+    show 1+33 = 4*0+1*34 from rfl,entry_zoom _ (by decide : 0 < 4),
+    entry,← border_coeff,h.first,hf,mul_pow,← pow_mul,coeff_X_pow_mul _ (11*3) 1] at hp
+  have hh := congrArg (fun p => (p : Polynomial K).eval 0) (derivative_pow g 3)
+  rw [← coeff_zero_eq_eval_zero,coeff_derivative] at hh
+  simp [hp] at hh
+  have h₁ := hh.resolve_left hg
+  rw [← coeff_zero_eq_eval_zero,coeff_derivative] at h₁
+  simpa using h₁
+
+theorem impossible (hp : CornerBound (dir 1 (↑(3+1:ℕ))) P 9 45) : False := by
+  obtain ⟨U,V,h',hu⟩ := h.lower h.pole (by decide) hp
+  obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero 0
+  rw [h.root,map_zero,sub_zero] at hg
+  have hd := h.deg
+  rw [hg,natDegree_mul (pow_ne_zero _ X_ne_zero)
+    (show g ≠ 0 from fun he => hn (by rw [he,eval_zero])),natDegree_X_pow] at hd
+  obtain ⟨S,hs⟩ := h.clock
+  have hv := hs.prime_tail rfl (p := 19) rfl (by decide) (by decide) hg hn
+    (by omega) (by omega) h.simple
+  exact hv ((Wide.mk h' h.simple).stationary hu hg hn)
+
+end Wide
+
+theorem twelfth (h : Branch P Q H z 60 3 4 42 15 3 1 3 2 11)
+    (w : Normal P Q 3 4 45 15) : False := by
+  obtain ⟨U,V,f,W,J,g,hp,ho⟩ := principal_of_orders h w rfl (n := 9) rfl (.inl (by decide))
+  refine Wide.impossible ⟨g,?_⟩ hp
+  intro t ht
+  rw [ho]
+  exact h.other_orders (by decide) (by decide +kernel) _ (by simpa using ht)
+
+end J2.TwoForty
