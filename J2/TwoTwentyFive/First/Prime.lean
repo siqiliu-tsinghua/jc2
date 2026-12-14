@@ -1,7 +1,7 @@
 module
 
 public import J2.TwoTwentyFive.First.Frobenius
-public import J2.Good.Frobenius
+public import J2.Check.Monic
 
 /-! # A place above 43 at the specified quadratic coefficient -/
 
@@ -9,22 +9,6 @@ public import J2.Good.Frobenius
 noncomputable section
 namespace J2.TwoTwentyFive.Full
 open Check.Packed Good IsLocalRing Polynomial
-
-theorem monic_degree (l : List ℤ) :
-    (monicVal (X : ℤ[X]) l).Monic ∧ (monicVal (X : ℤ[X]) l).natDegree = l.length := by
-  induction l with
-  | nil => simp [monicVal]
-  | cons a l ih =>
-    rw [monicVal,← C_eq_intCast,natDegree_C_add,natDegree_X_mul ih.1.ne_zero,ih.2]
-    refine ⟨(monic_X.mul ih.1).add_of_right (degree_lt_degree ?_),rfl⟩
-    rw [natDegree_C,natDegree_X_mul ih.1.ne_zero]
-    omega
-
-theorem monic_eval {K : Type*} [CommRing K] (x : K) (l : List ℤ) :
-    aeval x (monicVal (X : ℤ[X]) l) = monicVal x l := by
-  induction l with
-  | nil => rw [monicVal,map_one,monicVal]
-  | cons a l ih => rw [monicVal,map_add,map_intCast,map_mul,aeval_X,ih,monicVal]
 
 theorem irreducible : Irreducible (monicVal (X : ℤ[X]) coefficients) := by
   obtain ⟨hm,hd⟩ := monic_degree coefficients
@@ -54,13 +38,10 @@ theorem irreducible : Irreducible (monicVal (X : ℤ[X]) coefficients) := by
 theorem place {K : Type*} [Field K] [CharZero K] {b : K}
     (h : monicVal (202885350*b) coefficients = 0) :
     ∃ A : ValuationSubring K, CharP (ResidueField A) 43 ∧ Red A b 5 := by
-  rw [← monic_eval] at h
-  have hp : aeval (↑(202885350*5:ℕ) : ZMod 43) (monicVal (X : ℤ[X]) coefficients) = 0 := by
-    rw [monic_eval]
-    decide +kernel
-  obtain ⟨A,hA,H⟩ := over_root (by decide : Nat.Prime 43) (monic_degree _).1 irreducible h hp
-  have hn : (↑(202885350:ℕ) : ResidueField A) ≠ 0 := by
-    rw [Ne,CharP.cast_eq_zero_iff _ 43]; decide
-  exact ⟨A,hA,H.solve (Red.nat A 202885350) hn (by norm_num) (by norm_num)⟩
+  have he : monicVal ((↑(202885350:ℕ):K)*b) coefficients = 0 := by
+    norm_num only [Nat.cast_ofNat]
+    exact h
+  simpa only [Nat.cast_ofNat] using at_prime (r := 5) (by decide : Nat.Prime 43)
+    (by decide) irreducible he (by decide +kernel)
 
 end J2.TwoTwentyFive.Full
