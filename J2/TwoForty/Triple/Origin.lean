@@ -1,6 +1,7 @@
 module
 
 public import J2.TwoForty.Triple.Physical
+public import J2.TwoForty.Triple.Edge
 public import J2.TwoForty.Triple.Relations
 
 /-! # Reduction of the three-triple branch to six angular rows -/
@@ -16,6 +17,7 @@ variable {K : Type*} [Field K] {P Q E F : Plane K} {J z α β a : K} {f : Polyno
 structure Origin (E F L U V : Plane K) (u J c d e r s : K) : Prop where
   data : Physical E F u J
   rel : Relations E F L U V c d e
+  sharp : Sharp E F L V e
   rn : r ≠ 0
   approx : x K^6 ∣ L-(C r*y K+C s*(x K^4*y K))
 
@@ -41,9 +43,11 @@ theorem Frame.system [CharZero K] [IsAlgClosed K] (h : Frame P Q a J f)
     exact hb.unpad_dir
   have he := view_bound P o 0 b
   rw [ho.expand_left] at he
-  obtain ⟨W,hW⟩ := hs.adjust hb he.unpad_dir hT
+  obtain ⟨W,hV,hW⟩ := hs.adjust hb he.unpad_dir hT
   obtain ⟨p,s,hp⟩ := clean (view_support t.odd hL (t := -1) (by decide)) hb hr hl
   obtain ⟨u,hu⟩ := h.physical ho
-  exact ⟨_,_,_,_,_,_,_,_,_,_,_,(hu.adjust k).shift p,hW.shift p,hr,hp⟩
+  refine ⟨_,_,_,_,_,_,_,_,_,_,_,(hu.adjust k).shift p,hW.shift p,?_,hr,hp⟩
+  simp only [Sharp,shear_border,map_sub,map_mul,border_x,mul_zero,zero_mul,sub_zero,hV]
+  exact h.sharp t hf ho t₀.low hL hl hr hs
 
 end J2.TwoForty.First

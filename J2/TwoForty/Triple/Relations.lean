@@ -29,9 +29,9 @@ theorem Relations.shift (h : Relations E F L U V c d e) (t : K) :
 
 theorem Scaled.adjust (h : Scaled E F L R S c d e) (hl : Bound (slope 7) L 7)
     (he : Bound (slope 7) E 69) (hr : R = L*U+C r*x K) :
-    ∃ V, Relations E (F-C r*x K*E) L U V c (d-2*r*c) e := by
+    ∃ V, border V = border S ∧ Relations E (F-C r*x K*E) L U V c (d-2*r*c) e := by
   let V := S-2*C r*x K*L*U-(C r*x K)^2
-  refine ⟨V,?_,?_⟩
+  refine ⟨V,by simp [V],?_,?_⟩
   · rw [show L*(F-C r*x K*E)-E*(L^2*U+C c) = L*F-E*(L*R+C c) by rw [hr];ring]
     exact h.linear
   let D := L*F-E*(L*R+C c)
