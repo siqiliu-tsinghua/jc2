@@ -5,7 +5,7 @@ public import J2.Residue.SelectRational
 public import J2.Residue.RationalSharp
 public import J2.Residue.CarryPowers
 
-/-! # Selecting the triple root in the first two powers of the quotient -/
+/-! # Selecting the triple root in the first three powers of the quotient -/
 
 @[expose] public section
 noncomputable section
@@ -21,10 +21,10 @@ variable (h : Point P Q J f z α β)
 include h
 
 open Polynomial in
-theorem select [CharZero K] [IsAlgClosed K] (hp : 0 < p) (hm : p ≤ 2)
-    (hi : j < 8*p+8) (hh : AtIndex ((inner 12 P)^p) (W*(inner 16 Q)^p) (p*12) 160 j v) :
+theorem select [CharZero K] [IsAlgClosed K] (hp : 0 < p) (hm : p ≤ 3)
+    (hi : j < 8*p+8) (hh : AtIndex ((inner 12 P)^p) (W*(inner 16 Q)^p) (p*12) 200 j v) :
     Value ((stage z α β 12 P)^p)
-      (Residue.slide α β (center z W)*(stage z α β 16 Q)^p) (p*9) 160 j v := by
+      (Residue.slide α β (center z W)*(stage z α β 16 Q)^p) (p*9) 200 j v := by
   obtain ⟨B,R,hw,hr⟩ := hh
   have hd : (border ((inner 12 P)^p)).natDegree = p*12 := by
     rw [map_pow,h.first,natDegree_pow,natDegree_pow,h.degree]
@@ -37,7 +37,7 @@ theorem select [CharZero K] [IsAlgClosed K] (hp : 0 < p) (hm : p ≤ 2)
       rootMultiplicity_C,add_zero]
   have hs := ((h.src.power p).denominator hp).multiply W
   have ht := hw.select_rational (k := p*9) (z := z) (by rw [ho,h.root])
-    (by omega) (by omega) (by omega : j+2*(p*24) < 160) hs (by
+    (by omega) (by omega) (by omega : j+2*(p*24) < 200) hs (by
       intro t ht ht'
       have hh := Cover.two_orders h.ne ht
       rw [h.root,h.degree] at hh
@@ -46,11 +46,11 @@ theorem select [CharZero K] [IsAlgClosed K] (hp : 0 < p) (hm : p ≤ 2)
         have : f.rootMultiplicity t ≠ 0 := by intro he; simp [he] at ht'
         omega
       rw [ho']
-      rcases (show p = 1 ∨ p = 2 by omega) with rfl|rfl <;> constructor <;> omega)
+      rcases (show p = 1 ∨ p = 2 ∨ p = 3 by omega) with rfl|rfl|rfl <;> constructor <;> omega)
   rw [hr] at ht
   simpa only [map_mul,map_pow,stage] using ht.slide (by omega) α β
 
-theorem low (hp : 0 < p) (hm : p ≤ 2) (hk : k ≤ 3)
+theorem low (hp : 0 < p) (hm : p ≤ 3) (hk : k ≤ 3)
     (hv : Value (P^p) (G*Q^p) (p*12) 512 i v) (hn : v ≠ 0)
     (hg : x K^k ∣ zoom 1 1 G) : 4*p+1+k ≤ i := by
   have hd : x K^(k+16*p) ∣ zoom 1 1 (G*Q^p) := by
@@ -61,18 +61,18 @@ theorem low (hp : 0 < p) (hm : p ≤ 2) (hk : k ≤ 3)
     (hh.inward_power p) hd (by omega)
   omega
 
-theorem read [CharZero K] [IsAlgClosed K] (hp : 0 < p) (hm : p ≤ 2) (hk : k ≤ 3)
+theorem read [CharZero K] [IsAlgClosed K] (hp : 0 < p) (hm : p ≤ 3) (hk : k ≤ 3)
     (hv : Value (P^p) (G*Q^p) (p*12) 512 i v) (hg : zoom 1 1 G = x K^k*W)
     (hi : j+4*p+1+k = i) (hj : i < 12*p+9+k) :
     Value ((stage z α β 12 P)^p)
-      (Residue.slide α β (center z W)*(stage z α β 16 Q)^p) (p*9) 160 j v := by
+      (Residue.slide α β (center z W)*(stage z α β 16 Q)^p) (p*9) 200 j v := by
   have ht : zoom 1 1 (G*Q^p) = x K^(k+16*p)*(W*(inner 16 Q)^p) := by
     rw [map_mul,map_pow,zoom_eq (m := 16) h.hq,hg,mul_pow,← pow_mul,pow_add,mul_mul_mul_comm]
     rfl
   have hh : Bound (inward ↑(1:ℕ) ↑(1:ℕ)) P (-(↑(1:ℕ)*(↑(12:ℕ):ℤ))) := h.hp
   apply h.select hp hm (by omega)
   have hx := hv.zoom_to (by omega) (by decide) (by decide) (hh.inward_power p)
-    ht (j := j) (M := 160) (by omega) (by omega)
+    ht (j := j) (M := 200) (by omega) (by omega)
   have he : Cluster.focus 1 1 (p*12) (P^p) = (inner 12 P)^p := by
     rw [Cluster.focus,Nat.cast_one,one_mul,Nat.cast_mul,← mul_neg]
     exact (show Bound (inward 1 1) P (-↑(12:ℕ)) from h.hp).reindex_pow 1 p
@@ -98,7 +98,7 @@ theorem weight {L : Plane K} (hg : zoom 1 1 G = x K^k*W)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem visible (hp : 0 < p) (hm : p ≤ 2) (hk : k ≤ 3) (hd : d ≤ 15)
+theorem visible (hp : 0 < p) (hm : p ≤ 3) (hk : k ≤ 3) (hd : d ≤ 15)
     (hv : Value (P^p) (G*Q^p) (p*12) 512 i v) (hn : v ≠ 0)
     (hg : x K^k ∣ zoom 1 1 G) (hw : x K^(2*k+d) ∣ view z α β G)
     (hj : i < 12*p+9+k) : 23*p+7+(2*k+d) ≤ 2*i := by

@@ -61,7 +61,7 @@ theorem Frame.positive (h : Frame P Q a J f) (t : Test G a)
   exact ⟨_,u,hn,hw⟩
 
 theorem Point.zero [CharZero K] [IsAlgClosed K] (h : Point P Q J f z α β)
-    (t : Fits G z α β) (hp : 0 < p) (hm : p ≤ 2) (hk : k ≤ 3)
+    (t : Fits G z α β) (hp : 0 < p) (hm : p ≤ 3) (hk : k ≤ 3)
     (hi : i < 12*p+9+k) (hj : 2*i < 23*p+7+7*k)
     (hv : Value (P^p) (L*(G^k*Q^p)) (p*12) 512 i v) : v = 0 := by
   by_contra hn
@@ -80,7 +80,7 @@ variable [CharZero K] [IsAlgClosed K]
 theorem Frame.quiet (h : Frame P Q a J f) (t : Test G a)
     (ho : Point P Q J g o 0 b) (to' : Fits G o 0 b)
     (ha : Point (center a P) (center a Q) J l z α β) (ta : Fits (center a G) z α β)
-    (hp : 0 < p) (hm : p ≤ 2) (hk : k ≤ 3)
+    (hp : 0 < p) (hm : p ≤ 3) (hk : k ≤ 3)
     (hi : N ≤ 12*p+9+k) (hj : 2*N ≤ 23*p+8+7*k) :
     Quiet (P^p) (G^k*Q^p) (p*36) N := by
   intro L T hr i hi'
