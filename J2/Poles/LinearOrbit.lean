@@ -14,24 +14,28 @@ variable {K : Type*} [Field K] {f L : Polynomial K} {b : ℕ} {z A B : K}
 
 /-- A simple zero and one orbit. Its derivative on the nonzero orbit
 is minus the orbit size times its derivative at zero. -/
-theorem Orbits.linear_derivative (h : Orbits f L b 1) (hl : L.natDegree ≤ 1)
-    (hz : f.IsRoot z) :
-    eval z (derivative f) = L.eval 0 ∨ eval z (derivative f) = -(b:K)*L.eval 0 := by
+theorem Orbits.derivative_value (h : Orbits f L b 1) (hl : L.natDegree ≤ 1) :
+    eval 0 (derivative f) = L.eval 0 ∧ ∀ z, f.IsRoot z → z ≠ 0 →
+      eval z (derivative f) = -(b:K)*L.eval 0 := by
   have hf : f = C (L.coeff 1)*X^(b+1)+C (L.eval 0)*X := by
     conv_lhs => rw [h.split,pow_one,eq_X_add_C_of_natDegree_le_one hl,map_add,map_mul,
       expand_C,expand_X,expand_C]
     rw [pow_succ,coeff_zero_eq_eval_zero]
     ring
-  rw [IsRoot,hf,eval_add,eval_mul,eval_C,eval_pow,eval_X,eval_mul,eval_C,eval_X,pow_succ] at hz
-  simp only [hf,map_add,derivative_C_mul,derivative_pow_succ,derivative_X,
-    eval_add,eval_mul,eval_C,eval_pow,eval_X,mul_one]
-  by_cases hn : z = 0
-  · left
-    rw [hn,zero_pow h.pp.ne']
-    ring
+  simp only [hf,IsRoot,map_add,derivative_C_mul,derivative_pow_succ,derivative_X,
+    eval_add,eval_mul,eval_C,eval_pow,eval_X,mul_one,zero_pow h.pp.ne',mul_zero,zero_add,true_and]
+  intro z hz hn
+  rw [pow_succ] at hz
   have h₀ : L.coeff 1*z^b + L.eval 0 = 0 := mul_right_cancel₀ hn (by linear_combination hz)
-  right
   linear_combination ((b:K)+1)*h₀
+
+theorem Orbits.linear_derivative (h : Orbits f L b 1) (hl : L.natDegree ≤ 1)
+    (hz : f.IsRoot z) :
+    eval z (derivative f) = L.eval 0 ∨ eval z (derivative f) = -(b:K)*L.eval 0 := by
+  obtain ⟨h₀,h₁⟩ := h.derivative_value hl
+  by_cases hn : z = 0
+  · exact .inl (hn ▸ h₀)
+  exact .inr (h₁ z hz hn)
 
 variable [CharZero K]
 
