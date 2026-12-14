@@ -76,8 +76,8 @@ end Data
 
 open MvPolynomial
 
-structure Quotient (P Q Z : Plane K) : Prop where
-  box : Box Z 7 19
+structure Quotient (P Q Z : Plane K) (d : ℕ := 19) : Prop where
+  box : Box Z 7 d
   wt : Bound (inward 1 2) Z (-14)
   relation : x K^8 ∣ y K^7*Q-P*Z
 

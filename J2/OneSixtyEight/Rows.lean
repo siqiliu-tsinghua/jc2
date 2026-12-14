@@ -27,7 +27,7 @@ structure Frame {K : Type*} [Field K] (σ : ℕ → K) : Prop where
   second : value σ (label 16) = 1
   last : value σ (label 7) ≠ 0
 
-variable {K : Type*} [Field K] {P Q Z R : Plane K} {f : Polynomial K} {J u : K} {σ : ℕ → K}
+variable {K : Type*} [Field K] {P Q Z R : Plane K} {f : Polynomial K} {J u : K} {σ : ℕ → K} {d : ℕ}
 
 def vector (P Q Z : Plane K) (u : K) (i : ℕ) :=
   if i < 16 then u^2*entry P i (14-2*i)
@@ -39,7 +39,7 @@ structure Actual (P Q Z : Plane K) (u : K) (σ : ℕ → K) : Prop where
   q : OnFace σ Q 16 21 1 2 (u^3)
   z : OnFace σ Z 32 14 1 2 u
 
-theorem actual (t : Tie P Q 2 3 7 1 2) (h : Quotient P Q Z) (u : K) :
+theorem actual (t : Tie P Q 2 3 7 1 2) (h : Quotient P Q Z d) (u : K) :
     Actual P Q Z u (fun k => vector P Q Z u (decode k)) := by
   refine ⟨⟨t.first,?_⟩,⟨t.second,?_⟩,⟨h.wt,?_⟩⟩
   · intro i j hj
@@ -53,7 +53,7 @@ theorem actual (t : Tie P Q 2 3 7 1 2) (h : Quotient P Q Z) (u : K) :
       Nat.add_sub_cancel_left,show 14-2*i=j by omega]
 
 theorem Actual.solution (a : Actual P Q Z u σ)
-    (h : Quotient P Q Z) (he : localJac 8 12 P Q = C J*x K^17) : Solution σ system := by
+    (h : Quotient P Q Z d) (he : localJac 8 12 P Q = C J*x K^17) : Solution σ system := by
   intro i j
   unfold system
   split
@@ -90,7 +90,7 @@ open Polynomial in
 theorem realize_of [CharZero K] [IsAlgClosed K] (hm : f.Monic) (hr : f.rootMultiplicity 0 = 7)
     (h₁ : border P = f^2) (h₂ : border Q = f^3) (htie : Tie P Q 2 3 7 1 2)
     (heq : localJac 8 12 P Q = MvPolynomial.C J*x K^17) (hj : J ≠ 0)
-    (h' : Quotient P Q Z) :
+    (h' : Quotient P Q Z d) :
     ∃ u : K, ∃ σ, u ≠ 0 ∧ Actual P Q Z u σ ∧ Frame σ := by
   obtain ⟨g,hg,hn⟩ := order_factor hm.ne_zero 0
   rw [hr,map_zero,sub_zero] at hg
@@ -103,7 +103,7 @@ theorem realize_of [CharZero K] [IsAlgClosed K] (hm : f.Monic) (hr : f.rootMulti
   · rw [a.q.read 0 21 rfl,entry,← border_coeff,h₂,hg,mul_pow,← pow_mul,
       coeff_X_pow_mul _ 21 0,coeff_zero_eq_eval_zero,Polynomial.eval_pow,← mul_pow,inv_mul_cancel₀ hn,one_pow]
 
-theorem realize [CharZero K] [IsAlgClosed K] (h : Data P Q R f J) (h' : Quotient P Q Z) :
+theorem realize [CharZero K] [IsAlgClosed K] (h : Data P Q R f J) (h' : Quotient P Q Z d) :
     ∃ u : K, ∃ σ, u ≠ 0 ∧ Actual P Q Z u σ ∧ Frame σ :=
   realize_of h.monic h.root h.first h.second h.tie h.equation h.jn h'
 
