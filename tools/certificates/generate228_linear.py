@@ -1,6 +1,6 @@
-"""Eliminate the two primitive polynomials at the split place of degree 228.
+"""Eliminate the two primitive polynomials at the split place of degrees 228 and 240.
 
-The first system has 17 pivots, leaving D(0), D(1), U_10 and D_5.
+The first system has 17 pivots, leaving D(0), D(1), U_10, D_5 and D_6.
 The two endpoint values of E are additional quadratic parameters.
 All combinations are checked against the differential operators in Lean.
 """
@@ -17,7 +17,7 @@ labels = list(primerange(67, 300))
 X = nmod_poly([0, 1], p)
 S = X * (X - 1)
 M = X**2 + 554 * X + 1220
-free = [0, 1, 16, 22]
+free = [0, 1, 16, 22, 23]
 pivots = [i for i in range(4, 23) if i not in free]
 
 
@@ -32,7 +32,7 @@ def speed(i):
 
 
 def first_rows(x):
-    U, D = nmod_poly(x[6:17], p), nmod_poly(x[17:23], p)
+    U, D = nmod_poly(x[6:17], p), nmod_poly(x[17:24], p)
     F = op(2, 9, 1, U) - D
     rows = [int(F[i]) for i in range(13)] + [int(D(i)) - x[i] for i in range(2)]
     for i in range(2):
@@ -43,7 +43,7 @@ def first_rows(x):
 
 
 def column(k):
-    return first_rows([int(i == k) for i in range(23)])
+    return first_rows([int(i == k) for i in range(24)])
 
 
 def matrix(cols):
@@ -101,12 +101,12 @@ def second_rows(a, b, k, x, e, V):
     # x holds the linear parameters. e holds E(0) and E(1).
     coeff, _ = solve_first()
     solved = coeff * matrix([x])
-    u = [0] * 23
+    u = [0] * 24
     for j, v in zip(free, x):
         u[j] = v
     for i, j in enumerate(pivots):
         u[j] = int(solved[i, 0])
-    D = nmod_poly(u[17:23], p)
+    D = nmod_poly(u[17:24], p)
     F = 9 * D**2 - op(4, 19, 5, V)
     H = S * M.derivative() * V + D**2
     upper = a * F - b * D**2
@@ -120,14 +120,14 @@ def second_rows(a, b, k, x, e, V):
 
 
 def second_book(a, b, k):
-    def sample(x=(0, 0, 0, 0), e=(0, 0), V=X*0):
+    def sample(x=(0, 0, 0, 0, 0), e=(0, 0), V=X*0):
         return second_rows(a, b, k, x, e, V)
 
-    # Polarization gives the coefficient columns for the ten quadratics.
+    # Polarization gives the coefficient columns for the fifteen quadratics.
     columns = {labels[2]: sample(e=[1, 0]), labels[3]: sample(e=[0, 1])}
     axes = [[int(i == j) for j in free] for i in free]
     singles = [sample(x=t) for t in axes]
-    for i in range(4):
+    for i in range(5):
         pi = labels[free[i]]
         columns[pi*pi] = singles[i]
         for j in range(i):
@@ -151,7 +151,7 @@ def second_book(a, b, k):
         ops = nmod_mat(rows, p)
         assert (ops * Vmat).rank() == 0
     else:
-        labels_out = labels[23:36]
+        labels_out = labels[24:37]
         ops = change
     coeff = ops * data
     book = [(x, 1, {mon: int(coeff[i, j]) for j, mon in enumerate(columns) if coeff[i, j]})

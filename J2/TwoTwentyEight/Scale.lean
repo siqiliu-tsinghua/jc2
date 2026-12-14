@@ -31,8 +31,9 @@ theorem Constraints.scale (h : Constraints M D E L R) (k : K) :
   cases h with
   | full hl hv =>
     exact .full (by rw [← mul_add,hl,mul_zero]) (scaled_variance hv _)
-  | line hl hr hv =>
-    exact .line (by rw [hl,mul_zero]) (by rw [hr,mul_zero]) (scaled_variance hv _)
+  | line hl hr hd hv =>
+    exact .line (by rw [hl,mul_zero]) (by rw [hr,mul_zero])
+      ((natDegree_C_mul_le ..).trans hd) (scaled_variance hv _)
   | short hl hr hd hv =>
     exact .short (by rw [hl,mul_zero]) (by rw [hr,mul_zero]) ((natDegree_C_mul_le ..).trans hd)
       (scaled_variance hv _)

@@ -17,8 +17,8 @@ def coordinate (i : ℕ) : K :=
   if i = 0 then c.D.eval 0 else if i = 1 then c.D.eval 1 else
   if i = 2 then c.E.eval 0 else if i = 3 then c.E.eval 1 else
   if i = 4 then c.u else if i = 5 then c.v else
-  if i ≤ 16 then c.U.coeff (i-6) else if i ≤ 22 then c.D.coeff (i-17) else
-  if i ≤ 35 then c.V.coeff (i-23) else if i = 36 then c.r else c.d
+  if i ≤ 16 then c.U.coeff (i-6) else if i ≤ 23 then c.D.coeff (i-17) else
+  if i ≤ 36 then c.V.coeff (i-24) else if i = 37 then c.r else c.d
 
 def assign (m : ℕ) := c.coordinate (decode m)
 
@@ -34,13 +34,13 @@ theorem uSeries : ModelsCoeffs c.assign (.slots 6 10) c.U := by
   rw [c.val (by omega),coordinate]
   split_ifs <;> first | omega | rw [Nat.add_sub_cancel_left]
 
-theorem dSeries : ModelsCoeffs c.assign (.slots 17 5) c.D := by
+theorem dSeries : ModelsCoeffs c.assign (.slots 17 6) c.D := by
   apply ModelsCoeffs.slots c.data.dd
   intro i hi
   rw [c.val (by omega),coordinate]
   split_ifs <;> first | omega | rw [Nat.add_sub_cancel_left]
 
-theorem vSeries : ModelsCoeffs c.assign (.slots 23 12) c.V := by
+theorem vSeries : ModelsCoeffs c.assign (.slots 24 12) c.V := by
   apply ModelsCoeffs.slots c.data.vd
   intro i hi
   rw [c.val (by omega),coordinate]
@@ -73,16 +73,16 @@ theorem operator_ok (a b d : ℕ) (h : ModelsCoeffs σ s f) :
     (((A.deriv.scalar b).prod M).prod h)).diff (((A.scalar d).prod M.deriv).prod h)
 
 def anchors (s : Series) : List Check.Sum :=
-  [minus (Series.sample s 5 0) (atom 0),minus (Series.sample s 5 1) (atom 1),
+  [minus (Series.sample s 6 0) (atom 0),minus (Series.sample s 6 1) (atom 1),
    minus (scaleSum (14*1220^2) (atom 4))
      (add (scaleSum (-12*1220-11*4798*1220+554) (atom 0))
-       (scaleSum 1220 (Series.sample s.deriv 4 0))),
+       (scaleSum 1220 (Series.sample s.deriv 5 0))),
    minus (scaleSum (14*1775^2) (atom 5))
      (add (scaleSum (12*1775-11*2844*1775+556) (atom 1))
-       (scaleSum 1775 (Series.sample s.deriv 4 1)))]
+       (scaleSum 1775 (Series.sample s.deriv 5 1)))]
 
 def firstRows :=
-  let D := Series.slots 17 5
+  let D := Series.slots 17 6
   let F := Series.diff (operator 2 9 1 (.slots 6 10)) D
   ((List.range 13).map fun j => F (0+j)) ++ anchors D
 
@@ -106,8 +106,8 @@ theorem speeds : c.w = 4798 ∧ c.t = 2844 := by
     rw [← Nat.cast_ofNat,Ne,CharP.cast_eq_zero_iff _ 5189]; decide)
   linear_combination g - 12642*hp
 
-theorem anchors_ok : Zeroes c.assign (anchors (.slots 17 5)) := by
-  have hd : (derivative c.D).natDegree ≤ 4 :=
+theorem anchors_ok : Zeroes c.assign (anchors (.slots 17 6)) := by
+  have hd : (derivative c.D).natDegree ≤ 5 :=
     (natDegree_derivative_le _).trans (Nat.sub_le_sub_right c.data.dd 1)
   have h := c.data.left.tangent
   have g := c.data.right.tangent

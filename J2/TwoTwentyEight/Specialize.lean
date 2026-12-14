@@ -12,10 +12,11 @@ open Polynomial Check
 
 open Check.Packed Angular
 
-def angleKey := label 36
-def freeKey := label 37
+def angleKey := label 37
+def freeKey := label 38
 def topKey := label 16
 def lastKey := label 22
+def sixthKey := label 23
 
 def leftD (i : Fin 5) := residue 5189 (1220*(mark i).p1)
 def rightD (j : Fin 5) := prod (power 1) (residue 5189 (1775*(mark j).p1))
@@ -44,18 +45,21 @@ def gap (i j : Fin 5) (a b : ℤ) (h : Fin 5) (m : ℤ) (n t : ℕ) :=
 def gapL (i j : Fin 5) := gap i j (4+7*4798) 2 i 1220 0 4
 def gapR (i j : Fin 5) := gap i j (-2) (-4+7*2844) j 1775 4 5
 
+def pairCore (s t : Expr) :=
+  merge (scale 1 (residue 5189 16) s) (scale 1 (residue 5189 (18-14*554)) t)
+
 def pairExpr (i j : Fin 5) :=
-  merge (scale 1 (residue 5189 16) (specialize i j (known 20)))
-    (scale 1 (residue 5189 (18-14*554)) (specialize i j (known 21)))
+  pairCore (specialize i j (known 20)) (specialize i j (known 21))
 
 variable {K : Type*} [Field K] (c : Candidate K)
 
 abbrev Enc (w : Word) (v : K) := Encodes (value c.assign angleKey) w v
 abbrev Read (e : Expr) (v : K) := Means c.assign angleKey e v
 
-theorem angle_val : value c.assign angleKey = c.r := c.val (i := 36) (by decide)
-theorem free_val : value c.assign freeKey = c.d := c.val (i := 37) (by decide)
+theorem angle_val : value c.assign angleKey = c.r := c.val (i := 37) (by decide)
+theorem free_val : value c.assign freeKey = c.d := c.val (i := 38) (by decide)
 theorem top_val : value c.assign topKey = c.U.coeff 10 := c.val (i := 16) (by decide)
+theorem sixth_val : value c.assign sixthKey = c.D.coeff 6 := c.val (i := 23) (by decide)
 theorem last_val : value c.assign lastKey = c.D.coeff 5 := c.val (i := 22) (by decide)
 
 theorem power_enc (n : ℕ) : c.Enc (power n) (c.r^n) := by
@@ -151,15 +155,22 @@ theorem right_ok : c.Read (gapR c.i c.j) c.R := by
   convert h using 1
   ring
 
-theorem pair_ok : c.Read (pairExpr c.i c.j) c.pairLine := by
-  have ht := (c.known_read (t := 20) (by decide)).scalar (c.enc_res 16)
-  have hu := (c.known_read (t := 21) (by decide)).scalar (c.enc_res (18-14*554))
+theorem pair_read {s t : Expr} (h : c.Read s (c.coordinate 20)) (g : c.Read t (c.coordinate 21)) :
+    c.Read (pairCore s t) c.pairLine := by
+  have ht := h.scalar (c.enc_res 16)
+  have hu := g.scalar (c.enc_res (18-14*554))
   have hh := ht.merge hu
   have hm : (model K).coeff 1 = 554 := by simp [model,coeff_ofNat_mul]
-  rw [pairLine,hm,pairExpr]
+  rw [pairLine,hm]
   rw [show c.coordinate 20 = c.D.coeff 3 from rfl,
     show c.coordinate 21 = c.D.coeff 4 from rfl] at hh
   simp only [Int.cast_sub,Int.cast_mul,Int.cast_ofNat] at hh
   exact hh
+
+attribute [local irreducible] pairCore
+
+theorem pair_ok : c.Read (pairExpr c.i c.j) c.pairLine :=
+  c.pair_read (s := specialize c.i c.j (known 20)) (t := specialize c.i c.j (known 21))
+    (c.known_read (t := 20) (by decide)) (c.known_read (t := 21) (by decide))
 
 end J2.TwoTwentyEight.Candidate

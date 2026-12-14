@@ -25,7 +25,7 @@ def rightGap (M : Polynomial K) (x y r d v t : K) :=
 
 inductive Constraints (M D E : Polynomial K) (L R : K) : Prop
   | full (hl : L+R = 0) (hv : (16*E-7*D^2).natDegree ≤ 4)
-  | line (hl : L = 0) (hr : R = 0) (hv : (16*E-7*D^2).natDegree ≤ 6)
+  | line (hl : L = 0) (hr : R = 0) (hd : D.natDegree ≤ 5) (hv : (16*E-7*D^2).natDegree ≤ 6)
   | short (hl : L = 0) (hr : R = 0) (hd : D.natDegree ≤ 4) (hv : (16*E-7*D^2).natDegree ≤ 7)
   | pair (hd : D.natDegree ≤ 4) (hl : 16*D.coeff 3+(18-14*M.coeff 1)*D.coeff 4 = 0)
       (hv : (32*E-15*D^2).natDegree ≤ 6)
@@ -34,8 +34,8 @@ structure Input (M : Polynomial K) (x p q y a b r d u v w t : K)
     (U V D E : Polynomial K) : Prop where
   ud : U.natDegree ≤ 10
   vd : V.natDegree ≤ 12
-  dd : D.natDegree ≤ 5
-  ed : E.natDegree ≤ 11
+  dd : D.natDegree ≤ 6
+  ed : E.natDegree ≤ 12
   first : firstOp M U = D
   second : secondOp M V = 9*D^2-16*E
   remainder : M ∣ span K*derivative M*V+D^2
@@ -60,7 +60,7 @@ theorem constant_slope (h : N.natDegree ≤ 1) (z : K) :
     simpa [Finset.sum_range_succ] using N.as_sum_range_C_mul_X_pow' (n := 2) (by omega)
   simp [derivative_mul]
 
-theorem Regime.constraints (h : Regime M D E N)
+theorem Regime.constraints (h : Regime M D E N) (hD : D.natDegree ≤ 5)
     (h₀ : MomentJet N 0 (-1) (M.eval 0) x d u w)
     (h₁ : MomentJet N 1 1 (M.eval 1) y (r*d) v t) (hd : d ≠ 0) :
     Constraints M D E (leftGap M x y r d u w) (rightGap M x y r d v t) := by
@@ -78,7 +78,7 @@ theorem Regime.constraints (h : Regime M D E N)
     refine .full (mul_left_cancel₀ (pow_ne_zero 4 hd) ?_) hv
     rw [mul_add,hL,hR,mul_zero]
     linear_combination -2*hermite hn
-  | line hn hv => exact .line (hh hn).1 (hh hn).2 hv
+  | line hn hv => exact .line (hh hn).1 (hh hn).2 hD hv
   | short hn hd hv => exact .short (hh hn).1 (hh hn).2 hd hv
   | pair hd hl hv => exact .pair hd hl hv
 
@@ -118,11 +118,11 @@ theorem Twin.finite_input (h : Twin P Q R f J) (hm : Mother f M) :
   rw [neg_one_mul] at ha
   rw [one_mul,← hr,mul_pow] at hb
   refine ⟨σ,τ,r,d,u,v,w,l,U,V,D,E,a.frame,a.same,b.frame,b.same,?_,a.dn,
-    hu',hv',hd,he,hu,hv,rows.remainder hv,rows.point e₀ hm g.first s a h₀,?_,?_⟩
+    hu',hv',hd.trans (by decide),he.trans (by decide),hu,hv,rows.remainder hv,rows.point e₀ hm g.first s a h₀,?_,?_⟩
   · apply mul_right_cancel₀ (pow_ne_zero 17 a.dn)
     linear_combination ha-hb
   · rw [hr]; exact rows.point e₁ hm g.first t b h₁
-  apply (rows.regime hm g hg hz hn).constraints (hz.moment_jet e₀ s a h₀ hn) _ a.dn
+  apply (rows.regime hm g hg hz hn).constraints hd (hz.moment_jet e₀ s a h₀ hn) _ a.dn
   rw [hr]
   exact hz.moment_jet e₁ t b h₁ hn
 

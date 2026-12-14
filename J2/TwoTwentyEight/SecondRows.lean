@@ -10,9 +10,9 @@ namespace J2.TwoTwentyEight.Candidate
 open Polynomial Check
 
 def known (i : ℕ) := (lookup (label i) firstBook).2
-def solvedD := Series.ofBook firstBook 17 5
+def solvedD := Series.ofBook firstBook 17 6
 def squareD := Series.prod solvedD solvedD
-def scaledE := Series.diff (.scalar 9 squareD) (operator 4 19 5 (.slots 23 12))
+def scaledE := Series.diff (.scalar 9 squareD) (operator 4 19 5 (.slots 24 12))
 
 def endRows : List Check.Sum :=
   [minus (Series.sample scaledE 14 0) (scaleSum 16 (atom 2)),
@@ -26,8 +26,8 @@ def endRows : List Check.Sum :=
 
 def rootRow (j : ℕ) :=
   let z := (j:ℤ)
-  let D := Series.sample solvedD 5 j
-  add (scaleSum (z*(z-1)*(2*z+554)) (Series.sample (.slots 23 12) 12 j)) (mul D D)
+  let D := Series.sample solvedD 6 j
+  add (scaleSum (z*(z-1)*(2*z+554)) (Series.sample (.slots 24 12) 12 j)) (mul D D)
 
 def upper (a b : ℕ) := Series.diff (.scalar a scaledE) (.scalar b squareD)
 

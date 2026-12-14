@@ -20,10 +20,16 @@ def lines (i j : Fin 5) : Mode → List Expr
 def equations (i j : Fin 5) (m : Mode) :=
   equation i j :: (lines i j m ++ (Check.residual (quadrics m)).map (specialize i j))
 
+def highCheck (i j : Fin 5) (l : Multipliers) :=
+  force 5189 (equations i j .full) ((sixthKey*sixthKey)*(sixthKey*sixthKey)) l
+
+def reduced (i j : Fin 5) (m : Mode) :=
+  equation i j :: plain sixthKey :: (lines i j m ++ (Check.residual (quadrics m)).map (specialize i j))
+
 abbrev Certificate := Multipliers × Multipliers × Multipliers
 
 def verify (i j : Fin 5) (m : Mode) (l : Certificate) :=
-  let ps := equations i j m
+  let ps := reduced i j m
   force 5189 ps (freeKey*freeKey) l.1 &&
     force 5189 ps (topKey*topKey) l.2.1 &&
     force 5189 ps (lastKey*lastKey) l.2.2
@@ -77,14 +83,29 @@ theorem equations_ok (h : c.linear m) (hq : Zeroes c.assign (Check.residual (qua
   rwa [hq s hs] at he
 
 include c in
-theorem impossible_of_certs
+theorem impossible_of_certs {w : Fin 5 → Fin 5 → Multipliers}
+    (high : ∀ i j, highCheck i j (w i j) = true)
     (certs : ∀ i j m, ∃ l, verify i j m l = true) : False := by
-  obtain ⟨⟨m,hm,hq⟩,hn⟩ := c.project
+  obtain ⟨⟨m,hm,h₆,hq⟩,hn⟩ := c.project
   obtain ⟨l,hl⟩ := certs c.i c.j m
   simp only [verify,Bool.and_eq_true] at hl
   have hs := c.equations_ok hm hq
+  have he : value c.assign sixthKey = 0 := by
+    rcases h₆ with rfl|hd
+    · have ht := hs.square (x := sixthKey*sixthKey) (p := 5189) (l := w c.i c.j) (high c.i c.j)
+      rw [value_mul] at ht
+      exact mul_self_eq_zero.mp ht
+    rw [c.sixth_val,hd]
+  have hr : Relations c.assign angleKey (reduced c.i c.j m) := by
+    intro r h
+    rcases List.mem_cons.mp h with h|h
+    · exact hs _ (List.mem_cons.mpr (.inl h))
+    rcases List.mem_cons.mp h with rfl|h
+    · have ht := c.plain_ok sixthKey
+      rwa [he] at ht
+    exact hs _ (List.mem_cons.mpr (.inr h))
   apply hn
-  rw [← c.free_val,← c.top_val,← c.last_val]
-  exact ⟨hs.square hl.1.1,hs.square hl.1.2,hs.square hl.2⟩
+  rw [← c.free_val,← c.top_val,← c.last_val,← c.sixth_val]
+  exact ⟨hr.square hl.1.1,hr.square hl.1.2,hr.square hl.2,he⟩
 
 end J2.TwoTwentyEight.Candidate
