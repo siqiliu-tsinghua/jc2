@@ -1,6 +1,7 @@
 module
 
 public import J2.Path.SideValues
+public import J2.Poles.Angle
 
 /-! # The extra heavy centre on the ramified side of slope 13/4 -/
 
@@ -38,7 +39,7 @@ theorem vanishing : SideVanish K 2 3 21 9 3 22 := by
     have hx := hc.survives le_rfl
     rw [h₂,show Sieve.survives 2 3 2 6 4 2 = false by decide +kernel] at hx
     contradiction
-  apply (hv.shifts (by decide) path).before (by decide) t.ap t.bp t.first t.second
+  apply (hv.shifts (by decide) path).early (by decide) t.ap t.bp t.first t.second
   · have := Nat.mul_le_mul_left b hi
     omega
   have := Nat.mul_le_mul_left b (show 105 ≤ N by omega)

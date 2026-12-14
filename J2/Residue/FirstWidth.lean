@@ -10,21 +10,7 @@ namespace J2.Residue
 open Polynomial
 
 variable {K : Type*} [Field K] {P Q B R : Plane K}
-    {a b m n k N i : ℕ} {v z : K}
-
-/-- Below the first possible weight the local remainder contributes zero. -/
-theorem Value.before (h : Value P Q m N i v) (hm : 0 < m) (ha : 0 < a) (hb : 0 < b)
-    (hp : Bound (inward a b) P (-((a:ℤ)*m)))
-    (hq : Bound (inward a b) Q (-((a:ℤ)*n)))
-    (hi : b*i+a*(m-1) < a*n) (ht : a*m+a*n ≤ b*N) : v = 0 := by
-  obtain ⟨B,R,hw,he,hr⟩ := h
-  have hh := hw.zoom hm he ha hb hp ht
-  rw [← Nat.cast_mul] at hq
-  rw [zoom_eq hq] at hh
-  rw [← hr,← entry_zoom _ hb]
-  exact hh.cancel hi (dvd_mul_of_dvd_left (pow_dvd_pow _ hi) _)
-
-variable [IsAlgClosed K]
+    {m k N i : ℕ} {z : K} [IsAlgClosed K]
 
 /-- Isolate one point by testing the actual local values at all other roots.
 The latter may include heavy points that require their own first slope. -/
