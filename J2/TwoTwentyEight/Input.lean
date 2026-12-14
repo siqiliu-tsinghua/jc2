@@ -25,7 +25,8 @@ def rightGap (M : Polynomial K) (x y r d v t : K) :=
 
 inductive Constraints (M D E : Polynomial K) (L R : K) : Prop
   | full (hl : L+R = 0) (hv : (16*E-7*D^2).natDegree ≤ 4)
-  | line (hl : L = 0) (hr : R = 0) (hd : D.natDegree ≤ 5) (hv : (16*E-7*D^2).natDegree ≤ 6)
+  | line (hl : L = 0) (hr : R = 0) (hd : D.coeff 6 = 0 ∨
+      D.coeff 5+(2-M.coeff 1)*D.coeff 6 = 0) (hv : (16*E-7*D^2).natDegree ≤ 6)
   | short (hl : L = 0) (hr : R = 0) (hd : D.natDegree ≤ 4) (hv : (16*E-7*D^2).natDegree ≤ 7)
   | pair (hd : D.natDegree ≤ 4) (hl : 16*D.coeff 3+(18-14*M.coeff 1)*D.coeff 4 = 0)
       (hv : (32*E-15*D^2).natDegree ≤ 6)
@@ -78,7 +79,7 @@ theorem Regime.constraints (h : Regime M D E N) (hD : D.natDegree ≤ 5)
     refine .full (mul_left_cancel₀ (pow_ne_zero 4 hd) ?_) hv
     rw [mul_add,hL,hR,mul_zero]
     linear_combination -2*hermite hn
-  | line hn hv => exact .line (hh hn).1 (hh hn).2 hD hv
+  | line hn hv => exact .line (hh hn).1 (hh hn).2 (.inl (coeff_eq_zero_of_natDegree_lt (by omega))) hv
   | short hn hd hv => exact .short (hh hn).1 (hh hn).2 hd hv
   | pair hd hl hv => exact .pair hd hl hv
 

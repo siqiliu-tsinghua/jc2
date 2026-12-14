@@ -36,7 +36,7 @@ def quadrics(mode):
     return [row for _, _, row in second_book(*systems[mode+"Q"])[0]]
 
 
-def equations(i, j, mode, degree):
+def equations(i, j, mode, degree, slope):
     a, b = angles[i], angles[j]
     replacements = [
         (labels[0], d, one * (1220*a[1] % p)),
@@ -71,7 +71,9 @@ def equations(i, j, mode, degree):
     rows = dict(full=[{m: L[m]+R[m] for m in xs}], line=[L, R],
                 short=[L, R, top], pair=[top, pair])[mode]
     # For the ordinary square checks D_6 has already vanished.
-    if degree == 2:
+    if slope:
+        rows.insert(0, {h: one, high: one*(2-554+p)})
+    elif degree == 2:
         rows.insert(0, {high: one})
     out_rows = []
     for idx, row in enumerate(rows + [subs(q) for q in quadrics(mode)], 1):
@@ -87,9 +89,11 @@ def pack(f):
     return sum(int(c) << (16*i) for i, c in enumerate(f.coeffs()))
 
 
-def solve(i, j, mode, degree=2):
+def solve(i, j, mode, degree=2, slope=False):
     targets = [d*d, u*u, h*h] if degree == 2 else [high**4]
-    rows = equations(i, j, mode, degree)
+    if slope:
+        targets = [high*high]
+    rows = equations(i, j, mode, degree, slope)
     monomials = [prod(v) for v in combinations_with_replacement(xs, degree)]
     width = 17*len(monomials)
     F = X**17 - kappa(i, j)
@@ -162,6 +166,7 @@ theorem {mode}_verified (i j : Fin {size}) :
 
 def generate_high():
     data = [lean_list([solve(i, j, 'full', 4)[0] for j in range(5)]) for i in range(5)]
+    slopes = [lean_list([solve(i, j, "line", slope=True)[0] for j in range(5)]) for i in range(5)]
     buf = header().replace("Eight.High", "Eight.System").replace(
         "Square certificates", "Leading coefficient certificates")
     buf += """
@@ -180,6 +185,19 @@ set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem high_verified (i j : Fin 5) :
     highCheck i j (highWitness i j) = true := by
+  revert i j
+  decide +kernel
+
+def slopeTable : List (List Multipliers) := [
+  """ + ",\n  ".join(slopes) + """]
+
+def slopeWitness (i j : Fin 5) : Multipliers :=
+  ((slopeTable[i.val]?.getD [])[j.val]?).getD []
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem slope_verified (i j : Fin 5) :
+    slopeCheck i j (slopeWitness i j) = true := by
   revert i j
   decide +kernel
 
@@ -205,7 +223,7 @@ theorem witnesses (i j : Fin 5) (m : Mode) : ∃ l, verify i j m l = true := by
         buf += f"  | {m} => exact ⟨_,{m}_verified i j⟩\n"
     buf += """
 theorem impossible {K : Type*} [Field K] [CharP K 5189] (c : Candidate K) : False :=
-  c.impossible_of_certs high_verified witnesses
+  c.impossible_of_certs high_verified slope_verified witnesses
 
 end Data
 

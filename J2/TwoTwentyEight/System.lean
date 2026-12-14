@@ -23,8 +23,15 @@ def equations (i j : Fin 5) (m : Mode) :=
 def highCheck (i j : Fin 5) (l : Multipliers) :=
   force 5189 (equations i j .full) ((sixthKey*sixthKey)*(sixthKey*sixthKey)) l
 
-def reduced (i j : Fin 5) (m : Mode) :=
-  equation i j :: plain sixthKey :: (lines i j m ++ (Check.residual (quadrics m)).map (specialize i j))
+def slopeExpr := merge (plain lastKey) (scale 1 (residue 5189 (2-554)) (plain sixthKey))
+
+def extra (i j : Fin 5) (m : Mode) (e : Expr) :=
+  equation i j :: e :: (lines i j m ++ (Check.residual (quadrics m)).map (specialize i j))
+
+def slopeCheck (i j : Fin 5) (l : Multipliers) :=
+  force 5189 (extra i j .line slopeExpr) (sixthKey*sixthKey) l
+
+def reduced (i j : Fin 5) (m : Mode) := extra i j m (plain sixthKey)
 
 abbrev Certificate := Multipliers × Multipliers × Multipliers
 
@@ -82,28 +89,42 @@ theorem equations_ok (h : c.linear m) (hq : Zeroes c.assign (Check.residual (qua
   have he := c.specialize_ok s
   rwa [hq s hs] at he
 
+theorem slope_ok : c.Read slopeExpr c.slopeLine := by
+  have h := (c.plain_ok lastKey).merge ((c.plain_ok sixthKey).scalar (c.enc_res (2-554)))
+  have hm : (model K).coeff 1 = 554 := by simp [model,coeff_ofNat_mul]
+  rw [slopeLine,hm]
+  rw [c.last_val,c.sixth_val,Int.cast_sub,Int.cast_ofNat,Int.cast_ofNat] at h
+  exact h
+
+omit [CharP K 5189] in
+theorem insert {e : Expr} (hs : Relations c.assign angleKey (equations c.i c.j m))
+    (he : c.Read e 0) : Relations c.assign angleKey (extra c.i c.j m e) := by
+  intro r h
+  rcases List.mem_cons.mp h with h|h
+  · exact hs _ (List.mem_cons.mpr (.inl h))
+  rcases List.mem_cons.mp h with rfl|h
+  · exact he
+  exact hs _ (List.mem_cons.mpr (.inr h))
+
 include c in
 theorem impossible_of_certs {w : Fin 5 → Fin 5 → Multipliers}
     (high : ∀ i j, highCheck i j (w i j) = true)
+    {v : Fin 5 → Fin 5 → Multipliers} (slope : ∀ i j, slopeCheck i j (v i j) = true)
     (certs : ∀ i j m, ∃ l, verify i j m l = true) : False := by
   obtain ⟨⟨m,hm,h₆,hq⟩,hn⟩ := c.project
   obtain ⟨l,hl⟩ := certs c.i c.j m
   simp only [verify,Bool.and_eq_true] at hl
   have hs := c.equations_ok hm hq
   have he : value c.assign sixthKey = 0 := by
-    rcases h₆ with rfl|hd
+    rcases h₆ with rfl|⟨rfl,hs'⟩|hd
     · have ht := hs.square (x := sixthKey*sixthKey) (p := 5189) (l := w c.i c.j) (high c.i c.j)
       rw [value_mul] at ht
       exact mul_self_eq_zero.mp ht
+    · have hg := c.insert hs (Read.vanish c c.slope_ok hs')
+      exact hg.square (slope c.i c.j)
     rw [c.sixth_val,hd]
   have hr : Relations c.assign angleKey (reduced c.i c.j m) := by
-    intro r h
-    rcases List.mem_cons.mp h with h|h
-    · exact hs _ (List.mem_cons.mpr (.inl h))
-    rcases List.mem_cons.mp h with rfl|h
-    · have ht := c.plain_ok sixthKey
-      rwa [he] at ht
-    exact hs _ (List.mem_cons.mpr (.inr h))
+    exact c.insert hs (Read.vanish c (c.plain_ok sixthKey) he)
   apply hn
   rw [← c.free_val,← c.top_val,← c.last_val,← c.sixth_val]
   exact ⟨hr.square hl.1.1,hr.square hl.1.2,hr.square hl.2,he⟩

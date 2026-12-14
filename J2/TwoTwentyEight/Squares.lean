@@ -194,7 +194,7 @@ theorem witnesses (i j : Fin 5) (m : Mode) : ∃ l, verify i j m l = true := by
   | pair => exact ⟨_,pair_verified i j⟩
 
 theorem impossible {K : Type*} [Field K] [CharP K 5189] (c : Candidate K) : False :=
-  c.impossible_of_certs high_verified witnesses
+  c.impossible_of_certs high_verified slope_verified witnesses
 
 end Data
 

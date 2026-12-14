@@ -28,6 +28,8 @@ def L := leftGap (model K) (Angular.mark c.i).z (Angular.mark c.j).z c.r c.d c.u
 def R := rightGap (model K) (Angular.mark c.i).z (Angular.mark c.j).z c.r c.d c.v c.t
 def pairLine := 16*c.D.coeff 3+(18-14*(model K).coeff 1)*c.D.coeff 4
 
+def slopeLine := c.D.coeff 5+(2-(model K).coeff 1)*c.D.coeff 6
+
 def linear : Mode → Prop
   | .full => c.L+c.R = 0
   | .line => c.L = 0 ∧ c.R = 0
@@ -63,7 +65,7 @@ theorem projective (hb : Holds c.assign commonBook ∨ Holds c.assign pairedBook
   exact c.vSeries.vanish hv hz (by decide +kernel)
 
 theorem project :
-    (∃ m, c.linear m ∧ (m = .full ∨ c.D.coeff 6 = 0) ∧
+    (∃ m, c.linear m ∧ (m = .full ∨ m = .line ∧ c.slopeLine = 0 ∨ c.D.coeff 6 = 0) ∧
       Zeroes c.assign (residual (quadrics m))) ∧
       ¬ (c.d = 0 ∧ c.U.coeff 10 = 0 ∧ c.D.coeff 5 = 0 ∧ c.D.coeff 6 = 0) := by
   have base (h : (16*c.E-7*c.D^2).natDegree ≤ 7) : Holds c.assign commonBook :=
@@ -75,17 +77,18 @@ theorem project :
       c.projective (.inl (base (hv.trans (by decide))))⟩
   | line hl hr hd hv =>
     have ho := c.second_ok 1 7 6 (by simpa using hv)
-    exact ⟨⟨.line,⟨hl,hr⟩,.inr (coeff_eq_zero_of_natDegree_lt (by omega)),(ho.modBatch lineQ_cert).residual⟩,
+    refine ⟨⟨.line,⟨hl,hr⟩,?_,(ho.modBatch lineQ_cert).residual⟩,
       c.projective (.inl (base (hv.trans (by decide))))⟩
+    exact .inr (hd.elim Or.inr (fun h => .inl ⟨rfl,h⟩))
   | short hl hr hd hv =>
     exact ⟨⟨.short,⟨hl,hr,coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le hd)⟩,
-      .inr (coeff_eq_zero_of_natDegree_lt (by omega)),by simp [quadrics,Check.residual,Zeroes]⟩,c.projective (.inl (base hv))⟩
+      .inr (.inr (coeff_eq_zero_of_natDegree_lt (by omega))),by simp [quadrics,Check.residual,Zeroes]⟩,c.projective (.inl (base hv))⟩
   | pair hd hl hv =>
     have h : ((2:Polynomial K)*(16*c.E)-15*c.D^2).natDegree ≤ 6 := by
       norm_num [← mul_assoc]
       exact hv
     exact ⟨⟨.pair,⟨coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le hd),hl⟩,
-      .inr (coeff_eq_zero_of_natDegree_lt (by omega)),((c.second_ok 2 15 6 h).modBatch pairQ_cert).residual⟩,
+      .inr (.inr (coeff_eq_zero_of_natDegree_lt (by omega))),((c.second_ok 2 15 6 h).modBatch pairQ_cert).residual⟩,
       c.projective (.inr ((c.second_ok 2 15 7 (h.trans (by decide))).modBatch paired_cert))⟩
 
 end J2.TwoTwentyEight.Candidate
