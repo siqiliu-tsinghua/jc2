@@ -29,6 +29,7 @@ structure Right (P Q U V : Plane K) (g S : Polynomial K) (β J : K) (a b d e k :
   carry : Carry (center (-1) P) (center (-1) Q) U V β (along S)
   side : Side (child a b 10 U) (-(child a b 15 V)) g (-(b:K)*J) d e
   cap : ∀ z, g.rootMultiplicity z ≤ k
+  orbits : ∃ R, Orbits g R b (g.rootMultiplicity 0)
 
 open Cluster Opposite
 open scoped Classical
@@ -66,7 +67,8 @@ theorem Frame.away (h : Frame P Q A B f F α J) :
   obtain ⟨β,S,ht⟩ := path.drift
   have hv {k : ℕ} (hh : ∀ i ∈ (col H).rootMultiplicity 0::masses L, i ≤ k) :
       Right P Q U V (GD.unitLeading (col H)) S β J a b d e k :=
-    ⟨t.ap,t.bp,t.first,t.second,ht,h.mothers.away_side path t u s,cap (s.col_ne t.bp) ho hh⟩
+    ⟨t.ap,t.bp,t.first,t.second,ht,h.mothers.away_side path t u s,cap (s.col_ne t.bp) ho hh,
+      L,by rw [GD.unit_order (s.col_ne t.bp)]; exact ho⟩
   refine ⟨U,V,GD.unitLeading (col H),S,β,?_⟩
   rcases options hL with ⟨rfl,rfl,rfl,rfl,hk⟩ | ⟨rfl,rfl,rfl,rfl,hk⟩ | ⟨rfl,rfl,rfl,rfl,hk⟩
   · exact .inl (hv hk)
