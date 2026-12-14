@@ -15,7 +15,7 @@ variable {K : Type*} [Field K] {P Q R G : Plane K} {H : K[X]} {J z : K}
 variable {d : K} {M : ℕ → ℕ → K}
 
 theorem edge_entry (P : Plane K) (he : i+j = 42) :
-    (edge P 1 1).coeff j = entry P i j := by
+    (edge 21 P 1 1).coeff j = entry P i j := by
   have hh : wt (dir (↑(1:ℕ)) (↑(1:ℕ))) (idx i j) = 42*↑(1:ℕ) := by
     rw [wt_dir,idx_left,idx_right]; omega
   have ht := profile_coeff (homogeneous_face _ _ P) (by decide : (1:Fin 2) ≠ 0)
@@ -23,25 +23,25 @@ theorem edge_entry (P : Plane K) (he : i+j = 42) :
   rw [idx_right,coeff_face,ite_eq_left hh] at ht
   exact ht
 
-theorem Frame.diagonal_entry (r : Frame P 1 1) (h : Column 21 4 P Q R H J)
-    (ho : (edge P 1 1).rootMultiplicity 0 = 30) (hz : z ≠ 0)
-    (hs : (edge P 1 1).rootMultiplicity z = 12) :
+theorem Frame.diagonal_entry (r : Frame 21 P 1 1) (h : Column 21 4 P Q R H J)
+    (ho : (edge 21 P 1 1).rootMultiplicity 0 = 30) (hz : z ≠ 0)
+    (hs : (edge 21 P 1 1).rootMultiplicity z = 12) :
     entry P 1 41 = -12*z := by
-  have hm : (edge P 1 1).Monic := by
+  have hm : (edge 21 P 1 1).Monic := by
     rw [Monic.def,← coeff_natDegree,r.degree,edge_entry _ (i := 0) rfl,← coeffX_coeff,
-      coeffX_zero,h.first,show 42 = 2*21 by rfl,← h.degree,← natDegree_pow,coeff_natDegree]
+      coeffX_zero,h.first,← h.degree,← natDegree_pow,coeff_natDegree]
     exact (h.monic.pow _).leadingCoeff
-  rw [← edge_entry _ (by decide : 1+41 = 42),two_roots hm hz r.degree ho hs,
+  rw [← edge_entry _ (by decide : 1+41 = 42),two_roots hm hz (show _ = 30+12 from r.degree) ho hs,
     show 41 = 11+30 by rfl,coeff_X_pow_mul,sub_eq_add_neg,← map_neg,coeff_X_add_C_pow]
   norm_num [Nat.choose]
   ring
 
-variable [CharZero K] [IsAlgClosed K] (r : Frame P 1 1) (h : Column 21 4 P Q R H J)
-    (ho : (edge P 1 1).rootMultiplicity 0 = 30)
+variable [CharZero K] [IsAlgClosed K] (r : Frame 21 P 1 1) (h : Column 21 4 P Q R H J)
+    (ho : (edge 21 P 1 1).rootMultiplicity 0 = 30)
 include r h ho
 
 theorem Frame.diagonal_center (hj : j ≤ 3) (hg : y K^j ∣ G)
-    (hv : Hit P G 1 1 j 0 30) : False := by
+    (hv : Hit 21 P G 1 1 j 0 30) : False := by
   have hc := r.cluster h (by decide) (by decide) ho (by decide) (Or.inl rfl)
   rcases hc.main with hp|⟨hp,hs⟩
   · exact hv.kill (by decide : 0 < 1) (by decide : 0 < 1) (by decide)
@@ -54,7 +54,7 @@ theorem Frame.diagonal_center (hj : j ≤ 3) (hg : y K^j ∣ G)
   omega
 
 theorem Frame.diagonal_kill (hj : j ≤ 3) (hg : y K^j ∣ G)
-    (hv : Hit P G 1 1 j z k)
+    (hv : Hit 21 P G 1 1 j z k)
     (ht : j = 3 → k = 12 → (border G).eval z = 0) : False := by
   obtain ⟨he,hs,_⟩ := r.hit hv
   by_cases hz : z = 0
