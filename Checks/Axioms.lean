@@ -546,3 +546,13 @@ import J2
 #print axioms J2.TwoForty.Fifteen.Tenfold.exclude
 #print axioms J2.TwoForty.sixteenth
 #print axioms J2.jc2_le_242
+#print axioms J2.Sieve.to244
+#print axioms J2.TwoRoots.binary.chain
+#print axioms J2.Eightfold.Mother.transport_pair
+#print axioms J2.Eightfold.chart_of_cancel
+#print axioms J2.Eightfold.Mother.Five.exclude
+#print axioms J2.Eightfold.Mother.from_square
+#print axioms J2.Eightfold.Mother.Five.no_factor
+#print axioms J2.TwoFortyThree.first
+#print axioms J2.TwoFortyThree.second
+#print axioms J2.jc2_le_244
