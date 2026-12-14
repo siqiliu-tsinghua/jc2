@@ -34,7 +34,7 @@ theorem EndPoint.shift (h : EndPoint z ε) :
   rw [span,mul_comp,sub_comp,X_comp,one_comp]
   rcases h with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> simp only [map_neg,map_one,map_zero] <;> ring
 
-theorem EndPoint.order (h : EndPoint z ε) (d : Twin P Q R f J) :
+theorem EndPoint.order (h : EndPoint z ε) (d : Sevens P Q f J) :
     f.rootMultiplicity z = 7 := by
   rcases h with ⟨rfl,_⟩|⟨rfl,_⟩
   · exact d.leftRoot

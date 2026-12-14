@@ -30,7 +30,7 @@ theorem drift_eq (a b : K) (T : Polynomial K) :
   norm_num [map_ofNat]
   ring
 
-theorem Mother.normal (hm : Mother f M) (h : Twin P Q R f J) :
+theorem Mother.normal (hm : Mother f M) (h : Sevens P Q f J) :
     ∃ a b : K, ∃ V : Polynomial K, b ≠ 0 ∧ M = C b⁻¹*quadratic a b ∧
       V.natDegree = 8 ∧ drift a b V = 1 := by
   obtain ⟨T,hd,he⟩ := hm.clock h

@@ -97,16 +97,16 @@ theorem Twin.finite_input (h : Twin P Q R f J) (hm : Mother f M) :
         value τ 101*value τ 197*(M.eval 1)^5*r^17 ∧
       d ≠ 0 ∧ calibratedInput M σ τ r d u v w t U V D E := by
   obtain ⟨A,B,C,g,hg⟩ := h.cases
-  obtain ⟨Z,hz⟩ := g.clear
-  obtain ⟨N,hn⟩ := hz.dvd g (i := 5) (l := 4) (by decide)
-  obtain ⟨D,E,rows⟩ := g.rows hm
-  obtain ⟨U,hu⟩ := rows.first_primitive hm g
-  obtain ⟨V,hv⟩ := rows.second_primitive hm g
+  obtain ⟨Z,hz⟩ := g.core.clear
+  obtain ⟨N,hn⟩ := hz.dvd g.core (i := 5) (l := 4) (by decide)
+  obtain ⟨D,E,rows⟩ := g.core.rows hm
+  obtain ⟨U,hu⟩ := rows.first_primitive hm g.core
+  obtain ⟨V,hv⟩ := rows.second_primitive hm g.core
   obtain ⟨hd,he,hu',hv'⟩ := rows.bounds hm g.table.monic hu hv
   have e₀ : EndPoint (0:K) (-1) := .inl ⟨rfl,rfl⟩
   have e₁ : EndPoint (1:K) 1 := .inr ⟨rfl,rfl⟩
-  have s := hz.site g hm e₀
-  have t := hz.site g hm e₁
+  have s := hz.site g.core hm e₀
+  have t := hz.site g.core hm e₁
   obtain ⟨d,σ,a⟩ := s.normalize
   obtain ⟨d',τ,b⟩ := t.normalize
   obtain ⟨u,w,k,h₀⟩ := s.moves

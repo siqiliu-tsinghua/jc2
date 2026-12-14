@@ -79,13 +79,13 @@ theorem read (hd : T.natDegree = 8) (h : drift a b T = 1) :
 
 end ClockSystem
 
-theorem Mother.place (hm : Mother f M) (h : Twin P Q R f J) :
+theorem Mother.place (hm : Mother f M) (h : Sevens P Q f J) :
     ∃ a b : K, b ≠ 0 ∧ M = C b⁻¹*quadratic a b ∧
       ∃ A : ValuationSubring K, CharP (ResidueField A) 139 ∧ Red A a 17 ∧ Red A b 137 := by
   obtain ⟨a,b,T,hb,he,hd,ht⟩ := hm.normal h
   exact ⟨a,b,hb,he,ClockSystem.choice (ClockSystem.read hd ht)⟩
 
-theorem Mother.split_place (hm : Mother f M) (h : Twin P Q R f J) :
+theorem Mother.split_place (hm : Mother f M) (h : Sevens P Q f J) :
     ∃ a b : K, b ≠ 0 ∧ M = C b⁻¹*quadratic a b ∧
       ∃ A : ValuationSubring K, CharP (ResidueField A) 5189 ∧ Red A a 60 ∧ Red A b 4215 := by
   obtain ⟨a,b,T,hb,he,hd,ht⟩ := hm.normal h

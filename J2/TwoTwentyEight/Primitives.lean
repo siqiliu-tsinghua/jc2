@@ -13,7 +13,7 @@ open Polynomial GD
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
     {f g : Polynomial K} {J z : K} {M T : Polynomial K} {Z : Plane K} {ε : K} {i k l : ℕ} {D E U V : Polynomial K}
 
-theorem Mother.coprime (hm : Mother f M) (h : Twin P Q R f J) :
+theorem Mother.coprime (hm : Mother f M) (h : Sevens P Q f J) :
     IsCoprime (span K) (derivative (span K)*M) ∧
       IsCoprime M (derivative M*span K) := by
   obtain ⟨T,_,he⟩ := hm.clock h
@@ -26,7 +26,7 @@ theorem Mother.coprime (hm : Mother f M) (h : Twin P Q R f J) :
 abbrev firstOp (M : Polynomial K) := twoFactor 2 9 1 (span K) M
 abbrev secondOp (M : Polynomial K) := twoFactor 4 19 5 (span K) M
 
-theorem Rows.first_primitive (r : Rows P M D E) (hm : Mother f M) (h : Twin P Q R f J) :
+theorem Rows.first_primitive (r : Rows P M D E) (hm : Mother f M) (h : Sevens P Q f J) :
     ∃ U, firstOp M U = D := by
   obtain ⟨t,S,_,g⟩ := inverseJet (by decide : 0 < 4) h.first 18
   obtain ⟨W,hw⟩ := g.first_shift (d := 2) (F := 12) (l := 17) h.monic.ne_zero
@@ -41,7 +41,7 @@ theorem Rows.first_primitive (r : Rows P M D E) (hm : Mother f M) (h : Twin P Q 
     (pow_ne_zero 2 hm.monic.ne_zero))
   linear_combination hw
 
-theorem Rows.second_primitive (r : Rows P M D E) (hm : Mother f M) (h : Twin P Q R f J) :
+theorem Rows.second_primitive (r : Rows P M D E) (hm : Mother f M) (h : Sevens P Q f J) :
     ∃ V, secondOp M V = 9*D^2-16*E := by
   obtain ⟨t,S,_,g⟩ := inverseJet (by decide : 0 < 8) h.first 19
   obtain ⟨W,hw⟩ := g.second_shift (d := 1) (F := 12) (l := 17) h.monic.ne_zero

@@ -13,9 +13,10 @@ open Polynomial Poles Residue
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
     {f g : Polynomial K} {J z : K} {M T : Polynomial K} {Z : Plane K} {ε : K} {i k l : ℕ} {D E : Polynomial K}
 
-theorem Twin.early (h : Twin P Q R f J) : Moment.Quiet P Q 32 4 := by
+theorem Sevens.early {B : Plane K} {u : Polynomial K} (h : Sevens P Q f J)
+    (b : Moment.Model P B u 32 100) : Moment.Quiet B (along u*Q) 32 4 := by
   have hs : PowerSource P Q 8 12 3 := by simpa using h.source.multiple 1
-  apply Moment.quiet_of_charts (r := 21) h.table.monic (by decide) (by decide : 0 < 1)
+  apply b.charts (r := 21) (by decide) (by decide) (by decide : 0 < 1)
     (by decide : 0 < 2) hs
   intro z k hk ht
   rw [h.first,order_pow h.monic.ne_zero] at ht
@@ -31,11 +32,11 @@ theorem Twin.early (h : Twin P Q R f J) : Moment.Quiet P Q 32 4 := by
   right
   exact ⟨by decide,fun i hi => by omega⟩
 
-theorem Twin.square (h : Twin P Q R f J) :
+theorem Sevens.square (h : Sevens P Q f J) :
     ∃ Z, border Z = f ∧ x K^4 ∣ P-Z^2 ∧
       ∀ z ε : K, EndPoint z ε → Bound (inward 1 2) (center z Z) (-7) := by
-  have hq : Bound (axis 1) Q 48 := h.table.second.axis_of_level (by decide)
-  obtain ⟨Z,_,hx,hc⟩ := h.early.clear h.table.monic (by decide) hq
+  obtain ⟨B,u,b⟩ := Moment.model h.hp h.top 100
+  obtain ⟨Z,_,hx,hc⟩ := b.clear (by decide) (by decide : 4 ≤ 100) h.hq (h.early b)
   obtain ⟨hz,hs⟩ := GD.quotient_square (by decide : 0 < 4) (by decide : 0 < 4)
     h.monic.ne_zero (by rw [h.degree]; decide) h.first h.second (z := 0)
     (show x K^4 ∣ localJac 8 12 P Q by
@@ -63,7 +64,7 @@ structure Rows (P : Plane K) (M D E : Polynomial K) : Prop where
   second : coeffX P 2 = span K^10*E
   light : M ∣ 4*E-D^2
 
-theorem Twin.rows (h : Twin P Q R f J) (hm : Mother f M) :
+theorem Sevens.rows (h : Sevens P Q f J) (hm : Mother f M) :
     ∃ D E, Rows P M D E := by
   obtain ⟨Z,hz,hs,hw⟩ := h.square
   obtain ⟨B,hB⟩ := ends_dvd (k := 7) hw (i := 1) (l := 5) (by decide)

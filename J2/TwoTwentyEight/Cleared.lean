@@ -2,7 +2,7 @@ module
 
 public import J2.TwoTwentyEight.Ends
 public import J2.TwoTwentyEight.Site
-public import J2.Moment.Charts
+public import J2.Moment.ModelCharts
 public import J2.Moment.Proper
 public import J2.Eightfold.Full
 
@@ -21,12 +21,13 @@ structure Cleared (P Q Z : Plane K) : Prop where
   ybound : Bound (axis 1) Z 30
   relation : x K^8 ∣ den K*Q-P*Z
 
-theorem Twin.tie (h : Twin P Q R f J) (e : EndPoint z ε) :
+theorem Sevens.tie (h : Sevens P Q f J) (e : EndPoint z ε) :
     Tie (center z P) (center z Q) 2 3 7 1 2 :=
   HundredEight.seven_chart (h.chart (e.order h) (by decide))
 
-theorem Twin.quiet (h : Twin P Q R f J) : Moment.Quiet P (den K*Q) 32 8 := by
-  apply Moment.quiet_of_charts (r := 28) h.table.monic (by decide) (by decide : 0 < 1)
+theorem Sevens.quiet {B : Plane K} {u : Polynomial K} (h : Sevens P Q f J)
+    (b : Moment.Model P B u 32 100) : Moment.Quiet B (along u*(den K*Q)) 32 8 := by
+  apply b.charts (r := 28) (by decide) (by decide) (by decide : 0 < 1)
     (by decide : 0 < 2) (h.source.multiple _)
   intro z k hk ht
   rw [h.first,order_pow h.monic.ne_zero] at ht
@@ -44,9 +45,10 @@ theorem Twin.quiet (h : Twin P Q R f J) : Moment.Quiet P (den K*Q) 32 8 := by
   right
   exact ⟨by decide,fun i hi => by omega⟩
 
-theorem Twin.clear (h : Twin P Q R f J) : ∃ Z, Cleared P Q Z := by
-  obtain ⟨Z,h₁,h₂,hZ⟩ := h.quiet.clear h.table.monic (by decide)
-    (den_monic.bound.mul (h.table.second.axis_of_level (by decide)))
+theorem Sevens.clear (h : Sevens P Q f J) : ∃ Z, Cleared P Q Z := by
+  obtain ⟨B,u,b⟩ := Moment.model h.hp h.top 100
+  obtain ⟨Z,h₁,h₂,hZ⟩ := b.clear (by decide) (by decide : 8 ≤ 100)
+    (den_monic.bound.mul h.hq) (h.quiet b)
   exact ⟨Z,h₂,h₁,hZ⟩
 
 omit [CharZero K] [IsAlgClosed K] in
@@ -56,7 +58,7 @@ theorem Cleared.shift (c : Cleared P Q Z) (z : K) :
   rw [map_pow,show center z (x K) = x K from subst_x ..,map_sub,map_mul _ P] at he
   exact he
 
-theorem Cleared.low (c : Cleared P Q Z) (h : Twin P Q R f J) (e : EndPoint z ε) :
+theorem Cleared.low (c : Cleared P Q Z) (h : Sevens P Q f J) (e : EndPoint z ε) :
     Bound (inward 1 2) (center z Z) (-14) := by
   have hn : (border (center z P)).coeff 14 ≠ 0 := by
     obtain ⟨M,hm⟩ := h.factor
@@ -73,7 +75,7 @@ theorem Cleared.low (c : Cleared P Q Z) (h : Twin P Q R f J) (e : EndPoint z ε)
   exact Moment.bound (N := 8) (h.tie e).first hq (by rw [wt_inward,idx_left,idx_right]; decide)
     hn (Eightfold.center_bound c.xbound z) (c.shift z)
 
-theorem Cleared.site (c : Cleared P Q Z) (h : Twin P Q R f J) (hm : Mother f M)
+theorem Cleared.site (c : Cleared P Q Z) (h : Sevens P Q f J) (hm : Mother f M)
     (e : EndPoint z ε) :
     Site (center z P) (center z Q) (MvPolynomial.C ε*center z Z) (ε*M.eval z) J := by
   have t := h.tie e

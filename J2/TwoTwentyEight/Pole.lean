@@ -34,15 +34,16 @@ theorem slope (hd : (span K^6*f).natDegree ≤ 13) :
   conv => rhs; rw [he]
   simp
 
-theorem Cleared.dvd (c : Cleared P Q Z) (h : Twin P Q R f J) (hk : 2*i+l ≤ 14) :
+theorem Cleared.dvd (c : Cleared P Q Z) (h : Sevens P Q f J) (hk : 2*i+l ≤ 14) :
     span K^l ∣ coeffX Z i :=
   ends_dvd (k := 14) (fun _ _ e => c.low h e) hk
 
-theorem Cleared.pole (c : Cleared P Q Z) (h : Twin P Q R f J) :
-    entry R 4 31 = entry (center 1 Z) 4 6-entry (center 0 Z) 4 6 := by
-  obtain ⟨L,_,he⟩ := h.table.div
-  obtain ⟨U,hu,ha,hb⟩ := Moment.proper (k := 13) h.table.monic (by decide)
-    den_monic h.quiet c.relation h.table.low he (i := 4) (by decide)
+theorem Cleared.pole {W : Polynomial K} (c : Cleared P Q Z) (h : Sevens P Q f J)
+    (hpoly : Poly P Q 32 W) :
+    W.coeff 4 = entry (center 1 Z) 4 6-entry (center 0 Z) 4 6 := by
+  obtain ⟨B,u,b⟩ := Moment.model h.hp h.top 100
+  obtain ⟨U,L,hu,ha,hb⟩ := b.proper (k := 13) (by decide) den_monic (h.quiet b)
+    c.relation hpoly (i := 4) (by decide) (by decide)
   obtain ⟨V,hV⟩ := c.dvd h (i := 4) (l := 6) (by decide)
   have e₀ : EndPoint (0:K) (-1) := .inl ⟨rfl,rfl⟩
   have e₁ : EndPoint (1:K) 1 := .inr ⟨rfl,rfl⟩
@@ -52,7 +53,8 @@ theorem Cleared.pole (c : Cleared P Q Z) (h : Twin P Q R f J) :
   rw [← ha,slope hu,e₁.value hV,e₀.value hV,e₀.six,one_pow]
   simp [span]
 
-theorem Twin.pole (h : Twin P Q R f J) : entry R 4 31 ≠ 0 := by
+theorem Sevens.pole {W : Polynomial K} (h : Sevens P Q f J) (hpoly : Poly P Q 32 W) :
+    W.coeff 4 ≠ 0 := by
   obtain ⟨Z,c⟩ := h.clear
   obtain ⟨M,hm⟩ := h.factor
   obtain ⟨a,b,hb,hM,A,hA,ha,hb'⟩ := hm.split_place h
@@ -71,12 +73,17 @@ theorem Twin.pole (h : Twin P Q R f J) : entry R 4 31 ≠ 0 := by
   have ht := t.quotient 4 6 rfl
   have hr := r.quotient 4 6 rfl
   rw [entry_scale] at ht hr
-  rw [c.pole h]
+  rw [c.pole h hpoly]
   intro he
   apply t.nonzero r (inv_ne_zero hb) hv (n := 4) (Or.inl rfl)
   apply mul_left_cancel₀ (inv_ne_zero hb)
   change _*(_*value σ (label (32+4))) = _*(_*(_*value τ (label (32+4))))
   linear_combination ht+hr-he
+
+theorem Twin.pole (h : Twin P Q R f J) : entry R 4 31 ≠ 0 := by
+  have he := h.core.pole h.table.poly
+  rw [slice_coeff] at he
+  exact he
 
 theorem Twin.cases (h : Twin P Q R f J) :
     ∃ U V W, Twin U V W f J ∧
