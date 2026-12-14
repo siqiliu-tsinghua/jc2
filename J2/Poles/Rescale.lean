@@ -1,6 +1,6 @@
 module
 
-public import J2.Poles.Translate
+public import J2.Poles.Face
 public import J2.Good.Specialize
 public import J2.Residue.Dilate
 
@@ -63,20 +63,28 @@ theorem scaled_border (h : border P = f^r) (b : K) (B : ℕ) :
   rw [border_dilate,h,pow_comp,scaled,mul_pow,← map_pow,inv_pow,← pow_mul,Nat.mul_comm B]
   rfl
 
+theorem Face.rescale (h : Face r s D c B P Q f J) (hb : b ≠ 0) :
+    ∃ j, Face r s D c B (dilate 1 b (b^(r*B))⁻¹ P) (dilate 1 b (b^(s*B))⁻¹ Q)
+      (scaled b B f) j := by
+  obtain ⟨S,hS⟩ := h.clock
+  let a := (b^(r*B))⁻¹
+  let d := (b^(s*B))⁻¹
+  refine ⟨_,h.left,h.right,h.coprime,h.dp,h.bound,scaled_monic hb h.degree h.monic,
+    scaled_degree hb h.degree,⟨_,scaled_clock hb hS B⟩,scaled_border h.first b B,
+    scaled_border h.second b B,?_,localJac_dilate h.equation 1 b a d⟩
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
+    (inv_ne_zero (pow_ne_zero _ hb)) (inv_ne_zero (pow_ne_zero _ hb))) hb) h.jn)
+    (pow_ne_zero _ one_ne_zero)
+
 theorem Data.rescale (h : Data r s D c B γ P Q R f J) (hb : b ≠ 0) (hg : 0 < γ)
     (hm : 0 < B) :
     ∃ U V W : Plane K, ∃ j : K, Data r s D c B γ U V W (scaled b B f) j := by
-  obtain ⟨S,hS⟩ := h.clock
+  obtain ⟨j,hj⟩ := h.toFace.rescale hb
   let a := (b^(r*B))⁻¹
   let d := (b^(s*B))⁻¹
   obtain ⟨T,ht⟩ := Residue.table (scale_monic h.table.monic 1 hb)
     (Nat.mul_pos (Nat.zero_lt_of_lt h.left) hm) hg (h.table.first.dilate 1 b a)
     (n := s*B) (h.table.second.dilate 1 b d)
-  refine ⟨_,_,T,_,h.left,h.right,h.coprime,h.dp,h.bound,scaled_monic hb h.degree h.monic,
-    scaled_degree hb h.degree,⟨_,scaled_clock hb hS B⟩,scaled_border h.first b B,
-    scaled_border h.second b B,?_,localJac_dilate h.equation 1 b a d,ht⟩
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-    (inv_ne_zero (pow_ne_zero _ hb)) (inv_ne_zero (pow_ne_zero _ hb))) hb) h.jn)
-    (pow_ne_zero _ one_ne_zero)
+  exact ⟨_,_,_,_,hj.withTable ht⟩
 
 end J2.Poles
