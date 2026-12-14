@@ -631,3 +631,8 @@ import J2
 #print axioms J2.TwoFiftySix.twelve
 #print axioms J2.TwoFiftySix.second
 #print axioms J2.jc2_le_259
+#print axioms J2.Sieve.to263
+#print axioms J2.TwoSixty.first
+#print axioms J2.IntegralAxis.Model.no_four
+#print axioms J2.TwoSixty.second
+#print axioms J2.jc2_le_263
