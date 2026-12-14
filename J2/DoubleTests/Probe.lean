@@ -14,18 +14,18 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q R G : Plane K} {f : Polynomial K} {J z v : K}
     {m n r s D B c γ N i j a b l E F L H : ℕ}
 
-/-- A numerator of height j can be chosen freely, as long as its border
-is the requested monomial. Its full reverse enters the pole estimate. -/
-theorem test (h : Table P Q R m n γ) (s : Source P Q E F c) (hm : 0 < m)
+/-- Excluding the reverse weighted poles proves vanishing for the
+specified numerator, even when its border has several terms. -/
+theorem vanish (h : Table P Q R m n γ) (s : Source P Q E F c) (hm : 0 < m)
     (hg : 0 < γ) (hc : γ ≤ c) (hc' : c ≤ E+F)
     (hL : E+L = m*γ) (hH : F+H = n*γ)
-    (hG : Level (dir 1 γ) G j) (h₀ : border G = X^j)
+    (hG : Level (dir 1 γ) G j)
     (kill : ∀ z k, WeightedPole (invert γ m P) (invert γ j G) L
       (↑((j+1)*γ:ℕ)+(F:ℤ)-E-i) z k → False) (N : ℕ) :
-    Test P Q m N i j := by
+    ∃ S, Piece P (G*Q) P S m N ∧ entry S i (m-1) = 0 := by
   obtain ⟨S,t⟩ := table h.monic hm hg h.first (n := j+n) (Q := G*Q)
     (by rw [Nat.cast_add,add_mul]; exact hG.mul h.second)
-  refine ⟨G,0,by simp [h₀],fun _ => rfl,_,_,t.forward N,?_⟩
+  refine ⟨_,t.forward N,?_⟩
   by_contra hr
   have hb := t.numerator _ (MvPolynomial.mem_support_iff.mpr hr)
   rw [wt_idx,dir_zero,dir_one,mul_one] at hb
@@ -47,6 +47,18 @@ theorem test (h : Table P Q R m n γ) (s : Source P Q E F c) (hm : 0 < m)
     omega
   rw [he] at hw
   exact kill z k hw
+
+/-- A numerator of height j can be chosen freely, as long as its border
+is the requested monomial. Its full reverse enters the pole estimate. -/
+theorem test (h : Table P Q R m n γ) (s : Source P Q E F c) (hm : 0 < m)
+    (hg : 0 < γ) (hc : γ ≤ c) (hc' : c ≤ E+F)
+    (hL : E+L = m*γ) (hH : F+H = n*γ)
+    (hG : Level (dir 1 γ) G j) (h₀ : border G = X^j)
+    (kill : ∀ z k, WeightedPole (invert γ m P) (invert γ j G) L
+      (↑((j+1)*γ:ℕ)+(F:ℤ)-E-i) z k → False) (N : ℕ) :
+    Test P Q m N i j := by
+  obtain ⟨S,t,he⟩ := vanish h s hm hg hc hc' hL hH hG kill N
+  exact ⟨G,0,by simp [h₀],fun _ => rfl,_,S,t,he⟩
 
 theorem low (h : Table P Q R m n γ) (s : Source P Q E F c) (hm : 0 < m)
     (hg : 0 < γ) (hc : γ ≤ c) (hc' : c ≤ E+F) (hL : E+L = m*γ) (hH : F+H = n*γ)
