@@ -1,7 +1,7 @@
 module
 
 public import J2.Moment.SecondPoint
-public import J2.Residue.Unpad
+public import J2.Moment.LinearWeight
 
 /-! # Doubled order for the first moment when the ordinary residue vanishes -/
 
@@ -60,21 +60,8 @@ private theorem centered_second (h : Piece P Q B R k N) (g : Piece P (y K*Q) B S
       have hE := positive g hk hs hc hi hh hn
       have hp := h.starts hk he (by omega)
       obtain ⟨a,b,ha,hb,hle,hw,ht⟩ := slope hp hk hE
-      have hN := shift_precision hi hb hle
+      obtain ⟨j,n,T,hj,hN',hN₁,hT,hn'⟩ := zoom_linear g hk he hi hn ha hb hle hw
       have h₁ := Nat.mul_lt_mul_of_pos_left (by omega : E < N) hb
-      have hg := g.zoom hk he ha hb hw (show a*k+(b*N-a*k) ≤ b*N by omega)
-      rw [map_mul,show zoom a b (y K) = x K^a*y K from subst_y _ _,mul_assoc] at hg
-      have hn' : entry (zoom a b S) (b*i+a*(k-1)) (k-1) ≠ 0 := by
-        rw [entry_zoom _ hb]; exact hn
-      have ha' : a ≤ b*i+a*(k-1) := by
-        by_contra! hlt
-        exact hn' (hg.cancel (by omega) (dvd_mul_of_dvd_left (pow_dvd_pow _ hlt) _))
-      obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le' ha'
-      obtain ⟨n,hN'⟩ := Nat.exists_eq_add_of_le (show a ≤ b*N-a*k by omega)
-      rw [hN'] at hg
-      obtain ⟨T,hT,hpad⟩ := hg.unpad
-      rw [hpad,hj,entry_pad] at hn'
-      have hN₁ : j+2*(b*E-a*k) < n := by omega
       have hh' := shift_double hh hk hb hle hj.symm
       have hu := h.zoom hk he ha hb hw (show a*k+n ≤ b*N by omega)
       have hs' := hs.change hp hk hc hle hw
