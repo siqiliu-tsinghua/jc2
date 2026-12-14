@@ -22,7 +22,7 @@ structure Mother (f M : Polynomial K) : Prop where
   left : M.eval 0 ≠ 0
   right : M.eval 1 ≠ 0
 
-theorem Pair.factor (h : Pair P Q R f J) : ∃ M, Mother f M := by
+theorem Quartics.factor (h : Quartics P Q f J) : ∃ M, Mother f M := by
   obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero 0
   rw [h.leftRoot,map_zero,sub_zero] at hg
   have hg' : g ≠ 0 := by intro he; exact hn (by simp [he])
@@ -41,7 +41,7 @@ theorem Pair.factor (h : Pair P Q R f J) : ∃ M, Mother f M := by
   intro he
   exact hn (by rw [hm,eval_mul,he,mul_zero])
 
-theorem Mother.clock [CharZero K] [IsAlgClosed K] (hm : Mother f M) (h : Pair P Q R f J) :
+theorem Mother.clock [CharZero K] [IsAlgClosed K] (hm : Mother f M) (h : Quartics P Q f J) :
     ∃ T : Polynomial K, T.natDegree = 3 ∧
       5*derivative (span K)*M*T-span K*derivative M*T-3*span K*M*derivative T = 1 := by
   obtain ⟨U,hu⟩ := h.clock
@@ -110,7 +110,7 @@ private theorem compatibility {c : K} (hd : T.natDegree = 3)
     c*(14*c^3+30*c^2+15*c-5)/4*h₁ - c^2*(2*c^2+5*c+5)/2*h₂ +
     c^3*(c+5)/4*h₃ - c^4*h₄
 
-theorem Mother.distinct [IsAlgClosed K] (hm : Mother f M) (h : Pair P Q R f J) :
+theorem Mother.distinct [IsAlgClosed K] (hm : Mother f M) (h : Quartics P Q f J) :
     M.eval 0 ^ 4 + M.eval 1 ^ 4 ≠ 0 := by
   obtain ⟨T,ht,he⟩ := hm.clock h
   intro hn
