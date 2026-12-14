@@ -37,10 +37,16 @@ theorem normalized_value {F : Type*} [Field F] {z : ι → F} {r l : F}
   simp [hl] at ha
   simp [hl,ha] at hn
 
+/-- The seventh-power law with the exterior factors retained, before reduction. -/
+def ExactPowers (s t : Finset ι) (x y : ι → A) (m : ι → ℕ) (r l : A) : Prop :=
+  ∃ v : A, ∀ i ∈ t, m i = 3 →
+    (r+l*y i)^7*(outer s t x m (x i)*phase t y m i) = v
+
 theorem Powers.reduce (h : Powers s (A.subtype ∘ x) m α β c)
     (g : Resolved t x y (sign m) u a d)
     {z : ResidueField A} (ht : t = fibre s (red x) z) (hn : 2 ≤ num t m 3) :
-    ∃ r l w, Powers t (red y) m r l w ∧ (β = 0 → l = 0) := by
+    ∃ (r l : A) (w : ResidueField A), Powers t (red y) m (residue A r) (residue A l) w ∧
+      (β = 0 → residue A l = 0) ∧ (r = 1 ∨ l = 1) ∧ ExactPowers s t x y m r l := by
   obtain ⟨e,r,l,hr,hl,hlr⟩ := affine_scale A (α+β*A.subtype a) (β*A.subtype d)
   have hs : t ⊆ s := ht.symm ▸ fibre_sub _ _ _
   let B (i : ι) := (r+l*y i)^7*(outer s t x m (x i)*phase t y m i)
@@ -71,15 +77,43 @@ theorem Powers.reduce (h : Powers s (A.subtype ∘ x) m α β c)
     unfold phase red q
     rw [mul_comm _ (weightProduct ..),mul_assoc]
     rfl
-  refine ⟨residue A r,residue A l,_,⟨mul_ne_zero (pow_ne_zero 7 hv)
-    (phase_ne (m := m) g.distinct hi),fun j hj hm => ?_⟩,fun hb => ?_⟩
-  · have hh := A.subtype_injective (mul_left_cancel₀ hk ((he j hj hm).trans (he i hi hi').symm))
-    apply mul_right_cancel₀ hq
-    rw [← same j hj,← same i hi,hh]
+  have hh (j : ι) (hj : j ∈ t) (hm : m j = 3) : B j = B i :=
+    A.subtype_injective (mul_left_cancel₀ hk ((he j hj hm).trans (he i hi hi').symm))
+  refine ⟨r,l,_,⟨mul_ne_zero (pow_ne_zero 7 hv)
+    (phase_ne (m := m) g.distinct hi),fun j hj hm => ?_⟩,fun hb => ?_,hlr,B i,hh⟩
+  · apply mul_right_cancel₀ hq
+    rw [← same j hj,← same i hi,hh j hj hm]
   rw [hb,zero_mul] at hl
   have hz := (mul_eq_zero.mp hl.symm).resolve_left (show e ≠ 0 from
     fun e₀ => hk (by simp [k,e₀]))
   have : l = 0 := A.subtype_injective (hz.trans (map_zero _).symm)
   rw [this,map_zero]
+
+theorem center_resolution [CharP (ResidueField A) 11]
+    (hd : Resolved t x y (sign m) u a d) (hn : 2 ≤ num t m 3) (hn' : num t m 3 ≤ 4) :
+    ∃ (a' : A) (y' : ι → A), residue A a' = residue A a ∧
+      Resolved t x y' (sign m) u a' d ∧
+      (sites (fibre t m 3) y').coeff (num t m 3-1) = 0 := by
+  let r := fibre t m 3
+  have hn₀ : IsUnit (r.card:A) := by
+    rw [← residue_ne_zero_iff_isUnit,map_natCast,Ne,CharP.cast_eq_zero_iff _ 11]
+    change ¬ 11 ∣ num t m 3
+    omega
+  obtain ⟨q,hq⟩ := hn₀.dvd (a := -(∑ i ∈ r, y i))
+  obtain ⟨v,hv,hv'⟩ := hd.signed
+  have hx (i : ι) : red (fun j => y j+q) i = red y i + residue A q := map_add _ _ _
+  refine ⟨a-d*q,fun j => y j+q,by rw [map_sub,map_mul,hd.small,zero_mul,sub_zero],
+    ⟨?_,hd.ne,hd.small,hd.size,?_,v,hv,?_⟩,?_⟩
+  · intro i hi
+    rw [hd.scale i hi]
+    ring
+  · intro i hi j hj he
+    rw [hx,hx] at he
+    exact hd.distinct hi hj (add_right_cancel he)
+  · intro i hi
+    simpa only [gap,hx,add_sub_add_right_eq_sub,eval_C] using hv' i hi
+  change (sites r (fun i => y i+q)).coeff (r.card-1) = 0
+  rw [sites,prod_X_sub_C_coeff_card_pred _ _ (show 0 < r.card from lt_of_lt_of_le (by decide) hn),
+    Finset.sum_add_distrib,Finset.sum_const,nsmul_eq_mul,← hq,add_neg_cancel,neg_zero]
 
 end J2.TwoFiftyFive.Triple

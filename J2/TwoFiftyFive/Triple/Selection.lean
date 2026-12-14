@@ -62,9 +62,12 @@ theorem five_bound (h : Distribution s m) (g : Configuration s x (sign m) u 11)
 
 theorem selection (h : Distribution s m) (g : Configuration s x (sign m) u 11)
     (p : Powers s (A.subtype ∘ x) m a b c) (hb : num s m 3 = 3 → b = 0) :
-    ∃ (z : ResidueField A) (y : ι → A) (e d : A) (α β w v : ResidueField A),
+    ∃ (z : ResidueField A) (y : ι → A) (e d α β : A) (w v : ResidueField A),
       let t := fibre s (red x) z
-      residue A e = z ∧ Resolved t x y (sign m) u e d ∧ Problem t (red y) m α β w v := by
+      residue A e = z ∧ Resolved t x y (sign m) u e d ∧
+      Problem t (red y) m (residue A α) (residue A β) w v ∧
+      (sites (fibre t m 3) y).coeff (num t m 3-1) = 0 ∧
+      (α = 1 ∨ β = 1) ∧ ExactPowers s t x y m α β := by
   let _ : Fact (Nat.Prime 11) := ⟨by decide⟩
   obtain ⟨z,hz,ha⟩ := g.positive (by rw [sum_signed,h.count,h.total]; norm_num)
   let t := fibre s (red x) z
@@ -72,10 +75,11 @@ theorem selection (h : Distribution s m) (g : Configuration s x (sign m) u 11)
   obtain ⟨hn,hh⟩ := h.shapes hs (by rw [← h.count]; exact g.spread.small z)
     ha (g.dvd hz) (five_bound h g p rfl)
   have ht := g.large (by intro i _; unfold sign; omega) hz
-  obtain ⟨y,e,d,he,hd⟩ := g.resolve ht
-  obtain ⟨α,β,w,hp,hl⟩ := p.reduce hd rfl hn
+  obtain ⟨y₀,e₀,d,he₀,hd₀⟩ := g.resolve ht
+  obtain ⟨e,y,he,hd,hc⟩ := center_resolution hd₀ hn ((num_sub m hs 3).trans h.bounds.1)
+  obtain ⟨α,β,w,hp,hl,h₁,hex⟩ := p.reduce hd rfl hn
   obtain ⟨v,hv,hv'⟩ := hd.signed
-  refine ⟨z,y,e,d,α,β,w,v,he,hd,hd.distinct,hv',hv,hp,?_⟩
+  refine ⟨z,y,e,d,α,β,w,v,he.trans he₀,hd,⟨hd.distinct,hv',hv,hp,?_⟩,hc,h₁,hex⟩
   unfold Cases at hh ⊢
   exact hh.imp_right (fun h => h.imp_right (fun h => h.imp_right (fun h =>
     h.imp_right (fun h => ⟨hl (hb h.1),h.2⟩))))
