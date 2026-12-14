@@ -2,6 +2,7 @@ module
 
 public import J2.TwoFiftyTwo.Width
 public import J2.TwoThirtyOne.End
+public import J2.Residue.TwoValues
 
 /-! # Noncancellation of the ordinary residue at order fifteen -/
 
@@ -26,30 +27,21 @@ theorem ordinary_value (h : Quartics P Q f J) (ho : f.rootMultiplicity z = 4)
 theorem ordinary_nonzero (h : Quartics P Q f J) (hw : Piece P Q R W 18 200)
     (hb : border R = border P) : entry W 15 17 ≠ 0 := by
   intro he
-  have hf := hb.trans h.first
-  obtain ⟨g,U,V,w,hg,hd,_,h₁,hs,hU,hv,h₂⟩ :=
-    hw.at_root (r := 2) (m := 9) hf h.monic h.degree h.rightRoot
-      (by decide) (by decide) (by decide) (by decide : 15 < 200)
-  have hr := h.leftRoot
-  rw [h₁,rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hg.ne_zero),
-    rootMultiplicity_eq_zero (p := (X-C 1)^4) (by simp [IsRoot]),zero_add] at hr
-  have ho : (border U).rootMultiplicity 0 = 8 := by rw [hU,order_pow hg.ne_zero,hr]
-  have h₀ := hs.select ho (by decide) (by decide) (i := 15) (by decide) h.source (by
-    intro t ht _
-    have hl := other_order hg.ne_zero hr ht
-    rw [hU,order_pow hg.ne_zero]
-    norm_num
-    omega)
-  change entry W 15 17 = w + entry V 15 9 at h₂
-  have hn : w = -entry V 15 9 := eq_neg_of_add_eq_zero_left (h₂.symm.trans he)
-  rw [hn] at hv
+  obtain ⟨v,h₀,hv⟩ := hw.opposing (r := 2) (m := 9) (hb.trans h.first)
+    h.monic h.degree h.leftRoot h.rightRoot zero_ne_one (by
+      intro t h₀ h₁
+      have hh := three_orders h.monic.ne_zero h₀ h₁ zero_ne_one
+      rw [h.leftRoot,h.rightRoot,h.degree] at hh
+      omega)
+    (by decide) (by decide) (by decide) (i := 15) (by decide) h.source
+    (by decide) (by decide) he
   obtain ⟨M,hm⟩ := h.factor
   have hl := ordinary_value h h.leftRoot (g := (X-1)^4*M)
     (by rw [hm.factor,TwoTwentyEight.span,mul_pow,map_zero,sub_zero,mul_assoc]) h₀
   have ht := ordinary_value h h.rightRoot (g := X^4*M)
     (by rw [hm.factor,TwoTwentyEight.span,mul_pow,map_one,mul_comm (X^4),mul_assoc]) hv
   norm_num at hl ht
-  have hx : entry V 15 9 ≠ 0 := by
+  have hx : v ≠ 0 := by
     intro hx
     rw [hx] at hl
     simp [h.jn] at hl
