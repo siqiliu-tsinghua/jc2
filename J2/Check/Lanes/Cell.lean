@@ -21,8 +21,12 @@ def fst : Cell := ⟨base,1,1⟩
 def snd : Cell := ⟨base^width,1,0⟩
 def plus (a b : Cell) : Cell := ⟨a.code+b.code,a.mass+b.mass,max a.deg b.deg⟩
 def prod (a b : Cell) : Cell := ⟨a.code*b.code,a.mass*b.mass,a.deg+b.deg⟩
+/-- With stride forty, the largest exponent in the second variable in the
+degree-five certificates is 49. -/
+def capacity : ℕ := 2048
+
 def test (p : ℕ) (a : Cell) : Bool :=
-  a.deg < width && a.mass < base && fast p 1600 a.code
+  a.deg < width && a.mass < base && fast p capacity a.code
 
 def row : ℕ → ℕ → Cell
   | 0, w => lit w
@@ -84,7 +88,7 @@ theorem Encodes.zero [CharP K p] (h : Encodes x y a u) (hp : p ≤ 64)
   obtain ⟨f,h₁,h₂,h₃⟩ := h he.1.1
   have hz := h₃.value_eq
   rw [zero_map (p := p) (by rw [h₂]; exact he.1.2)
-    (by rw [h₁]; exact fast_ok hp he.2 : divisible p 1600 _ = true),sum_zero_index] at hz
+    (by rw [h₁]; exact fast_ok hp he.2 : divisible p capacity _ = true),sum_zero_index] at hz
   exact hz.symm
 
 theorem row_ok (x y : K) (n w : ℕ) : ∃ v, Encodes x y (row n w) v := by
