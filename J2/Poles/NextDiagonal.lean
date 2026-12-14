@@ -14,13 +14,12 @@ variable {K : Type*} [Field K] {P : Plane K} {m k l : ℕ}
 
 /-- If the endpoint of the diagonal is not the rightmost point of the
 whole support, the next face has vertical degree exactly k. -/
-theorem next_diagonal (hv : idx 0 m ∈ P.support) (hp : Level (dir 1 1) P m)
+theorem next_from_diagonal (ht : Top (dir 1 1) P m)
     (hk : (faceCol (dir 1 1) m P).rootMultiplicity 0 = k) (hl : l+k = m)
     (hn : ¬ Bound (axis 0) P l) :
     ∃ (v : Weight) (L : ℤ), 0 < v 1 ∧ v 1 < v 0 ∧ L = v 0*l+v 1*k ∧
       Top v P L ∧ (faceCol v L P).natDegree = k ∧
       (faceCol v L P).rootMultiplicity 0 < k := by
-  have ht : Top (dir 1 1) P m := top_of_mem (by simpa [Level] using hp) hv (by simp [wt_idx])
   have hne : faceCol (dir 1 1) m P ≠ 0 := ht.faceCol_ne (by decide)
   rw [row_order_zero] at hk
   obtain ⟨p,hh,hy⟩ := profile_hit (i := 1) (coeff_natTrailingDegree_ne_zero.mpr hne)
@@ -70,5 +69,13 @@ theorem next_diagonal (hv : idx 0 m ∈ P.support) (hp : Level (dir 1 1) P m)
   have hh : (faceCol v L P).coeff (d 1) ≠ 0 := profile_mem (homogeneous_face _ _ _)
     (by decide : (1:Fin 2) ≠ 0) (by omega) hd
   exact (natTrailingDegree_le_of_ne_zero hh).trans_lt ((hbound d hd).2 (by omega))
+
+theorem next_diagonal (hv : idx 0 m ∈ P.support) (hp : Level (dir 1 1) P m)
+    (hk : (faceCol (dir 1 1) m P).rootMultiplicity 0 = k) (hl : l+k = m)
+    (hn : ¬ Bound (axis 0) P l) :
+    ∃ (v : Weight) (L : ℤ), 0 < v 1 ∧ v 1 < v 0 ∧ L = v 0*l+v 1*k ∧
+      Top v P L ∧ (faceCol v L P).natDegree = k ∧
+      (faceCol v L P).rootMultiplicity 0 < k := by
+  exact next_from_diagonal (top_of_mem (by simpa [Level] using hp) hv (by simp [wt_idx])) hk hl hn
 
 end J2.Poles
