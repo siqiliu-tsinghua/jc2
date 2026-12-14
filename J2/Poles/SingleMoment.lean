@@ -5,7 +5,7 @@ public import J2.Residue.DoubleMoment
 public import J2.Residue.CarryPowers
 public import J2.Poles.Five
 public import J2.Poles.EndForm
-public import J2.Poles.Translate
+public import J2.Poles.Face
 
 /-! # Extracting the leading moment at a unique multiple root -/
 
@@ -49,8 +49,8 @@ theorem MomentLead.quad {α : K} (hab : a < b) : MomentLead a b 2 (quadWeight α
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Poles.Data.single_moment (h : Data r s D c B γ P Q R f J)
-    (g : Table (P^p) (G*Q) S (p*(r*B)) (w+s*B) γ) (hp : 0 < p)
+theorem Poles.Face.single_moment (h : Face r s D c B P Q f J)
+    (g : Piece (P^p) (G*Q) R S (p*(r*B)) N) (hb : border R = border (P^p)) (hp : 0 < p)
     (hz : f.rootMultiplicity 0 = k) (hk : 0 < k) (hm : k < B)
     (hs : ∀ t : K, t ≠ 0 → f.rootMultiplicity t ≤ 1)
     (hc : c*(p*r) ≤ p*(r*D)) (hi : i+2*(p*(r*D)) < N)
@@ -60,20 +60,30 @@ theorem Poles.Data.single_moment (h : Data r s D c B γ P Q R f J)
   have hr : 0 < r := by have := h.left; omega
   have ho (t : K) : (border (P^p)).rootMultiplicity t = p*(r*f.rootMultiplicity t) := by
     rw [map_pow,h.first,order_pow (pow_ne_zero _ h.monic.ne_zero),order_pow h.monic.ne_zero]
-  have hv := (g.forward N).select_rational ((ho 0).trans (by rw [hz]))
+  have hv := g.select_rational (by rw [hb,ho,hz])
     (Nat.mul_pos hp (Nat.mul_pos hr hk))
     (Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_left hm hr) hp)
     hi ((h.source.multiple G).denominator hp) (by
       intro t hn ht'
       have h₁ : f.rootMultiplicity t = 1 := by
-        rw [ho] at ht'
+        rw [hb,ho] at ht'
         have := hs t hn
         by_contra hs'
         rw [show f.rootMultiplicity t = 0 by omega,mul_zero,mul_zero] at ht'
         omega
-      rw [ho,h₁,mul_one]
+      rw [hb,ho,h₁,mul_one]
       exact ⟨by exact_mod_cast hc,ht⟩)
   simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply,he] using hv
+
+theorem Poles.Data.single_moment (h : Data r s D c B γ P Q R f J)
+    (g : Table (P^p) (G*Q) S (p*(r*B)) (w+s*B) γ) (hp : 0 < p)
+    (hz : f.rootMultiplicity 0 = k) (hk : 0 < k) (hm : k < B)
+    (hs : ∀ t : K, t ≠ 0 → f.rootMultiplicity t ≤ 1)
+    (hc : c*(p*r) ≤ p*(r*D)) (hi : i+2*(p*(r*D)) < N)
+    (ht : ((p*(r*D):ℕ)+i-(s*D:ℕ):ℤ)*↑(p*r:ℕ) < ↑(p*(r*D):ℕ))
+    (he : entry S i (p*(r*B)-1) = 0) :
+    Value (P^p) (G*Q) (p*(r*k)) N i 0 :=
+  h.toFace.single_moment (g.forward N) rfl hp hz hk hm hs hc hi ht he
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem Residue.Value.weighted_power_leading (h : Value (P^p) (G*Q) (p*m) N i v)
