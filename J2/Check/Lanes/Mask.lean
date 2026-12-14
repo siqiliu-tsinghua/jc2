@@ -1,0 +1,70 @@
+module
+
+public import J2.Check.Packed
+
+/-! # A carry-free divisibility test for long vectors over small prime fields -/
+
+@[expose] public section
+namespace J2.Check.Lanes
+open Polynomial Packed
+
+def low : ℕ := 2^58-1
+def stripe (n : ℕ) := (base^n-1)/(base-1)
+def mask (n : ℕ) := stripe n*low
+
+def fast (p n w : ℕ) : Bool :=
+  let q := w/p
+  p*q == w && (q &&& mask n) == q
+
+theorem stripe_equation (n : ℕ) : stripe n*(base-1)+1 = base^n := by
+  induction n with
+  | zero => simp [stripe]
+  | succ n ih =>
+    have he : base^(n+1) = (1+base*stripe n)*(base-1)+1 := by
+      rw [pow_succ',← ih]
+      rw [add_mul,one_mul,mul_assoc,mul_add,mul_one]
+      have hb : 1 ≤ base := by decide
+      omega
+    rw [stripe,he,Nat.add_sub_cancel,Nat.mul_div_cancel _ (by decide : 0 < base-1)]
+
+theorem mask_succ (n : ℕ) : mask (n+1) = low + base*mask n := by
+  have he : base^(n+1) = (1+base*stripe n)*(base-1)+1 := by
+    rw [pow_succ',← stripe_equation n,add_mul,one_mul,mul_assoc,mul_add,mul_one]
+    have hb : 1 ≤ base := by decide
+    omega
+  rw [mask,mask,stripe,he,Nat.add_sub_cancel,Nat.mul_div_cancel _ (by decide : 0 < base-1),
+    add_mul,one_mul,mul_assoc]
+
+theorem divisible_of_mask {n p w : ℕ} (hp : p ≤ 64) (he : w &&& mask n = w) :
+    divisible p n (p*w) = true := by
+  induction n generalizing w with
+  | zero =>
+    have h : w = 0 := by simpa [mask,stripe] using he.symm
+    simp [h,divisible]
+  | succ n ih =>
+    have hl : low < base := by decide
+    have hs : w % base ≤ low := by
+      have hh := congrArg (· % base) he
+      rw [show (w &&& mask (n+1)) % base = (w%base &&& (mask (n+1)%base)) from
+        Nat.and_mod_two_pow (n := 64),mask_succ,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt hl] at hh
+      rw [← hh]
+      exact Nat.and_le_right
+    have ht : w / base &&& mask n = w / base := by
+      have hh := congrArg (· >>> 64) he
+      rw [Nat.shiftRight_and_distrib,Nat.shiftRight_eq_div_pow,Nat.shiftRight_eq_div_pow,
+        ← show base = 2^64 from rfl,mask_succ,Nat.add_mul_div_left _ _ (by decide),Nat.div_eq_of_lt hl,zero_add] at hh
+      exact hh
+    have hb : p*(w % base) < base :=
+      (Nat.mul_le_mul hp hs).trans_lt (by decide : 64*low < base)
+    have hw : p*w = p*(w % base)+base*(p*(w/base)) := by
+      rw [mul_left_comm base,← mul_add,Nat.mod_add_div]
+    rw [divisible,hw,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt hb,Nat.mul_mod_right,
+      Nat.add_mul_div_left _ _ (by decide : 0 < base),Nat.div_eq_of_lt hb,zero_add,ih ht]
+    simp
+
+theorem fast_ok {p n w : ℕ} (hp : p ≤ 64) (h : fast p n w = true) :
+    divisible p n w = true := by
+  simp only [fast,Bool.and_eq_true,beq_iff_eq] at h
+  exact h.1 ▸ divisible_of_mask hp h.2
+
+end J2.Check.Lanes
