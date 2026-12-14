@@ -98,7 +98,8 @@ def Position (P : Plane K) : Prop :=
   Level (dir 10 3) P 42 ∨
   (Frame P 1 1 ∧ (edge P 1 1).rootMultiplicity 0 = 30) ∨
   (Frame P 1 2 ∧ (edge P 1 2).rootMultiplicity 0 < 42) ∨
-  Frame P 1 3 ∨ (Frame P 2 3 ∧ (edge P 2 3).rootMultiplicity 0 < 42) ∨ Frame P 2 5
+  Frame P 1 3 ∨ (Frame P 2 3 ∧ (edge P 2 3).rootMultiplicity 0 < 42) ∨
+  (Frame P 2 5 ∧ (edge P 2 5).rootMultiplicity 0 < 42)
 
 namespace Column
 variable [CharZero K] [IsAlgClosed K] (h : Column 21 γ P Q R H J)
@@ -121,7 +122,7 @@ theorem position (hg : 1 ≤ γ) (hp : Level (dir 1 1) P 42) :
     · exact .inr (.inr (.inl ⟨hf,ho⟩))
     · exact .inr (.inr (.inr (.inl hf)))
     · exact .inr (.inr (.inr (.inr (.inl ⟨hf,ho⟩))))
-    exact .inr (.inr (.inr (.inr (.inr hf))))
+    exact .inr (.inr (.inr (.inr (.inr ⟨hf,ho⟩))))
   obtain ⟨z,hz,hd⟩ := (h.slopes r (by decide) (not_exists.mp hs)).2
   have hlt := lt_of_le_of_ne ((order_le_degree _ z).trans_eq r.degree) (not_exists.mp hs z)
   have h₀ : (edge P 1 1).rootMultiplicity z = 30 := by omega
