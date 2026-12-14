@@ -1,0 +1,225 @@
+"""Find elimination certificates for the positive 11-adic fibre in degree 255.
+
+Run from the repository root with SymPy and python-flint installed.
+All expansions, Euclidean divisions, and ideal memberships are rechecked in Lean.
+"""
+from itertools import combinations
+from math import prod
+from pathlib import Path
+import sys
+
+from flint import nmod_mat
+import sympy as sp
+
+from linear import combine, lean_list, literal, prime_labels, product
+from projective import groups, labels, weight_of
+
+
+PRIME = 11
+SLOTS = prime_labels()
+X = sp.Symbol("x")
+CASES = ["2030", "2111", "3120", "3201", "3051", "3132", "3213",
+         "3002", "4011", "4104", "4023"]
+ROOT = Path("J2/TwoFiftyFive/Triple")
+
+
+def reduced(expr):
+    if not expr.free_symbols:
+        return sp.Integer(int(expr) % PRIME)
+    return sp.Poly(expr, *sorted(expr.free_symbols, key=str), modulus=PRIME).as_expr()
+
+
+def sparse(expr, codes):
+    if not expr:
+        return {}
+    symbols = sorted(expr.free_symbols, key=str)
+    if not symbols:
+        return {1: int(expr)}
+    return {prod(codes[y]**i for y, i in zip(symbols, ns)): int(a)
+            for ns, a in sp.Poly(expr, *symbols, modulus=PRIME).terms() if a}
+
+
+def clean(f):
+    return {m: a % PRIME for m, a in f.items() if a % PRIME}
+
+
+def membership(polys, weights, target):
+    """Solve one weighted membership, preferring short equations as pivots."""
+    weight = weight_of(next(iter(target)), weights)
+    vs = list(weights)
+    terms = labels(vs, weights, weight)
+    keys = {m: i for i, m in enumerate(terms)}
+    cols = []
+    for j, f in sorted(enumerate(polys), key=lambda t: len(t[1])):
+        degree = weight_of(next(iter(f)), weights)
+        cols.extend((j, m) for m in labels(vs, weights, weight-degree))
+    k = len(cols)
+    if not k:
+        return None
+    mat = nmod_mat(len(terms), k+1, PRIME)
+    for i, (j, m) in enumerate(cols):
+        for t, a in polys[j].items():
+            mat[keys[t*m], i] = a % PRIME
+    for t, a in target.items():
+        mat[keys[t], k] = a % PRIME
+    echelon, rank = mat.rref()
+    pivot = 0
+    result = []
+    for i in range(rank):
+        while not echelon[i, pivot]:
+            pivot += 1
+        if pivot == k:
+            return None
+        if echelon[i, k]:
+            result.append((*cols[pivot], int(echelon[i, k])))
+        pivot += 1
+    diff = target.copy()
+    for j, m, a in result:
+        combine(diff, -a, {t*m: b for t, b in polys[j].items()})
+    assert not clean(diff)
+    return result
+
+
+class Certificate:
+    def __init__(self, case, linear):
+        self.case = case
+        self.linear = linear
+        n, d, l, g = map(int, case)
+        codes, weights = {}, {}
+
+        def monic(size, offset, first=1):
+            result = X**size
+            for i in range(first, size+1):
+                y = sp.Symbol(f"v{offset+size-i}")
+                codes[y] = SLOTS[offset+size-i]
+                weights[y] = i
+                result += y*X**(size-i)
+            return result
+
+        t, a, b, e = monic(n, 0, 2), monic(d, 8), monic(l, 16), monic(g, 24)
+        clock = reduced(7*t.diff(X)*a*b*e + 3*t*a.diff(X)*b*e
+                        - t*a*b.diff(X)*e - 5*t*a*b*e.diff(X))
+        self.steps = []
+        indices = range(n+d+l+g-2, 0, -1)
+        for i in indices:
+            row = clock.coeff(X, i)
+            pivots = [y for y in weights if row.coeff(y).is_Integer and row.coeff(y)]
+            if not pivots:
+                continue
+            y = pivots[-1]
+            coeff = int(row.coeff(y))
+            mult = -pow(coeff, -1, PRIME)
+            correction = reduced((row-coeff*y)*mult)
+            self.steps.insert(0, (i, mult, codes[y], 1, sparse(correction, codes)))
+            weights.pop(y)
+            clock, t, a, b, e = (reduced(f.subs(y, correction)) for f in (clock, t, a, b, e))
+        self.rows = [(i, sparse(clock.coeff(X, i), codes)) for i in indices if clock.coeff(X, i)]
+        self.source = sparse(clock.coeff(X, 0), codes)
+        line = sp.Integer(1)
+        if linear:
+            y = sp.Symbol("r")
+            codes[y], weights[y] = SLOTS[32], 1
+            line = X-y
+
+        def divide(f):
+            def table(h):
+                return [sparse(h.coeff(X, i), codes) for i in range(sp.degree(h, X)+1)] if h else []
+            q, v = sp.div(f, t, X)
+            return table(reduced(q)), table(reduced(v))
+
+        self.left = divide(e**2)
+        self.right = divide(line**7*a**4*b)
+
+        def at(data, i):
+            return data[1][i] if i < len(data[1]) else {}
+
+        self.minors = []
+        for i, j in combinations(range(n), 2):
+            minor = product(at(self.left, i), at(self.right, j))
+            combine(minor, -1, product(at(self.left, j), at(self.right, i)))
+            if clean(minor):
+                self.minors.append((i, j, clean(minor)))
+        polys = [p[-1] for p in self.rows+self.minors]
+        self.special = case == "4104" and not linear
+        ws = {codes[y]: w for y, w in weights.items()}
+        self.combos = []
+        for var in ([2, 1, 8] if self.special else [None]):
+            target = {SLOTS[var]: 1} if var is not None else {1: 1}
+            for k in range(1, 5):
+                target = clean(product(self.source, target))
+                proof = membership(polys, ws, target)
+                if proof is not None:
+                    self.combos.append((var, k, proof))
+                    print(case, int(linear), var, k, len(proof), sum(len(polys[i]) for i, _, _ in proof),
+                          flush=True)
+                    break
+            else:
+                raise ValueError((case, linear, var))
+
+    def write(self):
+        name = f"P{self.case}" + ("Linear" if self.linear else "")
+        flag = str(self.linear).lower()
+        text = f"""module
+
+public import J2.TwoFiftyFive.Triple.Verify
+
+/-! # Profile {self.case}, {'linear' if self.linear else 'constant'} phase factor
+
+Generated by tools/certificates/generate255_triple.py.
+-/
+
+@[expose] public section
+namespace J2.TwoFiftyFive.Triple.{name}
+open Check Polynomial
+set_option maxHeartbeats 0
+set_option maxRecDepth 64000
+set_option Elab.async false
+
+def problem : Data where
+  m := ⟨{','.join(self.case)},{flag}⟩
+  steps := {lean_list(self.steps)}
+  source := {literal(self.source)}
+  clockRows := {lean_list(self.rows)}
+  q₁ := {lean_list(self.left[0])}
+  r₁ := {lean_list(self.left[1])}
+  q₂ := {lean_list(self.right[0])}
+  r₂ := {lean_list(self.right[1])}
+  minors := {lean_list(self.minors)}
+
+theorem valid : problem.Valid := by
+  constructor <;> decide +kernel
+"""
+        for i, (v, k, combo) in enumerate(self.combos):
+            f = "[(1,1)]" if v is None else f"(atom {v})"
+            text += f"""
+def proof{i} : Groups := {lean_list(groups(combo))}
+
+theorem checked{i} :
+    modChunk 11 problem.polys proof{i} (saturate problem.source {f} {k}) = true := by
+  decide +kernel
+"""
+        statement = "T.coeff 2 = 0 ∧ T.coeff 1 = 0 ∧ D.coeff 0 = 0" if self.special else "False"
+        lemma = "constraints" if self.special else "impossible"
+        text += f"""
+theorem {lemma} {{F : Type*}} [Field F] [CharP F 11] {{T D L G : Polynomial F}} {{r u c : F}}
+    (h : Triple.System {' '.join(self.case)} {flag} T D L G r u c) :
+    {statement} := by
+  have hd := valid.derive h
+"""
+        if self.special:
+            for i, (v, k, _) in enumerate(self.combos):
+                text += f"""  have h{i} := hd.vanish {v} {k} proof{i} checked{i}
+  unfold env at h{i}
+  rw [value_label _ (by decide)] at h{i}
+"""
+            text += "  exact ⟨h0,h1,h2⟩\n"
+        else:
+            text += f"  exact hd.impossible {self.combos[0][1]} proof0 checked0\n"
+        text += f"\nend J2.TwoFiftyFive.Triple.{name}\n"
+        (ROOT / f"{name}.lean").write_text(text)
+
+if __name__ == "__main__":
+    for profile in sys.argv[1:] or CASES:
+        for flag in range(1 + int(profile in CASES[-4:])):
+            certificate = Certificate(profile, bool(flag))
+            certificate.write()
