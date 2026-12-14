@@ -5,6 +5,8 @@ public import J2.Poles.WeightValue
 public import J2.Residue.TripleTests
 public import J2.Residue.RootSum
 public import J2.Poles.Split
+public import J2.Poles.Face
+public import J2.Residue.Prepare
 
 /-! # Recovering moments on a single multiplicity class -/
 
@@ -31,7 +33,7 @@ theorem weight_early (h : Chart (center z P) (center z Q) r s D c k)
 
 /-- The tests allow a term one degree lower. Successive vanishing moments
 remove this correction without choosing a common test across the roots. -/
-theorem Data.group_moments (h : Data r s D c B γ P Q R f J)
+theorem Face.group_moments (h : Face r s D c B P Q f J)
     (hk : 0 < k) (hd : D < c*k) (hb : 0 < B) (hn : i < N)
     (hs : Sieve.children r s D c k (Sieve.survives r s k) = false)
     (hc : a.Coprime b) (he : b*((r+s)*D-c) = a*((r+s)*k-1))
@@ -42,8 +44,10 @@ theorem Data.group_moments (h : Data r s D c B γ P Q R f J)
       Value (center z P) (center z (G*Q)) (r*f.rootMultiplicity z) N i v → v = 0) :
     ∃ w : K → K, InitialMoments (group f k) w l ∧
       ∀ z ∈ group f k, Value (center z P) (center z Q) (r*k) N i (w z) := by
-  have hv : AtIndex P Q (r*B) N i (entry R i (r*B-1)) := ⟨_,_,h.table.forward N,rfl⟩
   have hr : 0 < r := by have := h.left; omega
+  obtain ⟨T,R,ht',_⟩ := prepared (by rw [h.first]; exact h.monic.pow r)
+    (by rw [h.first,natDegree_pow,h.degree]) (Nat.mul_pos hr hb) (show 0 < N by omega) Q
+  have hv : AtIndex P Q (r*B) N i (entry R i (r*B-1)) := ⟨_,_,ht',rfl⟩
   obtain ⟨w,_,hw'⟩ := hv.root_sum (c := 1) (by rw [map_one,one_mul,h.first])
     one_ne_zero h.monic h.degree hr hb hn
   have hw'' (z : K) (hx : z ∈ group f k) :
@@ -75,5 +79,18 @@ theorem Data.group_moments (h : Data r s D c B γ P Q R f J)
     by_cases hzero : j = 0
     · simpa only [h₀ hzero,zero_mul,sub_zero] using hm
     rwa [ih (j-1) (by omega) (by omega),mul_zero,sub_zero] at hm
+
+theorem Data.group_moments (h : Data r s D c B γ P Q R f J)
+    (hk : 0 < k) (hd : D < c*k) (hb : 0 < B) (hn : i < N)
+    (hs : Sieve.children r s D c k (Sieve.survives r s k) = false)
+    (hc : a.Coprime b) (he : b*((r+s)*D-c) = a*((r+s)*k-1))
+    (hi : b*i+a*(r*k-1) = a*(s*k)) (ht : a*(r*k)+(a*(s*k)+1) ≤ b*N)
+    (hw : ∀ j < l, Test P Q (r*B) N i j)
+    (hz : ∀ z : K, 0 < f.rootMultiplicity z → f.rootMultiplicity z ≠ k →
+      ∀ (G : Plane K) (v : K),
+      Value (center z P) (center z (G*Q)) (r*f.rootMultiplicity z) N i v → v = 0) :
+    ∃ w : K → K, InitialMoments (group f k) w l ∧
+      ∀ z ∈ group f k, Value (center z P) (center z Q) (r*k) N i (w z) := by
+  exact h.toFace.group_moments hk hd hb hn hs hc he hi ht hw hz
 
 end J2.Poles
