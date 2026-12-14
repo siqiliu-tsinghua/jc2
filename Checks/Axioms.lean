@@ -617,3 +617,17 @@ import J2
 #print axioms J2.TwoFiftyFive.Nine.Terminal.impossible
 #print axioms J2.TwoFiftyFive.Triple.impossible
 #print axioms J2.jc2_le_255
+#print axioms J2.Sieve.to259
+#print axioms J2.OneFortyFour.fifth
+#print axioms J2.TwoFiftySix.first
+#print axioms J2.Chart.half_zero
+#print axioms J2.GD.Triple34.exclude
+#print axioms J2.TwoFiftySix.half
+#print axioms J2.GD.OrbitCubic.positions
+#print axioms J2.GD.OrbitCubic.impossible
+#print axioms J2.GD.simple34
+#print axioms J2.TwoFiftySix.quarter
+#print axioms J2.TwoFiftySix.tests
+#print axioms J2.TwoFiftySix.twelve
+#print axioms J2.TwoFiftySix.second
+#print axioms J2.jc2_le_259
