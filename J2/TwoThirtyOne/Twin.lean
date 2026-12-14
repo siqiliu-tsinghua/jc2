@@ -2,6 +2,7 @@ module
 
 public import J2.TwoThirtyOne.Single
 public import J2.Poles.Rescale
+public import J2.Path.OrbitRange
 
 /-! # The two fourth-order roots at (66,231) -/
 
@@ -24,23 +25,8 @@ namespace Twin
 theorem masses {n : ℕ} (h : Branch P Q H z n 2 7 24 9 3 1 3 2 4) :
     (GD.unitLeading (col H)).rootMultiplicity (z^3) = 4 ∧
     ∀ t : K, (GD.unitLeading (col H)).rootMultiplicity t ≤ 1 ∨
-      (GD.unitLeading (col H)).rootMultiplicity t = 4 := by
-  obtain ⟨L,κ,ho,hz⟩ := h.positions
-  have hh := h.column_positions ho
-  have hc : ((Sieve.Edge.mk 24 9 3 1 3 2 4).corners 2 7).all (fun t =>
-      t.2.all fun i => decide (i ≤ 1 ∨ i = 4)) = true := by decide +kernel
-  have hp := List.all_eq_true.mp hc _ (h.corners ho hz)
-  refine ⟨by rw [hh.order (pow_ne_zero 3 h.root_ne),pow_one,hz],?_⟩
-  intro t
-  by_cases he : t = 0
-  · subst t
-    have hn := (Cover.positive_zero h).2
-    omega
-  rw [hh.order he,pow_one]
-  by_cases hl : L.rootMultiplicity t ≤ 1
-  · exact Or.inl hl
-  have hm := (Opposite.masses_mem L).mpr ⟨t,(GD.root_mem hh.ne).mpr (by omega),rfl⟩
-  exact of_decide_eq_true (List.all_eq_true.mp hp _ hm)
+      (GD.unitLeading (col H)).rootMultiplicity t = 4 :=
+  h.orbit_range (l := 1) (by decide) (by decide +kernel)
 
 private theorem normalize (d : Poles.Data 2 7 3 2 9 4 P Q R f J)
     (h₀ : f.rootMultiplicity 0 = 4)
