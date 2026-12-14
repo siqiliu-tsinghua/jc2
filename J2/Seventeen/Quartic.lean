@@ -19,7 +19,7 @@ structure Tail (H T : K[X]) : Prop where
   degree : T.natDegree = 4
   unit : T.coeff 0 ≠ 0
 
-theorem Column.tail (h : Column 21 γ P Q R H J) : ∃ T, Tail H T := by
+theorem Marked.tail (h : Marked 21 P Q H J) : ∃ T, Tail H T := by
   obtain ⟨T,he,hn⟩ := order_factor h.monic.ne_zero 0
   rw [h.root,map_zero,sub_zero] at he
   have hm : T.Monic := (monic_X.pow 17).of_mul_monic_left (he ▸ h.monic)

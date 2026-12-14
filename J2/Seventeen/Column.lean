@@ -22,6 +22,17 @@ structure Column (m γ : ℕ) (P Q R : Plane K) (H : K[X]) (J : K) : Prop
   light : ∀ z : K, z ≠ 0 → H.rootMultiplicity z ≤ 2
   multiple : 17 < m
 
+/-- The marked root and the other multiplicities belong to the crossing face.
+No condition on the full leading coefficient in the second variable is needed. -/
+structure Marked (m : ℕ) (P Q : Plane K) (H : K[X]) (J : K) : Prop
+    extends Poles.Face 2 3 6 2 m P Q H J where
+  root : H.rootMultiplicity 0 = 17
+  light : ∀ z : K, z ≠ 0 → H.rootMultiplicity z ≤ 2
+  multiple : 17 < m
+
+theorem Column.marked (h : Column m γ P Q R H J) : Marked m P Q H J :=
+  ⟨h.toFace,h.root,h.light,h.multiple⟩
+
 structure Site (P Q : Plane K) (f g s : K[X]) (u J : K) : Prop where
   p : Bound (inward 1 3) P (-34)
   q : Bound (inward 1 3) Q (-51)
@@ -52,7 +63,7 @@ theorem row_le (hp : Bound (inward 1 3) P (-(d:ℤ))) (i : ℕ) :
   rw [row_coeff hp,← slice_coeff,slice_zoom]
   exact X_pow_dvd_iff.mp (dvd_mul_right _ _) _ (by omega)
 
-theorem Column.site [CharZero K] [IsAlgClosed K] (h : Column m γ P Q R H J) :
+theorem Marked.site [CharZero K] [IsAlgClosed K] (h : Marked m P Q H J) :
     ∃ f g s, Site P Q f g s (H.coeff 17) J := by
   have ht := h.at_zero h.root (by decide)
   obtain ⟨U,W,path,_,t⟩ := ht.forced (by decide +kernel)

@@ -81,20 +81,23 @@ theorem Site.high (hv : Flow (border (ramify 34 P)) (border (ramify 51 Q))
   · linear_combination h₁
   linear_combination h₂
 
+section
+variable (w : Marked 21 P Q H J)
+
 omit [CharZero K] in
-include h b in
-theorem Column.zero_row (n : ℕ) : entry P 0 (n+34) = (T*T).coeff n := by
-  rw [← coeffX_coeff,coeffX_zero,h.first,b.factor,mul_pow,← pow_mul,show 17*2 = 34 by rfl,
+include w b in
+theorem Marked.zero_row (n : ℕ) : entry P 0 (n+34) = (T*T).coeff n := by
+  rw [← coeffX_coeff,coeffX_zero,w.first,b.factor,mul_pow,← pow_mul,show 17*2 = 34 by rfl,
     coeff_X_pow_mul,sq]
 
-include h b a in
-theorem Column.bend (hs : row 34 1 P = 0) (hv : Flow (border (ramify 34 P))
+include w b a in
+theorem Marked.bend (hs : row 34 1 P = 0) (hv : Flow (border (ramify 34 P))
     (border (ramify 51 Q)) (row 34 2 P) (row 51 2 Q) z v c) :
     T.coeff 1 = 0 ∧ T.coeff 2 = 16*v*H.coeff 17 ∧ v ≠ 0 := by
   have h₁ := row_entry (d := 34) (k := 0) (i := 1) (j := 1+34) a.p rfl
   have h₂ := (a.high hv).1
-  rw [hs,coeff_zero,h.zero_row b 1] at h₁
-  rw [show 36 = 2+34 by rfl,h.zero_row b 2,b.low] at h₂
+  rw [hs,coeff_zero,w.zero_row b 1] at h₁
+  rw [show 36 = 2+34 by rfl,w.zero_row b 2,b.low] at h₂
   norm_num [convolution,Finset.sum_range_succ] at h₁ h₂
   have he : T.coeff 1 = 0 := by
     apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2:K) ≠ 0) b.unit)
@@ -104,16 +107,29 @@ theorem Column.bend (hs : row 34 1 P = 0) (hv : Flow (border (ramify 34 P))
     rw [he] at h₂
     apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2:K) ≠ 0) b.unit)
     linear_combination h₂
-  obtain ⟨S,e⟩ := h.clock
-  exact ⟨he,he',fun hz => b.bend e h.degree he (by rw [he',hz]; ring)⟩
+  obtain ⟨S,e⟩ := w.clock
+  exact ⟨he,he',fun hz => b.bend e w.degree he (by rw [he',hz]; ring)⟩
+
+include w a in
+theorem Marked.exclude_zero {M : ℕ → ℕ → K} (t : Values P Q M)
+    (hs : M 7 2 = 0) (hr : M 7 1 = 0) (hd : M 8 4 = 0) : False := by
+  obtain ⟨z,v,c,hv,h₁,h₂⟩ := t.corrected a hs hr (d := 0) (by rw [hd,zero_mul])
+  obtain ⟨T,b⟩ := w.tail
+  obtain ⟨_,_,hn⟩ := w.bend b a (t.quiet a hs) hv
+  apply a.jet.test 2 (-5) 0 (by decide) (by decide) (by decide)
+  push_cast
+  apply mul_left_cancel₀ hn
+  linear_combination 1/4*s.coeff 6*h₂ - s.coeff 7*h₁
+
+end
 
 include h a in
 theorem Column.ratio [IsAlgClosed K] {d : K} (hs : row 34 1 P = 0)
     (hv : Flow (border (ramify 34 P)) (border (ramify 51 Q))
       (row 34 2 P) (row 51 2 Q) z v c) (ht : entry P 1 41 = -12*d) :
     v ≠ 0 ∧ 116*d+406*z-49*v*f.coeff 1 = 0 := by
-  obtain ⟨T,b⟩ := h.tail
-  obtain ⟨h₁,h₂,hn⟩ := h.bend b a hs hv
+  obtain ⟨T,b⟩ := h.marked.tail
+  obtain ⟨h₁,h₂,hn⟩ := h.marked.bend b a hs hv
   obtain ⟨U,hl,hr⟩ := h.first_row a b
   obtain ⟨he,hf⟩ := b.initial hr h₁
   rw [a.row₁] at he
@@ -140,9 +156,9 @@ include h a in
 theorem Column.exclude [IsAlgClosed K] {M : ℕ → ℕ → K}
     (t : Moments 21 γ P Q M) (ht : Patterns P M) : False := by
   rcases ht with ⟨c,hc,h₁,h₂⟩|⟨hs,hr,d,hd,he⟩
-  · exact h.paired t a hc h₁ h₂
-  obtain ⟨z,v,c,hv,h₁,h₂⟩ := h.corrected t a hs hr hd
-  obtain ⟨hn,h₃⟩ := h.ratio a (h.quiet t a hs) hv he
+  · exact (h.values t).paired a hc h₁ h₂
+  obtain ⟨z,v,c,hv,h₁,h₂⟩ := (h.values t).corrected a hs hr hd
+  obtain ⟨hn,h₃⟩ := h.ratio a ((h.values t).quiet a hs) hv he
   apply a.jet.test 928 (-290) 49 (by decide) (by decide) (by decide)
   push_cast
   apply mul_left_cancel₀ hn

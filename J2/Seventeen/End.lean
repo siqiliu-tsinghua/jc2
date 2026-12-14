@@ -16,15 +16,15 @@ variable [CharZero K] [IsAlgClosed K] (h : Column 21 4 P Q R H J)
 include h
 
 theorem Column.at_position (hp : Position P) : False := by
-  obtain ⟨f,g,s,a⟩ := h.site
+  obtain ⟨f,g,s,a⟩ := h.marked.site
   obtain ⟨M,t⟩ := h.moments (by decide)
   apply h.exclude a t
   rcases hp with hp|⟨r,ho⟩|⟨r,ho⟩|r|⟨r,ho⟩|⟨r,ho⟩
   · exact h.boundary t hp
   · exact r.diagonal h ho t
-  · exact r.half h t ho (h.below t a)
+  · exact r.half h t ho ((h.values t).below a)
   · exact h.third t r
-  · exact h.thirds t (h.nonzero t a).1 r ho
+  · exact h.thirds t ((h.values t).nonzero a).1 r ho
   exact h.fifth t r ho
 
 theorem Column.impossible : False := by
