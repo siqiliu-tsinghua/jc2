@@ -128,6 +128,84 @@ theorem constraints (h : Solution σ (companionRows {q})) : Zeroes σ equations 
     save(q,'Equations',folder(q)+'.Coefficients','Residual angular equations in the companion coefficients',body)
     return ctx,f,g,ps
 
+def orient(q,f,ps):
+    """Setting the penultimate companion coefficient to zero kills the linear term of A."""
+    x = labels[32+q-1]
+    d,p = clear(small(f[2*q-1]))
+    t = Tableau(range(1,q+1))
+    t.load([{2:1}]+ps,2*(2*q-1),50)
+    rem,c = t.reduce(product(p,p))
+    assert not rem
+    k,w = lean_combo(c)
+    cert = (k,[(i,label(q,m),-b) for i,m,b in w])
+    save(q,'Orientation',folder(q)+'.Equations','A nonvanishing coefficient for dilation',f"""
+def linear : Check.Sum := {literal(restore(q,p))}
+
+def squareZero : Cert := {literal(cert)}
+
+theorem nonzero (h : Solution σ (companionRows {q})) (hn : value σ (label 1) ≠ 0) :
+    value σ (label {32+q-1}) ≠ 0 := by
+  have he : eval σ linear ≠ 0 :=
+    (solved{3*q-1} h).factor_ne (p := linear) (q := [(1,1)]) hn
+      (by decide : {d} ≠ 0) (by decide +kernel)
+  intro hx
+  have hh := (constraints h).line hx (p := mul linear linear) (c := squareZero) (by decide +kernel)
+  rw [eval_mul] at hh
+  exact mul_ne_zero he he hh
+""")
+
+
+def normalized(q,ctx,ps):
+    """Solve a homogeneous system in a small degree, then set x=1."""
+    x,y,*rest = ctx.gens()
+    d,n = {2:(1,5), 4:(5,19)}[q]
+    t = Tableau(range(1,q+1))
+    t.load(ps,n,50)
+    k = len(ps)
+    for j in range(d):
+        rem,_ = t.insert(small(x**(n-2*j)*y**j),{(j+k,1):1})
+        assert rem
+    facts,cs = [],[]
+    for j,v in [(2*d,y**d)]+list(enumerate(rest,3)):
+        rem,c = t.reduce(small(x**(n-j)*v))
+        assert not rem
+        p = -sum(a*y**(i-k) for (i,m),a in c.items() if i>=k)
+        if j==2*d:
+            h = p-v
+            b = integral(small(h))
+            scale = Q(b[3**d])/small(h)[3**d]
+            facts.append((0,1,restore(q,b)))
+        else:
+            w,b = clear(small(p))
+            scale = Q(w)
+            facts.append((label(q,code([0]*(j-1)+[1])),w,restore(q,b)))
+        # form = scale*(p-v) = scale*sum(c_i*p_i) modulo x-1.
+        e = {(i+1,m):a*scale for (i,m),a in c.items() if i<k}
+        sub = (x**(n-j)*v-v)*scale
+        for (i,m),a in c.items():
+            if i>=k:
+                sub += a*scale*y**(i-k)*(x**(n-2*(i-k))-1)
+        for m,b in small(sub/(x-1)).items():
+            e[0,m]=b
+        num,w = lean_combo(e)
+        cs.append((num,[(i,label(q,m),b) for i,m,b in w]))
+    slot = 32+q-1
+    save(q,'Shape',folder(q)+'.Orientation','The normalized algebra of the angular coefficients',f"""
+def shape : Book := {lean_list(facts)}
+
+def witnesses : List Cert := {lean_list(cs)}
+
+theorem known (h : Solution σ (companionRows {q})) (hu : value σ (label {slot}) = 1) :
+    Holds σ shape := by
+  have he : eval σ [(1,-1),(label {slot},1)] = 0 := by
+    simp [eval,value_one,hu]
+  exact ((constraints h).cons he).verify (cs := witnesses) (by decide +kernel)
+""")
+    return facts
+
+
 if __name__ == '__main__':
     for q in [2,4]:
-        angular(q)
+        ctx,f,g,ps = angular(q)
+        orient(q,f,ps)
+        normalized(q,ctx,ps)
