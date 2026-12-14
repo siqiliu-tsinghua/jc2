@@ -45,15 +45,15 @@ theorem infinity (h : Horizontal P Q T r s A b) (hr : Fraction P Q (r*b) B R) (h
 
 /-- The decay at infinity forces a heavy centre whose pole, after integration,
 exceeds its share of the degree of the horizontal polynomial. -/
-theorem large_pole (h : Horizontal P Q T r s A b) (hr : Fraction P Q (r*b) B R) (ha : B ≠ 0)
-    (hn : slice R (r*b-1) ≠ 0) (hb : k*b ≤ A) (hk : n+A < n*k) :
+theorem large_pole_of_decay (h : Horizontal P Q T r s A b) (hr : Fraction P Q (r*b) B R) (ha : B ≠ 0)
+    (hn : slice R (r*b-1) ≠ 0)
+    (hl : (slice R (r*b-1)).natDegree + k ≤ (B*slice P (r*b)).natDegree) (hk : n+A < n*k) :
     ∃ t : K, b < (row T).rootMultiplicity t ∧
       n*((slice R (r*b-1)).rootMultiplicity t + 1) + (row T).rootMultiplicity t <
         n*(B*slice P (r*b)).rootMultiplicity t := by
   obtain ⟨hp,hd,ho⟩ := h.top_orders
   have hm := Nat.mul_pos h.data.left_pos h.pos
   have he := hr.exact_of_keller (h.minimal.horizontal h.left) hm hp h.minimal.keller
-  have hl := h.infinity hr ha hn (Nat.pos_of_mul_pos_left (Nat.zero_le _ |>.trans_lt hk)) hb
   by_contra! hx
   have hv := he.weighted_degree hn h.ne n (by
     intro t
@@ -71,5 +71,13 @@ theorem large_pole (h : Horizontal P Q T r s A b) (hr : Fraction P Q (r*b) B R) 
   rw [mul_add] at hu
   rw [mul_add,mul_one,h.degree] at hv
   omega
+
+theorem large_pole (h : Horizontal P Q T r s A b) (hr : Fraction P Q (r*b) B R) (ha : B ≠ 0)
+    (hn : slice R (r*b-1) ≠ 0) (hb : k*b ≤ A) (hk : n+A < n*k) :
+    ∃ t : K, b < (row T).rootMultiplicity t ∧
+      n*((slice R (r*b-1)).rootMultiplicity t + 1) + (row T).rootMultiplicity t <
+        n*(B*slice P (r*b)).rootMultiplicity t := by
+  exact h.large_pole_of_decay hr ha hn
+    (h.infinity hr ha hn (Nat.pos_of_mul_pos_left (Nat.zero_le _ |>.trans_lt hk)) hb) hk
 
 end J2.Horizontal
