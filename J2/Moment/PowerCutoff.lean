@@ -1,6 +1,7 @@
 module
 
 public import J2.Moment.BoxQuotient
+public import J2.Approx.Reverse
 
 /-! # Polynomial moment bounds for an arbitrary positive denominator power -/
 
@@ -10,16 +11,6 @@ namespace J2.Moment
 open MvPolynomial Residue
 
 variable {K : Type*} [Field K] {P Q : Plane K} {J : K} {m M n N p j d e k i t : ℕ}
-
-theorem Box.pow (h : Box P m M) (p : ℕ) : Box (P^p) (p*m) (p*M) :=
-  ⟨by rw [Nat.cast_mul]; exact h.left.pow p,by rw [Nat.cast_mul]; exact h.right.pow p⟩
-
-theorem Box.turn_pow (h : Box P m M) (hp : 0 < p) :
-    turn (p*m) (p*M) (P^p) = (turn m M P)^p := by
-  induction p, hp using Nat.le_induction with
-  | base => simp
-  | succ p hp ih =>
-    rw [pow_succ,Nat.succ_mul,Nat.succ_mul,(h.pow p).turn_mul h,ih,pow_succ]
 
 theorem Box.power_moment [CharZero K] [IsAlgClosed K]
     (h : Box P m M) (g : Box Q n N) (hp : 0 < p) (hm : 0 < m)
@@ -33,7 +24,7 @@ theorem Box.power_moment [CharZero K] [IsAlgClosed K]
     ring
   have h₁ : Power (turn m M P) (turn n N Q) M N 1 := by simpa using h₀.power 1
   apply (h.pow p).ratio_moment g hs (Nat.mul_pos hp hm) hd hf hw
-  rw [h.turn_pow hp]
+  rw [h.turn_pow p]
   exact h₁.denominator hp
 
 theorem Box.power_cutoff [CharZero K] [IsAlgClosed K]

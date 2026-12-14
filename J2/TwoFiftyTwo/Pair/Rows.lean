@@ -24,7 +24,7 @@ theorem Bounded.ratio (h : Bounded P Q f J) :
   have h₁ : Moment.Power (Moment.turn 6 18 P) (Moment.turn 21 63 Q) 18 63 1 := by simpa using h₀.power 1
   change Moment.Ratio (Moment.turn (3*6) (3*18) (P^3))
     (Moment.turn (3*0+21) (3*2+63) (quad K^3*Q)) 54 63 1
-  rw [h.hp.turn_pow (by decide : 0 < 3),(quad_box.pow 3).turn_mul h.hq]
+  rw [h.hp.turn_pow 3,(quad_box.pow 3).turn_mul h.hq]
   exact (h₁.denominator (by decide : 0 < 3)).multiply _
 
 theorem Bounded.rows (h : Bounded P Q f J) (hZ : Moment.Box Z 5 15)
