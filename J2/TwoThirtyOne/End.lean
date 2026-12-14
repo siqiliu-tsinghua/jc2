@@ -26,7 +26,7 @@ theorem Pair.amplitude {a d v : K} {g : Polynomial K} (h : Pair P Q R f J)
   obtain ⟨rfl,rfl⟩ := path.trivial hc (by decide)
   have ht := t.endForm hc path h.first h.second (h.centered z) hf (d := 1) rfl (by decide) rfl
   rw [map_pow,map_mul] at hv
-  obtain ⟨D,hd,hr,hdiv⟩ := hv.power_leading (p := 3) (m := 2*4)
+  obtain ⟨D,hd,hr,hdiv⟩ := hv.weighted_power_leading (p := 3) (m := 2*4)
     (by decide) t.ap t.bp t.first t.second (weight_lead a d hz) rfl (by decide) ht.da
   exact fourth_law (by simpa only [Nat.cast_ofNat,Nat.cast_one,div_one] using ht) h.jn hd hr hdiv
 

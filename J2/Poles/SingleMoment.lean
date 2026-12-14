@@ -76,7 +76,7 @@ theorem Poles.Data.single_moment (h : Data r s D c B γ P Q R f J)
   simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply,he] using hv
 
 omit [CharZero K] [IsAlgClosed K] in
-theorem Residue.Value.power_leading (h : Value (P^p) (G*Q) (p*m) N i v)
+theorem Residue.Value.weighted_power_leading (h : Value (P^p) (G*Q) (p*m) N i v)
     (hm : 0 < p*m) (ha : 0 < a) (hb : 0 < b)
     (hp : Bound (inward a b) P (-((a:ℤ)*m)))
     (hq : Bound (inward a b) Q (-((a:ℤ)*n))) (hg : MomentLead a b w G)

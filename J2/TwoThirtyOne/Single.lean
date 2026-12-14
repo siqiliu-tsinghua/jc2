@@ -33,7 +33,7 @@ theorem first_single (h : Data 3 11 3 2 6 4 P Q R f J)
   have ha := hc.first.column_degree t.ap t.bp t.first
   have hb := hc.second.column_degree t.ap t.bp t.second
   have hj := t.end_eqn u.equation (d := 1) rfl (by decide) rfl
-  obtain ⟨T,hd,hr,hdiv⟩ := hv.power_leading (by decide) t.ap t.bp t.first t.second
+  obtain ⟨T,hd,hr,hdiv⟩ := hv.weighted_power_leading (by decide) t.ap t.bp t.first t.second
     (MomentLead.quad (by decide)) rfl (by decide) ha
   exact GD.linear_residue (q := 5) (d := 1) (w := 2) (p := 1) (j := 3) (e := 2)
     ha hb (fun _ => t.first.initial_gap t.coprime) (fun _ => t.second.initial_gap t.coprime)
@@ -59,7 +59,7 @@ theorem second_single (h : Data 2 7 3 2 9 4 P Q R f J)
   have ha := hc.first.column_degree t.ap t.bp t.first
   have hb := hc.second.column_degree t.ap t.bp t.second
   have hj := t.end_eqn u.equation (d := 1) rfl (by decide) rfl
-  obtain ⟨T,hd,hr,hdiv⟩ := hv.power_leading (by decide) t.ap t.bp t.first t.second
+  obtain ⟨T,hd,hr,hdiv⟩ := hv.weighted_power_leading (by decide) t.ap t.bp t.first t.second
     (MomentLead.y K _ _) rfl (by decide) ha
   exact GD.linear_residue (q := 5) (d := 2) (w := 1) (p := 1) (j := 2) (e := 3)
     ha hb (fun _ => t.first.initial_gap t.coprime) (fun _ => t.second.initial_gap t.coprime)
@@ -85,7 +85,7 @@ theorem third_single (h : Data 3 7 3 2 9 4 P Q R f J)
   have ha := hc.first.column_degree t.ap t.bp t.first
   have hb := hc.second.column_degree t.ap t.bp t.second
   have hj := t.end_eqn u.equation (d := 1) rfl (by decide) rfl
-  obtain ⟨T,hd,hr,hdiv⟩ := hv.power_leading (by decide) t.ap t.bp t.first t.second
+  obtain ⟨T,hd,hr,hdiv⟩ := hv.weighted_power_leading (by decide) t.ap t.bp t.first t.second
     (MomentLead.y K _ _) rfl (by decide) ha
   exact GD.quadratic_first_residue (q := 7) (w := 1) (p := 1) (j := 2) (e := 1)
     ha hb (fun _ => t.first.initial_gap t.coprime) (fun _ => t.second.initial_gap t.coprime)
