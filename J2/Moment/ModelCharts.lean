@@ -2,6 +2,7 @@ module
 
 public import J2.Moment.Proper
 public import J2.Moment.Unit
+public import J2.Residue.RationalSharp
 
 /-! # Finite monic normalization at several exceptional roots -/
 
@@ -13,9 +14,9 @@ open MvPolynomial Residue
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H Z : Plane K} {N m e f u v r : ℕ} {c : ℤ}
 
-theorem Model.charts {B : Plane K} {w : Polynomial K} {t : ℕ} (h : Model P B w m t)
+theorem Model.rational_charts {B : Plane K} {w : Polynomial K} {t : ℕ} (h : Model P B w m t)
     (ht : N+2*e+u*m+r ≤ t) (hm : 0 < m)
-    (hu : 0 < u) (hv : 0 < v) (hs : PowerSource P Q e f c)
+    (hu : 0 < u) (hv : 0 < v) (hs : RationalSource P Q e f c)
     (hc : ∀ z : K, ∀ k : ℕ, 0 < k → (border P).rootMultiplicity z = k →
       (Bound (inward u v) (center z P) (-((u:ℤ)*k)) ∧
         Bound (inward u v) (center z Q) (-(r:ℤ)) ∧ ∀ i < N, v*i+u*(k-1) < r) ∨
@@ -36,17 +37,27 @@ theorem Model.charts {B : Plane K} {w : Polynomial K} {t : ℕ} (h : Model P B w
     have ht' := hx.cancel (h₃ i hi) ((pow_dvd_pow _ (h₃ i hi)).trans hd)
     rw [entry_zoom u hv] at ht'
     exact hw' ht'
-  obtain ⟨A,d,p,hA,hf,hj⟩ := hs
-  have hh : PowerSource P (L*Q) e f c :=
-    ⟨A,d,p,dvd_mul_of_dvd_right hA _,hf,hj⟩
-  exact not_le_of_gt (h₂ i hi) (hw.power_weight hk ht (by omega) hw' (hh.centered z) h₁)
+  exact not_le_of_gt (h₂ i hi) (hw.rational_weight hk ht (by omega) hw'
+    ((hs.multiply L).centered z) h₁)
+
+theorem Model.charts {B : Plane K} {w : Polynomial K} {t : ℕ} (h : Model P B w m t)
+    (ht : N+2*e+u*m+r ≤ t) (hm : 0 < m)
+    (hu : 0 < u) (hv : 0 < v) (hs : PowerSource P Q e f c)
+    (hc : ∀ z : K, ∀ k : ℕ, 0 < k → (border P).rootMultiplicity z = k →
+      (Bound (inward u v) (center z P) (-((u:ℤ)*k)) ∧
+        Bound (inward u v) (center z Q) (-(r:ℤ)) ∧ ∀ i < N, v*i+u*(k-1) < r) ∨
+      (c*k ≤ e ∧ ∀ i < N, ((e:ℤ)+i-f)*k < e)) :
+    Quiet B (along w*Q) m N := by
+  apply h.rational_charts ht hm hu hv _ hc
+  simpa only [pow_one,one_mul] using hs.denominator (by decide : 0 < 1)
 
 omit [CharZero K] [IsAlgClosed K] in
-theorem Model.proper {B : Plane K} {a W : Polynomial K} {t k i : ℕ}
+theorem Model.proper_piece {B : Plane K} {a : Polynomial K} {t k i : ℕ}
     (h : Model P B a m t) (hm : 0 < m) (hh : MonicY H (k+1))
     (hq : Quiet B (along a*(H*Q)) m N) (hz : x K^N ∣ H*Q-P*Z)
-    (hp : Poly P Q m W) (hi : i < N) (ht : N ≤ t) :
-    ∃ (U : Polynomial K) (L : Plane K), U.natDegree ≤ k ∧ U.coeff k = W.coeff i ∧
+    (hi : i < N) (ht : N ≤ t) :
+    ∃ (U : Polynomial K) (L S : Plane K), Piece P Q B S m t ∧ U.natDegree ≤ k ∧
+      U.coeff k = entry S i (m-1) ∧
       U = coeffX (Z-H*L) i := by
   obtain ⟨T,hT⟩ := h.repr
   obtain ⟨V,hV⟩ := h.unit
@@ -57,10 +68,20 @@ theorem Model.proper {B : Plane K} {a W : Polynomial K} {t k i : ℕ}
     linear_combination along a*hU + along a*Z*hT - B*Z*hV
   obtain ⟨d,hd⟩ := bound_exists (along a*Q) (axis 1)
   obtain ⟨L,_,hL⟩ := h.monic.divide hm hd
-  obtain ⟨D,S,hS,hD,he⟩ := hp.jet hm (show 0 < t by omega)
-  have hj := (h.piece hL).unique hS ((h.border_eq (by omega)).trans hD.symm)
   rw [mul_left_comm] at hq
   obtain ⟨A,ha,hb,hc⟩ := Moment.proper h.monic hm hh hq hh' hL (L := L) (by ring) hi
+  exact ⟨A,L,_,h.piece hL,ha,hb,hc⟩
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Model.proper {B : Plane K} {a W : Polynomial K} {t k i : ℕ}
+    (h : Model P B a m t) (hm : 0 < m) (hh : MonicY H (k+1))
+    (hq : Quiet B (along a*(H*Q)) m N) (hz : x K^N ∣ H*Q-P*Z)
+    (hp : Poly P Q m W) (hi : i < N) (ht : N ≤ t) :
+    ∃ (U : Polynomial K) (L : Plane K), U.natDegree ≤ k ∧ U.coeff k = W.coeff i ∧
+      U = coeffX (Z-H*L) i := by
+  obtain ⟨A,L,R,hr,ha,hb,hc⟩ := h.proper_piece hm hh hq hz hi ht
+  obtain ⟨D,S,hS,hD,he⟩ := hp.jet hm (show 0 < t by omega)
+  have hj := hr.unique hS ((h.border_eq (by omega)).trans hD.symm)
   have h₁ := x_dvd_entry hj (hi.trans_le ht) (m-1)
   rw [entry_sub,sub_eq_zero] at h₁
   exact ⟨A,L,ha,hb.trans (h₁.trans (he _ (hi.trans_le ht))),hc⟩
