@@ -88,7 +88,8 @@ theorem step (a : K) (hi : 1 < i) :
   obtain ⟨hq,hf⟩ := child_step (n := 27) h.lowQ hi a
   exact ⟨h.nz,h.an,h.bn,hp,hq,he.trans h.first,hf.trans h.second⟩
 
-theorem chart (g : Jet P Q W J) : Chart (child 18 P) (child 27 Q) 2 3 3 2 8 := by
+theorem chart_of_eqn (hj : J ≠ 0)
+    (he : localJac 6 9 (child 18 P) (child 27 Q) = MvPolynomial.C J*x K^13) : Chart (child 18 P) (child 27 Q) 2 3 3 2 8 := by
   have hn : X^8*(X-C z) ≠ 0 := ((monic_X_pow 8).mul (monic_X_sub_C z)).ne_zero
   have hm : (X^8*(X-C z)).rootMultiplicity 0 = 8 := by
     rw [rootMultiplicity_mul hn,row_order_zero,natTrailingDegree_X_pow,rootMultiplicity_eq_zero (by simp [IsRoot,h.nz] :
@@ -99,14 +100,17 @@ theorem chart (g : Jet P Q W J) : Chart (child 18 P) (child 27 Q) 2 3 3 2 8 := b
     exact ⟨he.symm ▸ ht,by rw [he,← row_order_zero,rootMultiplicity_mul ht,rootMultiplicity_C,
       order_pow hn,hm,zero_add]⟩
   exact ⟨by decide,by decide,by decide,by decide,by decide,by decide,hs h.an h.first,
-    hs h.bn h.second,J,g.jn,by norm_num; exact g.equation h.lowP h.lowQ⟩
+    hs h.bn h.second,J,hj,by norm_num; exact he⟩
+
+theorem chart (g : Jet P Q W J) : Chart (child 18 P) (child 27 Q) 2 3 3 2 8 :=
+  h.chart_of_eqn g.jn (g.equation h.lowP h.lowQ)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem nonzero_jet (g : Jet P Q W J) : W.coeff 13 ≠ 0 := by
-  intro hr
-  obtain ⟨B,V,hw,hv⟩ : ∃ B V, Piece (child 18 P) (child 27 Q) B V 18 30 ∧ entry V 3 17 = 0 :=
-    g.zoom h.lowP h.lowQ hr
+theorem local_nonzero (hj : J ≠ 0)
+    (he : localJac 6 9 (child 18 P) (child 27 Q) = MvPolynomial.C J*x K^13)
+    {B V : Plane K} (hw : Piece (child 18 P) (child 27 Q) B V 18 30)
+    (hv : entry V 3 17 = 0) : False := by
   have hb : border B = X^16*(X-C z)^2 := by
     refine hw.border_of_degree (by decide) ((monic_X_pow 16).mul ((monic_X_sub_C z).pow 2))
       ?_ h.an ?_
@@ -118,15 +122,19 @@ theorem nonzero_jet (g : Jet P Q W J) : W.coeff 13 ≠ 0 := by
   obtain ⟨B₁,B₂,R₁,R₂,h₁,h₂,e₁,_,hs⟩ := hw.split (k := 16) (l := 2)
     (by decide) (by decide) (monic_X_pow _) (natDegree_X_pow _) ((monic_X_sub_C z).pow 2)
     (by simp) hb hc.pow (by decide : 3 < 30)
-  have he : localJac 6 9 (child 18 P) (child 27 Q) = MvPolynomial.C J*x K^13 :=
-    g.equation h.lowP h.lowQ
   have hz : entry R₂ 3 (2-1) = 0 := by
     by_contra hh
     have hj : Source (child 18 P) (child 27 Q) 6 9 2 := ⟨J,by norm_num; exact he⟩
     exact absurd (h₂.global_weight (by decide) (by decide : 3+2*6 < 30) hh hj (by decide))
       (by decide)
   rw [hz,add_zero] at hs
-  exact strong (h.chart g) he g.jn h₁ e₁ (hs.symm.trans hv)
+  exact strong (h.chart_of_eqn hj he) he hj h₁ e₁ (hs.symm.trans hv)
+
+theorem nonzero_jet (g : Jet P Q W J) : W.coeff 13 ≠ 0 := by
+  intro hr
+  obtain ⟨B,V,hw,hv⟩ : ∃ B V, Piece (child 18 P) (child 27 Q) B V 18 30 ∧ entry V 3 17 = 0 :=
+    g.zoom h.lowP h.lowQ hr
+  exact h.local_nonzero g.jn (g.equation h.lowP h.lowQ) hw hv
 
 theorem nonzero (g : Stage P Q R J) : entry R 13 23 ≠ 0 := by
   rw [← slice_coeff]
