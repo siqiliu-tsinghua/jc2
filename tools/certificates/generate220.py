@@ -50,6 +50,10 @@ def quadrics(k, m, u, y, c):
 def equations(m, n, varied):
     k = [head(m*21 % 31, n*21 % 31, i) for i in range(10)]
     h = [head(m*12 % 31, n*12 % 31, i) for i in range(31)]
+    return system(k, h, varied)
+
+
+def system(k, h, varied=False):
     rows = [{}, {}]
     # Recover all quadratic coefficients by polarization.
     for i, j in combinations_with_replacement(MAIN, 2):
