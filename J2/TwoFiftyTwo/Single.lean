@@ -23,7 +23,7 @@ theorem Initial.single (hh : Initial K r k j) (hj : r*3+j = 21)
     ∃ U V f J, Face r 7 3 2 9 U V f J ∧ Moment.Box U (r*3) (r*9) ∧
       Moment.Box V (7*3) (7*9) ∧ f.rootMultiplicity 0 = k ∧
       ∀ t : K, t ≠ 0 → f.rootMultiplicity t ≤ 1 := by
-  obtain ⟨U,V,J,h,h₁,h₂⟩ := g.toBranch.sharp_box g.centered (by decide) rfl
+  obtain ⟨U,V,J,h,h₁,h₂,_,_⟩ := g.toBranch.sharp_box g.centered (by decide) rfl
     (hh.direct g.toBranch hz hk hu hl hj)
   refine ⟨_,_,_,_,h.translate (z^3),h₁.centered _,h₂.centered _,?_,?_⟩
   · rw [order_comp h.monic.ne_zero (by rw [derivative_add,derivative_C]; simp),eval_add,eval_X,eval_C,zero_add,hz]

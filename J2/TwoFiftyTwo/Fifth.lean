@@ -37,7 +37,7 @@ theorem fifth (g : Routed P Q H z 2 7 27 9 24 9 3 1 3 2 4 ⟨24,3,[]⟩) : False
   push Not at hl
   obtain ⟨w,hn,hm⟩ := hl
   have hw := (hs w).resolve_left (by omega)
-  obtain ⟨U,V,J,h,h₁,h₂⟩ := g.toBranch.sharp_box g.centered (by decide) rfl
+  obtain ⟨U,V,J,h,h₁,h₂,_,_⟩ := g.toBranch.sharp_box g.centered (by decide) rfl
     (twin_order g.toBranch hn hw)
   obtain ⟨F,j,hq⟩ := normalize h hz hw hn
   have hp := h₁.centered (z^3)
