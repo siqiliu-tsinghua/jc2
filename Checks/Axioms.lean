@@ -605,3 +605,15 @@ import J2
 #print axioms J2.TwoFiftyTwo.Twenty.Point.angle
 #print axioms J2.TwoFiftyTwo.Twenty.Certificate.impossible
 #print axioms J2.jc2_le_254
+#print axioms J2.Sieve.to255
+#print axioms J2.TwoFiftyFive.first
+#print axioms J2.TwoFiftyFive.second
+#print axioms J2.TwoFiftyFive.third
+#print axioms J2.TwoFiftyFive.fourth
+#print axioms J2.TwoFiftyFive.fifth
+#print axioms J2.Ninefold.Corner.normalized
+#print axioms J2.Ninefold.full_rank
+#print axioms J2.TwoFiftyFive.Nine.Sheet.terminal
+#print axioms J2.TwoFiftyFive.Nine.Terminal.impossible
+#print axioms J2.TwoFiftyFive.Triple.impossible
+#print axioms J2.jc2_le_255

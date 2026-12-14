@@ -1,6 +1,6 @@
 import J2.Eightfold.Screen
 
-/-! Diagnostic counts above degree 254 after the filters proved in
+/-! Diagnostic counts above degree 255 after the filters proved in
 Sieve.afterNine_complete. -/
 
 open J2 Sieve
@@ -30,5 +30,5 @@ def countRemaining (table : List Track) := Id.run do
 
 def main : IO Unit := do
   IO.println "range  (degrees, pairs, branches, tracks, profiles, marks)"
-  for (lo,hi) in [(255,300),(301,350),(351,400),(401,404)] do
+  for (lo,hi) in [(256,300),(301,350),(351,400),(401,404)] do
     IO.println s!"{lo}–{hi}  {countRemaining (afterNine lo hi)}"
