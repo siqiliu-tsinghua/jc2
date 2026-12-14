@@ -12,9 +12,15 @@ open Polynomial
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
     {f : Polynomial K} {J z : K}
 
-theorem Twin.impossible (h : Twin P Q R f J) : False := by
-  obtain ⟨A,hA,⟨c⟩⟩ := h.finite
+theorem Sevens.impossible (h : Sevens P Q f J) (hg : HasRegime P Q f) : False := by
+  obtain ⟨A,hA,⟨c⟩⟩ := h.finite hg
   exact c.impossible
+
+theorem Twin.impossible (h : Twin P Q R f J) : False := by
+  obtain ⟨A,B,C,g,hg⟩ := h.cases
+  apply g.core.impossible
+  intro _ _ _ _ _ hm r t hn _
+  exact r.regime hm g hg t hn
 
 theorem second (h : Branch P Q H z 76 2 3 60 16 4 1 4 3 7) : False := by
   obtain ⟨_,_,_,_,_,t⟩ := Twin.input h

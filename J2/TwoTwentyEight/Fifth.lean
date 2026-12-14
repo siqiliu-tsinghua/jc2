@@ -49,13 +49,12 @@ theorem Twin.boxes (h : Twin P Q R f J) (hp : Bound (axis 0) P 8) :
     order.vertex (by decide) hp h.table.monic.bound
   exact ⟨⟨hp,h.table.monic.bound⟩,hq,h.table.second.axis_of_level (by decide)⟩
 
-theorem Cleared.degree (t : Cleared P Q Z) (h : Twin P Q R f J)
-    (hp : Bound (axis 0) P 8) (hn : coeffX Z 5 = span K^4*N) :
+theorem Cleared.degree (t : Cleared P Q Z) (h : Sevens P Q f J)
+    (p : Box P 8 32) (q : Box Q 12 48) (hn : coeffX Z 5 = span K^4*N) :
     N.natDegree ≤ 1 ∨ N.natDegree = 2 ∧
       ∃ G, Light.Deep 4 32 (move G (Moment.turn 8 32 P)) := by
-  obtain ⟨p,q⟩ := h.boxes hp
   obtain ⟨B,hb,hj⟩ := t.mark p q h.equation
-  have ho := p.turn_top (by rw [h.table.monic.top]; simp)
+  have ho := p.turn_top h.top
   have hz : Box Z 7 30 := ⟨t.xbound,t.ybound⟩
   have hl : X^20 ∣ slice (Moment.turn 7 30 Z) 2 :=
     X_pow_dvd_iff.mpr fun i hi => hb.zero_unit (by decide) ho hj (by decide) (by omega)

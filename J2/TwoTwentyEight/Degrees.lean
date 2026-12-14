@@ -52,11 +52,11 @@ theorem quadratic_degree (hp : Bound (dir 2 1) P 32)
 end
 
 omit [IsAlgClosed K] in
-theorem Rows.bounds (r : Rows P M D E) (hm : Mother f M) (hp : MonicY P 32)
+theorem Rows.bounds (r : Rows P M D E) (hm : Mother f M) (hp : Bound (axis 1) P 32)
     (hu : firstOp M U = D) (hv : secondOp M V = 9*D^2-16*E) :
-    D.natDegree ≤ 5 ∧ E.natDegree ≤ 11 ∧ U.natDegree ≤ 10 ∧ V.natDegree ≤ 12 := by
-  have hd := r.first_bound hm (k := 5) (small_row hp (by decide))
-  have he := r.second_bound (k := 11) (small_row hp (by decide))
+    D.natDegree ≤ 6 ∧ E.natDegree ≤ 12 ∧ U.natDegree ≤ 10 ∧ V.natDegree ≤ 12 := by
+  have hd := r.first_bound hm (k := 6) (hp.horizontal_degree _)
+  have he := r.second_bound (k := 12) (hp.horizontal_degree _)
   refine ⟨hd,he,GD.twoFactor_bound (a := 2) (b := 9) (c := 1)
     span_monic.ne_zero hm.monic.ne_zero (by decide) (by rw [span_degree,hm.degree]) ?_,
     GD.twoFactor_bound (a := 4) (b := 19) (c := 5) span_monic.ne_zero hm.monic.ne_zero
@@ -64,7 +64,7 @@ theorem Rows.bounds (r : Rows P M D E) (hm : Mother f M) (hp : MonicY P 32)
   · rw [span_degree,hm.degree,← firstOp,hu]
     omega
   rw [span_degree,hm.degree,← secondOp,hv]
-  have hl : (9*D^2-16*E).natDegree ≤ 11 := by
+  have hl : (9*D^2-16*E).natDegree ≤ 12 := by
     rw [← map_ofNat C (n := 9),← map_ofNat C (n := 16)]
     exact (natDegree_sub_le ..).trans (max_le ((natDegree_C_mul_le ..).trans
       (by rw [natDegree_pow]; omega)) ((natDegree_C_mul_le ..).trans he))

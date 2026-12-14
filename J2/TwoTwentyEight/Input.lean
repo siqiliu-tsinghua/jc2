@@ -61,7 +61,7 @@ theorem constant_slope (h : N.natDegree ≤ 1) (z : K) :
     simpa [Finset.sum_range_succ] using N.as_sum_range_C_mul_X_pow' (n := 2) (by omega)
   simp [derivative_mul]
 
-theorem Regime.constraints (h : Regime M D E N) (hD : D.natDegree ≤ 5)
+theorem Regime.constraints (h : Regime M D E N)
     (h₀ : MomentJet N 0 (-1) (M.eval 0) x d u w)
     (h₁ : MomentJet N 1 1 (M.eval 1) y (r*d) v t) (hd : d ≠ 0) :
     Constraints M D E (leftGap M x y r d u w) (rightGap M x y r d v t) := by
@@ -79,7 +79,7 @@ theorem Regime.constraints (h : Regime M D E N) (hD : D.natDegree ≤ 5)
     refine .full (mul_left_cancel₀ (pow_ne_zero 4 hd) ?_) hv
     rw [mul_add,hL,hR,mul_zero]
     linear_combination -2*hermite hn
-  | line hn hv => exact .line (hh hn).1 (hh hn).2 (.inl (coeff_eq_zero_of_natDegree_lt (by omega))) hv
+  | line hn hd hv => exact .line (hh hn).1 (hh hn).2 hd hv
   | short hn hd hv => exact .short (hh hn).1 (hh hn).2 hd hv
   | pair hd hl hv => exact .pair hd hl hv
 
@@ -90,24 +90,23 @@ def calibratedInput (M : Polynomial K) (σ τ : ℕ → K) (r d u v w t : K)
   Input M (value σ 257) (value σ 71) (value σ 73)
     (value τ 257) (value τ 71) (value τ 73) r d u v w t U V D E
 
-theorem Twin.finite_input (h : Twin P Q R f J) (hm : Mother f M) :
+theorem Sevens.finite_input (g : Sevens P Q f J) (hg : HasRegime P Q f) (hm : Mother f M) :
     ∃ (σ τ : ℕ → K) (r d u v w t : K) (U V D E : Polynomial K),
       OneSixtyEight.Seven.Frame σ ∧ value σ 257 = value σ 263 ∧
       OneSixtyEight.Seven.Frame τ ∧ value τ 257 = value τ 263 ∧
       value σ 101*value σ 197*(-M.eval 0)^5 =
         value τ 101*value τ 197*(M.eval 1)^5*r^17 ∧
       d ≠ 0 ∧ calibratedInput M σ τ r d u v w t U V D E := by
-  obtain ⟨A,B,C,g,hg⟩ := h.cases
-  obtain ⟨Z,hz⟩ := g.core.clear
-  obtain ⟨N,hn⟩ := hz.dvd g.core (i := 5) (l := 4) (by decide)
-  obtain ⟨D,E,rows⟩ := g.core.rows hm
-  obtain ⟨U,hu⟩ := rows.first_primitive hm g.core
-  obtain ⟨V,hv⟩ := rows.second_primitive hm g.core
-  obtain ⟨hd,he,hu',hv'⟩ := rows.bounds hm g.table.monic hu hv
+  obtain ⟨Z,hz⟩ := g.clear
+  obtain ⟨N,hn⟩ := hz.dvd g (i := 5) (l := 4) (by decide)
+  obtain ⟨D,E,rows⟩ := g.rows hm
+  obtain ⟨U,hu⟩ := rows.first_primitive hm g
+  obtain ⟨V,hv⟩ := rows.second_primitive hm g
+  obtain ⟨hd,he,hu',hv'⟩ := rows.bounds hm g.hp hu hv
   have e₀ : EndPoint (0:K) (-1) := .inl ⟨rfl,rfl⟩
   have e₁ : EndPoint (1:K) 1 := .inr ⟨rfl,rfl⟩
-  have s := hz.site g.core hm e₀
-  have t := hz.site g.core hm e₁
+  have s := hz.site g hm e₀
+  have t := hz.site g hm e₁
   obtain ⟨d,σ,a⟩ := s.normalize
   obtain ⟨d',τ,b⟩ := t.normalize
   obtain ⟨u,w,k,h₀⟩ := s.moves
@@ -119,11 +118,11 @@ theorem Twin.finite_input (h : Twin P Q R f J) (hm : Mother f M) :
   rw [neg_one_mul] at ha
   rw [one_mul,← hr,mul_pow] at hb
   refine ⟨σ,τ,r,d,u,v,w,l,U,V,D,E,a.frame,a.same,b.frame,b.same,?_,a.dn,
-    hu',hv',hd.trans (by decide),he.trans (by decide),hu,hv,rows.remainder hv,rows.point e₀ hm g.first s a h₀,?_,?_⟩
+    hu',hv',hd,he,hu,hv,rows.remainder hv,rows.point e₀ hm g.first s a h₀,?_,?_⟩
   · apply mul_right_cancel₀ (pow_ne_zero 17 a.dn)
     linear_combination ha-hb
   · rw [hr]; exact rows.point e₁ hm g.first t b h₁
-  apply (rows.regime hm g hg hz hn).constraints hd (hz.moment_jet e₀ s a h₀ hn) _ a.dn
+  apply (hg hm rows hz hn hd).constraints (hz.moment_jet e₀ s a h₀ hn) _ a.dn
   rw [hr]
   exact hz.moment_jet e₁ t b h₁ hn
 

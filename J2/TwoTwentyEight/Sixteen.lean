@@ -92,21 +92,27 @@ end
 /-- Each branch keeps the variance for its actual number of roots. -/
 inductive Regime (M D E N : Polynomial K) : Prop
   | full (hn : N.natDegree ≤ 2) (hv : (16*E-7*D^2).natDegree ≤ 4)
-  | line (hn : N.natDegree ≤ 1) (hv : (16*E-7*D^2).natDegree ≤ 6)
+  | line (hn : N.natDegree ≤ 1) (hd : D.coeff 6 = 0 ∨
+      D.coeff 5+(2-M.coeff 1)*D.coeff 6 = 0) (hv : (16*E-7*D^2).natDegree ≤ 6)
   | short (hn : N.natDegree ≤ 1) (hd : D.natDegree ≤ 4) (hv : (16*E-7*D^2).natDegree ≤ 7)
   | pair (hd : D.natDegree ≤ 4) (hl : 16*D.coeff 3+(18-14*M.coeff 1)*D.coeff 4 = 0)
       (hv : (32*E-15*D^2).natDegree ≤ 6)
+
+def HasRegime (P Q : Plane K) (f : Polynomial K) : Prop :=
+  ∀ {M D E N : Polynomial K} {Z : Plane K}, Mother f M → Rows P M D E →
+    Cleared P Q Z → coeffX Z 5 = span K^4*N → D.natDegree ≤ 6 → Regime M D E N
 
 theorem Rows.regime (r : Rows P M D E) (hm : Mother f M) (h : Twin P Q R f J)
     (hc : Bound (axis 0) P 8 ∨ QuadraticPair P 32 8)
     (t : Cleared P Q Z) {N : Polynomial K} (hn : coeffX Z 5 = span K^4*N) :
     Regime M D E N := by
   rcases hc with hp|⟨hp,z,hz,_,hw⟩
-  · have p := (h.boxes hp).1
-    rcases t.degree h hp hn with hl|⟨he,G,hG⟩
+  · obtain ⟨p,q⟩ := h.boxes hp
+    rcases t.degree h.core p q hn with hl|⟨he,G,hG⟩
     · rcases h.alternative hp with he|⟨G,hG⟩
       · exact .short hl (r.first_bound hm (quadratic_degree he rfl)) (r.short_bound hm h hp he)
-      exact .line hl (r.variance hm h.first p (a := 3) hG)
+      have hd := r.first_bound hm (k := 5) (small_row h.table.monic (by decide))
+      exact .line hl (.inl (coeff_eq_zero_of_natDegree_lt (by omega))) (r.variance hm h.first p (a := 3) hG)
     exact .full he.le (r.variance hm h.first p (a := 4) hG)
   have hl : Bound (dir 2 1) P 32 := hp
   obtain ⟨A,he,hu⟩ := express_lift (m := 16) hz hl hw

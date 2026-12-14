@@ -32,11 +32,11 @@ structure Candidate (K : Type*) [Field K] where
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
     {f g : Polynomial K} {J z : K}
 
-theorem Twin.finite (h : Twin P Q R f J) :
+theorem Sevens.finite (h : Sevens P Q f J) (hg : HasRegime P Q f) :
     ∃ A : ValuationSubring K, CharP (ResidueField A) 5189 ∧ Nonempty (Candidate (ResidueField A)) := by
-  obtain ⟨M,hm⟩ := h.core.factor
-  obtain ⟨a,b,_,hM,A,hA,ha,hb⟩ := hm.split_place h.core
-  obtain ⟨σ,τ,r,d,u,v,w,t,U,V,D,E,hs,hσ,ht,hτ,he,hd,input⟩ := h.finite_input hm
+  obtain ⟨M,hm⟩ := h.factor
+  obtain ⟨a,b,_,hM,A,hA,ha,hb⟩ := hm.split_place h
+  obtain ⟨σ,τ,r,d,u,v,w,t,U,V,D,E,hs,hσ,ht,hτ,he,hd,input⟩ := h.finite_input hg hm
   obtain ⟨i,hi⟩ := marks A hs hσ
   obtain ⟨j,hj⟩ := marks A ht hτ
   have h₁ := redModel hM ha hb

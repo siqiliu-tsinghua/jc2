@@ -486,7 +486,7 @@ import J2
 #print axioms J2.Sieve.to230
 #print axioms J2.TwoTwentyEight.first
 #print axioms J2.TwoTwentyEight.Single.impossible
-#print axioms J2.TwoTwentyEight.Twin.finite
+#print axioms J2.TwoTwentyEight.Sevens.finite
 #print axioms J2.TwoTwentyEight.Candidate.impossible
 #print axioms J2.TwoTwentyEight.second
 #print axioms J2.jc2_le_230
