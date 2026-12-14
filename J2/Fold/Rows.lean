@@ -61,8 +61,8 @@ theorem jac_zero (hp : Lower (4*r) P) (hq : Lower (4*s) Q)
     exact ht (by rwa [hh.1,hh.2])
   · contradiction
 
-theorem log_zero (hs : Lower (4*n+4) S) (hp : Lower (4*s) P) (hn : border P ≠ 0)
-    (hd : x K^(5*n+5) ∣ y K^(4*s)*P^n-S^s) (ht : 6*k < 5*n+5+m) :
+theorem log_zero {q : ℕ} (hs : Lower (4*n+4) S) (hp : Lower (4*s) P) (hn : border P ≠ 0)
+    (hd : x K^q ∣ y K^(4*s)*P^n-S^s) (ht : 6*k < q+m) :
     row (read (4*n+4) S) (read (4*s) P) (coeffs (logWeight s n)) k m = 0 := by
   by_contra h
   have he := row_supported h
@@ -71,6 +71,7 @@ theorem log_zero (hs : Lower (4*n+4) S) (hp : Lower (4*s) P) (hn : border P ≠ 
   rw [row_eq hs hp he _ W]
   · unfold row W
     rw [← Approx.moment_coeff]
+    have := he.1
     exact x_dvd_entry (Approx.log_fold hn hd) (by omega) _
   intro a b c d x y z t h₁ h₂
   unfold W coeffs logWeight

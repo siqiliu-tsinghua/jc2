@@ -28,10 +28,10 @@ theorem PowerRow.with_factor (h : PowerRow e (W*P^n) q g)
     rw [← map_pow,← map_mul]
     exact hh.shift t.ap b
 
-theorem PowerRow.unit_order [CharZero K] [IsAlgClosed K] (h : PowerRow e (W*P^n) q g)
+theorem PowerRow.unit_order_before {L : ℕ} [CharZero K] [IsAlgClosed K] (h : PowerRow e (W*P^n) q g)
     (path : Shifts r s c k (center z P) Q U V) (hw : (border W).eval z ≠ 0)
     (he : 1 < e) (hn : 0 < n) (hp : Starts U e)
-    (hb : Bound (inward (5*e) e) U (-(5*(e:ℤ)*e))) (hq : q < 5*n+5) :
+    (hb : Bound (inward L e) U (-((L:ℤ)*e))) (hq : e*q < L*(n+1)) :
     (e-1)*n ≤ g.rootMultiplicity z := by
   have hr := h.at_center z
   rw [map_mul,map_pow] at hr
@@ -41,8 +41,8 @@ theorem PowerRow.unit_order [CharZero K] [IsAlgClosed K] (h : PowerRow e (W*P^n)
   have hu : Starts T 0 := ⟨fun h => ht' (by rw [h,Polynomial.eval_zero]),
     by rw [← row_order_zero,Polynomial.rootMultiplicity_eq_zero ht']⟩
   have hs : Starts (T*U^n) (e*n) := by simpa only [zero_add,mul_comm n e] using hu.mul (hp.pow n)
-  have hh : Bound (inward ((↑(5*e:ℕ)):ℤ) e) (T*U^n) (-(↑(5*e:ℕ)*↑(e*n:ℕ))) := by
-    have ht₀ : Bound (inward (5*e) e) T 0 := by
+  have hh : Bound (inward ((↑L):ℤ) e) (T*U^n) (-(↑L*↑(e*n:ℕ))) := by
+    have ht₀ : Bound (inward L e) T 0 := by
       intro m _
       rw [wt_inward,neg_nonpos]
       positivity
@@ -50,12 +50,23 @@ theorem PowerRow.unit_order [CharZero K] [IsAlgClosed K] (h : PowerRow e (W*P^n)
     convert ht₀.mul (hb.pow n) using 1
     ring
   rw [Polynomial.rootMultiplicity_eq_natTrailingDegree]
-  rcases hr'.initial_order (a := 5*e) he hn hs hh (by omega) with ht|ht
+  rcases hr'.initial_order (a := L) he hn hs hh (by omega) with ht|ht
   · exact ht
-  rw [mul_comm 5 e,mul_assoc,mul_assoc,← mul_add] at ht
-  have := Nat.le_of_mul_le_mul_left ht (by omega)
+  have lt := Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt ht
+    ((Nat.add_lt_add_right hq _).trans_eq (Nat.mul_add _ _ _).symm))
   rw [Nat.sub_mul,one_mul]
   omega
+
+theorem PowerRow.unit_order [CharZero K] [IsAlgClosed K] (h : PowerRow e (W*P^n) q g)
+    (path : Shifts r s c k (center z P) Q U V) (hw : (border W).eval z ≠ 0)
+    (he : 1 < e) (hn : 0 < n) (hp : Starts U e)
+    (hb : Bound (inward (5*e) e) U (-(5*(e:ℤ)*e))) (hq : q < 5*n+5) :
+    (e-1)*n ≤ g.rootMultiplicity z := by
+  apply h.unit_order_before (L := 5*e) path hw he hn hp
+  · push_cast
+    exact hb
+  rw [mul_comm 5 e,mul_assoc]
+  exact Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
 
 namespace Approx
 
