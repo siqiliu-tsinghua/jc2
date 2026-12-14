@@ -5,7 +5,7 @@ public import J2.Residue.PowerEquality
 
 /-! # Upper bounds at a translated point of an outer face
 
-The external exponent changes twice, first by reindexing at (s,1) and
+The external exponent changes twice, first by reindexing at (s,τ) and
 then by taking an inward face after the translation. Keep the first
 degree as well so that the estimate is stable under products and padding.
 -/
@@ -28,7 +28,7 @@ theorem Bound.reindex_raise (h : Bound w P r) (hle : r ≤ t) (i : Fin 2) :
     pow_add]
   ring
 
-structure Arc (K : Type*) [Field K] where
+structure Arc (K : Type*) [Field K] (τ : ℤ := 1) where
   s : ℤ
   a : ℤ
   b : ℤ
@@ -41,14 +41,14 @@ structure Arc (K : Type*) [Field K] where
   derivative : pderiv 1 V = 1
 
 namespace Arc
-variable (v : Arc K)
+variable {τ : ℤ} (v : Arc K τ)
 
-def outer : Weight := dir v.s 1
+def outer : Weight := dir v.s τ
 def inner : Weight := inward v.a v.b
 def chart (r : ℤ) (P : Plane K) := subst (x K) v.V (reindex v.outer r 1 P)
 
 @[simp] theorem left : v.outer 0 = v.s := rfl
-@[simp] theorem right : v.outer 1 = 1 := rfl
+@[simp] theorem right : v.outer 1 = τ := rfl
 
 theorem starts (h : Top v.outer P r) :
     Starts (v.chart r P) ((faceCol v.outer r P).rootMultiplicity v.z) := by
@@ -79,7 +79,7 @@ structure Estimate (E A : ℤ) (Q : Plane K) (F B : ℤ) : Prop where
     E*(D+v.b*(t-v.s*F)) ≤ B*A
 
 namespace Estimate
-variable {v : Arc K} {F' B' : ℤ}
+variable {v : Arc K τ} {F' B' : ℤ}
 
 theorem mul (h : v.Estimate E A P F B) (k : v.Estimate E A Q F' B') :
     v.Estimate E A (P*Q) (F+F') (B+B') := by
@@ -101,7 +101,7 @@ theorem scale (h : v.Estimate E A P F B) {d : K} (hd : d ≠ 0) :
   rw [chart,reindex_C_mul,map_mul,subst_C]
   exact hp'.C_mul _
 
-theorem unit (n : ℕ) (v : Arc K) : v.Estimate E A ((x K)^n) n 0 := by
+theorem unit (n : ℕ) (v : Arc K τ) : v.Estimate E A ((x K)^n) n 0 := by
   have ht : Top v.outer (x K) v.s :=
     top_of_homogeneous (isWeightedHomogeneous_X K _ 0) (X_ne_zero _)
   refine ⟨n*v.s,0,ht.pow n,?_,by ring_nf; exact le_rfl⟩

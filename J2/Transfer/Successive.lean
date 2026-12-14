@@ -22,7 +22,7 @@ private theorem Route.finish {u : ℤ} {H : Polynomial K} (h : Route P E r v A f
     (hle : B*A ≤ E*u) (hdg : E*H.natDegree ≤ B*f.natDegree) :
     E*u = B*A ∧ RowRel A u f H := by
   obtain ⟨hp,ho,hp',ha,hd⟩ := h.rows
-  obtain ⟨d,hb,hb'⟩ := (hj h).gap hp hq hE ha hc hl hle
+  obtain ⟨d,hb,hb'⟩ := (hj h).gap hp hq hE ha hc hl hle (mul_pos v.sp hc)
   have hh : RowRel A u f H := by
     have hx := hp'.bracket hH
     unfold inner at hb

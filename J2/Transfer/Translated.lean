@@ -17,7 +17,7 @@ open MvPolynomial
 variable {K : Type*} [Field K] {P Q : Plane K} {w : Weight}
   {E F A B D L r t c : ℤ} {n : ℕ} {z : K} {f g j : Polynomial K}
 namespace Arc
-variable {v : Arc K} {p : Polynomial K}
+variable {τ : ℤ} {v : Arc K τ} {p : Polynomial K}
 
 variable [CharZero K] [IsAlgClosed K]
 
@@ -26,18 +26,19 @@ theorem Focus.transfer (hv : v.Focus P E r A p) (h : Tall P E c f)
     (hr : RowRel E (L-c) f j)
     (hj : Guides P E (localJac E F P Q) (E+F-c) (L-c))
     (hs : v.Estimate E A (localJac E F P Q) (E+F-c) (L-c))
+    (hτ : 0 < τ) (hw : τ ≤ v.s*c)
     (x : K) (hz : E ∣ (L-c)*(p.rootMultiplicity x:ℤ)) :
     E ∣ c*(p.rootMultiplicity x:ℤ) := by
   induction hn : (E+B-L).toNat using Nat.strong_induction_on generalizing Q F B g L j with
   | h n ih =>
     have hq := h.guide k l hr hj
     obtain ⟨t,ht⟩ := top_exists v.outer k.top.nonzero
-    have hy : 0 < v.outer 1 := by simp
+    have hy : 0 < v.outer 1 := hτ
     have he := hq hy hv.outerPos hv.outerTop ht
     have hl := l.top.le (h.first.jac_bound k)
     obtain ⟨i,hi,hi'⟩ := h.gap hj l.top.nonzero (by omega) hy hv.outerPos hv.outerTop ht he
     obtain ⟨hq',hord⟩ := hv.follows ht h.pos h.defect (hv.outerTop.localRel ht hi hi') he
-      (by omega) hs
+      (by omega) hs hw
     have hd := hord x
     rcases (show L ≤ E+B by omega).eq_or_lt with heq|hlt
     · have hr' := dvd_add (dvd_mul_right E (p.rootMultiplicity x:ℤ)) hd
@@ -68,9 +69,9 @@ theorem Focus.transfer (hv : v.Focus P E r A p) (h : Tall P E c f)
       · rw [hL,add_sub_assoc,add_mul,mul_assoc]
         exact dvd_add (dvd_mul_of_dvd_right hd _) hz
 
-theorem Focus.orders (hv : v.Focus P E r A p) (h : Tall P E c f)
+theorem Focus.orders_at (hv : v.Focus P E r A p) (h : Tall P E c f)
     (k : Layer 0 1 F Q F g) (hz : z ≠ 0) (hn : (n:ℤ) = E+F-c)
-    (he : localJac E F P Q = C z*x K^n) (x : K) :
+    (he : localJac E F P Q = C z*x K^n) (hτ : 0 < τ) (hw : τ ≤ v.s*c) (x : K) :
     E ∣ c*(p.rootMultiplicity x:ℤ) := by
   have l : Layer 0 1 (E+F) (localJac E F P Q) c (Polynomial.C z) := by
     rw [he]
@@ -85,9 +86,15 @@ theorem Focus.orders (hv : v.Focus P E r A p) (h : Tall P E c f)
       top_of_homogeneous (isWeightedHomogeneous_X K w 0) (X_ne_zero _)
     rw [hq.unique ((hx.pow n).C_mul hz),hn]
     ring
-  refine hv.transfer h k l (by rw [sub_self]; exact rowRel_C _ _ _) hj ?_ x (by simp)
+  refine hv.transfer h k l (by rw [sub_self]; exact rowRel_C _ _ _) hj ?_ hτ hw x (by simp)
   rw [he,sub_self,← hn]
   exact (Estimate.unit n v).scale hz
+
+theorem Focus.orders {v : Arc K} (hv : v.Focus P E r A p) (h : Tall P E c f)
+    (k : Layer 0 1 F Q F g) (hz : z ≠ 0) (hn : (n:ℤ) = E+F-c)
+    (he : localJac E F P Q = C z*x K^n) (x : K) :
+    E ∣ c*(p.rootMultiplicity x:ℤ) :=
+  hv.orders_at h k hz hn he (by decide) (mul_pos v.sp h.defect) x
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem focus {k : ℕ} (hp : Top v.outer P r) (hE : v.s*E < r) (hk : 0 < k)

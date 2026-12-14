@@ -13,14 +13,14 @@ variable {K : Type*} [Field K] {P Q : Plane K} {w : Weight}
   {E F A B D L r t c : ℤ} {n : ℕ} {z : K} {f g j : Polynomial K}
 
 namespace Arc
-variable {v : Arc K} {k : ℕ} {u : ℤ}
+variable {τ : ℤ} {v : Arc K τ} {k : ℕ} {u : ℤ}
 
 theorem chart_jac (hp : Bound v.outer P r) (hq : Bound v.outer Q t) (E F : ℤ) :
     localJac (r-v.s*E) (t-v.s*F) (v.chart r P) (v.chart t Q) =
-      (-v.s:ℤ) * v.chart (r+t-1) (localJac E F P Q) := by
-  have hw : inward (-1) (-v.s) = v.outer := by ext i; fin_cases i <;> simp
-  have he := reindex_inward (show Bound (inward (-1) (-v.s)) P r by rwa [hw])
-    (show Bound (inward (-1) (-v.s)) Q t by rwa [hw]) E F
+      (-v.s:ℤ) * v.chart (r+t-τ) (localJac E F P Q) := by
+  have hw : inward (-τ) (-v.s) = v.outer := by ext i; fin_cases i <;> simp
+  have he := reindex_inward (show Bound (inward (-τ) (-v.s)) P r by rwa [hw])
+    (show Bound (inward (-τ) (-v.s)) Q t by rwa [hw]) E F
   rw [hw,neg_mul,neg_mul,neg_add_eq_sub,neg_add_eq_sub,← sub_eq_add_neg,
     reindex_int_mul] at he
   simp only [chart,localJac_subst_y,v.derivative,mul_one,he,map_mul,map_intCast]
@@ -28,21 +28,20 @@ theorem chart_jac (hp : Bound v.outer P r) (hq : Bound v.outer Q t) (E F : ℤ) 
 theorem Estimate.gap (h : v.Estimate E A (localJac E F P Q) (E+F-c) (L-c))
     (hp : Top v.outer P r) (hq : Top v.outer Q t)
     (hE : 0 < E) (hA : 0 < A) (hc : 0 < c) (hl : L ≤ E+B)
-    (hU : B*A ≤ E*u) :
+    (hU : B*A ≤ E*u) (hh : τ ≤ v.s*c) :
     ∃ D, Bound v.inner (localJac (r-v.s*E) (t-v.s*F) (v.chart r P) (v.chart t Q)) D ∧
       D+v.b*((r-v.s*E)+(t-v.s*F)) < A+u+v.a := by
   obtain ⟨i,d,hi,hb,he⟩ := h.bound
   have hle := hi.le (hp.bound.localJac hq.bound E F)
   rw [v.right] at hle
-  refine ⟨-v.b*(r+t-1-i)+d,?_,?_⟩
+  refine ⟨-v.b*(r+t-τ-i)+d,?_,?_⟩
   · rw [chart_jac hp.bound hq.bound,← map_intCast (C : K →+* Plane K)]
     apply Bound.C_mul
     rw [chart,hi.bound.reindex_raise hle,map_mul,map_pow,subst_x]
-    have hx := (bound_x K v.inner).pow (r+t-1-i).toNat
+    have hx := (bound_x K v.inner).pow (r+t-τ-i).toNat
     rw [Int.toNat_of_nonneg (by omega),mul_comm] at hx
     exact hx.mul hb
-  · have hh : 1 ≤ v.s*c := mul_pos v.sp hc
-    apply lt_of_mul_lt_mul_left _ hE.le
+  · apply lt_of_mul_lt_mul_left _ hE.le
     have hd : 0 < E*v.a := mul_pos hE v.ap
     have hv := v.bp
     have hcA : 0 ≤ c*A := by positivity
@@ -59,7 +58,7 @@ theorem layer_bounds {H : Polynomial K} (hk : Starts Q k)
   have := mul_nonneg v.bp.le (Int.natCast_nonneg (d 0))
   exact ⟨by omega,le_of_mul_le_mul_left (by omega) v.ap⟩
 
-structure Focus (v : Arc K) (P : Plane K) (E r A : ℤ) (f : Polynomial K) : Prop where
+structure Focus (v : Arc K τ) (P : Plane K) (E r A : ℤ) (f : Polynomial K) : Prop where
   outerTop : Top v.outer P r
   outerPos : v.s*E < r
   innerTop : Layer v.a v.b (r-v.s*E) (v.chart r P) A f
@@ -72,7 +71,7 @@ theorem Focus.follows [CharZero K]
     (h : v.Focus P E r A f) (hq : Top v.outer Q t) (hE : 0 < E) (hc : 0 < c)
     (hr : RowRel (r-v.s*E) (t-v.s*F) (faceCol v.outer r P) (faceCol v.outer t Q))
     (ht : E*(t-v.s*F) = B*(r-v.s*E)) (hl : L ≤ E+B)
-    (hj : v.Estimate E A (localJac E F P Q) (E+F-c) (L-c)) :
+    (hj : v.Estimate E A (localJac E F P Q) (E+F-c) (L-c)) (hw : τ ≤ v.s*c) :
     v.Estimate E A Q F B ∧ ∀ x : K, E ∣ B*(f.rootMultiplicity x:ℤ) := by
   have hs := v.starts hq
   let k := (faceCol v.outer t Q).rootMultiplicity v.z
@@ -91,7 +90,7 @@ theorem Focus.follows [CharZero K]
     rw [h.height]
     change v.b*(t-v.s*F)-v.a*k ≤ u at h₁
     linear_combination E*h₁ - v.b*ht + v.a*hu
-  obtain ⟨d,hd,hd'⟩ := hj.gap h.outerTop hq hE h.innerPos hc hl hle
+  obtain ⟨d,hd,hd'⟩ := hj.gap h.outerTop hq hE h.innerPos hc hl hle hw
   have hh : RowRel A u f H := by
     have hx := h.innerTop.bracket hH
     unfold inner at hd
