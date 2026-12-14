@@ -95,15 +95,17 @@ def blocks(rows, width):
     return [rows[i:i+width] for i in range(0,len(rows),width)]
 
 
-def lean_powers(weights, equations, prime, last, params):
+def lean_powers(weights, equations, prime, last, params, *, max_weight=None, signature=None):
     """Emit verifiable power memberships, specializing away each proved zero."""
+    if signature is None:
+        signature = f"{{P Q : Plane K}} {{{params} : K}} (g : Reduced P Q {params})"
     weights = dict(weights)
     body = f'\ndef constraints0 := residual db{last}\n'
     proof = ['  have r0 := hd.residual']
     gone = []
     while weights:
         choices = []
-        for n in range(1, last+1):
+        for n in range(1, (max_weight or last)+1):
             basis = ideal(equations, weights, n, prime)
             for m, w in weights.items():
                 if n % w:
@@ -141,7 +143,7 @@ theorem kill (hd : Holds σ db{last}) : ∀ i ∈ parameters, value σ i = 0 := 
 
 theorem all_clear : cleared db{last} parameters = true := by decide +kernel
 
-theorem Reduced.contradiction {{P Q : Plane K}} {{{params} : K}} (g : Reduced P Q {params}) : False := by
+theorem Reduced.contradiction {signature} : False := by
   have hd := holds{last} g.solution
   exact g.impossible hd (kill hd) all_clear
 """
