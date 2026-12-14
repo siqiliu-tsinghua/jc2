@@ -1,8 +1,6 @@
 """Power memberships for the remaining quadratic angle, over the field with 101 elements."""
-from math import prod
-from flint import nmod_mat
 from fifteen import Algebra, base, one_stage, lower, key, DEST
-from macaulay import monomials
+from projective import power_combo, labels, groups
 from linear import combine, literal, lean_list
 p = 101
 xs = [key(3,i) for i in range(7,2,-1)]
@@ -13,58 +11,11 @@ def equations():
     base(s)
     one_stage(s)
     return lower(s)
-def w(m):
-    r=0
-    for i,k in weights.items():
-        while m%i==0:
-            r+=k
-            m//=i
-    assert m==1
-    return r
-def mons(vs,n):
-    return [prod(m**a for m,a in zip(vs,ns)) for ns in monomials(n,tuple(weights[m] for m in vs))] if n>=0 else []
-def test(polys,vs,n):
-    ms = mons(vs,n)
-    # Columns are multiples of the given relations, ordered by their sparsity.
-    spec = []
-    for j,f in sorted(enumerate(polys),key=lambda t:len(t[1])):
-        if not f:continue
-        for m in mons(vs,n-w(next(iter(f)))):
-            spec.append((j,m))
-    ys1 = [v for v in vs if not n%weights[v]]
-    k = len(spec)
-    if k==0 or not ys1:return
-    a = nmod_mat(len(ms),k+len(ys1),p)
-    ind = {m:i for i,m in enumerate(ms)}
-    for i,(j,m) in enumerate(spec):
-        for t,b in polys[j].items():
-            a[ind[t*m],i]=b
-    for i,v in enumerate(ys1):
-        a[ind[v**(n//weights[v])],k+i]=p-1
-    b,r = a.rref()
-    piv = []
-    col = 0
-    for i in range(r):
-        while not b[i,col]:col += 1
-        if col>=k:break
-        piv.append(col)
-        col+=1
-    found=[]
-    for j,v in enumerate(ys1):
-        if any(b[i,k+j] for i in range(len(piv),r)):continue
-        c = [(*spec[t],int(b[i,k+j])) for i,t in enumerate(piv) if b[i,k+j]]
-        f={v**(n//weights[v]):1}
-        cost = 0
-        for t,m,h in c:
-            cost+=len(polys[t])
-            combine(f,h,{z*m:y for z,y in polys[t].items()})
-        assert all(not a%p for a in f.values())
-        found.append((cost,len(c),v,c))
-    return min(found) if found else None
+
 
 def partition(ps,proof):
     # Split each multiplier at weight two to keep the individual kernels small.
-    qs = mons(xs+ys,2)
+    qs = labels(xs+ys,weights,2)
     cs = {t:[] for t in qs}
     cost = {t:0 for t in qs}
     order = sorted(proof,key=lambda a: sum(1 for d in qs if a[1]%d==0))
@@ -80,11 +31,6 @@ def partition(ps,proof):
 
 def chunked(seq,width):
     return [seq[i:i+width] for i in range(0,len(seq),width)]
-
-
-def groups(c):
-    n = int(len(c)**(1/3)+1)
-    return chunked(chunked(c,n),n)
 
 
 def save(file,dep,body,title):
@@ -207,7 +153,7 @@ def generate():
     proofs=[]
     for i in range(10):
         for n in range([7,6,5,4,4,3,3,2,2,1][i],9):
-            res=test(work,vs,n)
+            res=power_combo(work,vs,weights,p,n)
             if res:
                 break
         _,_,x,c=res
