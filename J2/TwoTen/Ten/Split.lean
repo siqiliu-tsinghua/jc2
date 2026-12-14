@@ -2,6 +2,7 @@ module
 
 public import J2.TwoHundred.Split
 public import J2.Poles.EndForm
+public import J2.Poles.Face
 public import J2.Sixfold.Shift
 public import J2.Cover.Single
 
@@ -103,7 +104,8 @@ theorem resolve (g : Chart P Q 3 5 6 2 10) :
   rw [← unit_order (s.col_ne t.bp),ho.order (neg_ne_zero.mpr hx),neg_sq,← ho.order hx,
     unit_order (s.col_ne t.bp),hx']
 
-theorem stage (g : Input P Q R z J) (hz : z ≠ 0) : ∃ b, Stage P Q z b := by
+theorem stage_face (g : Face 3 5 6 2 12 P Q (X^10*(X+C z)^2) J) (hz : z ≠ 0) :
+    ∃ b, Stage P Q z b := by
   have h₀ : (X^10*(X+C z)^2).rootMultiplicity 0 = 10 := by
     rw [rootMultiplicity_mul g.monic.ne_zero,order_pow X_ne_zero,row_order_zero,
       natTrailingDegree_X,mul_one,rootMultiplicity_eq_zero (by simp [IsRoot,hz]),add_zero]
@@ -133,5 +135,8 @@ theorem stage (g : Input P Q R z J) (hz : z ≠ 0) : ∃ b, Stage P Q z b := by
       (by decide) rfl
     obtain ⟨rfl,rfl⟩ := Sixfold.same path t' (by decide)
     exact t'
+
+theorem stage (g : Input P Q R z J) (hz : z ≠ 0) : ∃ b, Stage P Q z b :=
+  stage_face g.toFace hz
 
 end J2.TwoTen.Ten
