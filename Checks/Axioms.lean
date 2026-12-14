@@ -567,3 +567,14 @@ import J2
 #print axioms J2.TwoFortyFive.three
 #print axioms J2.TwoFortyFive.main
 #print axioms J2.jc2_le_249
+#print axioms J2.Sieve.to251
+#print axioms J2.TwoFifty.first
+#print axioms J2.TwoFifty.second
+#print axioms J2.TwoFifty.third
+#print axioms J2.TwoFifty.fourth
+#print axioms J2.Approx.overlap
+#print axioms J2.TwoFifty.Fifth.Pair.gap
+#print axioms J2.TwoFifty.Fifth.Angle.reduce
+#print axioms J2.TwoFifty.fifth
+#print axioms J2.TwoFifty.sixth
+#print axioms J2.jc2_le_251
