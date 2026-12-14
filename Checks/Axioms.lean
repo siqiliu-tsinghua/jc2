@@ -556,3 +556,14 @@ import J2
 #print axioms J2.TwoFortyThree.first
 #print axioms J2.TwoFortyThree.second
 #print axioms J2.jc2_le_244
+#print axioms J2.Sieve.to249
+#print axioms J2.TwoFortyFive.local_value
+#print axioms J2.TwoFortyFive.vanish
+#print axioms J2.TwoFortyFive.single
+#print axioms J2.TwoFortyFive.pair_ratio
+#print axioms J2.TwoFortyFive.two
+#print axioms J2.TwoFortyFive.Triple.shapes
+#print axioms J2.TwoFortyFive.Triple.Witness.impossible
+#print axioms J2.TwoFortyFive.three
+#print axioms J2.TwoFortyFive.main
+#print axioms J2.jc2_le_249
