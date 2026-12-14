@@ -68,35 +68,36 @@ theorem ramify_y (K : Type*) [Field K] (j : ℕ) :
   rw [map_pow,map_pow,vertical_X]
   simp [zoom,mul_pow]
 
-namespace Values
+namespace Site
 
-variable [CharZero K] (h : Values P Q M) (a : Site P Q f g s u J)
-include h a
+variable [CharZero K] {v : K} {N : ℕ} (a : Site P Q f g s u J)
+    (h : Value P (y K^j*Q) 34 N i v) (hn : 100 ≤ N)
+include a h hn
 
 omit [CharZero K] in
-theorem next (hi : i ≤ 8) (he : k+(j+51) = 3*i+33) :
-    AtIndex (ramify 34 P) (vertical (X^j)*ramify 51 Q) 34 3 k (M i j) := by
+theorem next (hi : i ≤ 9) (he : k+(j+51) = 3*i+33) :
+    AtIndex (ramify 34 P) (vertical (X^j)*ramify 51 Q) 34 3 k v := by
   have hq : Bound (inward 1 3) (y K^j*Q) (-((1:ℕ)*↑(j+51:ℕ):ℤ)) := by
     simpa only [Nat.cast_one,one_mul,Nat.cast_add,Nat.cast_ofNat,neg_add] using
       (weight_y K j).mul a.q
-  have hv := (h _ hi j).next (M := 3) (n := j+51) (by decide)
+  have hv := h.next (M := 3) (n := j+51) (by decide)
     (by decide : 0 < 1) (by decide : 0 < 3) a.p hq (j := k) (by omega) (by omega)
   have hh : ramify (j+51) (y K^j*Q) = vertical (X^j)*ramify 51 Q := by
     rw [← ramify_y,ramify,Nat.cast_add,neg_add]
     exact (weight_y K j).reindex_mul a.q 1
   simp only [Nat.cast_one,one_mul] at hv
-  exact hh ▸ (show AtIndex (ramify 34 P) (ramify (j+51) (y K^j*Q)) 34 3 k (M i j) from hv)
+  exact hh ▸ (show AtIndex (ramify 34 P) (ramify (j+51) (y K^j*Q)) 34 3 k v from hv)
 
 omit [CharZero K] in
-theorem edge (hi : i ≤ 8) (he : j+51 = 3*i+33) :
-    Amplitude (border (ramify 34 P)) (X^j*border (ramify 51 Q)) (M i j) := by
-  obtain ⟨B,R,hp,hr⟩ := h.next a hi (k := 0) (j := j) (by omega)
+theorem edge (hi : i ≤ 9) (he : j+51 = 3*i+33) :
+    Amplitude (border (ramify 34 P)) (X^j*border (ramify 51 Q)) v := by
+  obtain ⟨B,R,hp,hr⟩ := a.next h hn hi (k := 0) (j := j) (by omega)
   have hd : (border (ramify 34 P)).natDegree = 34 := a.term.da
   have hn : border (ramify 34 P) ≠ 0 := by
     intro hz
     rw [hz,natDegree_zero] at hd
     contradiction
-  obtain ⟨T,v,rfl,_,ht,hc,hdv⟩ := hp.lead_coeff (by decide : 0 < 3) hd hn
+  obtain ⟨T,w,rfl,_,ht,hc,hdv⟩ := hp.lead_coeff (by decide : 0 < 3) hd hn
     (L := 0) (D := vertical (X^j)*ramify 51 Q) (by simp)
   rw [map_mul,border_vertical] at hdv
   exact ⟨T,by
@@ -106,20 +107,41 @@ theorem edge (hi : i ≤ 8) (he : j+51 = 3*i+33) :
     exact (natDegree_lt_iff_degree_lt hn).mpr ht,
     by rw [hd,hc,hr,← coeff_natDegree,hd],hdv⟩
 
-theorem diagonal (hi : i ≤ 8) (he : j+51 = 3*i+33) :
-    M i j = u*s.coeff i := by
+theorem diagonal (hi : i ≤ 9) (he : j+51 = 3*i+33) :
+    v = u*s.coeff i := by
   have hd : (border (ramify 34 P)).natDegree = 34 := a.term.da
-  obtain ⟨T,ht,hc,hdv⟩ := h.edge a hi he
+  obtain ⟨T,ht,hc,hdv⟩ := a.edge h hn hi he
   rw [← coeff_natDegree,hd] at hc
   rw [hd] at ht
   have h₁ := a.term.coefficient (p := 1) (j := 1) (w := j) (d := i) (e := 1)
-    (v := M i j) (R := T) (by decide) (by omega) (by omega) rfl
+    (v := v) (R := T) (by decide) (by omega) (by omega) rfl
     (by omega) (degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.mpr ht))
     (by simpa only [pow_one] using hc) (by simpa only [pow_one] using hdv)
     (a.jet.jet.lower (by omega))
   rw [pow_one,pow_one] at h₁
   apply mul_right_cancel₀ (pow_ne_zero 2 a.term.unit)
   linear_combination -h₁
+
+end Site
+
+namespace Values
+
+variable [CharZero K] (h : Values P Q M) (a : Site P Q f g s u J)
+include h a
+
+omit [CharZero K] in
+theorem next (hi : i ≤ 8) (he : k+(j+51) = 3*i+33) :
+    AtIndex (ramify 34 P) (vertical (X^j)*ramify 51 Q) 34 3 k (M i j) :=
+  a.next (h i hi j) le_rfl (by omega) he
+
+omit [CharZero K] in
+theorem edge (hi : i ≤ 8) (he : j+51 = 3*i+33) :
+    Amplitude (border (ramify 34 P)) (X^j*border (ramify 51 Q)) (M i j) :=
+  a.edge (h i hi j) le_rfl (by omega) he
+
+theorem diagonal (hi : i ≤ 8) (he : j+51 = 3*i+33) :
+    M i j = u*s.coeff i :=
+  a.diagonal (h i hi j) le_rfl (by omega) he
 
 omit [CharZero K] in
 theorem below : M 6 1 = 0 := by
