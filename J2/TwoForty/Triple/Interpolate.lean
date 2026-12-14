@@ -122,11 +122,10 @@ theorem Frame.zero18 [CharZero K] [IsAlgClosed K] {g : Polynomial K}
   have he : w = 0 := by linear_combination hs/2
   rwa [map_mul,he] at hw
 
-theorem Frame.interpolate [CharZero K] [IsAlgClosed K]
-    {g j : Polynomial K} {o b : K} (h : Frame P Q a J f) (ho : Point P Q J g o 0 b)
-    (ha : Point (center a P) (center a Q) J j z α β) :
-    ∃ G, Test G a ∧ Fits G o 0 b ∧ Fits (center a G) z α β := by
-  have hn : a ≠ 0 := h.nz
+theorem parameters [CharZero K] (hn : a ≠ 0) (o b z α : K) :
+    ∃ c d e l, Test (cubic a c d e l) a ∧ Fits (cubic a c d e l) o 0 b ∧
+      3*a^2-a^2 ≠ 0 ∧ (3*a^2-a^2)*z+c*a^2+d = 0 ∧
+        (3*a^2-a^2)*α+a*(3*z^2+2*c*z+e) = 0 := by
   let d := a^2*o
   let c := -2*z-o
   let e := -(2*a*α+3*z^2+2*c*z)
@@ -138,15 +137,22 @@ theorem Frame.interpolate [CharZero K] [IsAlgClosed K]
     simpa [G,center,subst_id] using fitted (r := 0) (α := 0) (β := b)
       (z := o) (a := a) (c := c) (d := d) (e := e) (l := l) (by ring) he
       (by unfold d; ring) (by ring) (by unfold l; ring)
-  have hr : a^3-a^2*a = 0 := by ring
   have hn' : 3*a^2-a^2 ≠ 0 := by
     rw [show 3*a^2-a^2 = 2*a^2 by ring]
     exact mul_ne_zero (by norm_num) (pow_ne_zero _ hn)
   have h₁ : (3*a^2-a^2)*z+c*a^2+d = 0 := by unfold c d; ring
   have h₂ : (3*a^2-a^2)*α+a*(3*z^2+2*c*z+e) = 0 := by unfold e; ring
+  exact ⟨c,d,e,l,ht,h₀,hn',h₁,h₂⟩
+
+theorem Frame.interpolate [CharZero K] [IsAlgClosed K]
+    {g j : Polynomial K} {o b : K} (h : Frame P Q a J f) (ho : Point P Q J g o 0 b)
+    (ha : Point (center a P) (center a Q) J j z α β) :
+    ∃ G, Test G a ∧ Fits G o 0 b ∧ Fits (center a G) z α β := by
+  obtain ⟨c,d,e,l,ht,h₀,hn',h₁,h₂⟩ := parameters h.nz o b z α
+  have hr : a^3-a^2*a = 0 := by ring
   obtain ⟨H,hH⟩ := expansion hr h₁ h₂ β l
   rw [show (7:ℕ) = 6+1 from rfl,pow_succ (x K) 6,mul_assoc (x K^6),← mul_add] at hH
-  refine ⟨G,ht,h₀,fitted hr hn' h₁ h₂ ?_⟩
+  refine ⟨_,ht,h₀,fitted hr hn' h₁ h₂ ?_⟩
   exact ha.third (h.zero18 ho ht h₀) (at_root hr _ _ _ _) hH (by simp)
 
 end J2.TwoForty.First
