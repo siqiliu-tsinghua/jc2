@@ -123,4 +123,17 @@ theorem Mother.distinct [IsAlgClosed K] (hm : Mother f M) (h : Quartics P Q f J)
     linear_combination (12*c^2+12*c+22)*hg + (-42*c^2-42*c+13)*hn
   exact (by norm_num : (35:K) ≠ 0) hz
 
+theorem Mother.distinct_square [IsAlgClosed K] (hm : Mother f M) (h : Quartics P Q f J) :
+    M.eval 0 ^ 2 + M.eval 1 ^ 2 ≠ 0 := by
+  obtain ⟨T,ht,he⟩ := hm.clock h
+  intro hn
+  let c := M.coeff 0
+  have hx : M = X+C c := hm.monic.eq_X_add_C hm.degree
+  rw [hx] at he hn
+  rw [eval_add,eval_X,eval_C,zero_add,eval_add,eval_X,eval_C] at hn
+  have hg := compatibility ht he
+  have hz : (13:K) = 0 := by
+    linear_combination 4*hg + (-14*c^2-14*c+9)*hn
+  exact (by norm_num : (13:K) ≠ 0) hz
+
 end J2.TwoThirtyOne

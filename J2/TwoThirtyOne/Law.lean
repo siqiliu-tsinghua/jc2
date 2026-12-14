@@ -59,4 +59,33 @@ theorem fourth_law (h : EndForm 2 7 4 7 A B u (7*J)) (hn : J ≠ 0)
   have hp := congrArg (fun x : K => x^5) he
   linear_combination hz/32 + 35*u^4/32*hp
 
+/-- Ordinary residue of B/A at the same terminal point.
+The third jet of exponent 5/2 is enough. -/
+theorem ordinary_law (h : EndForm 2 7 4 7 A B u (7*J)) (hn : J ≠ 0)
+    (hd : R.degree < 8) (hr : R.coeff 7 = v*A.coeff 8)
+    (hdiv : A ∣ B-R) : 50*J^3+343*u^2*v^5 = 0 := by
+  obtain ⟨f,g,ht⟩ := h.compress (q := 5) (by norm_num [hn]) (by decide)
+    (by decide) (by decide) rfl
+  have hu := ht.unit
+  have hf : f.natDegree ≤ 1 := by have := ht.small.low; omega
+  have hθ := ht.small.bracket ht.large (pow_ne_zero _ hu) (pow_ne_zero _ hu)
+    ht.bp ht.da.le ht.db.le rfl (s := 5) rfl h.eqn
+  have hz := fifth ht.jet hf (by have := ht.large.low; omega) hθ
+  obtain ⟨l,hl⟩ := jet_exists 5 4 (by decide : 0 < 2) ht.jet.base
+  have hv := ht.coefficient (p := 1) (j := 1) (e := 5) (w := 0) (d := 3)
+    (by decide) (by decide) (by decide) rfl rfl hd (by rwa [pow_one]) (by simpa) hl
+  have h₁ := hl.first_coeff (by decide)
+  have h₂ := hl.quadratic (by omega) 0 (by decide)
+  have h₃ := hl.quadratic (by omega) 1 (by decide)
+  have hh : f.coeff 2 = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
+  norm_num [hh] at h₁ h₂ h₃ hv hz
+  have he : 16*v = 5*u^5*f.coeff 1^3 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hu)
+    linear_combination -16*hv+u^7*(f.coeff 1^2*h₁+(2/3)*f.coeff 1*h₂+(8/3)*h₃)
+  field_simp at hz
+  have hp := congrArg (fun x : K => x^5) he
+  have hq : 128*J = -35*f.coeff 1^5*u^9 := by linear_combination hz
+  have hq' := congrArg (fun x : K => x^3) hq
+  linear_combination (25/1048576)*hq' + (343/1048576)*u^2*hp
+
 end J2.TwoThirtyOne

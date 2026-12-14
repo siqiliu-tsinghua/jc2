@@ -21,7 +21,7 @@ structure Twin (P Q R : Plane K) (f : Polynomial K) (J : K) : Prop extends
 
 namespace Twin
 
-private theorem masses (h : Branch P Q H z 33 2 7 24 9 3 1 3 2 4) :
+theorem masses {n : ℕ} (h : Branch P Q H z n 2 7 24 9 3 1 3 2 4) :
     (GD.unitLeading (col H)).rootMultiplicity (z^3) = 4 ∧
     ∀ t : K, (GD.unitLeading (col H)).rootMultiplicity t ≤ 1 ∨
       (GD.unitLeading (col H)).rootMultiplicity t = 4 := by
