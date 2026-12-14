@@ -76,10 +76,10 @@ theorem Signed.map {S : Type*} [CommRing S] (h : Signed s x w c V) (φ : R →+*
   simpa only [map_mul,map_intCast,gap_map,eval_map_apply,Function.comp_apply] using
     congrArg φ (h i hi)
 
-theorem Signed.sum [IsDomain R] (h : Signed s x w c V) (hi : Set.InjOn x s)
-    (hv : V.natDegree < s.card) :
-    ((∑ i ∈ s, w i : ℤ) : R) = c*V.coeff (s.card-1) := by
-  let g (i : ι) := C (w i:R) * sites (s.erase i) x
+theorem sum_gap [IsDomain R] {v : ι → R}
+    (h : ∀ i ∈ s, v i*gap s x i = c*V.eval (x i)) (hi : Set.InjOn x s)
+    (hv : V.natDegree < s.card) : ∑ i ∈ s, v i = c*V.coeff (s.card-1) := by
+  let g (i : ι) := C (v i) * sites (s.erase i) x
   have he : ∑ i ∈ s, g i = C c * V := by
     apply sub_eq_zero.mp
     apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ (f := fun i : ↥s => x i)
@@ -97,12 +97,18 @@ theorem Signed.sum [IsDomain R] (h : Signed s x w c V) (hi : Set.InjOn x s)
     intro i hs
     apply (natDegree_C_mul_le _ _).trans
     rw [sites_degree,Finset.card_erase_of_mem hs]
-  rw [Int.cast_sum,← coeff_C_mul,← he,finsetSum_coeff]
+  rw [← coeff_C_mul,← he,finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro i hs
   have hh := (sites_monic (s.erase i) x).coeff_natDegree
   rw [sites_degree,Finset.card_erase_of_mem hs] at hh
   unfold g
   rw [coeff_C_mul,hh,mul_one]
+
+theorem Signed.sum [IsDomain R] (h : Signed s x w c V) (hi : Set.InjOn x s)
+    (hv : V.natDegree < s.card) :
+    ((∑ i ∈ s, w i : ℤ) : R) = c*V.coeff (s.card-1) := by
+  rw [Int.cast_sum]
+  exact sum_gap h hi hv
 
 end J2.ClockReduction
