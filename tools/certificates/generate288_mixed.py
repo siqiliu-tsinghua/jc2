@@ -85,6 +85,43 @@ open J2.Dense
     (out / "Constants.lean").write_text(s)
 
 
+def base(f, root):
+    g = pw(f,3)
+    if root:
+        t = [diag(g,12+j) for j in range(4)]
+    else:
+        t = [at(g,6),R(0),at(g,7),R(0)]
+    r = t[1]/(144*t[0])
+    a = (2*t[2]-159*r*t[1])/(126*t[0])
+    c = (3*t[3]-174*r*t[2]-141*a*t[1])/(108*t[0])
+    return t,r,a,c
+
+
+def emit_angles(prim):
+    D,roots = prim
+    setup(p,D)
+    z = R(roots[0])
+    f = mul([R(0),R(0),R(1)],pw([R(-1),R(1)],4),[-z,R(1)])
+    s = """module
+
+public import J2.MixedOrbit.Read
+
+/-! # Values on the base diagonal for the outer and inner orbits -/
+
+@[expose] public section
+namespace J2.MixedOrbit.Data
+
+"""
+    for name,root in [("outer",1),("inner",0)]:
+        t,r,a,c = base(f,root)
+        for suffix,x in [("Rate",r),("Accel",a),("Third",c),("Unit",1/t[0])]:
+            s += f"def {name}{suffix} : ℕ := {x.code()}\n"
+        s += "\n"
+    s += "end J2.MixedOrbit.Data\n"
+    (out / "Angles.lean").write_text(s)
+
+
 if __name__ == "__main__":
     prim = primitive()
     emit_constants(prim)
+    emit_angles(prim)
