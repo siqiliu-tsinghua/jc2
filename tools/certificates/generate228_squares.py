@@ -30,13 +30,13 @@ def kappa(i, j):
 
 
 @cache
-def quadrics(mode):
+def quadrics(mode, moving=False):
     if mode == "short":
         return []
-    return [row for _, _, row in second_book(*systems[mode+"Q"])[0]]
+    return [row for _, _, row in second_book(*systems[mode+"Q"], moving)[0]]
 
 
-def equations(i, j, mode, degree, slope):
+def at_endpoints(i, j, first):
     a, b = angles[i], angles[j]
     replacements = [
         (labels[0], d, one * (1220*a[1] % p)),
@@ -65,6 +65,11 @@ def equations(i, j, mode, degree, slope):
 
     L = linear(4+7*speed(0), 2, 4, 0, 0)
     R = linear(-2, -4+7*speed(1), 5, 1, 4)
+    return subs, L, R
+
+
+def equations(i, j, mode, degree, slope):
+    subs, L, R = at_endpoints(i, j, first)
     D3, D4 = [subs(first[labels[k]]) for k in (20, 21)]
     pair = {m: 16*D3[m]+((18-14*554) % p)*D4[m] for m in xs}
     top = {h: one}
