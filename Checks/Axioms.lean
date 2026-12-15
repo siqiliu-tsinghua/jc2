@@ -693,3 +693,14 @@ import J2
 #print axioms J2.EightLight.no_factor
 #print axioms J2.EightLight.first
 #print axioms J2.jc2_le_279
+#print axioms J2.Sieve.to284
+#print axioms J2.TwoEighty.first
+#print axioms J2.ThreeFives.Quintic.exclude
+#print axioms J2.TwoEighty.third
+#print axioms J2.TwoEighty.fourth
+#print axioms J2.TwoEighty.fifth
+#print axioms J2.TwoEighty.sixth
+#print axioms J2.TwoEighty.seventh
+#print axioms J2.ElevenThird.positive
+#print axioms J2.ElevenAdic.extra
+#print axioms J2.jc2_le_284
