@@ -41,7 +41,7 @@ end J2.Eighteen.Quadratic
 """)
 
 
-def reduce_rows(emit=save):
+def derive(emit):
     s = Algebra(2, width=6)
     base(s, emit)
     linear = [(1,i) for i in reversed(range(24))]+[(5,0)]
@@ -86,7 +86,11 @@ theorem conditions (h : Data σ) : Zeroes σ constraints := by
 
 end
 """)
-    return small+ps
+    return s,small+ps
+
+
+def reduce_rows(emit=save):
+    return derive(emit)[1]
 
 
 if __name__ == '__main__':
