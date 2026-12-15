@@ -686,3 +686,10 @@ import J2
 #print axioms J2.TwoSeventyThree.seventh
 #print axioms J2.TwoSeventyThree.eighth
 #print axioms J2.jc2_le_278
+#print axioms J2.Sieve.to279
+#print axioms J2.Check.Lanes.power_zero
+#print axioms J2.EightLight.no_opposite
+#print axioms J2.EightLight.third
+#print axioms J2.EightLight.no_factor
+#print axioms J2.EightLight.first
+#print axioms J2.jc2_le_279
