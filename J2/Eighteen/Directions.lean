@@ -42,13 +42,25 @@ theorem axis_sector (g : Chart P Q 2 3 24 3 18) (t : Tie P Q 2 3 18 1 1)
 theorem quarter_sector (g : Chart P Q 2 3 24 3 18) (t : Tie P Q 2 3 18 5 4)
     (u : Cut 2 3 24 3 18 5 4 6 7) (s : Split P Q H 2 3 18 5 4)
     (hz : (col H).rootMultiplicity 0 = 6) :
-    Sector 1 3 2 P ∧ Sector 1 3 3 Q := by
+    Sector 1 3 2 P ∧ Sector 1 3 3 Q ∧ entry P 46 0 ≠ 0 := by
   have h := g.child t u s 0 hz (by decide)
-  obtain ⟨_,_,ht,_⟩ := six_split h ((grid_one _).zero_child t.first)
+  obtain ⟨G,L,ht,_,s',h₀,_⟩ := six_split h ((grid_one _).zero_child t.first)
     ((grid_one _).zero_child t.second)
-  simp only [centerFace,map_zero,add_zero,subst_id] at h ht
-  exact ⟨sector (.inr (.inl ⟨rfl,rfl⟩)) t.first h.first ht.first,
-    sector (.inr (.inl ⟨rfl,rfl⟩)) t.second h.second ht.second⟩
+  obtain ⟨hm,_,⟨α,hα,hp⟩,_⟩ := s'.normalized ht
+  have hn : ¬ (GD.unitLeading (col G)).IsRoot 0 := by
+    rw [← Polynomial.rootMultiplicity_pos hm.ne_zero,GD.unit_order (s'.col_ne ht.bp),h₀]
+    decide
+  simp only [centerFace,map_zero,add_zero,subst_id] at h ht hp
+  refine ⟨sector (.inr (.inl ⟨rfl,rfl⟩)) t.first h.first ht.first,
+    sector (.inr (.inl ⟨rfl,rfl⟩)) t.second h.second ht.second,?_⟩
+  have h₁ : entry (focus 5 4 36 P) 4 0 = entry P 46 0 :=
+    t.first.dir_entry (by decide) (by decide)
+  have h₂ : entry (focus 1 3 12 (focus 5 4 36 P)) 0 0 = entry (focus 5 4 36 P) 4 0 :=
+    ht.first.dir_entry (by decide) (by decide)
+  change border (focus 1 3 12 (focus 5 4 36 P)) = _ at hp
+  rw [← h₁,← h₂,entry,← border_coeff,hp,Polynomial.coeff_zero_eq_eval_zero,
+    Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_pow]
+  exact mul_ne_zero hα (pow_ne_zero _ hn)
 
 omit [CharZero K] [IsAlgClosed K] in
 private theorem fixed (h : Chart P Q 2 3 6 22 5) (path : Shifts 2 3 22 5 P Q U V) :

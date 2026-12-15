@@ -114,4 +114,35 @@ theorem Sector.slab (h : Sector r p e F) (hf : Bound (dir 1 1) F d) (hd : d = 24
   obtain ⟨hs,hl⟩ := h.finish_side hf hd t
   exact ⟨hb,hs,hl,hn⟩
 
+/-- The zero orbit on the 5/4 edge leaves the bottom coefficient at
+(46,0) on the 4/3 edge. It gives a double root in the returned column. -/
+theorem Sector.bottom (h : Sector 1 3 2 F) (hf : Bound (dir 1 1) F 48)
+    (hn : entry F 46 0 ≠ 0) (t : Coords K) :
+    entry (trans t 6 48 F) 0 2 ≠ 0 := by
+  let v := dir 3 (-1)
+  let w := dir (-1) 3
+  have hp : Bound v (rev 48 F) 6 := by
+    have hr := hf.reverse_slope h.deep
+    norm_num at hr
+    exact hr
+  have h₁ := t.first_bound w (v 0) (by decide) (by decide) (by decide)
+  have h₂ : Bound w t.second (v 1) := (bound_x K _).C_mul _
+  have hx : face w (v 0) t.first = C t.t*y K := by
+    rw [Coords.first,map_add,map_add,(bound_x _ _).face_zero (by decide),
+      (bound_C _ _).face_zero (by decide),face_C_mul,zero_add,add_zero]
+    exact congrArg _ (isWeightedHomogeneous_X K w 1).weightedHomogeneousComponent_same
+  have hy : face w (v 1) t.second = t.second :=
+    ((isWeightedHomogeneous_X K w 0).C_mul _).weightedHomogeneousComponent_same
+  have hu : Bound w (t.tilt (rev 48 F)) 6 := hp.subst h₁ h₂
+  have ht : wt w (idx 0 2) = 6 := by unfold w; rw [wt_dir,idx_left,idx_right]; decide
+  have hv : wt v (idx 2 0) = 6 := by unfold v; rw [wt_dir,idx_left,idx_right]; decide
+  have he : mixed 3 1 = w := by funext i; fin_cases i <;> rfl
+  unfold w at he hu
+  rw [entry,← border_coeff,Discriminant.trans,Coords.finish,border_subst,t.last0,Polynomial.comp_X,
+    border_coeff,← entry,he,show (↑(6:ℕ):ℤ) = 6 by decide,
+    hu.dir_entry (i := 0) (by decide) (by decide),
+    Coords.tilt,← entry_face ht,hp.face_subst h₁ h₂,hx,hy,Coords.second,swap_coeff,entry_face hv,
+    rev,show (↑(48:ℕ):ℤ) = 48 by decide,hf.reindex_entry (i := 46) (by decide)]
+  exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ t.tn) (pow_ne_zero _ (neg_ne_zero.mpr t.an))) hn
+
 end J2.Eighteen
