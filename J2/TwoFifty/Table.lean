@@ -1,6 +1,7 @@
 module
 
 public import J2.Eightfold.Screen
+public import J2.TwoFifty.Cases
 
 /-! # Six tracks at degree 250 -/
 
@@ -13,6 +14,9 @@ theorem to251 : afterNine 250 251 = [
     track 2 5 40 10 40 10 5 1 10 4 6 ⟨40,5,[]⟩ [40],
     track 4 5 40 10 40 10 5 1 10 4 6 ⟨40,5,[]⟩ [40],
     track 2 5 40 10 40 10 5 1 10 4 8 ⟨40,5,[]⟩ [40],
-    track 4 5 40 10 40 10 5 1 10 4 8 ⟨40,5,[]⟩ [40]] := by decide +kernel
+    track 4 5 40 10 40 10 5 1 10 4 8 ⟨40,5,[]⟩ [40]] := by
+  unfold afterNine remaining closedTracks tracks
+  rw [corners251]
+  decide +kernel
 
 end J2.Sieve
