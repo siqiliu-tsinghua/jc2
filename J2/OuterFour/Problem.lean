@@ -1,6 +1,7 @@
 module
 
 public import J2.OuterFour.Scaling
+public import J2.OuterFour.ThirdScale
 
 /-! # Reduction of both remaining fourfold branches to a common algebraic system -/
 
@@ -29,6 +30,7 @@ structure Problem (j : ℕ) (H f u v h : K[X]) (t J : K) : Prop where
   outer : Test f u v h 1 J 1
   inner : j = 4 → ∃ r : K, r ≠ 0 ∧ Test f u v h 0 J r
   simple : ∃ z, H.eval z = 0 ∧ Simple f h z J
+  third : ∃ N, Three f u v h N ∧ N.natDegree ≤ 23
 
 theorem Split.problem [CharZero K] [IsAlgClosed K] (e : Split g L j) (S : Stage P Q a g)
     (p : Input P Q R F J a b) :
@@ -47,9 +49,12 @@ theorem Split.problem [CharZero K] [IsAlgClosed K] (e : Split g L j) (S : Stage 
   have hs' : s ≠ 0 := by simp [s,S.sep,hw]
   have hl := inv_ne_zero hk
   have he : j = 0 ∨ j = 4 := by have := e.shape; tauto
+  obtain ⟨N,hN⟩ := hr.third hn hj
+  obtain ⟨M,hM,dM⟩ := hN.bounded hr.deg
+    (forcing_degree hr.du hr.dv (h_degree hr.system hr.deg.le))
   refine ⟨_,_,_,_,_,_,_,e.mother S r (pow_ne_zero _ hw),r.face_scale he hw S.sep,?_,
     hr.system.rescale s l w,scale_pole (descend_dvd hd) hw hs' _,?_,?_,
-    ⟨z,hH,hs.rescale s l⟩⟩
+    ⟨z,hH,hs.rescale s l⟩,⟨_,hM.rescale s l w,(scale_degree ..).trans dM⟩⟩
   · exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (mul_ne_zero hs' (pow_ne_zero _ hw)))
       (pow_ne_zero _ hl)) hn
   · rw [← mul_one w] at ho
