@@ -748,3 +748,10 @@ import J2
 #print axioms J2.LightEight.boundary
 #print axioms J2.SexticClock.incompatible
 #print axioms J2.jc2_le_293
+#print axioms J2.Sieve.to294
+#print axioms J2.TwoNinetyFour.first
+#print axioms J2.TwoNinetyFour.jet_law
+#print axioms J2.TwoNinetyFour.opposite
+#print axioms J2.TwoNinetyFour.nonzero
+#print axioms J2.TwoNinetyFour.second
+#print axioms J2.jc2_le_294
