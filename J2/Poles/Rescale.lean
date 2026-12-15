@@ -58,23 +58,28 @@ theorem scaled_clock (hb : b ≠ 0) (h : Clock c D f S 1) (B : ℕ) :
   have hc : C b⁻¹ * C b = 1 := by rw [← map_mul,inv_mul_cancel₀ hb,map_one]
   linear_combination C (b^B)⁻¹*C b⁻¹*C b*he + C (b^B)⁻¹*Good.dilate b f*hc
 
-theorem scaled_border (h : border P = f^r) (b : K) (B : ℕ) :
-    border (dilate 1 b (b^(r*B))⁻¹ P) = scaled b B f ^ r := by
+theorem scaled_border (h : border P = f^r) (b : K) (B : ℕ) (t : K := 1) :
+    border (dilate t b (b^(r*B))⁻¹ P) = scaled b B f ^ r := by
   rw [border_dilate,h,pow_comp,scaled,mul_pow,← map_pow,inv_pow,← pow_mul,Nat.mul_comm B]
   rfl
 
-theorem Face.rescale (h : Face r s D c B P Q f J) (hb : b ≠ 0) :
-    ∃ j, Face r s D c B (dilate 1 b (b^(r*B))⁻¹ P) (dilate 1 b (b^(s*B))⁻¹ Q)
+theorem Face.rescale_xy {t : K} (h : Face r s D c B P Q f J) (hb : b ≠ 0) (ht : t ≠ 0) :
+    ∃ j, Face r s D c B (dilate t b (b^(r*B))⁻¹ P) (dilate t b (b^(s*B))⁻¹ Q)
       (scaled b B f) j := by
   obtain ⟨S,hS⟩ := h.clock
   let a := (b^(r*B))⁻¹
   let d := (b^(s*B))⁻¹
   refine ⟨_,h.left,h.right,h.coprime,h.dp,h.bound,scaled_monic hb h.degree h.monic,
-    scaled_degree hb h.degree,⟨_,scaled_clock hb hS B⟩,scaled_border h.first b B,
-    scaled_border h.second b B,?_,localJac_dilate h.equation 1 b a d⟩
+    scaled_degree hb h.degree,⟨_,scaled_clock hb hS B⟩,scaled_border h.first b B t,
+    scaled_border h.second b B t,?_,localJac_dilate h.equation t b a d⟩
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
     (inv_ne_zero (pow_ne_zero _ hb)) (inv_ne_zero (pow_ne_zero _ hb))) hb) h.jn)
-    (pow_ne_zero _ one_ne_zero)
+    (pow_ne_zero _ ht)
+
+theorem Face.rescale (h : Face r s D c B P Q f J) (hb : b ≠ 0) :
+    ∃ j, Face r s D c B (dilate 1 b (b^(r*B))⁻¹ P) (dilate 1 b (b^(s*B))⁻¹ Q)
+      (scaled b B f) j :=
+  h.rescale_xy hb one_ne_zero
 
 theorem Data.rescale (h : Data r s D c B γ P Q R f J) (hb : b ≠ 0) (hg : 0 < γ)
     (hm : 0 < B) :

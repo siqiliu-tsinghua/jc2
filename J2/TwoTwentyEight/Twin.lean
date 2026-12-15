@@ -23,7 +23,7 @@ structure Twin (P Q R : Plane K) (f : Polynomial K) (J : K) : Prop extends
 
 namespace Twin
 
-private theorem masses (h : Branch P Q H z 76 2 3 60 16 4 1 4 3 7) :
+theorem masses {n : ℕ} (h : Branch P Q H z n 2 3 60 16 4 1 4 3 7) :
     (GD.unitLeading (col H)).rootMultiplicity (z^4) = 7 ∧
     ∀ t : K, (GD.unitLeading (col H)).rootMultiplicity t ≤ 1 ∨
       (GD.unitLeading (col H)).rootMultiplicity t = 7 := by
@@ -44,6 +44,27 @@ private theorem masses (h : Branch P Q H z 76 2 3 60 16 4 1 4 3 7) :
   have hm := (Opposite.masses_mem L).mpr ⟨t,(GD.root_mem hh.ne).mpr (by omega),rfl⟩
   exact of_decide_eq_true (List.all_eq_true.mp hp _ hm)
 
+omit [CharZero K] [IsAlgClosed K] in
+theorem simple_rest {b : K} (hf : f ≠ 0) (hd : f.natDegree = 16)
+    (h₀ : f.rootMultiplicity 0 = 7) (hb : b ≠ 0) (h₁ : f.rootMultiplicity b = 7)
+    (hs : ∀ t : K, f.rootMultiplicity t ≤ 1 ∨ f.rootMultiplicity t = 7) :
+    ∀ t : K, t ≠ 0 → t ≠ 1 → (scaled b 16 f).rootMultiplicity t ≤ 1 := by
+  intro t ht hu
+  rw [scaled_order_at hb hf]
+  obtain ⟨g,hg,hn⟩ := order_factor hf 0
+  rw [h₀,map_zero,sub_zero] at hg
+  have hg' : g ≠ 0 := by intro he; exact hn (by simp [he])
+  rw [hg,natDegree_mul (pow_ne_zero _ X_ne_zero) hg',natDegree_X_pow] at hd
+  have ho : ∀ a : K, a ≠ 0 → f.rootMultiplicity a = g.rootMultiplicity a := by
+    intro a ha
+    rw [hg,rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hg'),
+      rootMultiplicity_eq_zero (by simp [IsRoot,ha]),zero_add]
+  have ht' := ho _ (mul_ne_zero hb ht)
+  have ha := Cover.two_orders hg' (show b*t ≠ b by simpa [hb] using hu)
+  have hl := hs (b*t)
+  rw [ho b hb] at h₁
+  omega
+
 private theorem normalize (d : Poles.Data 2 3 4 3 16 5 P Q R f J)
     (h₀ : f.rootMultiplicity 0 = 7)
     (hs : ∀ t : K, f.rootMultiplicity t ≤ 1 ∨ f.rootMultiplicity t = 7) :
@@ -56,22 +77,7 @@ private theorem normalize (d : Poles.Data 2 3 4 3 16 5 P Q R f J)
   obtain ⟨U,V,W,j,e⟩ := d.rescale hb (by decide) (by decide)
   refine ⟨_,_,_,_,_,e,by rw [scaled_order_at hb d.monic.ne_zero,mul_zero,h₀],
     by rw [scaled_order_at hb d.monic.ne_zero,mul_one,h₁],?_⟩
-  intro t ht hu
-  rw [scaled_order_at hb d.monic.ne_zero]
-  obtain ⟨g,hg,hn⟩ := order_factor d.monic.ne_zero 0
-  rw [h₀,map_zero,sub_zero] at hg
-  have hg' : g ≠ 0 := by intro he; exact hn (by simp [he])
-  have hd := d.degree
-  rw [hg,natDegree_mul (pow_ne_zero _ X_ne_zero) hg',natDegree_X_pow] at hd
-  have ho : ∀ a : K, a ≠ 0 → f.rootMultiplicity a = g.rootMultiplicity a := by
-    intro a ha
-    rw [hg,rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hg'),
-      rootMultiplicity_eq_zero (by simp [IsRoot,ha]),zero_add]
-  have ht' := ho _ (mul_ne_zero hb ht)
-  have ha := Cover.two_orders hg' (show b*t ≠ b by simpa [hb] using hu)
-  have hl := hs (b*t)
-  rw [ho b hb] at h₁
-  omega
+  exact simple_rest d.monic.ne_zero d.degree h₀ hb h₁ hs
 
 theorem input (h : Branch P Q H z 76 2 3 60 16 4 1 4 3 7) :
     ∃ U V W : Plane K, ∃ F : Polynomial K, ∃ j : K, Twin U V W F j := by

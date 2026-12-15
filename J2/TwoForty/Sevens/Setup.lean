@@ -39,23 +39,7 @@ theorem reduced (h : Base P Q f W J)
   let F := scaled a 16 f
   have hd : F.rootMultiplicity 1 = 7 := by
     rw [show F = scaled a 16 f from rfl,scaled_order_at ha h.monic.ne_zero,mul_one,h₁]
-  have hl : ∀ t : K, t ≠ 0 → t ≠ 1 → F.rootMultiplicity t ≤ 1 := by
-    intro t ht hu
-    rw [show F = scaled a 16 f from rfl,scaled_order_at ha h.monic.ne_zero]
-    obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero 0
-    rw [h.root,map_zero,sub_zero] at hg
-    have hg' : g ≠ 0 := by intro he; exact hn (by simp [he])
-    have he := h.deg
-    rw [hg,natDegree_mul (pow_ne_zero _ X_ne_zero) hg',natDegree_X_pow] at he
-    have hq : ∀ b : K, b ≠ 0 → f.rootMultiplicity b = g.rootMultiplicity b := by
-      intro b hb
-      rw [hg,rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hg'),
-        rootMultiplicity_eq_zero (by simp [IsRoot,hb]),zero_add]
-    have ht' := hq _ (mul_ne_zero ha ht)
-    have hb := Cover.two_orders hg' (show a*t ≠ a by simpa [ha] using hu)
-    have hh := hs (a*t)
-    rw [hq a ha] at h₁
-    omega
+  have hl := Twin.simple_rest h.monic.ne_zero h.deg h.root ha h₁ hs
   have localPair {A B : Plane K} (s : Base A B F R L) :
       TwoTwentyEight.Sevens A B F L :=
     ⟨⟨by decide,by decide,by decide,by decide,s.bound,s.monic,s.deg,s.clock,s.first,s.second,
@@ -95,21 +79,7 @@ theorem setup (h : Branch P Q H z 80 2 3 60 16 4 1 4 3 7) (w : Normal P Q 2 3 64
     intro t
     rw [ho]
     simpa only [GD.unit_order h.col_ne] using hl (t+z^4)
-  obtain ⟨L,κ,ho,hz⟩ := h.positions
-  have hh := h.column_positions ho
-  have hc : ((Sieve.Edge.mk 60 16 4 1 4 3 7).corners 2 3).all (fun t =>
-      t.2.all fun i => decide (i ≤ 1 ∨ i = 7)) = true := by decide +kernel
-  have hp := List.all_eq_true.mp hc _ (h.corners ho hz)
-  intro t
-  by_cases he : t = 0
-  · subst t
-    have hn := (Cover.positive_zero h).2
-    omega
-  rw [hh.order he,pow_one]
-  by_cases hl : L.rootMultiplicity t ≤ 1
-  · exact Or.inl hl
-  have hm := (Opposite.masses_mem L).mpr ⟨t,(GD.root_mem hh.ne).mpr (by omega),rfl⟩
-  exact of_decide_eq_true (List.all_eq_true.mp hp _ hm)
+  exact (Twin.masses h).2
 
 theorem Capped.width (h : Capped P Q f J) :
     ∃ G, Light.Deep 3 24 (move G (Moment.turn 8 32 P)) := by
