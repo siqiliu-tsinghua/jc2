@@ -92,4 +92,25 @@ theorem window [CharZero K] [IsAlgClosed K]
 
 end Approx
 
+/-- A lifted power beyond a split forces vanishing at the parent centre.
+No degree bound on the lifted polynomial is needed. -/
+theorem PowerRow.order_of_lift [CharZero K] [IsAlgClosed K] {f : K[X]}
+    (h : PowerRow n P q f) (hn : 1 < n) (hm : 0 < m)
+    (ha : 0 < a) (hb : 0 < b) (hl : 0 < l) (hp : Starts P (n*m))
+    (hw : Bound (inward a b) P (-((a:ℤ)*↑(n*m:ℕ))))
+    (hr : (border R).natDegree = m)
+    (hd : x K^l ∣ focus a b (n*m) P-R^n)
+    (hq : b*q ≤ a*m+l) : (n-1)*m ≤ f.natTrailingDegree := by
+  by_contra! hlt
+  have hh := Nat.mul_lt_mul_of_pos_left hlt ha
+  have he : a*(n*m) = a*((n-1)*m)+a*m := by
+    rw [← mul_add,← Nat.succ_mul,show (n-1).succ = n by omega]
+  have ht := (h.initial_order hn hm hp hw hb).resolve_left (Nat.not_le.mpr hlt)
+  have hv := congrArg border hd.choose_spec
+  rw [map_sub,map_pow,map_mul,map_pow,border_x,zero_pow hl.ne',zero_mul,sub_eq_zero] at hv
+  obtain ⟨u,L,hu,h₁,h₂⟩ := h.descend hn hm hp hw hb (by omega) hr hv
+  have hi := hu.degree_of_lift hn hm hr hd (by omega)
+  have := Nat.mul_le_mul_left a hi
+  omega
+
 end J2
