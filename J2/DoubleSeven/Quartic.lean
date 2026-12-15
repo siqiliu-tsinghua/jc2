@@ -73,15 +73,16 @@ structure Centre (Z : Plane K) (N A : K[X]) (z : K) : Prop where
   sixth : coeffX Z 6 = span K^2*(A*N+C z)
   seventh : coeffX Z 7 = A^2*N+2*C z*A
 
-theorem Clearing.centre (t : Clearing P Q Z) (h : Twin P Q R f J)
-    (hp : Bound (axis 0) P 8) (hq : Bound (axis 0) Q 12) :
+theorem Clearing.centre_of (t : Clearing P Q Z) (h : PairFace P Q f J)
+    (hp : Box P 8 40) (hq : Box Q 12 60) :
     ∃ N A z, Centre Z N A z := by
-  obtain ⟨ha,_,hc,hd⟩ := t.bounds h ⟨hp,h.table.monic.bound⟩
-    ⟨hq,h.table.second.axis_of_level (by decide)⟩
-  obtain ⟨N,hN⟩ := ends_dvd (k := 14) (fun _ _ e => t.low h e) (i := 5) (l := 4) (by decide)
-  obtain ⟨L,hL⟩ := ends_dvd (k := 14) (fun _ _ e => t.low h e) (i := 6) (l := 2) (by decide)
+  obtain ⟨ha,_,hc,hd⟩ := t.bounds_of h.equation (by
+    rw [slice_border,h.first,← show (f^2).natDegree = 40 by rw [natDegree_pow,h.degree],
+      coeff_natDegree,(h.monic.pow 2).leadingCoeff]) hp hq
+  obtain ⟨N,hN⟩ := ends_dvd (k := 14) (fun _ _ e => t.low_of h e) (i := 5) (l := 4) (by decide)
+  obtain ⟨L,hL⟩ := ends_dvd (k := 14) (fun _ _ e => t.low_of h e) (i := 6) (l := 2) (by decide)
   have hne (t₀ : K) {w : K} (e : EndPoint t₀ w) : N.eval t₀ ≠ 0 :=
-    fun he => (t.units h e).2 (by rw [e.value hN,he,mul_zero])
+    fun he => (t.units_of h e).2 (by rw [e.value hN,he,mul_zero])
   have hn := hne 0 (w := -1) (.inl ⟨rfl,rfl⟩)
   have hn' : N ≠ 0 := by intro e; exact hn (by simp [e])
   rw [hN,natDegree_mul (span_monic.pow 4).ne_zero hn',natDegree_pow,span_degree] at ha
@@ -94,5 +95,10 @@ theorem Clearing.centre (t : Clearing P Q Z) (h : Twin P Q R f J)
     omega
   obtain ⟨A,z,hA,e,h₇⟩ := quartic hn' (by omega) hc (eq_C_of_natDegree_eq_zero hu)
   exact ⟨N,A,z,by omega,hn,hne 1 (w := 1) (.inr ⟨rfl,rfl⟩),hA,hN,by rw [hL,e],h₇⟩
+
+theorem Clearing.centre (t : Clearing P Q Z) (h : Twin P Q R f J)
+    (hp : Bound (axis 0) P 8) (hq : Bound (axis 0) Q 12) :
+    ∃ N A z, Centre Z N A z :=
+  t.centre_of h.pairFace ⟨hp,h.table.monic.bound⟩ ⟨hq,h.table.second.axis_of_level (by decide)⟩
 
 end J2.DoubleSeven

@@ -48,13 +48,14 @@ theorem reverse_det (hf : f.natDegree ≤ n) (hg : g.natDegree ≤ n) (hp : p.na
   rw [reflect_sub,reflect_mul _ _ hf hp,reflect_mul _ _ hg hg]
   exact ht
 
-theorem Clearing.bounds (t : Clearing P Q Z) (h : Twin P Q R f J)
+theorem Clearing.bounds_of (t : Clearing P Q Z) (he : localJac 8 12 P Q = MvPolynomial.C J*x K^17)
+    (ht : (slice P 40).eval 0 = 1)
     (p : Box P 8 40) (q : Box Q 12 60) :
     (coeffX Z 5).natDegree ≤ 9 ∧ (coeffX Z 6).natDegree ≤ 9 ∧
     (coeffX Z 7).natDegree ≤ 9 ∧
     (coeffX Z 5*coeffX Z 7-coeffX Z 6*coeffX Z 6).natDegree ≤ 8 := by
-  obtain ⟨B,a,b,c,s⟩ := t.marks p q h.equation
-  have ho := p.turn_top (by rw [show slice P 40 = 1 from h.table.monic.top]; simp)
+  obtain ⟨B,a,b,c,s⟩ := t.marks p q he
+  have ho := p.turn_top ht
   have hz : Box Z 7 34 := ⟨t.xbound,t.ybound⟩
   have hv (D : Plane K) (i : ℕ) (hi : i ≤ 7)
       (u : Mark (Moment.turn 8 40 P) D 8 (slice (Moment.turn 7 34 Z) (7-i)))
@@ -74,5 +75,12 @@ theorem Clearing.bounds (t : Clearing P Q Z) (h : Twin P Q R f J)
   rw [← hz.reflection (by decide : 5 ≤ 7),← hz.reflection (by decide : 6 ≤ 7),
     ← hz.reflection (by decide : 7 ≤ 7)]
   exact hd
+
+theorem Clearing.bounds (t : Clearing P Q Z) (h : Twin P Q R f J)
+    (p : Box P 8 40) (q : Box Q 12 60) :
+    (coeffX Z 5).natDegree ≤ 9 ∧ (coeffX Z 6).natDegree ≤ 9 ∧
+    (coeffX Z 7).natDegree ≤ 9 ∧
+    (coeffX Z 5*coeffX Z 7-coeffX Z 6*coeffX Z 6).natDegree ≤ 8 :=
+  t.bounds_of h.equation (by rw [show slice P 40 = 1 from h.table.monic.top]; simp) p q
 
 end J2.DoubleSeven

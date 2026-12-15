@@ -71,16 +71,22 @@ theorem Clearing.sample [CharZero K] (t : Clearing P Q Z) (h : Centre Z N A c)
   have hs := hv.system raw e.sq hn w.dn
   exact ⟨_,_,_,_,_,_,_,_,_,_,_,a,r.rel,hs,observed e he w.constant r⟩
 
-theorem Clearing.pair [CharZero K] [IsAlgClosed K] {R' : Plane K} (t : Clearing P Q Z) (h : Centre Z N A c)
-    {M : K[X]} (l : Twin P Q R' M J) {D : K[X]} (d : Sextic M D) :
+theorem Clearing.pair_of [CharZero K] [IsAlgClosed K] (t : Clearing P Q Z) (h : Centre Z N A c)
+    {M : K[X]} (l : PairFace P Q M J) {D : K[X]} (d : Sextic M D) :
     ∃ y : K, Sample (N.eval 1/N.eval 0) (N.eval 0) (-1) J c y ∧
       Sample (N.eval 0/N.eval 1) (N.eval 1) 1 J c y := by
   have e : EndPoint (0:K) (-1) := .inl ⟨rfl,rfl⟩
   have e' : EndPoint (1:K) 1 := .inr ⟨rfl,rfl⟩
-  have a := t.sample h e h.left (t.site l d e)
-  have b := t.sample h e' h.right (t.site l d e')
+  have a := t.sample h e h.left (t.site_of l d e)
+  have b := t.sample h e' h.right (t.site_of l d e')
   rw [sub_zero,quartic_test h.degree] at a
   rw [sub_self] at b
   exact ⟨_,a,b⟩
+
+theorem Clearing.pair [CharZero K] [IsAlgClosed K] {R' : Plane K} (t : Clearing P Q Z) (h : Centre Z N A c)
+    {M : K[X]} (l : Twin P Q R' M J) {D : K[X]} (d : Sextic M D) :
+    ∃ y : K, Sample (N.eval 1/N.eval 0) (N.eval 0) (-1) J c y ∧
+      Sample (N.eval 0/N.eval 1) (N.eval 1) 1 J c y :=
+  t.pair_of h l.pairFace d
 
 end J2.DoubleSeven

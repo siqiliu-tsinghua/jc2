@@ -17,11 +17,26 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 open TwoTwentyEight
 
+/-- The local equations needed at the two endpoints. No monic
+division in the original column is assumed. -/
+structure PairFace (P Q : Plane K) (f : K[X]) (J : K) : Prop extends
+    Face 2 3 4 3 20 P Q f J where
+  leftRoot : f.rootMultiplicity 0 = 7
+  rightRoot : f.rootMultiplicity 1 = 7
+  simple : ∀ t : K, t ≠ 0 → t ≠ 1 → f.rootMultiplicity t ≤ 1
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Twin.pairFace (h : Twin P Q R f J) : PairFace P Q f J :=
+  ⟨h.toFace,h.leftRoot,h.rightRoot,h.simple⟩
+
 abbrev Sextic (f M : Polynomial K) := PairFactor f M 7 6
 
 omit [CharZero K] [IsAlgClosed K] in
-theorem Twin.factor (h : Twin P Q R f J) : ∃ M, Sextic f M :=
+theorem PairFace.factor (h : PairFace P Q f J) : ∃ M, Sextic f M :=
   pair_factor h.toFace h.leftRoot h.rightRoot rfl
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Twin.factor (h : Twin P Q R f J) : ∃ M, Sextic f M := h.pairFace.factor
 
 theorem Sextic.reduce (hm : Sextic f M) (h : Twin P Q R f J) :
     ∃ T : Polynomial K, T.natDegree = 7 ∧
@@ -32,11 +47,15 @@ theorem Sextic.reduce (hm : Sextic f M) (h : Twin P Q R f J) :
   linear_combination he
 
 omit [CharZero K] [IsAlgClosed K] in
-theorem Twin.order (d : Twin P Q R f J) (h : EndPoint z ε) :
+theorem PairFace.order (d : PairFace P Q f J) (h : EndPoint z ε) :
     f.rootMultiplicity z = 7 := by
   rcases h with ⟨rfl,_⟩|⟨rfl,_⟩
   · exact d.leftRoot
   exact d.rightRoot
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Twin.order (d : Twin P Q R f J) (h : EndPoint z ε) :
+    f.rootMultiplicity z = 7 := d.pairFace.order h
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem Sextic.lead (hm : Sextic f M) (h : EndPoint z ε) (hd : border P = f^k) :
@@ -54,9 +73,12 @@ structure Clearing (P Q Z : Plane K) : Prop where
   ybound : Bound (axis 1) Z 34
   relation : x K^8 ∣ den K*Q-P*Z
 
-theorem Twin.tie (h : Twin P Q R f J) (e : EndPoint z ε) :
+theorem PairFace.tie (h : PairFace P Q f J) (e : EndPoint z ε) :
     Tie (center z P) (center z Q) 2 3 7 1 2 :=
   HundredEight.seven_chart (h.chart (h.order e) (by decide))
+
+theorem Twin.tie (h : Twin P Q R f J) (e : EndPoint z ε) :
+    Tie (center z P) (center z Q) 2 3 7 1 2 := h.pairFace.tie e
 
 theorem Twin.quiet (h : Twin P Q R f J) : Moment.Quiet P (den K*Q) 40 8 := by
   apply Moment.quiet_of_charts (r := 28) h.table.monic (by decide) (by decide : 0 < 1)
@@ -89,7 +111,7 @@ theorem Clearing.shift (c : Clearing P Q Z) (z : K) :
   rw [map_pow,show center z (x K) = x K from subst_x ..,map_sub,map_mul _ P] at he
   exact he
 
-theorem Clearing.low (c : Clearing P Q Z) (h : Twin P Q R f J) (e : EndPoint z ε) :
+theorem Clearing.low_of (c : Clearing P Q Z) (h : PairFace P Q f J) (e : EndPoint z ε) :
     Bound (inward 1 2) (center z Z) (-14) := by
   have hn : (border (center z P)).coeff 14 ≠ 0 := by
     obtain ⟨M,hm⟩ := h.factor
@@ -106,11 +128,15 @@ theorem Clearing.low (c : Clearing P Q Z) (h : Twin P Q R f J) (e : EndPoint z �
   exact Moment.bound (N := 8) (h.tie e).first hq (by rw [wt_inward,idx_left,idx_right]; decide)
     hn (Eightfold.center_bound c.xbound z) (c.shift z)
 
-theorem Clearing.site (c : Clearing P Q Z) (h : Twin P Q R f J) (hm : Sextic f M)
+theorem Clearing.low (c : Clearing P Q Z) (h : Twin P Q R f J) (e : EndPoint z ε) :
+    Bound (inward 1 2) (center z Z) (-14) :=
+  c.low_of h.pairFace e
+
+theorem Clearing.site_of (c : Clearing P Q Z) (h : PairFace P Q f J) (hm : Sextic f M)
     (e : EndPoint z ε) :
     Site (center z P) (center z Q) (MvPolynomial.C ε*center z Z) (ε*M.eval z) J := by
   have t := h.tie e
-  refine ⟨?_,h.jn,t.first,t.second,(c.low h e).C_mul ε,hm.lead e h.first,
+  refine ⟨?_,h.jn,t.first,t.second,(c.low_of h e).C_mul ε,hm.lead e h.first,
     hm.lead e h.second,h.centered z,?_⟩
   · rcases e with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
     · simpa using hm.left
@@ -125,5 +151,10 @@ theorem Clearing.site (c : Clearing P Q Z) (h : Twin P Q R f J) (hm : Sextic f M
     eval_mul,eval_pow,eval_add,eval_X,eval_C,zero_add,e.seven] at hw
   rw [mul_left_comm,entry_scale,← hw,← mul_assoc,e.sq,one_mul,← coeffX_coeff,hF,
     coeff_X_pow_mul',ite_eq_left le_rfl,Nat.sub_self,coeff_zero_eq_eval_zero]
+
+theorem Clearing.site (c : Clearing P Q Z) (h : Twin P Q R f J) (hm : Sextic f M)
+    (e : EndPoint z ε) :
+    Site (center z P) (center z Q) (MvPolynomial.C ε*center z Z) (ε*M.eval z) J :=
+  c.site_of h.pairFace hm e
 
 end J2.DoubleSeven

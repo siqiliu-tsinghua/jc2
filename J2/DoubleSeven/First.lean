@@ -14,14 +14,18 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {i j d n m B k l : ℕ} {ε : K}
 open TwoTwentyEight
 
-theorem Clearing.units (c : Clearing P Q Z) (h : Twin P Q R f J) (e : EndPoint z ε) :
+theorem Clearing.units_of (c : Clearing P Q Z) (h : PairFace P Q f J) (e : EndPoint z ε) :
     entry (center z Z) 4 6 ≠ 0 ∧ entry (center z Z) 5 4 ≠ 0 := by
   obtain ⟨M,hm⟩ := h.factor
-  have t := c.site h hm e
+  have t := c.site_of h hm e
   have a := t.record
   have r := t.frame a
   exact ⟨fun he => r.fourth (by rw [a.z.read 4 6 rfl,entry_scale,he,mul_zero,mul_zero]),
     fun he => r.fifth (by rw [a.z.read 5 4 rfl,entry_scale,he,mul_zero,mul_zero])⟩
+
+theorem Clearing.units (c : Clearing P Q Z) (h : Twin P Q R f J) (e : EndPoint z ε) :
+    entry (center z Z) 4 6 ≠ 0 ∧ entry (center z Z) 5 4 ≠ 0 :=
+  c.units_of h.pairFace e
 
 theorem Twin.capped (h : Twin P Q R f J) (cap : Bound (axis 0) P 8)
     (c : Clearing P Q Z) (a : Profile Z i l p) (hi : 5 ≤ i) (hu : i < 8) :
