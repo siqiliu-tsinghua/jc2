@@ -57,7 +57,8 @@ theorem point {r s g : ℕ} {x y : Sieve.Vertex} {m : List ℕ}
 abbrev Route (P Q H : Plane K) (z : K) (k : ℕ) :=
   Routed P Q H z 2 3 75 15 45 10 5 1 5 4 k ⟨75,15,[(⟨75,15,6,1,15⟩,[5])]⟩
 
-theorem small (g : Route P Q H z k) (hk : k = 2 ∨ k = 3) :
+theorem small {A b : ℕ} {path : Sieve.Route}
+    (g : Routed P Q H z 2 3 A b 45 10 5 1 5 4 k path) (hk : k = 2 ∨ k = 3) :
     let F := GD.unitLeading (col H)
     F.rootMultiplicity 0 = 1 ∧ (∀ t, F.rootMultiplicity t ≤ 3) ∧
       F.rootMultiplicity (z^5) = k := by
