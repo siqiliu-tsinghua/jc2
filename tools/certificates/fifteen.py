@@ -22,12 +22,12 @@ def key(t,i):
     return labels[16*t+i]
 
 
-def degrees(q):
-    return [2*q,3*q,q,5+q,5+2*q,10,10+q,15]
+def degrees(q, width=5):
+    return [2*q,3*q,q,width+q,width+2*q,2*width,2*width+q,3*width]
 
 
-def slot(q,t,i):
-    d = degrees(q)[t]
+def slot(q,t,i,width=5):
+    d = degrees(q,width)[t]
     if not 0 <= i <= d or (t in (0,1) and i==0) or (t==4 and i==2*q):
         return 0
     if t<=2 and i==d:
@@ -35,9 +35,9 @@ def slot(q,t,i):
     return key(t,i)
 
 
-def rows(q,t,i):
+def rows(q,t,i,width=5):
     def pair(u,j,v,k,a):
-        x,y = slot(q,u,j),slot(q,v,k)
+        x,y = slot(q,u,j,width),slot(q,v,k,width)
         return [(x,y,a)] if x*y*a else []
 
     def row(u,v,m,n,s=0,k=i+2):
@@ -49,7 +49,7 @@ def rows(q,t,i):
     if t==-1:
         return row(1,2,2,-1,-2,i)+row(0,0,0,0,2-5*q,i)
     if t==0:
-        k = i+(10 if q==4 else 11)
+        k = i+2*width+(0 if q==4 else 1)
         return row(0,5,0,0,4,k)+row(3,3,0,0,-1,k)
     if t==1:
         return row(3,1,-3,1)+row(0,4,-2,2)
@@ -63,13 +63,14 @@ def rows(q,t,i):
     return pair(3,0,1,1,1)+pair(0,1,4,0,-1)
 
 
-def variables(q,*ts):
-    return [x for t in ts for i in range(degrees(q)[t],-1,-1) if (x:=slot(q,t,i))>1]
+def variables(q,*ts,width=5):
+    return [x for t in ts for i in range(degrees(q,width)[t],-1,-1) if (x:=slot(q,t,i,width))>1]
 
 
 class Algebra:
-    def __init__(self,q):
+    def __init__(self,q,width=5):
         self.q = q
+        self.width = width
         self.y = labels[32+q-2]
         self.db = shape(q)
         self.rule = self.group(form(self.db[0]),False)[1]
@@ -144,7 +145,7 @@ class Algebra:
     def stage(self,specs,xs,verbose=False):
         coords,ps = [],[]
         for t,i in specs:
-            d,p = expand(self.db,rows(self.q,t,i))
+            d,p = expand(self.db,rows(self.q,t,i,self.width))
             if p:
                 coords.append((t if t>=0 else t+2,i,d))
                 ps.append(p)
@@ -205,7 +206,7 @@ end J2.TwoForty.Fifteen.{ns}
 """)
 
 
-def base(S):
+def base(S,emit=save):
     q = S.q
     x = labels[32+q-1]
     body = f"""
@@ -227,14 +228,14 @@ theorem ready{i} (h : Data {q} σ) : Holds σ db{i} :=
     (cs := {lean_list(cs)}) (by decide +kernel)
 """
         n += len(fs)
-    save(q,'Base','Table','The normalized angular rows modulo their parameter relation',body)
+    emit(q,'Base','Table','The normalized angular rows modulo their parameter relation',body)
 
 
 def branch(q):
     return {2:'Tenfold',4:'Eleven'}[q]
 
 
-def chapter(S,step,stage):
+def chapter(S,step,stage,emit=save):
     q = S.q
     ls,fs,cs = stage
     title,prev = {1:('First','Base'),2:('Second','First'),3:('Third','Second'),4:('Fourth','Third')}[step]
@@ -258,7 +259,7 @@ theorem solved{step} (h : Data {q} σ) : Holds σ database{step} := by
   have hd := {proof} h
   exact h.rows.extend hd valid{step}_0
 """
-    save(q,title,branch(q)+'.'+prev,title+' variation of the spectral table',src)
+    emit(q,title,branch(q)+'.'+prev,title+' variation of the spectral table',src)
 
 
 def one_stage(S):
