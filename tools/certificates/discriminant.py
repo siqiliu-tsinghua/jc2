@@ -1,4 +1,4 @@
-"""Generate exact discriminant recurrences and ideal certificates for q=4,5.
+"""Generate exact discriminant recurrences and ideal certificates for q=4,5,6.
 
 Uses python-flint 0.9. Lean derives the input rows from differential identities
 and checks each substitution, nonzero factor and final combination.
@@ -62,7 +62,8 @@ end J2.Discriminant.{folder}
 
 def generate(q):
     m,n = 2*q,3*q
-    folder,ordinal,count = {4: ('Eight','ninth','six'), 5: ('Ten','tenth','eight')}[q]
+    folder,ordinal,count = {4: ('Eight','ninth','six'), 5: ('Ten','tenth','eight'),
+                            6: ('Twelve','twelfth','ten')}[q]
     (OUT / folder).mkdir(exist_ok=True)
     # The leading coefficient fixes j. Use the primitive integral recurrence.
     pivot = 3*m-4
@@ -158,7 +159,8 @@ theorem zero{i} (h : System {m} {n} σ) : eval σ eqn{i} = 0 :=
     (divisor_ne h) (by decide : ({t} : ℤ) ≠ 0) (by decide +kernel)
 """
     save(folder,'Residual',folder+'.Second',f'The {count} remaining angular equations',rest)
-    power = solve(curves,{3**(q+5):1},q+5)
+    height = q+5 if q < 6 else 12
+    power = solve(curves,{3**height:1},height)
     end = solve([{3:1}]+curves,square,q)
     cases = '|'.join(['rfl']*len(curves))
     lines = '\n'.join(f'    exact zero{i} h' for i in range(len(curves)))
@@ -174,7 +176,7 @@ theorem exclude (h : System {m} {n} σ) : False := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
     rcases hp with {cases}
 {lines}
-  have hb := hz.force (m := label 1) (n := {q+5}) (c := power) (by decide +kernel)
+  have hb := hz.force (m := label 1) (n := {height}) (c := power) (by decide +kernel)
   exact common_ne h (hz.line hb (c := last) (by decide +kernel))
 """)
 
@@ -182,3 +184,4 @@ theorem exclude (h : System {m} {n} σ) : False := by
 if __name__ == '__main__':
     generate(4)
     generate(5)
+    generate(6)
