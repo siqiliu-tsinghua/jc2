@@ -68,11 +68,13 @@ theorem light_hit (hb : 0 < b) (hc : b*c < a) (hl : a*k < b*L)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem unit_full {W : Plane K} (h : Split P P (front P k a b) 1 1 k a b) (hp : Starts P k)
+theorem unit_full_of {W : Plane K} (h : Split P P (front P k a b) 1 1 k a b) (hp : Starts P k)
     (hb : Bound (inward a b) P (-((a:ℤ)*k))) (hk : 0 < k) (ha : 0 < a) (hb' : 0 < b)
-    (hco : Nat.Coprime a b) (hl : a*k < b*E) (hc : c*k < E)
+    (hl : a*k < b*E) (hc : c*k < E)
     (hj : localJac E F P Q = x K^(E+F-c)*W) (hn : (border W).eval 0 ≠ 0)
-    (cut : a*k < b*L) (ht : lightTestBefore E c k L = false) :
+    (ht : b*c < a → ∀ z : K, 0 < (col (front P k a b)).rootMultiplicity z →
+      (col (front P k a b)).rootMultiplicity z < k →
+      b*E-a*k ∣ (a-b*c)*(col (front P k a b)).rootMultiplicity z → False) :
     ∃ z : K, (col (front P k a b)).rootMultiplicity z = k := by
   have hle := (Nat.le_mul_of_pos_right c hk).trans hc.le
   have he : (E:ℤ)+F-↑(E+F-c:ℕ) = c := by omega
@@ -123,25 +125,39 @@ theorem unit_full {W : Plane K} (h : Split P P (front P k a b) 1 1 k a b) (hp : 
     by_contra! hno
     obtain ⟨z,hz,hdv⟩ := hm.integral (by rw [hd]; exact hno)
     have hle' := (order_le_degree _ z).trans_eq hd
-    have hh := light_hit hb' hgt cut hco (h.width ha hb' hco) hz
-      (lt_of_le_of_ne hle' (hno z)) (h.root_options hco hb' z) hdv
-    simp [ht] at hh
+    exact ht hgt z hz (lt_of_le_of_ne hle' (hno z)) hdv
 
-/-- In the absence of a possible integral pole, translations suffice
-up to the prescribed height L/k. -/
-theorem unit_until {W : Plane K} (hp : Starts P k) (hk : 0 < k) (hc : c*k < E)
+theorem unit_full {W : Plane K} (h : Split P P (front P k a b) 1 1 k a b) (hp : Starts P k)
+    (hb : Bound (inward a b) P (-((a:ℤ)*k))) (hk : 0 < k) (ha : 0 < a) (hb' : 0 < b)
+    (hco : Nat.Coprime a b) (hl : a*k < b*E) (hc : c*k < E)
     (hj : localJac E F P Q = x K^(E+F-c)*W) (hn : (border W).eval 0 ≠ 0)
-    (hL : L ≤ E) (ht : lightTestBefore E c k L = false) :
+    (cut : a*k < b*L) (ht : lightTestBefore E c k L = false) :
+    ∃ z : K, (col (front P k a b)).rootMultiplicity z = k := by
+  apply unit_full_of h hp hb hk ha hb' hl hc hj hn
+  intro hgt z hz hle hdv
+  have hh := light_hit hb' hgt cut hco (h.width ha hb' hco) hz hle (h.root_options hco hb' z) hdv
+  simp [ht] at hh
+
+/-- Lower by translations whenever a proper integral pole is excluded at every step. -/
+theorem unit_until_of {W : Plane K} (hp : Starts P k) (hk : 0 < k) (hc : c*k < E)
+    (hj : localJac E F P Q = x K^(E+F-c)*W) (hn : (border W).eval 0 ≠ 0)
+    (hL : L ≤ E) (ht : ∀ {U V T : Plane K} {a b : ℕ}, Starts U k → border V = border Q →
+      localJac E F U V = x K^(E+F-c)*T → (border T).eval 0 ≠ 0 →
+      Split U U (front U k a b) 1 1 k a b → Bound (inward a b) U (-((a:ℤ)*k)) →
+      0 < a → 0 < b → Nat.Coprime a b → a*k < b*L → b*c < a →
+      ∀ z : K, 0 < (col (front U k a b)).rootMultiplicity z →
+      (col (front U k a b)).rootMultiplicity z < k →
+      b*E-a*k ∣ (a-b*c)*(col (front U k a b)).rootMultiplicity z → False) :
     ∃ U, Shifts 1 1 E k P P U U ∧ Starts U k ∧
        Bound (inward L k) U (-((L:ℤ)*k)) := by
   have he : 0 < E := by omega
   suffices ∀ {U V T : Plane K} {l : ℕ}, Starts U k → Shifts 1 1 E k P P U U →
-      localJac E F U V = x K^(E+F-c)*T → (border T).eval 0 ≠ 0 →
+      border V = border Q → localJac E F U V = x K^(E+F-c)*T → (border T).eval 0 ≠ 0 →
       (∀ a b : ℕ, 0 < a → 0 < b → Wide (front U k a b) → b*l < a) →
       ∃ W, Shifts 1 1 E k P P W W ∧ Starts W k ∧
         Bound (inward L k) W (-((L:ℤ)*k)) from
-    this (l := 0) hp .refl hj hn (by simp; intros; assumption)
-  intro U V T l hu path hj' hT hv
+    this (l := 0) hp .refl rfl hj hn (by simp; intros; assumption)
+  intro U V T l hu path hq hj' hT hv
   induction hd : E-l using Nat.strong_induction_on generalizing U V T l with
   | h n ih =>
     obtain ⟨a,b,ha,hb,hl,hw,hr⟩ := slope hu hk he
@@ -153,7 +169,8 @@ theorem unit_until {W : Plane K} (hp : Starts P k) (hk : 0 < k) (hc : c*k < E)
       refine ⟨hwide.ne,homogeneous_face _ _ _,hwide,hu.front_height ha b,1,1,
         one_ne_zero,one_ne_zero,?_⟩
       simp
-    obtain ⟨z,hz⟩ := unit_full hs hu hw hk ha hb hco hlt hc hj' hT cut ht
+    obtain ⟨z,hz⟩ := unit_full_of hs hu hw hk ha hb hlt hc hj' hT
+      (ht hu hq hj' hT hs hw ha hb hco cut)
     have heq := hs.integer hb hco hk hz
     subst b
     rw [one_mul] at hlt
@@ -167,10 +184,23 @@ theorem unit_until {W : Plane K} (hp : Starts P k) (hk : 0 < k) (hc : c*k < E)
     have hh : localJac E F (subst (x K) (shiftY a z) U) (subst (x K) (shiftY a z) V) =
         x K^(E+F-c)*subst (x K) (shiftY a z) T := by
       rw [localJac_subst_y,hj']; simp [shiftY,y]
-    refine ih (E-a) (by omega) hp' (path.push tt ha' hs hz) hh (by simpa [border_subst,shiftY,ha.ne'] using hT) (l := a) ?_ rfl
+    refine ih (E-a) (by omega) hp' (path.push tt ha' hs hz)
+      (by simp [border_subst,shiftY,ha.ne',hq]) hh (by simpa [border_subst,shiftY,ha.ne'] using hT) (l := a) ?_ rfl
     intro a' b' ha'' hb'' hh'
     obtain ⟨hb₀,hh₀⟩ := shiftY_front hw z
     exact hh'.after ha'' hb'' hb₀ (hh₀.symm ▸ hs.translate hz)
+
+/-- In the absence of a possible integral pole, translations suffice
+up to the prescribed height L/k. -/
+theorem unit_until {W : Plane K} (hp : Starts P k) (hk : 0 < k) (hc : c*k < E)
+    (hj : localJac E F P Q = x K^(E+F-c)*W) (hn : (border W).eval 0 ≠ 0)
+    (hL : L ≤ E) (ht : lightTestBefore E c k L = false) :
+    ∃ U, Shifts 1 1 E k P P U U ∧ Starts U k ∧
+       Bound (inward L k) U (-((L:ℤ)*k)) := by
+  apply unit_until_of hp hk hc hj hn hL
+  intro U V T a b _ _ _ _ hs _ ha hb hco cut hgt z hz hle hdv
+  have hh := light_hit hb hgt cut hco (hs.width ha hb hco) hz hle (hs.root_options hco hb z) hdv
+  simp [ht] at hh
 
 theorem unit_lower {W : Plane K} (hp : Starts P k) (hk : 0 < k) (hc : c*k < E)
     (hj : localJac E F P Q = x K^(E+F-c)*W) (hn : (border W).eval 0 ≠ 0)
