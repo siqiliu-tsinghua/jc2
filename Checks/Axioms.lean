@@ -673,3 +673,16 @@ import J2
 #print axioms J2.TwoSeventy.tenth
 #print axioms J2.DoubleSix.eleventh
 #print axioms J2.jc2_le_272
+#print axioms J2.Sieve.to278
+#print axioms J2.DoubleTests.wide
+#print axioms J2.TwoSeventyThree.triple_first
+#print axioms J2.FourAngle.three
+#print axioms J2.TwoSeventyThree.first
+#print axioms J2.TwoSeventyThree.second
+#print axioms J2.ShortNine.third
+#print axioms J2.TwoSeventyThree.fourth
+#print axioms J2.TwoSeventyThree.fifth
+#print axioms J2.TwoSeventyThree.sixth
+#print axioms J2.TwoSeventyThree.seventh
+#print axioms J2.TwoSeventyThree.eighth
+#print axioms J2.jc2_le_278
