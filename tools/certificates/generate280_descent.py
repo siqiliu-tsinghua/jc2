@@ -1,0 +1,182 @@
+"""Triangular elimination and weighted membership for the three pure marks."""
+from generate279 import encode
+from generate280_initial import A, C, D, J, OUT, family, initial, keys, marks
+from linear import literal
+from projective import power_combo, weight_of
+from response import P, Poly, inv, var
+
+
+def angles(j, k):
+    west, east = (6, 8) if j == 10 else (1, 1)
+
+    def wt(i):
+        return max(-i*west, i*east)
+
+    f, g = keys[:12], keys[12:31]
+    f[j] = g[k] = 1
+    equations = [{x: (i-j) % P for i, x in enumerate(f) if wt(i-j) == west}]
+    for d in range(1, 30):
+        w = wt(d-j-k)
+        eq = {x*g[d-i]: (5*i-3*(d-i)) % P for i, x in enumerate(f)
+              if 0 <= d-i < 19 and wt(i-j)+wt(d-i-k) == w}
+        if w == (j+k-1)*west:
+            eq[J] = P-1
+        equations.append({m: c for m, c in eq.items() if c})
+    return equations
+
+
+def plug(f, x, rhs):
+    if not rhs:
+        return {m: b for m, b in f.items() if m % x}
+    g = Poly({(0, m): b for m, b in rhs.items()})
+    out = Poly()
+    for m, b in f.items():
+        v = b
+        while m % x == 0:
+            v *= g
+            m //= x
+        out += v*var(m)
+    return out.sparse()
+
+
+def packed(c, a, b, k):
+    data = [{} for _ in range(1+max(i for i, _, _ in c))]
+    for i, m, h in c:
+        data[i][m] = h
+    return f".power {a} {b} {k} {literal([encode(f, a, b) for f in data])}"
+
+
+class Chain:
+    def __init__(self, j):
+        self.fs = angles(j, marks[j])+[g for _, _, g, _ in initial(j, family(j)[-1])]
+        self.steps = []
+        self.solved = set()
+
+    def step(self, x, rhs, proof):
+        assert x not in self.solved
+        assert all(m > 1 and not any(m % y == 0 for y in self.solved | {x}) for m in rhs)
+        self.steps.append(f"⟨{x},{literal(rhs)},{proof}⟩")
+        self.fs = [plug(f, x, rhs) for f in self.fs]
+        self.solved.add(x)
+
+    def row(self, x, i):
+        f = self.fs[i]
+        a = -inv(f[x]) % P
+        rhs = {m: a*v % P for m, v in f.items() if m != x}
+        self.step(x, rhs, f".rows [({i},1,{a})]")
+
+    def radical(self, x, i, k, rhs=None):
+        rhs = rhs or {}
+        f = self.fs[i]
+        a = -inv(f[x**k]) % P
+        g = var(x)-Poly({(0, m): b for m, b in rhs.items()})
+        assert (g**k).sparse() == {m: -a*c % P for m, c in f.items()}
+        self.step(x, rhs, packed([(i, 1, a)], A, C, k))
+
+    def project(self, w, limit=33):
+        while w:
+            subset, inds = [], []
+            for i, f in enumerate(self.fs):
+                if not f:
+                    continue
+                try:
+                    weights = {weight_of(m, w) for m in f}
+                except AssertionError:
+                    continue
+                assert len(weights) == 1
+                subset.append(f)
+                inds.append(i)
+            vs = sorted(w, key=w.get)
+            for n in range(1, limit+1):
+                result = power_combo(subset, vs, w, P, n)
+                if result:
+                    _, _, x, c = result
+                    data = [(inds[i], m, b) for i, m, b in c]
+                    self.step(x, {}, packed(data, vs[0], vs[1] if len(vs) > 1 else J, n//w[x]))
+                    del w[x]
+                    break
+            else:
+                raise ValueError((w, [(i, len(f)) for i, f in enumerate(self.fs) if f]))
+
+
+def eliminate(j):
+    k = marks[j]
+    f, g = keys[:12], keys[12:31]
+    s = Chain(j)
+    s.row(f[j-1], 0)
+    if j == 2:
+        for n in range(1, 6):
+            s.row(g[k+n], j+k+n)
+        for n in range(6, 10):
+            s.row(f[j+n], j+k+n)
+        rhs = var(C)-6*var(f[3])**2-9*inv(2)*var(f[4])
+        s.radical(A, 32, 2, rhs.sparse())
+        s.row(D, 31)
+        s.row(f[6], 30)
+        s.row(f[7], 33)
+        s.project({C: 2, f[3]: 1, f[4]: 2, f[5]: 3}, 24)
+        s.row(J, 29)
+        for n in range(1, k+1):
+            s.row(g[k-n], j+k-n)
+        s.radical(f[0], 1, 7)
+    elif j == 5:
+        for n in range(1, 7):
+            s.row(f[j+n], j+k+n)
+        for n in range(1, k+1):
+            s.row(g[k-n], j+k-n)
+        s.radical(C, 32, 2)
+        s.row(D, 31)
+        s.row(f[1], 30)
+        s.row(f[0], 33)
+        s.project({A: 2, f[3]: 2, f[2]: 3})
+        s.row(J, 1)
+    else:
+        for n in range(1, k+1):
+            s.row(g[k-n], j+k-n)
+        for n in range(8, 11):
+            s.row(f[j-n], j+k-n)
+        s.radical(C, 33, 2)
+        s.row(D, 31)
+        s.project({A: 4, **{f[10-i]: i for i in range(2, 8)}}, 30)
+        s.row(J, 1)
+        for n in range(1, 12):
+            s.row(g[k+n], j+k+n)
+        s.radical(f[11], 29, 12)
+    assert s.solved == set(keys)-{f[j], g[k]}
+    assert not any(s.fs)
+    return s.steps
+
+
+def write(j):
+    steps = "[\n  " + ",\n  ".join(eliminate(j)) + "]"
+    text = f"""module
+
+public import J2.Check.Descent
+public import J2.ElevenAdic.Angular
+public import J2.ElevenAdic.Mark{j}
+
+/-! # Exclusion of the pure reduction ({j}, {marks[j]})
+
+Generated by `tools/certificates/generate280_descent.py`. -/
+
+@[expose] public section
+noncomputable section
+namespace J2.ElevenAdic.Mark{j}
+
+def steps : List Check.Descent.Step := {steps}
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 16384 in
+theorem exclude {{K : Type*}} [Field K] {{O : ValuationSubring K}}
+    [CharP (IsLocalRing.ResidueField O) 29] (h : Zoom O {j} {marks[j]}) : False := by
+  exact h.impossible (Check.Descent.sound (rs := steps) (by decide : 0 < 29)
+    (by decide) (h.angles_zero.append (necessary h)) (by decide +kernel))
+
+end J2.ElevenAdic.Mark{j}
+"""
+    (OUT / f"Exclude{j}.lean").write_text(text)
+
+
+if __name__ == "__main__":
+    for mark in marks:
+        write(mark)
