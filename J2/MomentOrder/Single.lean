@@ -27,6 +27,27 @@ theorem FullClass.others (t : FullClass r s D c B γ k l P Q R f J)
 
 variable [CharZero K] [IsAlgClosed K]
 
+/-- At a fixed index the whole residue is contributed by the
+origin if each other factor is individually too light. -/
+theorem at_heavy {a v : K} (hx : AtIndex P Q (r*m) N i v) (hs : PowerSource P Q E F c)
+    (ha : a ≠ 0) (hb : border P = C a*f^r) (hf : f.Monic) (hd : f.natDegree = m)
+    (hr : 0 < r) (hm : 0 < m)
+    (ho : f.rootMultiplicity 0 = k) (hk : 0 < k) (hl : ∀ z, z ≠ 0 → f.rootMultiplicity z ≤ l)
+    (h₁ : c*(r*l) ≤ E) (h₂ : ((E:ℤ)+i-F)*↑(r*l:ℕ) < E) (hN : i+2*E < N) :
+    Value P Q (r*k) N i v := by
+  obtain ⟨w,hw,ht⟩ := hx.root_sum hb ha hf hd hr hm (by omega)
+  have h₀ : 0 ∈ f.roots.toFinset := (GD.root_mem hf.ne_zero).mpr (by omega)
+  rw [Finset.sum_eq_single_of_mem 0 h₀] at hw
+  · have hv := ht 0 ((rootMultiplicity_pos hf.ne_zero).mp (by omega))
+    rw [ho,hw] at hv
+    simpa [center] using hv
+  intro z hz hn
+  have ht' := (GD.root_mem hf.ne_zero).mp hz
+  refine light (hs.centered z) hN (l := r*l) (by exact_mod_cast h₁) h₂
+    (Nat.mul_pos hr ht') (Nat.mul_le_mul_left r (hl z hn)) (W := 1) ?_
+  rw [one_mul]
+  exact ht z ((rootMultiplicity_pos hf.ne_zero).mp ht')
+
 /-- When there is a unique heavy root, an unweighted test above
 the ceiling is supported at that root alone. -/
 theorem single_test (hs : Source P Q E F c) (hc : (c:ℤ) ≤ (E:ℤ)+F)
@@ -43,17 +64,6 @@ theorem single_test (hs : Source P Q E F c) (hc : (c:ℤ) ≤ (E:ℤ)+F)
     have hh := power_top (p := p) (N := N) (i := i) hs hc hp hq hdeg (Nat.mul_pos hr hm)
       hγ he he' hc' natDegree_one monic_one (by simpa using h₃) (by intro q hq; omega)
     simpa using hh
-  obtain ⟨w,hw,ht⟩ := hx.root_sum (c := 1) (by simpa using hb) one_ne_zero hf hd hr hm (by omega)
-  have h₀ : 0 ∈ f.roots.toFinset := (GD.root_mem hf.ne_zero).mpr (by omega)
-  rw [Finset.sum_eq_single_of_mem 0 h₀] at hw
-  · have hv := ht 0 ((rootMultiplicity_pos hf.ne_zero).mp (by omega))
-    rw [ho,hw] at hv
-    simpa [center] using hv
-  intro z hz hn
-  have ht' := (GD.root_mem hf.ne_zero).mp hz
-  refine light ((hs.power p).centered z) hN (l := r*l) (by exact_mod_cast h₁) h₂
-    (Nat.mul_pos hr ht') (Nat.mul_le_mul_left r (hl z hn)) (W := 1) ?_
-  rw [one_mul]
-  exact ht z ((rootMultiplicity_pos hf.ne_zero).mp ht')
+  exact at_heavy hx (hs.power p) one_ne_zero (by simpa using hb) hf hd hr hm ho hk hl h₁ h₂ hN
 
 end J2.MomentOrder
