@@ -39,9 +39,9 @@ theorem angular_scale (he : e ≠ 0)
   subst t
   linear_combination 9/4*h.eighth
 
-theorem normalize (h : TwoHundred.Scalars a b c d u v w z t) :
+theorem normalize_full (h : TwoHundred.Scalars a b c d u v w z t) :
     ∃ p e d' t' l : K, AngleData p e d' t' ∧ l ≠ 0 ∧ d*t = l^9*(d'*t') ∧
-      c-2*(a/3)*(b-3*(a/3)^2)-(a/3)^3 = l^3*(e*(1-p)) := by
+      a = 3*l*p ∧ b = l^2*(3*p^2+e) ∧ c = l^3*(p^3+p*e+e) := by
   obtain ⟨p,e,f,he,hf,rfl,rfl,rfl,rfl,rfl,rfl⟩ := h.read
   obtain ⟨l,hl,rfl⟩ : ∃ l, l ≠ 0 ∧ f = l*e :=
     ⟨f/e,div_ne_zero hf he,(div_mul_cancel₀ f he).symm⟩
@@ -50,7 +50,7 @@ theorem normalize (h : TwoHundred.Scalars a b c d u v w z t) :
   obtain ⟨d,rfl⟩ : ∃ d', d = l^4*d' := ⟨d/l^4,(mul_div_cancel₀ _ (pow_ne_zero _ hl)).symm⟩
   obtain ⟨z,rfl⟩ : ∃ z', z = l^4*z' := ⟨z/l^4,(mul_div_cancel₀ _ (pow_ne_zero _ hl)).symm⟩
   obtain ⟨t,rfl⟩ : ∃ t', t = l^5*t' := ⟨t/l^5,(mul_div_cancel₀ _ (pow_ne_zero _ hl)).symm⟩
-  refine ⟨p,e,d,t,l,angular_scale (z := z) (right_ne_zero_of_mul he) ?_,hl,by ring,by ring⟩
+  refine ⟨p,e,d,t,l,angular_scale (z := z) (right_ne_zero_of_mul he) ?_,hl,by ring,by ring,by ring,by ring⟩
   refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,fun hh => h.last (by rw [mul_mul_mul_comm,hh,mul_zero])⟩
   · ring
   · ring
@@ -61,6 +61,14 @@ theorem normalize (h : TwoHundred.Scalars a b c d u v w z t) :
   · apply mul_left_cancel₀ (pow_ne_zero 7 hl); linear_combination h.seventh
   apply mul_left_cancel₀ (pow_ne_zero 8 hl)
   linear_combination h.eighth
+
+theorem normalize (h : TwoHundred.Scalars a b c d u v w z t) :
+    ∃ p e d' t' l : K, AngleData p e d' t' ∧ l ≠ 0 ∧ d*t = l^9*(d'*t') ∧
+      c-2*(a/3)*(b-3*(a/3)^2)-(a/3)^3 = l^3*(e*(1-p)) := by
+  obtain ⟨p,e,d',t',l,hp,hl,hd,ha,hb,hc⟩ := normalize_full h
+  refine ⟨p,e,d',t',l,hp,hl,hd,?_⟩
+  rw [ha,hb,hc]
+  ring
 
 def quad (p : K) := 2*p^2-6*p+3
 def cubic (p : K) := 2*p^3-6*p^2+3
