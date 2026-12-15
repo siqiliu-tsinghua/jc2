@@ -30,13 +30,15 @@ structure Principal (r s D c B k n : ℕ) (P Q : Plane K) (f W : Polynomial K) (
   top : (slice P (r*B)).natDegree = n
   secondHeight : Bound (axis 1) Q (↑(s*B:ℕ))
 
-theorem principal_with_orders [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g₀ r s M B u 1 D c₀ k)
+theorem principal_with_scalars [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g₀ r s M B u 1 D c₀ k)
     (w : Normal P Q r s A B) (heq : A+B = g₀)
     (hi : r*D+r*A = u*(r*B)+n) (hl : n < r*B ∨ ∀ t : K, t ≠ 0 → (slice P (r*B)).rootMultiplicity t < r*B) :
     ∃ U V : Plane K, ∃ f W : Polynomial K, ∃ J : K, Principal r s D c₀ B k n U V f W J ∧
       CornerBound (dir 1 (↑(u+1:ℕ))) U n (r*B) ∧
       (∀ t : K, f.rootMultiplicity t = (col H).rootMultiplicity (t+z^u)) ∧
-      ∀ t : K, t ≠ 0 → (slice U (r*B)).rootMultiplicity t = (slice P (r*B)).rootMultiplicity t := by
+      (∀ t : K, t ≠ 0 → (slice U (r*B)).rootMultiplicity t = (slice P (r*B)).rootMultiplicity t) ∧
+      ∃ b c : K, b ≠ 0 ∧ c ≠ 0 ∧ U = C b*centerFace (mixed u 1) (↑(r*D:ℕ)) 1 (z^u) P ∧
+        V = C c*centerFace (mixed u 1) (↑(s*D:ℕ)) 1 (z^u) Q := by
   let U := centerFace (mixed u 1) (↑(r*D:ℕ)) 1 (z^u) P
   let V := centerFace (mixed u 1) (↑(s*D:ℕ)) 1 (z^u) Q
   let f := movedCol H (z^u)
@@ -103,7 +105,7 @@ theorem principal_with_orders [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g
     exact Clock_scaled ⟨_,hS.translate_one _⟩ ha
   refine ⟨C b*U,C c*V,g,W,b*c*J,⟨hm,h₁,h₂,ht'',h₃,h₄,mul_ne_zero (mul_ne_zero hb hc) hJ,
     ?_,h.col_chart.bound,Nat.mul_pos h.degrees.left_pos (by have := h.edge.height; omega),hW,hh',
-    hy.center_y _ _ _ _⟩,hU',?_,fun _ ht => hu.center_order hx hb (z^u) hh ht⟩
+    hy.center_y _ _ _ _⟩,hU',?_,fun _ ht => hu.center_order hx hb (z^u) hh ht,b,c,hb,hc,rfl,rfl⟩
   · rw [localJac_scale]
     unfold U V
     rw [hj,← mul_assoc,← map_mul]
@@ -111,6 +113,16 @@ theorem principal_with_orders [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g
   rw [show g = f*Polynomial.C a from rfl,scaled_order hn ha]
   unfold movedCol
   rw [order_comp h.col_ne (by rw [map_add,Polynomial.derivative_C];simp),Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_C]
+
+theorem principal_with_orders [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g₀ r s M B u 1 D c₀ k)
+    (w : Normal P Q r s A B) (heq : A+B = g₀)
+    (hi : r*D+r*A = u*(r*B)+n) (hl : n < r*B ∨ ∀ t : K, t ≠ 0 → (slice P (r*B)).rootMultiplicity t < r*B) :
+    ∃ U V : Plane K, ∃ f W : Polynomial K, ∃ J : K, Principal r s D c₀ B k n U V f W J ∧
+      CornerBound (dir 1 (↑(u+1:ℕ))) U n (r*B) ∧
+      (∀ t : K, f.rootMultiplicity t = (col H).rootMultiplicity (t+z^u)) ∧
+      ∀ t : K, t ≠ 0 → (slice U (r*B)).rootMultiplicity t = (slice P (r*B)).rootMultiplicity t := by
+  obtain ⟨U,V,f,W,J,g,hp,ho,hr,_⟩ := principal_with_scalars h w heq hi hl
+  exact ⟨U,V,f,W,J,g,hp,ho,hr⟩
 
 theorem principal_of_orders [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g₀ r s M B u 1 D c₀ k)
     (w : Normal P Q r s A B) (heq : A+B = g₀)

@@ -1,6 +1,7 @@
 module
 
 public import J2.Poles.Principal
+public import J2.Residue.PowerDirection
 
 /-! # The extreme residue of a nonmonic column
 
@@ -23,14 +24,15 @@ theorem Residue.Table.poly (h : Table P Q R m n l) : Poly P Q m (slice R (m-1)) 
   exact ⟨h.monic.bound,by rw [h.monic.top]; simp,1,R,by simp,⟨h.low,L,by simpa using he⟩,
     by rw [h.monic.top,one_mul,one_mul]⟩
 
-theorem Residue.Poly.pure_corner [CharZero K] [IsAlgClosed K] (h : Poly P Q m W)
+theorem Residue.Poly.pure_power [CharZero K] [IsAlgClosed K] (h : Poly P (Q^n) m W)
+    (hpow : 0 < n)
     (hm : 0 < m) (ht : (slice P m).natDegree = E)
     (hj : Source P Q E F (↑c)) (hc : c ≤ E+F)
-    (hi : W.coeff i ≠ 0) (hi' : F ≤ E+i) (hx : 0 < w 0) (hy : 0 < w 1)
+    (hi : W.coeff i ≠ 0) (hi' : F*n ≤ E+i) (hx : 0 < w 0) (hy : 0 < w 1)
     (hp : CornerBound w P E m) : ∃ z : K, PureCorner w P E m z := by
   have hn : W ≠ 0 := fun he => hi (by rw [he,Polynomial.coeff_zero])
   have hw : dir (w 0) (w 1) = w := by funext t; fin_cases t <;> rfl
-  obtain ⟨z,p,hl,hle,hz,he⟩ := h.direction hm
+  obtain ⟨z,p,hl,hle,hz,he⟩ := h.power_direction hpow hm
     (a := w 0) (b := w 1) (r := wt w (idx E m)) (by rwa [hw]) hx
     (by rw [ht,wt_idx]) hn hj (by omega) (by rw [wt_idx]; nlinarith) (by
       rw [wt_idx]
@@ -41,7 +43,7 @@ theorem Residue.Poly.pure_corner [CharZero K] [IsAlgClosed K] (h : Poly P Q m W)
   have hd := Polynomial.le_natDegree_of_ne_zero hi
   have hb : (m:ℤ)*w 1 ≤ p*w 1 := by
     have hh := mul_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonneg_of_nonpos hx.le (show (F:ℤ)-E-W.natDegree ≤ 0 by omega))
+      (mul_nonpos_of_nonneg_of_nonpos hx.le (show (↑(F*n:ℕ):ℤ)-E-W.natDegree ≤ 0 by omega))
       (Int.natCast_nonneg p)
     linear_combination he + hh
   have heq := le_antisymm hle (Int.ofNat_le.mp (le_of_mul_le_mul_right hb hy))
@@ -59,6 +61,14 @@ theorem Residue.Poly.pure_corner [CharZero K] [IsAlgClosed K] (h : Poly P Q m W)
     rw [wt_axis,hY] at hh
     omega
   exact ⟨z,full_multiplicity (htop.faceCol_ne hx.ne') hf (hz.trans heq)⟩
+
+theorem Residue.Poly.pure_corner [CharZero K] [IsAlgClosed K] (h : Poly P Q m W)
+    (hm : 0 < m) (ht : (slice P m).natDegree = E)
+    (hj : Source P Q E F (↑c)) (hc : c ≤ E+F)
+    (hi : W.coeff i ≠ 0) (hi' : F ≤ E+i) (hx : 0 < w 0) (hy : 0 < w 1)
+    (hp : CornerBound w P E m) : ∃ z : K, PureCorner w P E m z := by
+  exact (show Poly P (Q^1) m W from by simpa using h).pure_power (by decide) hm ht hj hc hi
+    (by simpa using hi') hx hy hp
 
 namespace Poles.Principal
 

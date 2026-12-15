@@ -13,10 +13,10 @@ open Polynomial
 variable {K : Type*} [Field K] {P Q R G : Plane K} {A : Polynomial K}
     {m p i j : ℕ} {a b r d t : ℤ}
 
-theorem Fraction.dir_product (h : Fraction P (G*Q^p) m A R)
+theorem Fraction.dir_product_at (L₀ : ℤ) (h : Fraction P (G*Q^p) m A R)
     (ha : Bound (dir a b) (along A) d) (hp : Bound (dir a b) P r)
     (hg : Bound (dir a b) G t) (hn : 0 < p) :
-    ∃ (s : ℤ) (U : Polynomial K), 0 ≤ s ∧ Bound (dir a b) Q s ∧
+    ∃ (s : ℤ) (U : Polynomial K), L₀ ≤ s ∧ Bound (dir a b) Q s ∧
       Bound (dir a b) R (d+(t+p*s)) ∧
       Fraction (reindex (dir a b) r 1 P)
         (reindex (dir a b) t 1 G*(reindex (dir a b) s 1 Q)^p) m U
@@ -25,16 +25,26 @@ theorem Fraction.dir_product (h : Fraction P (G*Q^p) m A R)
   obtain ⟨u,hu⟩ := bound_exists Q (dir a b)
   obtain ⟨v,hv⟩ := bound_exists L (dir a b)
   obtain ⟨w,hw⟩ := bound_exists R (dir a b)
-  let s := max (max 0 u) (max (v+r-d-t) (w-d-t))
+  let s := max (max (max 0 L₀) u) (max (v+r-d-t) (w-d-t))
   have hs : 0 ≤ s := by unfold s; omega
   have hs' : s ≤ p*s := le_mul_of_one_le_left hs (by omega)
   have hq : Bound (dir a b) Q s := hu.mono (by unfold s; omega)
   have hL : Bound (dir a b) L (d+(t+p*s)-r) := hv.mono (by unfold s at *; omega)
   obtain ⟨U,hU⟩ := (reindex_y (w := dir a b) d (along_bound A)).of_along
-  refine ⟨s,U,hs,hq,hw.mono (by unfold s at *; omega),reindex_y _ h.low,
+  refine ⟨s,U,by unfold s; omega,hq,hw.mono (by unfold s at *; omega),reindex_y _ h.low,
     reindex (dir a b) (d+(t+p*s)-r) 1 L,?_⟩
   rw [← hU,← hq.reindex_pow,← hg.reindex_mul (hq.pow p),← ha.reindex_mul (hg.mul (hq.pow p)),
     hl,map_add,← hp.reindex_mul hL,show r+(d+(t+p*s)-r) = d+(t+p*s) by ring]
+
+theorem Fraction.dir_product (h : Fraction P (G*Q^p) m A R)
+    (ha : Bound (dir a b) (along A) d) (hp : Bound (dir a b) P r)
+    (hg : Bound (dir a b) G t) (hn : 0 < p) :
+    ∃ (s : ℤ) (U : Polynomial K), 0 ≤ s ∧ Bound (dir a b) Q s ∧
+      Bound (dir a b) R (d+(t+p*s)) ∧
+      Fraction (reindex (dir a b) r 1 P)
+        (reindex (dir a b) t 1 G*(reindex (dir a b) s 1 Q)^p) m U
+        (reindex (dir a b) (d+(t+p*s)) 1 R) := by
+  exact h.dir_product_at 0 ha hp hg hn
 
 theorem Fraction.nonzero_piece (h : Fraction P Q m A R) (hp : Bound (axis 1) P m)
     (hm : 0 < m) (ht : (slice P m).eval 0 ≠ 0) (hr : entry R i (m-1) ≠ 0)
