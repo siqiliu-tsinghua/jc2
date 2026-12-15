@@ -91,18 +91,20 @@ theorem degree_weight (ht : border T = stem a g) (k : ℕ) (b : K) :
   rw [map_mul,ht,border_balanced,natDegree_mul (pow_ne_zero _ X_ne_zero) s.sn,natDegree_X_pow,s.sd]
 
 theorem heavy (h : Input P Q R f J a b) (hr : PowerRow 3 ((balanced k b)^3*P) i L)
-    (hi : i < 8+k+1+1) (ht : border T = stem a g) (he : x K^3 ∣ lower P-T^3) :
+    (hi : i < 8+k+1+1) (ht : (border T).natDegree = 2*k+1+14)
+    (he : x K^3 ∣ (balanced k b)^3*lower P-T^3) :
     2*(2*k+1+14) ≤ L.rootMultiplicity 0 := by
   rw [row_order_zero]
   apply hr.order_of_lift (by decide) (by omega) (by decide) (by decide)
-    (by decide : 0 < 3) (h.starts k) (s.bound k b) (s.degree_weight ht k b) _ (by omega)
-  rw [s.weighted,mul_pow,← mul_sub]
-  exact dvd_mul_of_dvd_right he _
+    (by decide : 0 < 3) (h.starts k) (s.bound k b) ht _ (by omega)
+  rw [s.weighted]
+  exact he
 
 end Stage
 
-theorem Stage.forward (s : Stage P Q a g) (h : Input P Q R f J a b) (hk : k ≤ 2)
-    (ht : border T = stem a g) (he : x K^3 ∣ lower P-T^3) :
+theorem Stage.forward_weighted (s : Stage P Q a g) (h : Input P Q R f J a b) (hk : k ≤ 2)
+    (ht : (border T).natDegree = 2*k+1+14)
+    (he : x K^3 ∣ (balanced k b)^3*lower P-T^3) :
     ∃ S, x K^(8+k+1+1) ∣ (balanced k b)^3*P-S^3 ∧ entry S (8+k+1) 0 = 0 := by
   have hm := (monic_X_pow (2*k+1+14)).mul ((monic_X_sub_C a).pow 2)
   have hd : (X^(2*k+1+14)*(X-C a)^2).natDegree = 2*8+(2*k+1) := by
@@ -130,5 +132,12 @@ theorem Stage.forward (s : Stage P Q a g) (h : Input P Q R f J a b) (hk : k ≤ 
     h.rimP h.levelP h.table.monic hs ?_ hx⟩
   rw [hS,← hd]
   exact hm.coeff_natDegree
+
+theorem Stage.forward (s : Stage P Q a g) (h : Input P Q R f J a b) (hk : k ≤ 2)
+    (ht : border T = stem a g) (he : x K^3 ∣ lower P-T^3) :
+    ∃ S, x K^(8+k+1+1) ∣ (balanced k b)^3*P-S^3 ∧ entry S (8+k+1) 0 = 0 := by
+  apply s.forward_weighted h hk (s.degree_weight ht k b)
+  rw [mul_pow,← mul_sub]
+  exact dvd_mul_of_dvd_right he _
 
 end J2.SevenPairs
