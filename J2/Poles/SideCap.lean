@@ -1,6 +1,6 @@
 module
 
-public import J2.Poles.Covered
+public import J2.CoverTilt.Row
 public import J2.Poles.NestedSplit
 public import J2.Cover.Full
 public import J2.Path.SideOrders
@@ -44,14 +44,18 @@ theorem side_axis (t : PositiveSide P Q L r s g m b M B u v l b C')
       (by rw [t.col_zero]; exact hb) (by rw [t.col_zero,t.col_degree]; exact hm)
   · rw [column_source hp hq hj,show (↑(r*b:ℕ)+↑(s*b:ℕ)-((u:ℤ)-v)).toNat = r*b+s*b-C' by omega]
 
-theorem side_cap [IsAlgClosed K] (h : Branch P Q H z g r s M B w 1 D c k)
+/-- Keep the two normalized upper edges of the inner cap, also after
+translating to an arbitrary inner root. -/
+theorem side_rows [IsAlgClosed K] (h : Branch P Q H z g r s M B w 1 D c k)
     (t : PositiveSide P Q L r s g m b M B u v l b C')
     (hu : u = v*w+1) (he : b = v*D+B) (ht : b+v*g = b*(u+v))
     (hb : 0 < B) (hm : B < b) (hc : 1 < C') (hl : C' ≤ r*b+s*b)
     (hd : ∀ i : ℤ, (↑(r*b:ℕ):ℤ) ∣ (↑(s*b:ℕ):ℤ)*i →
       (↑(r*b:ℕ):ℤ) ∣ (C':ℤ)*i → (↑(r*b:ℕ):ℤ) ∣ i) :
     ∃ U V J, Face r s D c B U V (GD.unitLeading (col H)) J ∧
-      Bound (axis 0) U (↑(r*D:ℕ)) ∧ Bound (axis 0) V (↑(s*D:ℕ)) := by
+      ∃ α β : K, ∀ t : K,
+        CoverTilt.Row v (r*D) (r*B) (center t U) (Polynomial.C α * col L^r) ∧
+        CoverTilt.Row v (s*D) (s*B) (center t V) (Polynomial.C β * col L^s) := by
   obtain ⟨α,β,J,_,_,hf⟩ := Cover.face_coordinates h
   obtain ⟨f,g',a,ha⟩ := side_axis t hb hm hc hl hd
   obtain ⟨h₁,h₂⟩ := t.first.bound.ramified_gap (w := w) (d := 1) (m := r*B)
@@ -72,9 +76,38 @@ theorem side_cap [IsAlgClosed K] (h : Branch P Q H z g r s M B w 1 D c k)
     symm
     apply (Nat.modEq_iff_dvd' (by omega : 1 ≤ 1+v*w)).mpr
     simp) t.first.bound
-  obtain ⟨U,V,h₅,h₆,h₇⟩ := h'.lower (i := r*D) (j := s*D) (by
-    intro U V i z hi hf'
-    exact Face.shear hf' z hi) ha (by omega) hp hp' hv (by rw [he]; ring) (by rw [he]; ring)
-  exact ⟨U,V,J,h₅,h₆,h₇⟩
+  have hs : Stable A := fun z hi h => Face.shear h z hi
+  obtain ⟨F,G,hfg,⟨_,h''⟩,h₅,h₆⟩ := ha.lower_keep (by omega) hp
+    (R := fun F G => Congruent F v (r*b) ∧ Covered v F G (r*B) (s*B) A) ⟨hp',h'⟩ (by
+      intro F G i y hi g hw
+      have hz := g.1.pure_shift hw ha.mp
+      exact ⟨g.1.shift hz,g.2.shift hs y hi hz⟩)
+  obtain ⟨a',b',U,V,hu',hv',hg⟩ := h''.realize
+  obtain ⟨p,q,_,_,hp₀,hq₀⟩ := t.powers
+  refine ⟨U,V,J,hg,p,q,fun y => ?_⟩
+  have hF : border F = Polynomial.C p * col L^r := by
+    rw [hfg.first,← ha.first,t.first.bound.border_reindex]
+    change col _ = _
+    rw [hp₀,map_mul,map_pow,col_C]
+  have hG : border G = Polynomial.C q * col L^s := by
+    rw [hfg.second,← ha.second,t.second.bound.border_reindex]
+    change col _ = _
+    rw [hq₀,map_mul,map_pow,col_C]
+  rw [← hF,← hG]
+  exact ⟨CoverTilt.row hv h''.left hu' h₅ (by rw [he]; ring) y,
+    CoverTilt.row hv h''.right hv' h₆ (by rw [he]; ring) y⟩
+
+theorem side_cap [IsAlgClosed K] (h : Branch P Q H z g r s M B w 1 D c k)
+    (t : PositiveSide P Q L r s g m b M B u v l b C')
+    (hu : u = v*w+1) (he : b = v*D+B) (ht : b+v*g = b*(u+v))
+    (hb : 0 < B) (hm : B < b) (hc : 1 < C') (hl : C' ≤ r*b+s*b)
+    (hd : ∀ i : ℤ, (↑(r*b:ℕ):ℤ) ∣ (↑(s*b:ℕ):ℤ)*i →
+      (↑(r*b:ℕ):ℤ) ∣ (C':ℤ)*i → (↑(r*b:ℕ):ℤ) ∣ i) :
+    ∃ U V J, Face r s D c B U V (GD.unitLeading (col H)) J ∧
+      Bound (axis 0) U (↑(r*D:ℕ)) ∧ Bound (axis 0) V (↑(s*D:ℕ)) := by
+  obtain ⟨U,V,J,hg,_,_,hw⟩ := side_rows h t hu he ht hb hm hc hl hd
+  refine ⟨U,V,J,hg,?_⟩
+  simpa only [center,map_zero,add_zero,subst_id] using
+    And.intro (hw 0).1.cap.left (hw 0).2.cap.left
 
 end J2.Poles
