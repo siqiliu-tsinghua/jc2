@@ -21,12 +21,25 @@ def Series (P Q U V : Plane K) (m u v e : ℕ) : Prop :=
       Expansion (expand K v (slice R (m-1))) (expand K v (A*slice P m))
         (slice W (m-1)) (e+u*j) N
 
-theorem series [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
+theorem series_character [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
     (hp : Top (axis 1) P (↑(r*B:ℕ))) (hm : 0 < r*B) (he : s*D+u = r*D+e) :
     ∃ U V J, Face r s D c B U V (GD.unitLeading (col H)) J ∧
+      Cover.Character u v (r*D) U ∧
+      (∀ j : ℕ, Cover.Character u v (j*u+s*D) (y K^j*V)) ∧
       Series P Q U V (r*B) u v e := by
   obtain ⟨a,b,J,ha,hb,hf⟩ := Cover.face_coordinates h
-  refine ⟨_,_,_,hf,?_⟩
+  refine ⟨_,_,_,hf,Cover.from_mixed h.edge.pos h.leading_left.bound a,?_,?_⟩
+  · intro j
+    have hy := (bound_y K (mixed u v)).pow j
+    have hq : Bound (mixed u v) (y K^j*Q) (↑(j*u+s*D:ℕ)) := by
+      simpa only [Nat.cast_add,Nat.cast_mul,mixed_one] using hy.mul h.leading_right.bound
+    have hs := Cover.from_mixed h.edge.pos hq b
+    have hh : (↑(j*u+s*D:ℕ):ℤ) = j*(mixed u v) 1+↑(s*D:ℕ) := by simp
+    conv at hs =>
+      arg 4
+      rw [hh,hy.reindex_mul h.leading_right.bound,reindex_ypow,
+        mul_left_comm (MvPolynomial.C b)]
+    exact hs
   intro A R j N hN hr
   have ht : (slice (MvPolynomial.C a*reindex (mixed u v) (↑(r*D:ℕ)) 1 P)
       (r*B)).eval 0 = 1 := by
@@ -41,6 +54,13 @@ theorem series [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
   rw [hh,hy.reindex_mul h.leading_right.bound,reindex_ypow,
     mul_left_comm (MvPolynomial.C b)] at hw
   exact ⟨T,W,hw,hx⟩
+
+theorem series [CharZero K] (h : Branch P Q H z g r s M B u v D c k)
+    (hp : Top (axis 1) P (↑(r*B:ℕ))) (hm : 0 < r*B) (he : s*D+u = r*D+e) :
+    ∃ U V J, Face r s D c B U V (GD.unitLeading (col H)) J ∧
+      Series P Q U V (r*B) u v e := by
+  obtain ⟨U,V,J,ht,_,_,hr⟩ := series_character h hp hm he
+  exact ⟨U,V,J,ht,hr⟩
 
 /-- An initial string of zero coefficients bounds the pole even if no
 nonzero coefficient has been read yet. -/
