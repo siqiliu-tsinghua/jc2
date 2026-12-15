@@ -20,7 +20,7 @@ private theorem shift_double {a b j : ℕ} (h : ((E:ℤ)+i-F)*k < 2*E)
     Nat.cast_mul,Nat.cast_sub hk,Nat.cast_one,Nat.cast_mul]
   linear_combination (b:ℤ) * h
 
-private theorem zoom_zeroes {a b j : ℕ} (hb : 0 < b) (hj : j+a = b*i+a*(k-1))
+theorem zoom_zeroes {a b j : ℕ} (hb : 0 < b) (hj : j+a = b*i+a*(k-1))
     (h : ∀ n ≤ i, entry R n (k-1) = 0) :
     ∀ n ≤ j, entry (zoom a b R) n (k-1) = 0 := by
   have hd : Polynomial.X^(i+1) ∣ slice R (k-1) := Polynomial.X_pow_dvd_iff.mpr
