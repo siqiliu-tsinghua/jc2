@@ -13,25 +13,30 @@ namespace J2.MomentOrder
 open Polynomial Residue Moment
 
 variable {K : Type*} [Field K] {P Q B R S : Plane K} {A : K[X]}
-    {m d p i j N E F : ℕ} {b r s : ℤ}
+    {m d p i j N E F : ℕ} {a b r s : ℤ}
 
 /-- Change coordinates while keeping the prescribed offsets of both
 polynomials. The auxiliary clearing polynomial may take a larger offset. -/
-theorem change_zero (h : NullResidue P Q m) (hm : 0 < m)
-    (hp : Bound (dir 1 b) P r) (hq : Bound (dir 1 b) Q s) :
-    NullResidue (reindex (dir 1 b) r 1 P) (reindex (dir 1 b) s 1 Q) m := by
+theorem change_zero (h : NullResidue P Q m) (hm : 0 < m) (ha₀ : a ≠ 0)
+    (hp : Bound (dir a b) P r) (hq : Bound (dir a b) Q s) :
+    NullResidue (reindex (dir a b) r 1 P) (reindex (dir a b) s 1 Q) m := by
   obtain ⟨A,R,ha,hg,hr⟩ := h
   obtain ⟨L,hl⟩ := hg.data
-  obtain ⟨v,hv⟩ := bound_exists L (dir 1 b)
-  let u := max (↑A.natDegree:ℤ) (v+r-s)
-  have hu : (A.natDegree:ℤ) ≤ u := le_max_left _ _
-  have hA := (along_degree (p := A) le_rfl b).mono hu
-  have hL : Bound (dir 1 b) L (u+s-r) := hv.mono (by unfold u; omega)
-  obtain ⟨U,hU⟩ := (reindex_y (w := dir 1 b) u (along_bound A)).of_along
-  refine ⟨U,reindex (dir 1 b) (u+s) 1 R,?_,⟨reindex_y (u+s) hg.low,reindex (dir 1 b) (u+s-r) 1 L,?_⟩,?_⟩
+  obtain ⟨v,hv⟩ := bound_exists L (dir a b)
+  obtain ⟨w,hw⟩ := bound_exists (along A) (dir a b)
+  let u := max w (v+r-s)
+  have hA := hw.mono (le_max_left w (v+r-s))
+  have hL : Bound (dir a b) L (u+s-r) := hv.mono (by unfold u; omega)
+  obtain ⟨U,hU⟩ := (reindex_y (w := dir a b) u (along_bound A)).of_along
+  refine ⟨U,reindex (dir a b) (u+s) 1 R,?_,⟨reindex_y (u+s) hg.low,reindex (dir a b) (u+s-r) 1 L,?_⟩,?_⟩
   · intro he
-    have hv := hA.dir_entry (u := (u-A.natDegree).toNat) (i := A.natDegree) (j := 0)
-      (by decide) (by simp; omega)
+    have ht := hA (idx A.natDegree 0) (MvPolynomial.mem_support_iff.mpr (by
+      change entry (along A) A.natDegree 0 ≠ 0
+      rw [← slice_coeff,slice_along,ite_eq_left rfl,coeff_natDegree]
+      exact leadingCoeff_ne_zero.mpr ha))
+    rw [wt_dir,idx_left,idx_right,Nat.cast_zero,zero_mul,add_zero] at ht
+    have hv := hA.dir_entry (u := (u-A.natDegree*a).toNat) (i := A.natDegree) (j := 0)
+      ha₀ (by simp; omega)
     rw [hU,← slice_coeff,← slice_coeff,slice_along,slice_along,ite_eq_left rfl,
       ite_eq_left rfl,he,coeff_zero,coeff_natDegree] at hv
     exact leadingCoeff_ne_zero.mpr ha hv.symm
@@ -39,13 +44,13 @@ theorem change_zero (h : NullResidue P Q m) (hm : 0 < m)
   have hh : Bound (axis 1) R (↑(m-1:ℕ)) := hg.low.mono (by omega)
   exact (reindex_y _ (hh.drop_slice hr)).slice_zero (by omega)
 
-theorem lower (h : Below P Q m d) (hm : 0 < m)
-    (hp : Bound (dir 1 b) P r) (hq : Bound (dir 1 b) Q s) :
-    Below (reindex (dir 1 b) r 1 P) (reindex (dir 1 b) s 1 Q) m d := by
+theorem lower (h : Below P Q m d) (hm : 0 < m) (ha₀ : a ≠ 0)
+    (hp : Bound (dir a b) P r) (hq : Bound (dir a b) Q s) :
+    Below (reindex (dir a b) r 1 P) (reindex (dir a b) s 1 Q) m d := by
   apply Below.of_monomials
   intro p hd
-  have hy := (bound_y K (dir 1 b)).pow p
-  have ht := change_zero (h.monomial hd) hm hp (hy.mul hq)
+  have hy := (bound_y K (dir a b)).pow p
+  have ht := change_zero (h.monomial hd) hm ha₀ hp (hy.mul hq)
   rwa [hy.reindex_mul hq,reindex_ypow] at ht
 
 theorem zero_jet (h : NullResidue P Q m) (hm : 0 < m)

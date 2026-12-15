@@ -13,32 +13,41 @@ variable {K : Type*} [Field K] {P Q B R S : Plane K} {A : K[X]}
     {m d p i j N E F : ℕ} {b r s : ℤ}
 variable [CharZero K] [IsAlgClosed K]
 
+theorem signed_direction {a t c : ℤ} (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
+    (hp : Bound (axis 1) P m) (hm : 0 < m) (ha : a ≠ 0) (hw : Bound (dir a b) P r)
+    (hA : Bound (dir a b) (along A) t) (he : (j:ℤ)*a+m*b = r) (hn : (slice P m).coeff j ≠ 0)
+    (hr : (slice R (m-1)).coeff i ≠ 0) (hj : Source P Q E F c)
+    (hc : c ≤ (E:ℤ)+F) (hE : 0 ≤ r-a*E) (hg : (b-a*c)*m ≤ r-a*E) :
+    ((d:ℤ)+1)*(r-a*E) ≤ (r-a*E+t+d*b+a*F-i*a-((m:ℤ)-1)*b)*m := by
+  have hy := (bound_y K (dir a b)).pow d
+  have hv : Fraction P (y K^d*Q^1) m A R := by rwa [pow_one]
+  obtain ⟨s,U,hF,hq,hR,h'⟩ := hv.dir_product_at (a*F) hA hw hy (by decide)
+  rw [reindex_ypow,pow_one,Nat.cast_one,one_mul,dir_one] at h'
+  rw [Nat.cast_one,one_mul,dir_one] at hR
+  have h₁ := hj.dir_change hc hw hq hE (sub_nonneg.mpr hF)
+  have h₂ := hw.dir_top ha he hn
+  rw [slice_coeff] at hr
+  have hle := hR _ (MvPolynomial.mem_support_iff.mpr hr)
+  rw [wt_dir,idx_left,idx_right] at hle
+  let u := (t+(d*b+s)-(i:ℤ)*a-(m-1:ℕ)*b).toNat
+  have hu : (u:ℤ) = t+(d*b+s)-(i:ℤ)*a-(m-1:ℕ)*b :=
+    Int.toNat_of_nonneg (by omega)
+  have h₃ := hR.dir_entry (i := i) (u := u) (j := m-1) ha (by omega)
+  have ht := coefficient h' (lower hb hm ha hw hq) (reindex_y _ hp) hm h₂ (h₃.trans_ne hr) h₁
+    (by rw [Int.toNat_of_nonneg hE]; exact hg)
+  rw [Int.toNat_of_nonneg hE,Int.toNat_of_nonneg (sub_nonneg.mpr hF),hu,Nat.cast_sub hm,
+    Nat.cast_one] at ht
+  linear_combination ht
+
 theorem direction {c : ℤ} (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
     (hp : Bound (axis 1) P m) (hm : 0 < m) (hw : Bound (dir 1 b) P r)
     (he : (j:ℤ)+m*b = r) (hn : (slice P m).coeff j ≠ 0)
     (hr : (slice R (m-1)).coeff i ≠ 0) (hj : Source P Q E F c)
     (hc : c ≤ (E:ℤ)+F) (hE : 0 ≤ r-E) (hg : (b-c)*m ≤ r-E) :
     ((d:ℤ)+1)*(r-E) ≤ (r-E+A.natDegree+d*b+F-i-((m:ℤ)-1)*b)*m := by
-  have hy := (bound_y K (dir 1 b)).pow d
-  have hv : Fraction P (y K^d*Q^1) m A R := by rwa [pow_one]
-  obtain ⟨s,U,hF,hq,hR,h'⟩ := hv.dir_product_at F (along_degree le_rfl b) hw hy (by decide)
-  rw [reindex_ypow,pow_one,Nat.cast_one,one_mul,dir_one] at h'
-  rw [Nat.cast_one,one_mul,dir_one] at hR
-  have h₁ := hj.dir_change hc hw hq (by simpa using hE) (by simpa using sub_nonneg.mpr hF)
-  simp only [one_mul] at h₁
-  have h₂ := hw.dir_top (by decide) (by simpa using he) hn
-  rw [slice_coeff] at hr
-  have hle := hR _ (MvPolynomial.mem_support_iff.mpr hr)
-  rw [wt_dir,idx_left,idx_right,mul_one] at hle
-  let u := ((A.natDegree:ℤ)+(d*b+s)-(i:ℤ)-(m-1:ℕ)*b).toNat
-  have hu : (u:ℤ) = (A.natDegree:ℤ)+(d*b+s)-(i:ℤ)-(m-1:ℕ)*b :=
-    Int.toNat_of_nonneg (by omega)
-  have h₃ := hR.dir_entry (i := i) (u := u) (j := m-1) (by decide) (by rw [mul_one]; omega)
-  have ht := coefficient h' (lower hb hm hw hq) (reindex_y _ hp) hm h₂ (h₃.trans_ne hr) h₁
-    (by rw [Int.toNat_of_nonneg hE]; exact hg)
-  rw [Int.toNat_of_nonneg hE,Int.toNat_of_nonneg (sub_nonneg.mpr hF),hu,Nat.cast_sub hm,
-    Nat.cast_one] at ht
-  linear_combination ht
+  simpa using signed_direction h hb hp hm (by decide : (1:ℤ) ≠ 0) hw
+    (along_degree le_rfl b) (by simpa using he) hn hr hj hc (by simpa using hE)
+    (by simpa using hg)
 
 /-- The first possibly nonzero rational moment of a Keller pair has
 at least d+1 times the usual decay at infinity. -/
