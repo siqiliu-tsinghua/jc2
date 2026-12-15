@@ -61,9 +61,9 @@ theorem Prefix.poly (h : Prefix P Q m n γ d) (g : Table P (y K^d*Q) S m (d+n) �
   intro q hq he
   rw [ite_eq_right he,mul_zero]
 
-theorem ceiling [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < m)
-    (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
-    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
+theorem reverse_ceiling [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < m)
+    (hs : Ratio (invert γ m P) (invert γ n Q) E' F' c)
+    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : c*m ≤ E')
     (h : Prefix P Q m n γ d) (g : Table P (y K^d*Q) S m (d+n) γ)
     (hn : entry S i (m-1) ≠ 0) :
     i*m+E*m ≤ F*m+(d+1)*E := by
@@ -71,12 +71,11 @@ theorem ceiling [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < 
   rw [wt_dir,idx_left,idx_right,mul_one,← Nat.cast_mul,← Nat.cast_add,← Nat.cast_mul] at hu
   obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le' (Nat.cast_le.mp hu)
   have huv : i+j+(m-1)*γ = (d+n)*γ := by omega
-  have hs' := t.source hs hc he hf
   have hv := g.reverse (j+2*E'+1)
   rw [t.invert_moment] at hv
   have hh : ((d:ℤ)+1)*E' ≤ ((E':ℤ)+j-F')*m := by
     by_contra! hh
-    have hz := order hv hm (ratio_of_source hs') hc' (by omega) hh (h.reverse t _ _)
+    have hz := order hv hm hs hc' (by omega) hh (h.reverse t _ _)
     rw [g.reverse_entry huv] at hz
     exact hn hz
   have h₁ : (E:ℤ)+E' = m*(γ:ℤ) := by exact_mod_cast he
@@ -85,6 +84,14 @@ theorem ceiling [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < 
   rw [Nat.cast_sub hm,Nat.cast_one] at h₃
   zify
   linear_combination hh + (m:ℤ)*h₃ + ((m:ℤ)-d-1)*h₁ - (m:ℤ)*h₂
+
+theorem ceiling [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < m)
+    (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
+    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
+    (h : Prefix P Q m n γ d) (g : Table P (y K^d*Q) S m (d+n) γ)
+    (hn : entry S i (m-1) ≠ 0) :
+    i*m+E*m ≤ F*m+(d+1)*E := by
+  exact reverse_ceiling t hm (ratio_of_source (t.source hs hc he hf)) he hf hc' h g hn
 
 theorem Prefix.test (h : Prefix P Q m n γ d) (g : Table P (y K^d*Q) S m (d+n) γ)
     (hf : f.Monic) (hd : f.natDegree = d) (N i : ℕ) :
@@ -95,9 +102,9 @@ theorem Prefix.test (h : Prefix P Q m n γ d) (g : Table P (y K^d*Q) S m (d+n) �
 /-- Each lower row can be killed with its own monic polynomial.
 The output is a test with the desired top weight at any index above
 the reverse degree bound. -/
-theorem top_test [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < m)
-    (hγ : 0 < γ) (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
-    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
+theorem reverse_test [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < m)
+    (hγ : 0 < γ) (hs : Ratio (invert γ m P) (invert γ n Q) E' F' c)
+    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : c*m ≤ E')
     (hd : f.natDegree = d) (hmon : f.Monic) (hi : F*m+(d+1)*E < i*m+E*m)
     (h₀ : ∀ p < d, ∀ j, j*m+E*m ≤ F*m+(p+1)*E →
       ∃ g : K[X], g.Monic ∧ g.natDegree = p ∧
@@ -111,13 +118,23 @@ theorem top_test [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 <
       obtain ⟨S,hu⟩ := moment_table t hm hγ p
       refine ht.succ hu (fun j => ?_)
       by_contra hn
-      obtain ⟨g,hg,hp',hx⟩ := h₀ p hp j (ceiling t hm hs hc he hf hc' ht hu hn)
+      obtain ⟨g,hg,hp',hx⟩ := h₀ p hp j (reverse_ceiling t hm hs he hf hc' ht hu hn)
       exact hn (hx _ (ht.test hu hg hp' N j))
   obtain ⟨S,hS⟩ := moment_table t hm hγ d
   have hb := hv d le_rfl
   have hz : entry S i (m-1) = 0 := by
     by_contra hn
-    exact hi.not_ge (ceiling t hm hs hc he hf hc' hb hS hn)
+    exact hi.not_ge (reverse_ceiling t hm hs he hf hc' hb hS hn)
   exact hz ▸ hb.test hS hmon hd N i
+
+theorem top_test [CharZero K] [IsAlgClosed K] (t : Table P Q R m n γ) (hm : 0 < m)
+    (hγ : 0 < γ) (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
+    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
+    (hd : f.natDegree = d) (hmon : f.Monic) (hi : F*m+(d+1)*E < i*m+E*m)
+    (h₀ : ∀ p < d, ∀ j, j*m+E*m ≤ F*m+(p+1)*E →
+      ∃ g : K[X], g.Monic ∧ g.natDegree = p ∧
+        ∀ v, AtIndex P (vertical g*Q) m N j v → v = 0) :
+    AtIndex P (vertical f*Q) m N i 0 := by
+  exact reverse_test t hm hγ (ratio_of_source (t.source hs hc he hf)) he hf hc' hd hmon hi h₀
 
 end J2.MomentOrder
