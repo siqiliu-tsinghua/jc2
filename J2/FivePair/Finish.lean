@@ -40,7 +40,7 @@ theorem third_gaps (hp : Low 20 P) (hq : Low 25 Q) :
     interval_cases i <;> rw [read_row hq,ite_eq_left (by decide),ite_eq_right (by decide)]
 
 theorem PairRows.exclude [CharZero K] [IsAlgClosed K]
-    (h : PairRows P Q R f J t L M H U V W) : False := by
+    (h : PairRows P Q f J t L M H U V W) : False := by
   obtain ⟨h₉,T,b,hT,hb,hs⟩ := h.symmetric
   obtain ⟨f₀,g₀,a,c,d,e,v,ang,hn⟩ := angular h.data h.left (T := T) (by simpa using hT)
   have ht := h.leading.2.1

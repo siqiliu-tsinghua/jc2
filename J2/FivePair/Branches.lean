@@ -3,6 +3,7 @@ module
 public import J2.FivePair.Small
 public import J2.FivePair.Low
 public import J2.Poles.Five
+public import J2.Poles.Face
 
 /-! # The three local rows at a direct fivefold point -/
 
@@ -26,7 +27,7 @@ structure BranchRows (P Q : Plane K) (L M H : Plane K → K) : Prop where
 
 namespace BranchRows
 
-theorem exists_at [CharZero K] [IsAlgClosed K] (g : Data 4 5 4 3 12 1 P Q R f J) (hz : f.rootMultiplicity z = 5) :
+theorem exists_at [CharZero K] [IsAlgClosed K] (g : Face 4 5 4 3 12 P Q f J) (hz : f.rootMultiplicity z = 5) :
     ∃ L M H, BranchRows (center z P) (center z Q) L M H := by
   have ch := g.chart hz (by decide)
   obtain ⟨A,B,path,_,h⟩ := ch.forced (a := 3) (b := 4) (by decide +kernel) (by decide) rfl

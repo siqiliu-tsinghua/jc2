@@ -56,7 +56,7 @@ theorem read_weight (hp : Low 20 P) (hq : Low 25 Q)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem angular (h : Data 4 5 4 3 12 1 P Q R f J) (hz : f.rootMultiplicity z = 5)
+theorem angular (h : Face 4 5 4 3 12 P Q f J) (hz : f.rootMultiplicity z = 5)
     (hT : f = (X-C z)^5*T) :
     let U := side 20 (center z P)
     let V := side 25 (center z Q)
@@ -105,14 +105,14 @@ theorem BranchRows.measure (h : BranchRows P Q L M H)
   rw [he,(ha.half hl).2.2]
   field_simp
 
-theorem weight_signature (g : Data 4 5 4 3 12 1 P Q R f J) (hz : f.rootMultiplicity z = 5)
+theorem weight_signature (g : Face 4 5 4 3 12 P Q f J) (hz : f.rootMultiplicity z = 5)
     (hT : f = (X-C z)^5*T) (h : BranchRows (center z P) (center z Q) L M H) :
     Signature (T.eval z) (4*J) (M (y K^2)) (H (y K)) := by
   obtain ⟨f₀,g₀,a,c,d,e,t,ha,hb⟩ := angular g hz hT
   rw [(h.measure ha hb).1,(h.measure ha hb).2]
   exact signature ha hb
 
-theorem PairRows.symmetric (h : PairRows P Q R f J t L M H U V W) :
+theorem PairRows.symmetric (h : PairRows P Q f J t L M H U V W) :
     H 1 = 0 ∧ ∃ (T : K[X]) (b : K), f = X^5*T ∧ 5*b^3+6*b^2+20*b+120 = 0 ∧
       t*(derivative T).eval 0 = -(5+b)*T.eval 0 := by
   obtain ⟨S,hS⟩ := h.data.clock
