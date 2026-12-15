@@ -141,7 +141,10 @@ theorem pure (hi : W.coeff i ≠ 0) (hi' : s*D ≤ r*D+i) (hx : 0 < w 0) (hy : 0
     (hp : CornerBound w P (r*D) (r*B)) : ∃ z : K, PureCorner w P (r*D) (r*B) z :=
   h.poly.pure_corner h.pos h.top h.source (by rw [← add_mul]; exact h.bound) hi hi' hx hy hp
 
-theorem lower_preserve (hi : W.coeff i ≠ 0) (hi' : s*D ≤ r*D+i)
+omit [IsAlgClosed K] in
+theorem lower_of_pure
+    (test : ∀ {U V : Plane K} {v : Weight}, Principal r s D c B k (r*D) U V f W J →
+      0 < v 0 → 0 < v 1 → CornerBound v U (r*D) (r*B) → ∃ z : K, PureCorner v U (r*D) (r*B) z)
     (hp : CornerBound (dir 1 l) P (r*D) (r*B)) :
     ∃ U V, Principal r s D c B k (r*D) U V f W J ∧ Bound (axis 0) U (↑(r*D:ℕ)) ∧
       slice U (r*B) = slice P (r*B) := by
@@ -150,7 +153,7 @@ theorem lower_preserve (hi : W.coeff i ≠ 0) (hi' : s*D ≤ r*D+i)
     have hw : dir 1 (↑(0:ℕ)) = axis 0 := by funext t; fin_cases t <;> rfl
     exact ⟨P,Q,h,by unfold CornerBound at hp; rw [hw] at hp; simpa using hp,rfl⟩
   | succ l ih =>
-    obtain ⟨z,hz⟩ := h.pure hi hi' (by simp) (by simp) hp
+    obtain ⟨z,hz⟩ := test h (by simp) (by simp) hp
     obtain ⟨hb,hm⟩ := hz.translate hp (by simp) (n := l+1) (by simp)
     have hh := h.shear (by omega : 0 < l+1) z
     suffices hU : CornerBound (dir 1 (↑l)) (subst (x K) (shiftY (l+1) z) P) (r*D) (r*B) by
@@ -160,10 +163,16 @@ theorem lower_preserve (hi : W.coeff i ≠ 0) (hi' : s*D ≤ r*D+i)
         h.poly.height.slice_moveY]
     refine advance_corner hb hm h.pos (by simp) (by simp) (by simp) ?_
     intro u t hu ht h₁
-    refine hh.pure hi hi' ?_ ?_ h₁
+    refine test hh ?_ ?_ h₁
     · simp only [blend,dir_zero,mul_one]; omega
     · simp only [blend,dir_one]
       exact add_pos_of_pos_of_nonneg (mul_pos hu (by omega)) (mul_nonneg ht.le (by omega))
+
+theorem lower_preserve (hi : W.coeff i ≠ 0) (hi' : s*D ≤ r*D+i)
+    (hp : CornerBound (dir 1 l) P (r*D) (r*B)) :
+    ∃ U V, Principal r s D c B k (r*D) U V f W J ∧ Bound (axis 0) U (↑(r*D:ℕ)) ∧
+      slice U (r*B) = slice P (r*B) :=
+  h.lower_of_pure (fun g => g.pure hi hi') hp
 
 theorem lower (hi : W.coeff i ≠ 0) (hi' : s*D ≤ r*D+i)
     (hp : CornerBound (dir 1 l) P (r*D) (r*B)) :
