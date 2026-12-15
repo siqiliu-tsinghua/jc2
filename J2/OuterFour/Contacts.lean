@@ -42,16 +42,16 @@ structure Contacts (z : K) (f u v : K[X]) (r a b c d k w : K) : Prop where
   second : Second (top z f) (lin z f u) (quad z f u v) r a b c d k w
   angle : quartic w = 0
 
-theorem Test.contacts [CharZero K] (h₁ : Test f u v h z J k) :
-    ∃ r a b c d w, Contacts z f u v r a b c d k w := by
-  obtain ⟨p,e,d',t,l,hi,hl⟩ := h₁.angle.first
-  obtain ⟨r,a,b,c,d,hc⟩ := h₁.angle.rows
+theorem Test.of_initial [CharZero K] {d' : K} (h₁ : Test f u v h z J k)
+    (hi : Initial (read z f u v h) (Variation.leading z (expand K 2 f)) J p e d' t l)
+    (hl : l*p = k) (hc : Chain (read z f u v h) r a b c d) :
+    Contacts z f u v r a b c d k (ratio p e) := by
   let V := read z f u v h
   have ht (i : ℕ) : top z f i = V 0 i := rfl
   have hu (i : ℕ) : lin z f u i = V 1 i := rfl
   have hv (i : ℕ) : quad z f u v i = V 2 i := rfl
   have h₂ := initial_second hi hl
-  refine ⟨r,a,b,c,d,ratio p e,⟨?_,?_,?_⟩,h₁.low 1 (by decide) 8 (by decide),
+  refine ⟨⟨?_,?_,?_⟩,h₁.low 1 (by decide) 8 (by decide),
     ⟨?_,?_,?_,?_⟩,⟨h₂,?_,?_,?_⟩,ratio_eq hi.data⟩
   all_goals simp only [ht,hu,hv,V]
   · have := hc.one 0 (by decide); norm_num [baseDegree,above] at this; exact this
@@ -64,5 +64,11 @@ theorem Test.contacts [CharZero K] (h₁ : Test f u v h z J k) :
   · have := hc.one 2 (by decide); norm_num [baseDegree,above] at this; exact this
   · have := hc.two 2 (by decide); norm_num [baseDegree,above] at this; exact this
   have := hc.three 2 (by decide); norm_num [baseDegree,above] at this; exact this
+
+theorem Test.contacts [CharZero K] (h₁ : Test f u v h z J k) :
+    ∃ r a b c d w, Contacts z f u v r a b c d k w := by
+  obtain ⟨p,e,d',t,l,hi,hl⟩ := h₁.angle.first
+  obtain ⟨r,a,b,c,d,hc⟩ := h₁.angle.rows
+  exact ⟨_,_,_,_,_,_,h₁.of_initial hi hl hc⟩
 
 end J2.OuterFour
