@@ -29,7 +29,7 @@ theorem Cleared.mark (t : Cleared P Q Z) (hp : Box P 8 32) (hq : Box Q 12 48)
     (hj : localJac 8 12 P Q = MvPolynomial.C J*x K^17) :
     ∃ B, Mark (Moment.turn 8 32 P) B 8 (slice (Moment.turn 7 30 Z) 2) ∧
       Power (Moment.turn 8 32 P) B 32 48 1 := by
-  have hz : Box Z 7 30 := ⟨t.xbound,t.ybound⟩
+  have hz : Box Z 7 30 := ⟨t.xbound,t.ybound hp.right hq.right⟩
   have he := (read_three hp (den_box.mul hq) hz (by decide) rfl (h := 0) rfl
     (by rw [pow_zero,one_mul]; exact t.relation)).1
   rw [den_box.turn_mul hq] at he
@@ -55,7 +55,7 @@ theorem Cleared.degree (t : Cleared P Q Z) (h : Sevens P Q f J)
       ∃ G, Light.Deep 4 32 (move G (Moment.turn 8 32 P)) := by
   obtain ⟨B,hb,hj⟩ := t.mark p q h.equation
   have ho := p.turn_top h.top
-  have hz : Box Z 7 30 := ⟨t.xbound,t.ybound⟩
+  have hz : Box Z 7 30 := ⟨t.xbound,t.ybound p.right q.right⟩
   have hl : X^20 ∣ slice (Moment.turn 7 30 Z) 2 :=
     X_pow_dvd_iff.mpr fun i hi => hb.zero_unit (by decide) ho hj (by decide) (by omega)
   have he := hz.degree (i := 5) (by decide) hl

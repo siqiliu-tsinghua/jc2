@@ -18,15 +18,15 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
 
 structure Cleared (P Q Z : Plane K) : Prop where
   xbound : Bound (axis 0) Z 7
-  ybound : Bound (axis 1) Z 30
+  ybound : Bound (axis 1) P 32 → Bound (axis 1) Q 48 → Bound (axis 1) Z 30
   relation : x K^8 ∣ den K*Q-P*Z
 
 theorem Sevens.tie (h : Sevens P Q f J) (e : EndPoint z ε) :
     Tie (center z P) (center z Q) 2 3 7 1 2 :=
   HundredEight.seven_chart (h.chart (e.order h) (by decide))
 
-theorem Sevens.quiet {B : Plane K} {u : Polynomial K} (h : Sevens P Q f J)
-    (b : Moment.Model P B u 32 100) : Moment.Quiet B (along u*(den K*Q)) 32 8 := by
+theorem Sevens.quiet {B u v : Plane K} (h : Sevens P Q f J)
+    (b : Moment.Prepared P B u v 32 100) : Moment.Quiet B (u*(den K*Q)) 32 8 := by
   apply b.charts (r := 28) (by decide) (by decide) (by decide : 0 < 1)
     (by decide : 0 < 2) (h.source.multiple _)
   intro z k hk ht
@@ -45,11 +45,17 @@ theorem Sevens.quiet {B : Plane K} {u : Polynomial K} (h : Sevens P Q f J)
   right
   exact ⟨by decide,fun i hi => by omega⟩
 
+omit [CharZero K] [IsAlgClosed K] in
+theorem Sevens.prepare (h : Sevens P Q f J) : ∃ B u v, Moment.Prepared P B u v 32 100 :=
+  Moment.preparation (by rw [h.first]; exact h.monic.pow _)
+    (by rw [h.first,natDegree_pow,h.degree]) (by decide) (by decide)
+
 theorem Sevens.clear (h : Sevens P Q f J) : ∃ Z, Cleared P Q Z := by
-  obtain ⟨B,u,b⟩ := Moment.model h.hp h.top 100
-  obtain ⟨Z,h₁,h₂,hZ⟩ := b.clear (by decide) (by decide : 8 ≤ 100)
-    (den_monic.bound.mul h.hq) (h.quiet b)
-  exact ⟨Z,h₂,h₁,hZ⟩
+  obtain ⟨B,u,v,b⟩ := h.prepare
+  obtain ⟨Z,hx,hZ⟩ := b.clear (by decide) (by decide : 8 ≤ 100) (h.quiet b)
+  refine ⟨Z,hx,fun hp hq => ?_,hZ⟩
+  have hn : (border P).coeff 32 ≠ 0 := by rw [← slice_border,h.top]; exact one_ne_zero
+  exact Moment.bound hp (den_monic.bound.mul hq) (by rw [wt_axis,idx_right]; decide) hn hx hZ
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem Cleared.shift (c : Cleared P Q Z) (z : K) :

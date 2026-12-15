@@ -21,12 +21,9 @@ structure Sevens (P Q : Plane K) (f : Polynomial K) (J : K) : Prop extends
   leftRoot : f.rootMultiplicity 0 = 7
   rightRoot : f.rootMultiplicity 1 = 7
   simple : ∀ t : K, t ≠ 0 → t ≠ 1 → f.rootMultiplicity t ≤ 1
-  hp : Bound (axis 1) P 32
-  hq : Bound (axis 1) Q 48
 
 theorem Twin.core (h : Twin P Q R f J) : Sevens P Q f J :=
-  ⟨h.toFace,h.leftRoot,h.rightRoot,h.simple,h.table.monic.bound,
-   h.table.second.axis_of_level (by decide)⟩
+  ⟨h.toFace,h.leftRoot,h.rightRoot,h.simple⟩
 
 theorem Sevens.top (h : Sevens P Q f J) : (slice P 32).eval 0 = 1 := by
   rw [slice_border,h.first,← show (f^2).natDegree = 32 by rw [natDegree_pow,h.degree]]

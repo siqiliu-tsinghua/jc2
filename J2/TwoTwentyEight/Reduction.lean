@@ -76,7 +76,27 @@ theorem redSlope (hm : Red A z z') (hx : Red A x x') (he : Red A ε ε')
   (hm.mul hx).mul (((((Red.ofNat A 6).mul he).sub ((Red.ofNat A 7).mul hw)).mul hd).sub
     ((Red.ofNat A 2).mul hu))
 
-theorem Input.reduce (h : Input M x p q y a b r d u v w t U V D E)
+theorem redReflect (hm : RedPoly A M M') (n : ℕ) :
+    RedPoly A (reflect n M) (reflect n M') := by
+  obtain ⟨T,rfl,rfl⟩ := hm
+  exact ⟨reflect n T,by ext i; rw [coeff_map,coeff_reflect,coeff_reflect,coeff_map],
+    by ext i; rw [coeff_map,coeff_reflect,coeff_reflect,coeff_map]⟩
+
+theorem reduce_conditions {moving : Bool} (h : Conditions moving M D E L R)
+    (hm : RedPoly A M M') (hD : RedPoly A D D') (hE : RedPoly A E E')
+    (hl : Red A L L') (hr : Red A R R') : Conditions moving M' D' E' L' R' := by
+  cases moving
+  · exact Constraints.reduce h hm hD hE hl hr
+  obtain ⟨h₁,h₂,h₃⟩ := h
+  have hv := ((RedPoly.ofNat A 16).mul hE).sub ((RedPoly.ofNat A 7).mul (hD.pow 2))
+  have hx := (RedPoly.one A).sub (redReflect (((redSpan A).pow 2).mul hm) 6)
+  have hy := ((((RedPoly.one A).add ((RedPoly.ofNat A 3).mul hx)).add
+    ((RedPoly.ofNat A 6).mul (hx.pow 2))).add ((RedPoly.ofNat A 10).mul (hx.pow 3))).add
+      ((RedPoly.ofNat A 15).mul (hx.pow 4))
+  exact ⟨(hl.add hr).of_eq_zero h₁,hv.degree h₂,
+    ((((redReflect hD 7).pow 3).mul hy).coeff 4).of_eq_zero h₃⟩
+
+theorem Input.reduce {moving : Bool} (h : Input M x p q y a b r d u v w t U V D E moving)
     (monic : M.Monic) (hm : RedPoly A M M') (hU : RedPoly A U U') (hV : RedPoly A V V')
     (hx : Red A x x') (hp : Red A p p') (hq : Red A q q')
     (hy : Red A y y') (ha : Red A a a') (hb : Red A b b')
@@ -84,7 +104,7 @@ theorem Input.reduce (h : Input M x p q y a b r d u v w t U V D E)
     (h₀ : M'.eval 0 ≠ 0) (h₁ : M'.eval 1 ≠ 0)
     (h₁₃ : (13:ResidueField A) ≠ 0) (h₁₄ : (14:ResidueField A) ≠ 0)
     (h₁₆ : (16:ResidueField A) ≠ 0) :
-    ∃ u' v' w' t' D' E', Input M' x' p' q' y' a' b' r' d' u' v' w' t' U' V' D' E' := by
+    ∃ u' v' w' t' D' E', Input M' x' p' q' y' a' b' r' d' u' v' w' t' U' V' D' E' moving := by
   have hD : RedPoly A D (firstOp M' U') := by rw [← h.first]; exact redOp hm hU 2 9 1
   have hs := redOp hm hV 4 19 5
   obtain ⟨E',hE⟩ : ∃ E', RedPoly A E E' := by
@@ -101,7 +121,7 @@ theorem Input.reduce (h : Input M x p q y a b r d u v w t U V D E)
   refine ⟨u',v',w',t',_,E',hU.degree h.ud,hV.degree h.vd,hD.degree h.dd,hE.degree h.ed,rfl,
     hs.eq (((RedPoly.ofNat A 9).mul (hD.pow 2)).sub ((RedPoly.ofNat A 16).mul hE)) h.second,
     hm.dvd ((((redSpan A).mul hm.deriv).mul hV).add (hD.pow 2)) monic h.remainder,
-    hl,hi,h.cases.reduce hm hD hE ?_ ?_⟩
+    hl,hi,reduce_conditions h.cases hm hD hE ?_ ?_⟩
   all_goals
     have h₀' := hm.eval (Red.zero A)
     have h₁' := hm.eval (Red.one A)

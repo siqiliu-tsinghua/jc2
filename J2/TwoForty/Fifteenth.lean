@@ -25,6 +25,6 @@ theorem Sevens.Capped.regime (h : Sevens.Capped P Q f J) : HasRegime P Q f := by
 theorem fifteenth (h : Branch P Q H z 80 2 3 60 16 4 1 4 3 7) (w : Normal P Q 2 3 64 16) :
     False := by
   obtain ⟨U,V,F,L,g⟩ := Sevens.setup h w
-  exact g.toSevens.impossible g.regime
+  exact g.toSevens.impossible g.hp g.regime
 
 end J2.TwoForty

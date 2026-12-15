@@ -44,8 +44,17 @@ theorem Constraints.scale (h : Constraints M D E L R) (k : K) :
     exact .pair ((natDegree_C_mul_le ..).trans hd)
       (by rw [coeff_C_mul,coeff_C_mul]; linear_combination k*hl) (scaled_variance hv _)
 
-theorem Input.scale (h : Input M x p q y a b r d u v w t U V D E) (k : K) :
-    Input M x p q y a b r (k*d) (k*u) (k*v) w t (C k*U) (C (k^2)*V) (C k*D) (C (k^2)*E) := by
+theorem scale_conditions {moving : Bool} (h : Conditions moving M D E L R) (k : K) :
+    Conditions moving M (C k*D) (C (k^2)*E) (k*L) (k*R) := by
+  cases moving
+  · exact Constraints.scale h k
+  obtain ⟨hl,hv,hc⟩ := h
+  refine ⟨by rw [← mul_add,hl,mul_zero],scaled_variance hv _,?_⟩
+  rw [meanTerm,reflect_C_mul,mul_pow,← map_pow,mul_assoc,coeff_C_mul,
+    ← meanTerm,hc,mul_zero]
+
+theorem Input.scale {moving : Bool} (h : Input M x p q y a b r d u v w t U V D E moving) (k : K) :
+    Input M x p q y a b r (k*d) (k*u) (k*v) w t (C k*U) (C (k^2)*V) (C k*D) (C (k^2)*E) moving := by
   refine ⟨(natDegree_C_mul_le ..).trans h.ud,(natDegree_C_mul_le ..).trans h.vd,
     (natDegree_C_mul_le ..).trans h.dd,(natDegree_C_mul_le ..).trans h.ed,
     ?_,?_,?_,h.left.scale k,by rw [mul_left_comm]; exact h.right.scale k,?_⟩
@@ -53,6 +62,6 @@ theorem Input.scale (h : Input M x p q y a b r d u v w t U V D E) (k : K) :
   · rw [secondOp,GD.twoFactor_scale,← secondOp,h.second,map_pow]; ring
   · convert dvd_mul_of_dvd_right h.remainder (C (k^2)) using 1
     rw [map_pow]; ring
-  convert h.cases.scale k using 1 <;> simp only [leftGap,rightGap,momentValue,momentSlope] <;> ring
+  convert scale_conditions h.cases k using 1 <;> simp only [leftGap,rightGap,momentValue,momentSlope] <;> ring
 
 end J2.TwoTwentyEight

@@ -12,13 +12,14 @@ open Polynomial
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
     {f : Polynomial K} {J z : K}
 
-theorem Sevens.impossible (h : Sevens P Q f J) (hg : HasRegime P Q f) : False := by
-  obtain ⟨A,hA,⟨c⟩⟩ := h.finite hg
+theorem Sevens.impossible (h : Sevens P Q f J) (hp : Bound (axis 1) P 32)
+    (hg : HasRegime P Q f) : False := by
+  obtain ⟨A,hA,⟨c⟩⟩ := h.finite (criteria_of_regime hp hg)
   exact c.impossible
 
 theorem Twin.impossible (h : Twin P Q R f J) : False := by
   obtain ⟨A,B,C,g,hg⟩ := h.cases
-  apply g.core.impossible
+  apply g.core.impossible g.table.monic.bound
   intro _ _ _ _ _ hm r t hn _
   exact r.regime hm g hg t hn
 

@@ -35,7 +35,7 @@ theorem uSeries : ModelsCoeffs c.assign (.slots 6 10) c.U := by
   split_ifs <;> first | omega | rw [Nat.add_sub_cancel_left]
 
 theorem dSeries : ModelsCoeffs c.assign (.slots 17 6) c.D := by
-  apply ModelsCoeffs.slots c.data.dd
+  apply ModelsCoeffs.slots (show c.D.natDegree ≤ 6 from c.data.dd)
   intro i hi
   rw [c.val (by omega),coordinate]
   split_ifs <;> first | omega | rw [Nat.add_sub_cancel_left]
@@ -117,7 +117,7 @@ theorem anchors_ok : Zeroes c.assign (anchors (.slots 17 6)) := by
   simp only [Zeroes,anchors,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,
     implies_true,and_true,eval_minus,Check.eval_add,eval_scaleSum,
     c.slot (i := 0) (by decide),c.slot (i := 1) (by decide),c.slot (i := 4) (by decide),
-    c.slot (i := 5) (by decide),c.dSeries.sample _ c.data.dd,c.dSeries.deriv.sample _ hd]
+    c.slot (i := 5) (by decide),c.dSeries.sample _ (show c.D.natDegree ≤ 6 from c.data.dd),c.dSeries.deriv.sample _ hd]
   norm_num [coordinate]
   constructor
   · linear_combination h

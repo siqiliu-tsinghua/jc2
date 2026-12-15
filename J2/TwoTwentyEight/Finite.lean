@@ -11,7 +11,7 @@ open Polynomial Good IsLocalRing
 
 open Angular
 
-structure Candidate (K : Type*) [Field K] where
+structure Candidate (K : Type*) [Field K] (moving : Bool := false) where
   i : Fin 5
   j : Fin 5
   r : K
@@ -27,13 +27,13 @@ structure Candidate (K : Type*) [Field K] where
   eqn : r^17 = ratio i j
   survives : d ≠ 0 ∨ U ≠ 0 ∨ V ≠ 0
   data : Input (model K) (mark i).z (mark i).p1 (mark i).p2
-    (mark j).z (mark j).p1 (mark j).p2 r d u v w t U V D E
+    (mark j).z (mark j).p1 (mark j).p2 r d u v w t U V D E moving
 
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q R H : Plane K}
     {f g : Polynomial K} {J z : K}
 
-theorem Sevens.finite (h : Sevens P Q f J) (hg : HasRegime P Q f) :
-    ∃ A : ValuationSubring K, CharP (ResidueField A) 5189 ∧ Nonempty (Candidate (ResidueField A)) := by
+theorem Sevens.finite {moving : Bool} (h : Sevens P Q f J) (hg : Criteria moving P Q f) :
+    ∃ A : ValuationSubring K, CharP (ResidueField A) 5189 ∧ Nonempty (Candidate (ResidueField A) moving) := by
   obtain ⟨M,hm⟩ := h.factor
   obtain ⟨a,b,_,hM,A,hA,ha,hb⟩ := hm.split_place h
   obtain ⟨σ,τ,r,d,u,v,w,t,U,V,D,E,hs,hσ,ht,hτ,he,hd,input⟩ := h.finite_input hg hm

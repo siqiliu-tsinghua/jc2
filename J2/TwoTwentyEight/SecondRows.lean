@@ -81,7 +81,7 @@ theorem rootRow_ok {j : ℕ} (hj : (model K).eval (j:K) = 0) :
   simp only [Polynomial.eval_add,Polynomial.eval_mul,eval_sub,eval_pow,eval_X,
     eval_one,eval_ofNat] at h
   rw [rootRow,Check.eval_add,eval_scaleSum,c.vSeries.sample _ c.data.vd,
-    Check.eval_mul,c.solvedD_ok.sample _ c.data.dd]
+    Check.eval_mul,c.solvedD_ok.sample _ (show c.D.natDegree ≤ 6 from c.data.dd)]
   push_cast
   linear_combination h
 

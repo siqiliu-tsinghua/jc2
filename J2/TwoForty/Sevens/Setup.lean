@@ -19,6 +19,8 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q H Z : Plane K}
 /-- The complementary horizontal factor has just one root. -/
 structure Capped (P Q : Plane K) (f : Polynomial K) (J : K) : Prop extends
     TwoTwentyEight.Sevens P Q f J where
+  hp : Bound (axis 1) P 32
+  hq : Bound (axis 1) Q 48
   leftCap : Bound (axis 0) P 8
   rightCap : Bound (axis 0) Q 12
   full : ∃ t : K, t ≠ 0 ∧ (slice P 32).rootMultiplicity t = 8
@@ -57,11 +59,11 @@ theorem reduced (h : Base P Q f W J)
   have localPair {A B : Plane K} (s : Base A B F R L) :
       TwoTwentyEight.Sevens A B F L :=
     ⟨⟨by decide,by decide,by decide,by decide,s.bound,s.monic,s.deg,s.clock,s.first,s.second,
-      s.jn,s.equation⟩,s.root,hd,hl,s.poly.height,s.secondHeight⟩
+      s.jn,s.equation⟩,s.root,hd,hl⟩
   have hn := (localPair d).pole d.poly
   obtain ⟨U,V,g,hu,he⟩ := d.lower_preserve hn (by decide) (hp.dilate _ _ _)
   have hv := g.right (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hu
-  refine ⟨U,V,F,L,localPair g,hu,hv,?_⟩
+  refine ⟨U,V,F,L,localPair g,g.poly.height,g.secondHeight,hu,hv,?_⟩
   change ∃ t : K, t ≠ 0 ∧ (slice U (2*16)).rootMultiplicity t = 8
   rwa [he,fixed_slice P ha]
 
