@@ -84,10 +84,12 @@ theorem read (h : B.natDegree = 12) (hu : u ≠ 0)
   apply mul_left_cancel₀ (pow_ne_zero 3 hu)
   linear_combination (4*v/9)*hh+(8*v*u^3/9)*ht+u^3*hj
 
-theorem paired (h : EndForm 3 4 3 4 A B u (4*J)) (hu : u ≠ 0)
-    (hd : R.degree < 9) (hr : R.coeff 8 = v*A.coeff 9) (hv : A ∣ B-R)
-    (hs : S.degree < 12) (hw : S.coeff 11 = w*B.coeff 12) (hg : B ∣ A^3-S) :
-    TwinLaw J v w := by
+theorem presentation (h : EndForm 3 4 3 4 A B u (4*J)) (hu : u ≠ 0)
+    (hd : R.degree < 9) (hr : R.coeff 8 = v*A.coeff 9) (hv : A ∣ B-R) :
+    Parameters J u v (A.coeff 5) (A.coeff 1) (B.coeff 8) (B.coeff 4) (B.coeff 0) ∧
+      A = C (u^3)*X^9+C (3*v*u^2)*X^5+C (A.coeff 1)*X^1 ∧
+      3*B = C (3*u^4)*X^12+C (12*v*u^3)*X^8+C (4*A.coeff 1*u+6*v^2*u^2)*X^4+
+        C (4*v*(A.coeff 1-v^2*u))*X^0 := by
   have hag (i : ℕ) (hi : i ≤ 9) (h₁ : i ≠ 1) (h₅ : i ≠ 5) (h₉ : i ≠ 9) :
       A.coeff i = 0 := h.first i hi (by omega)
   have hbg (i : ℕ) (hi : i ≤ 12) (h₀ : i ≠ 0) (h₄ : i ≠ 4) (h₈ : i ≠ 8) (h₁₂ : i ≠ 12) :
@@ -95,8 +97,7 @@ theorem paired (h : EndForm 3 4 3 4 A B u (4*J)) (hu : u ≠ 0)
   have p := shape hu h.da h.db hag hbg h.leadA h.leadB (by simpa using h.eqn) hd hr hv
   have ha : A.coeff 9 = u^3 := h.leadA
   have hb : B.coeff 12 = u^4 := h.leadB
-  rw [hb] at hw
-  refine ⟨u,hu,p.law,read h.db hu p.quad p.source (remainder_dvd ?_ ?_) hs hw hg⟩
+  refine ⟨p,?_,?_⟩
   · ext i
     simp only [coeff_add,coeff_C_mul_X_pow]
     by_cases h₉ : i = 9
@@ -125,6 +126,14 @@ theorem paired (h : EndForm 3 4 3 4 A B u (4*J)) (hu : u ≠ 0)
       · exact hbg i hi h₀ h₄ h₈ h₁₂
       · exact coeff_eq_zero_of_natDegree_lt (h.db.trans_lt hi)
     simp [hx,h₀,h₄,h₈,h₁₂]
+
+theorem paired (h : EndForm 3 4 3 4 A B u (4*J)) (hu : u ≠ 0)
+    (hd : R.degree < 9) (hr : R.coeff 8 = v*A.coeff 9) (hv : A ∣ B-R)
+    (hs : S.degree < 12) (hw : S.coeff 11 = w*B.coeff 12) (hg : B ∣ A^3-S) :
+    TwinLaw J v w := by
+  obtain ⟨p,hA,hB⟩ := presentation h hu hd hr hv
+  rw [h.leadB] at hw
+  exact ⟨u,hu,p.law,read h.db hu p.quad p.source (remainder_dvd hA hB) hs hw hg⟩
 
 end Triple
 end J2.Poles
