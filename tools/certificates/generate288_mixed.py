@@ -121,7 +121,221 @@ namespace J2.MixedOrbit.Data
     (out / "Angles.lean").write_text(s)
 
 
+# Entries of the first correction, two outer coefficients, the first
+# primitive, the outer scale, two inner coefficients and the inner scale.
+free = [6,7,19,22]
+
+
+def linear(f):
+    ends = [(1,base(f,1),8,19),(0,base(f,0),20,22)]
+
+    def column(i):
+        u = idrow(8,i)
+        N = idrow(9,i-10)
+        e = add(mul(f,der(N)),sc(mul(der(f),N),-3),sc(mul(f,u),-1))
+        rows = [at(e,j) for j in range(15)]
+        g = mul(f,f,u)
+        for root,(S,r,a,c),o,k in ends:
+            b = int(i == o)
+            d = int(i == o+1)
+            T = ([3*diag(g,8+j,1) for j in range(5)] if root
+                 else [R(0),3*at(g,4),R(0),3*at(g,5),R(0)])
+            rows += [T[0], T[1]-3*S[0]*int(i == k), T[2]-105*r*T[1],
+                     2*T[3]-120*r*T[2]-90*a*T[1]-12*b*S[0],
+                     3*T[4]-135*r*T[3]-105*a*T[2]-13*b*S[1]-75*c*T[1]-126*d*S[0]]
+        return rows
+
+    active = [i for i in range(23) if i not in free]
+    E,I = reduce_columns([column(i) for i in range(23)],active+free)
+    assert I == active
+    U = [idrow(4,free.index(i)) if i in free else [-E[I.index(i)][j] for j in free]
+         for i in range(23)]
+    W = [[] if i in free else E[I.index(i)][23:] for i in range(23)]
+    return U,W
+
+
+def emit_linear(U,W):
+    s = """module
+
+public import J2.MixedOrbit.Regular
+public import J2.OuterFour.Linear
+
+/-! # Nineteen pivots of the two-centre linear system -/
+
+@[expose] public section
+namespace J2.MixedOrbit.Data
+open J2.Dense OuterFour.Encoded
+
+def outerLinear :=
+  linear profile (.slots 0 7) (.slots 10 8) (.lit outerRate) (.lit outerAccel)
+    (.input 8) (.lit outerThird) (.input 9) (.input 19)
+
+def innerLinear : List Term :=
+  let Z := innerTop profile
+  let Y := innerLin profile (.slots 0 7)
+  let r := Term.lit innerRate
+  let a := Term.lit innerAccel
+  let c := Term.lit innerThird
+  [0,Y 0-3*Z 0*Term.input 22,Y 1-r*105*Y 0,
+   2*Y 2-(r*120*Y 1+a*90*Y 0+Term.input 20*12*Z 0),
+   3*Y 3-(r*135*Y 2+a*105*Y 1+Term.input 20*13*Z 1+c*75*Y 0+Term.input 21*126*Z 0)]
+
+def linearSystem := outerLinear++innerLinear
+
+def freeVars : List Term := [.input 6,.input 7,.input 19,.input 22]
+
+def linCoeffs : List (List ℕ) := """+matrix(U)+"""
+
+def linValue (i : ℕ) := Term.dot freeVars (linCoeffs[i]?.getD [])
+def linTarget (i : ℕ) := Term.input i-linValue i
+
+private def linWeights : List (List ℕ) := """+matrix(W)+"""
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 20000000 in
+private theorem linearCheck :
+    Term.check rules linearSystem (Term.block 23 linTarget) linWeights = true := by
+  decide +kernel
+
+theorem recover {K : Type*} [Field K] [CharP K 61] {E : Term.Env K}
+    (hx : val E.x modulus = 0) (h : Term.Holds E linearSystem) :
+    ∀ i < 23, E.z i = Term.eval E (linValue i) := by
+  let : CharP K rules.prime := inferInstanceAs (CharP K 61)
+  have ht := Term.holds_block.mp (h.solve (valid hx) linearCheck)
+  intro i hi
+  have he := ht i hi
+  rwa [linTarget,Term.eval_sub,Term.eval_input _ (by omega),sub_eq_zero] at he
+
+end J2.MixedOrbit.Data
+"""
+    (out / "Recovery.lean").write_text(s)
+
+
+# Monomials in u6,u7 and the two scales. The order fixes two convenient
+# pivots that can be used without dividing by any of the four unknowns.
+pairs = [(0,0),(0,1),(1,1),(0,2),(1,2),(0,3),(1,3),(2,2),(2,3),(3,3)]
+
+
+def quadratic(z,w,y,f,U):
+    X = [R(0),R(1)]
+    vbase = mul(X,pw([R(-1),R(1)],2),[-z,R(1)])
+    u = list(zip(*U[:8]))
+    ends = [(1,base(f,1),8,2,w),(0,base(f,0),20,3,y)]
+
+    def column(M,v,uu,D=0):
+        e = add(mul(f,add(M,sc(mul(X,der(M)),2))),sc(mul(X,der(f),M),-7),
+                sc(mul(f,v),-4),sc(mul(f,X,uu),5))
+        g = add(sc(mul(X,v),4),sc(mul(X,X,uu),-1),
+                sc(mul(f,add(mul(X,der(f)),sc(f,-1))),4*D))
+        rows = [at(e,j) for j in range(31)]+[at(g,j) for j in range(9,17)]
+        A = mul(f,add(v,mul(X,uu)))
+        for root,(_,r,a,c),_,_,_ in ends:
+            T = ([3*diag(A,6+j) for j in range(4)] if root
+                 else [3*at(A,3),R(0),3*at(A,4),R(0)])
+            rows += [T[0],T[1]-66*r*T[0],2*T[2]-81*r*T[1]-54*a*T[0],
+                     3*T[3]-96*r*T[2]-69*a*T[1]-42*c*T[0]]
+        return rows
+
+    cols = [column(idrow(25,i),[],[]) for i in range(25)]
+    cols += [column([],mul(vbase,pw(X,i)),[]) for i in range(12)]
+    cols.append(column([],[],[],1))
+    for i,j in pairs:
+        q = column([],[],sc(mul(u[i],u[j]),2 if i != j else 1))
+        for root,(t,r,a,c),o,k,ratio in ends:
+            if k in (i,j):
+                b = U[o][i+j-k]
+                d = U[o+1][i+j-k]
+                q[-2-4*root] -= 9*b*(3*t[0])
+                q[-1-4*root] -= 10*b*(105*r*3*t[0])+93*d*(3*t[0])
+                if i == j:
+                    q[-4-4*root] -= 3*t[0]*(1+ratio)
+        cols.append(q)
+    E,I = reduce_columns(cols)
+    assert I == [*range(39),41]
+    solved = [[-t for t in row[38:48]] for row in E[25:38]]
+    equations = [row[38:48] for row in E[38:40]]
+    weights = [row[48:] for row in E[25:40]]
+    return solved,equations,weights
+
+
+def terms(mons):
+    def item(m):
+        return "*".join(f"Term.input {free[j]}" for j in m)
+    return "[\n  "+",\n  ".join(map(item,mons))+"]"
+
+
+def emit_quadratic(D,Q,W):
+    s = """module
+
+public import J2.MixedOrbit.Recovery
+public import J2.OuterFour.Quadratic
+
+/-! # Determination of the quadratic correction and two relations among the four parameters -/
+
+@[expose] public section
+namespace J2.MixedOrbit.Data
+open J2.Dense OuterFour.Encoded
+
+def solved : Sequence := fun i => if i ≤ 7 then linValue i else 0
+def corr := common.prod (.slots 48 11)
+
+def outerQuad :=
+  quadratic profile solved corr (.slots 23 24) (.lit outerRate) (.lit outerAccel)
+    (linValue 8) (.lit outerThird) (linValue 9) (.input 19) (.input 60) (.lit outerRatio)
+
+def insideQuad : List Term :=
+  let Z := innerTop profile
+  let Y := innerLin profile solved
+  let X := innerQuad profile solved corr
+  let r := Term.lit innerRate
+  let a := Term.lit innerAccel
+  let c := Term.lit innerThird
+  let s := Term.input 22
+  [X 0-3*Z 0*s*s*(1+Term.lit innerRatio),X 1-r*66*X 0,
+   2*X 2-(r*81*X 1+a*54*X 0+linValue 20*9*Y 0),
+   3*X 3-(r*96*X 2+a*69*X 1+linValue 20*10*Y 1+c*42*X 0+linValue 21*93*Y 0)]
+
+def quadSystem := outerQuad++insideQuad
+
+def pairs : List Term := """+terms(pairs)+"""
+
+def quadCoeffs : List (List ℕ) := """+matrix(D+Q)+"""
+
+def quadValue (i : ℕ) := Term.dot pairs (quadCoeffs[i]?.getD [])
+
+def quadTarget (i : ℕ) :=
+  if i < 13 then Term.input (48+i)-quadValue i else quadValue i
+
+private def quadWeights : List (List ℕ) := """+matrix(W)+"""
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 50000000 in
+private theorem quadCheck :
+    Term.check rules quadSystem (Term.block 15 quadTarget) quadWeights = true := by
+  decide +kernel
+
+theorem recover_quad {K : Type*} [Field K] [CharP K 61] {E : Term.Env K}
+    (hx : val E.x modulus = 0) (h : Term.Holds E quadSystem) :
+    (∀ i < 13, E.z (48+i) = Term.eval E (quadValue i)) ∧
+    Term.eval E (quadValue 13) = 0 ∧ Term.eval E (quadValue 14) = 0 := by
+  let : CharP K rules.prime := inferInstanceAs (CharP K 61)
+  have ht := Term.holds_block.mp (h.solve (valid hx) quadCheck)
+  refine ⟨fun i hi => ?_,ht 13 (by decide),ht 14 (by decide)⟩
+  have he := ht i (by omega)
+  rwa [quadTarget,ite_eq_left hi,Term.eval_sub,Term.eval_input _ (by omega),sub_eq_zero] at he
+
+end J2.MixedOrbit.Data
+"""
+    (out / "Pivots.lean").write_text(s)
+
+
 if __name__ == "__main__":
     prim = primitive()
     emit_constants(prim)
     emit_angles(prim)
+    z,w,y = map(R,prim[1])
+    f = mul([R(0),R(0),R(1)],pw([R(-1),R(1)],4),[-z,R(1)])
+    U,W = linear(f)
+    emit_linear(U,W)
+    D,Q,W2 = quadratic(z,w,y,f,U)
+    emit_quadratic(D,Q,W2)
