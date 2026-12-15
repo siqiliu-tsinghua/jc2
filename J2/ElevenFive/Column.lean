@@ -1,6 +1,7 @@
 module
 
 public import J2.ElevenFive.Cubic
+public import J2.Poles.PrincipalPlace
 public import J2.GD.SwapResidue
 public import J2.Poles.SwapPower
 public import J2.Residue.Select
@@ -33,8 +34,14 @@ theorem input [CharZero K] [IsAlgClosed K] (h : Branch P Q H z 56 3 5 44 12 4 1 
     (by rw [hz]; decide) (by rw [hz]; decide)
   exact ⟨_,_,_,_,_,g,hz⟩
 
-namespace Data
-variable (h : Data P Q R f J)
+structure Column (P Q : Plane K) (f : Polynomial K) (J : K) : Prop
+    extends Face 3 5 4 3 12 P Q f J where
+  root : f.rootMultiplicity 0 = 11
+
+theorem Data.column (h : Data P Q R f J) : Column P Q f J := ⟨h.toFace,h.root⟩
+
+namespace Column
+variable (h : Column P Q f J)
 include h
 
 theorem shape : ∃ β : K, β ≠ 0 ∧ f = X^11*(X-C β) := by
@@ -62,16 +69,18 @@ theorem end_form :
   norm_num at hh
   exact ⟨ht,_,hh.compress (by norm_num [h.jn]) (by decide) (by decide) (by decide) rfl⟩
 
-theorem pole (hs : Table Q (P^2) S 60 72 1) : entry S 4 59 ≠ 0 := by
+theorem pole {W : Polynomial K} (hs : Poly Q (P^2) 60 W) : W.coeff 4 ≠ 0 := by
+  obtain ⟨B,S,hS,hb,hc⟩ := hs.jet (by decide) (by decide : 0 < 120)
+  rw [← hc 4 (by decide)]
   obtain ⟨ht,u,f₀,g₀,fm⟩ := h.end_form
-  have hr : (border Q).rootMultiplicity 0 = 55 := by
-    rw [h.second,order_pow h.monic.ne_zero,h.root]
-  have hv := (hs.forward 120).select_power hr (by decide) (by decide)
+  have hr : (border B).rootMultiplicity 0 = 55 := by
+    rw [hb,h.second,order_pow h.monic.ne_zero,h.root]
+  have hv := hS.select_power hr (by decide) (by decide)
     (i := 4) (by decide) (h.source.swap.power 2) (by
       intro t hn _
       have hw := other_order h.monic.ne_zero h.root hn
       rw [h.degree] at hw
-      rw [h.second,order_pow h.monic.ne_zero]
+      rw [hb,h.second,order_pow h.monic.ne_zero]
       omega)
   simp only [center,map_zero,add_zero,subst_id] at hv
   have hd : Bound (inward 1 3) P (-((1:ℤ)*↑(33:ℕ))) := ht.first
@@ -89,6 +98,25 @@ theorem pole (hs : Table Q (P^2) S 60 72 1) : entry S 4 59 ≠ 0 := by
   rw [hv,zero_mul] at h₀
   exact hp.fourth hl (fm.swap_missing (w := 0) (p := 2) (j := 1) (d := 4)
     (by decide) (by decide) (by decide) (by decide) rfl rfl hT h₀ (by simpa using hh) hl)
+
+end Column
+
+namespace Data
+variable (h : Data P Q R f J)
+include h
+
+theorem shape : ∃ β : K, β ≠ 0 ∧ f = X^11*(X-C β) := h.column.shape
+
+variable [CharZero K] [IsAlgClosed K]
+
+theorem end_form :
+    Tie P Q 3 5 11 1 3 ∧
+    ∃ u f₀ g₀, GD.Terminal 3 5 11 3 29 (initialCol P 1 3 33) (initialCol Q 1 3 55)
+      f₀ g₀ u (3*J) := h.column.end_form
+
+theorem pole (hs : Table Q (P^2) S 60 72 1) : entry S 4 59 ≠ 0 := by
+  rw [← slice_coeff]
+  exact h.column.pole hs.poly
 
 end Data
 

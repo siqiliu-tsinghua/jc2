@@ -116,7 +116,7 @@ theorem Frame.double (h : Frame 5 Q) (hi : i < 2) :
   rw [idx_eq_iff] at he'
   omega
 
-theorem frame_equation [CharZero K] (h : Data P Q R f J)
+theorem Column.frame_equation [CharZero K] (h : Column P Q f J)
     (hp : Frame 3 P) (hq : Frame 5 Q) :
     localJac 3 5 (angular 3 P) (angular 5 Q) = MvPolynomial.C J*y K^2 := by
   have hv := hp.box.turn_eqn hq.box (i := 29) h.equation (by decide :
@@ -135,5 +135,10 @@ theorem frame_equation [CharZero K] (h : Data P Q R f J)
   rw [hz,reindex_term,wt_dir,idx_left,idx_right] at hw
   norm_num at hw
   exact hw
+
+theorem frame_equation [CharZero K] (h : Data P Q R f J)
+    (hp : Frame 3 P) (hq : Frame 5 Q) :
+    localJac 3 5 (angular 3 P) (angular 5 Q) = MvPolynomial.C J*y K^2 :=
+  h.column.frame_equation hp hq
 
 end J2.ElevenFive

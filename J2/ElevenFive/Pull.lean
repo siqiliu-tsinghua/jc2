@@ -77,7 +77,7 @@ theorem Frame.probe {a l : ℕ} (h : Frame n P) (ha : 0 < a) (hl : 0 < l)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Data.light (h : Data P Q R f J) :
+theorem Column.light (h : Column P Q f J) :
     ∃ T : Plane K, Deep 4 12 (subst (x K) T P) ∧ (border T).eval 0 ≠ 0 ∧
       (derivative (border T)).eval 0 ≠ 0 := by
   classical
@@ -98,6 +98,10 @@ theorem Data.light (h : Data P Q R f J) :
     (weaken (u := 4) (v := 1) hb (by decide) (by decide))
   obtain ⟨p,hp,rfl⟩ := Light.arc path
   exact ⟨_,hd,by simp [border_along,hp,hβ],by simp [border_along]⟩
+
+theorem Data.light (h : Data P Q R f J) :
+    ∃ T : Plane K, Deep 4 12 (subst (x K) T P) ∧ (border T).eval 0 ≠ 0 ∧
+      (derivative (border T)).eval 0 ≠ 0 := h.column.light
 
 omit [IsAlgClosed K] in
 theorem Frame.shift (h : Frame 3 P) (ha : Far P) :
