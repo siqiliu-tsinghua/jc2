@@ -70,7 +70,8 @@ theorem second (hp : Level (dir 1 1) P m) : Level (dir 1 1) Q n := by
 
 theorem lower (t : Table P Q R m n γ) (hi : m+i = n+1)
     (hn : entry R i (m-1) ≠ 0) (g : Nested P Q k l A) (hs : Stable A) :
-    ∃ U V, ParentColumn U V m n k c γ ∧ Nested U V k l A ∧ Level (dir 1 1) U m := by
+    ∃ U V, ParentColumn U V m n k c γ ∧ Nested U V k l A ∧ Level (dir 1 1) U m ∧
+      border U = border P ∧ border V = border Q := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_succ_of_ne_zero w.gp.ne'
   have hm := w.kp.trans w.small
   have hc := w.high
@@ -88,17 +89,20 @@ theorem lower (t : Table P Q R m n γ) (hi : m+i = n+1)
     push_cast
     linear_combination (m:ℤ)*d*hh
   have hl : Level (dir 1 (↑(d+1:ℕ))) P m := t.first
-  obtain ⟨U,V,⟨u,v⟩,hU⟩ := t.equality_lower hm w.source (by exact_mod_cast w.limit)
+  obtain ⟨U,V,⟨u,v,hf,hg⟩,hU⟩ := t.equality_lower hm w.source (by exact_mod_cast w.limit)
     (G := m*d) (H := n*d) (by rw [Nat.mul_succ,add_comm]) (by rw [Nat.mul_succ,add_comm]) h₁ hn h₂ h₃ (l := 1) (by simp)
-    (fun P Q => ParentColumn P Q m n k c (d+1) ∧ Nested P Q k l A) ⟨w,g⟩
-    (fun z hi hj h => ⟨h.1.shear z (by omega) hj,h.2.shift hs z hi⟩)
+    (fun F G => ParentColumn F G m n k c (d+1) ∧ Nested F G k l A ∧
+      border F = border P ∧ border G = border Q) ⟨w,g,rfl,rfl⟩
+    (fun z hi hj h => ⟨h.1.shear z (by omega) hj,h.2.1.shift hs z hi,
+      (border_shear _ (by omega) z).trans h.2.2.1,(border_shear _ (by omega) z).trans h.2.2.2⟩)
     (by omega) le_rfl hl
-  exact ⟨U,V,u,v,by simpa using hU⟩
+  exact ⟨U,V,u,v,by simpa using hU,hf,hg⟩
 
-theorem cap (g : Nested P Q k l A) (hs : Stable A)
+theorem lower_of_child (g : Nested P Q k l A) (hs : Stable A)
     (ha : ∀ {U V}, A U V → AtIndex U V k N j 0 → False)
-    (hi : m+i = n+1) (hj : j+l = i+(k-1)) (hd : k+d = m) (he : l+e = n) :
-    ∃ U V : Plane K, A U V ∧ Bound (axis 0) U d ∧ Bound (axis 0) V e := by
+    (hi : m+i = n+1) (hj : j+l = i+(k-1)) :
+    ∃ U V, ParentColumn U V m n k c γ ∧ Nested U V k l A ∧ Level (dir 1 1) U m ∧
+      border U = border P ∧ border V = border Q := by
   obtain ⟨R,t⟩ := w.tp
   have hv := (t.forward (k+(l+N)+i+2*m+1)).select_zero w.root w.kp w.small
     (i := i) (by omega) w.source (by
@@ -113,7 +117,13 @@ theorem cap (g : Nested P Q k l A) (hs : Stable A)
     intro h
     rw [h] at hv
     exact g.nonzero ha hv w.kp hj (by omega)
-  obtain ⟨_,_,u,v,hU⟩ := w.lower t hi hn g hs
+  exact w.lower t hi hn g hs
+
+theorem cap (g : Nested P Q k l A) (hs : Stable A)
+    (ha : ∀ {U V}, A U V → AtIndex U V k N j 0 → False)
+    (hi : m+i = n+1) (hj : j+l = i+(k-1)) (hd : k+d = m) (he : l+e = n) :
+    ∃ U V : Plane K, A U V ∧ Bound (axis 0) U d ∧ Bound (axis 0) V e := by
+  obtain ⟨_,_,u,v,hU,_,_⟩ := w.lower_of_child g hs ha hi hj
   exact v.cap hU (u.second hU) hd he
 
 end ParentColumn

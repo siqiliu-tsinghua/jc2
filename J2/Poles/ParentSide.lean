@@ -15,9 +15,12 @@ open MvPolynomial Residue
 variable {K : Type*} [Field K] [CharZero K] {P Q H : Plane K}
     {r s g M B p k u v l c γ : ℕ}
 
-theorem side_parent (h : PositiveSide P Q H r s g M B p k u v l B c)
+theorem side_parent_at (h : PositiveSide P Q H r s g M B p k u v l B c)
     (hγ : γ = u+v) (he : B+v*g = B*γ) (hc : 1 < c) (hh : B < c*k) (hl : c*l ≤ B) :
-    ∃ U V : Plane K, ParentColumn U V (r*B) (s*B) (r*k) c γ ∧ Chart U V r s B c k := by
+    ∃ (U V : Plane K) (a : K), a ≠ 0 ∧
+      U = C a*reindex (mixed u v) (↑(r*B:ℕ)) 1 P ∧
+      V = reindex (mixed u v) (↑(s*B:ℕ)) 1 Q ∧
+      ParentColumn U V (r*B) (s*B) (r*k) c γ ∧ Chart U V r s B c k := by
   let U := reindex (mixed u v) (↑(r*B:ℕ)) 1 P
   let V := reindex (mixed u v) (↑(s*B:ℕ)) 1 Q
   have h₀ : Chart U V r s B c k := by
@@ -44,7 +47,7 @@ theorem side_parent (h : PositiveSide P Q H r s g M B p k u v l B c)
   have hb := t.bound
   rw [Nat.add_mul] at hj hb
   have hk : k < B := by rw [h.rise]; exact Nat.lt_add_of_pos_right (Nat.mul_pos h.vp' h.pos)
-  refine ⟨_,_,⟨Nat.mul_pos t.rp t.kp,Nat.mul_lt_mul_of_pos_left hk t.rp,hc,hb,hg,
+  refine ⟨C a*U,V,a,ha,rfl,rfl,⟨Nat.mul_pos t.rp t.kp,Nat.mul_lt_mul_of_pos_left hk t.rp,hc,hb,hg,
     table hw (Nat.mul_pos t.rp t.dp) hg hU hV,t.second.ne,by rw [row_order_zero,t.first.ord],
     ?_,hj⟩,t⟩
   intro z hz
@@ -53,5 +56,11 @@ theorem side_parent (h : PositiveSide P Q H r s g M B p k u v l B c)
     zero_add,hu,Polynomial.rootMultiplicity_mul (hu ▸ h₀.first.ne),
     Polynomial.rootMultiplicity_C,zero_add,order_pow h.col_ne,mul_left_comm]
   exact Nat.mul_le_mul_left _ ((Nat.mul_le_mul_left _ (h.col_order_le hz)).trans hl)
+
+theorem side_parent (h : PositiveSide P Q H r s g M B p k u v l B c)
+    (hγ : γ = u+v) (he : B+v*g = B*γ) (hc : 1 < c) (hh : B < c*k) (hl : c*l ≤ B) :
+    ∃ U V : Plane K, ParentColumn U V (r*B) (s*B) (r*k) c γ ∧ Chart U V r s B c k := by
+  obtain ⟨U,V,_,_,_,_,h₁,h₂⟩ := side_parent_at h hγ he hc hh hl
+  exact ⟨U,V,h₁,h₂⟩
 
 end J2.Poles
