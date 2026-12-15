@@ -18,19 +18,19 @@ open scoped Classical
 variable {K : Type*} [Field K] {P Q H U V R G : Plane K} {f : Polynomial K}
     {z t a b J v : K} {i j k l m n d N : ℕ} {w : Weight} {L : ℤ}
 
-private theorem scale {r s D c : ℕ} (h : Chart P Q r s D c k) (ha : a ≠ 0)
+theorem scale {r s D c : ℕ} (h : Chart P Q r s D c k) (ha : a ≠ 0)
     (hb : b ≠ 0) : Chart (MvPolynomial.C a*P) (MvPolynomial.C b*Q) r s D c k := by
   obtain ⟨J,hJ,hj⟩ := h.equation
   refine ⟨h.left,h.right,h.coprime,h.dp,h.heavy,h.bound,h.first.C_mul ha,
     h.second.C_mul hb,a*b*J,by positivity,?_⟩
   rw [localJac_scale,hj,← mul_assoc,← map_mul]
 
-private theorem gap (hp : Bound (mixed 5 1) P (↑(m*5:ℕ)))
-    (hp' : Bound (mixed 6 1) P (↑(m*15:ℕ))) (a : K) :
-    let U := MvPolynomial.C a*reindex (mixed 6 1) (↑(m*15:ℕ)) 1 P
-    Bound (inward 1 1) U (-(↑(m*10:ℕ):ℤ)) ∧
-      focus 1 1 (m*10) U = MvPolynomial.C a*reindex (mixed 5 1) (↑(m*5:ℕ)) 1 P := by
-  obtain ⟨h₁,h₂⟩ := Bound.ramified_gap (u := 6) (v := 1) (w := 5) (d := 1) (m := m*10)
+theorem gap {D : ℕ} (hp : Bound (mixed 5 1) P (↑(m*D:ℕ)))
+    (hp' : Bound (mixed 6 1) P (↑(m*(D+k):ℕ))) (a : K) :
+    let U := MvPolynomial.C a*reindex (mixed 6 1) (↑(m*(D+k):ℕ)) 1 P
+    Bound (inward 1 1) U (-(↑(m*k:ℕ):ℤ)) ∧
+      focus 1 1 (m*k) U = MvPolynomial.C a*reindex (mixed 5 1) (↑(m*D:ℕ)) 1 P := by
+  obtain ⟨h₁,h₂⟩ := Bound.ramified_gap (u := 6) (v := 1) (w := 5) (d := 1) (m := m*k)
     hp' hp (by ring) rfl
   refine ⟨by simpa only [Nat.cast_ofNat,Nat.cast_one,one_mul] using h₁.C_mul a,?_⟩
   rw [focus,reindex_C_mul]
@@ -94,8 +94,8 @@ theorem input (g : Route P Q H z k) (hk : k = 2 ∨ k = 3) :
   let V := MvPolynomial.C b*reindex (mixed 6 1) 45 1 Q
   have h₁ := s.chart (b := 1) s.col_ne s.col_zero (by decide)
   have h₂ := s.chart (b := 1) s.col_ne ht (by decide)
-  obtain ⟨h₃,h₄⟩ := gap (m := 2) g.leading_left.bound s.first.bound a
-  obtain ⟨h₅,h₆⟩ := gap (m := 3) g.leading_right.bound s.second.bound b
+  obtain ⟨h₃,h₄⟩ := gap (D := 5) (k := 10) (m := 2) g.leading_left.bound s.first.bound a
+  obtain ⟨h₅,h₆⟩ := gap (D := 5) (k := 10) (m := 3) g.leading_right.bound s.second.bound b
   have hg : Pair t (GD.unitLeading (col H)) J U V := by
     refine ⟨hn,?_,?_,?_,h₃,h₅,?_,(small g hk).1⟩
     · simpa only [centerFace,map_zero,add_zero,subst_id,Nat.cast_mul,Nat.cast_ofNat,
