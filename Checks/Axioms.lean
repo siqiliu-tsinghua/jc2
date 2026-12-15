@@ -704,3 +704,15 @@ import J2
 #print axioms J2.ElevenThird.positive
 #print axioms J2.ElevenAdic.extra
 #print axioms J2.jc2_le_284
+#print axioms J2.Sieve.to287
+#print axioms J2.SevenPair.full
+#print axioms J2.SevenPair.extra
+#print axioms J2.FourteenA.nonzero
+#print axioms J2.SixMark.terminal
+#print axioms J2.SixOrigin.zero
+#print axioms J2.FourteenB.exclude
+#print axioms J2.FourteenC.exclude
+#print axioms J2.Fourteen.Regular.exclude
+#print axioms J2.Fourteen.second
+#print axioms J2.TwoEightyFive.third
+#print axioms J2.jc2_le_287
