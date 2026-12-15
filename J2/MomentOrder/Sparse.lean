@@ -26,16 +26,18 @@ def Sparse (P Q : Plane K) (m N E F i : ℕ) : Prop :=
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem quiet_power {l : ℕ} (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
+theorem quiet_power_of {l : ℕ} (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
     (hp : Level (dir 1 γ) P m) (hq : Level (dir 1 γ) Q n)
     (hb : (border P).Monic) (hd : (border P).natDegree = m)
     (hm : 0 < m) (hγ : 0 < γ) (he : E+E' = m*γ) (hf : F+F' = n*γ)
     (hc' : (γ-c)*m ≤ E') (hi : i < N)
-    (hw : ∀ j ≤ i, Sparse P (Q^l) m N E (F*l) j) :
+    (hw : ∀ j ≤ i, (∀ p < j, Quiet P (Q^l) N p) → Sparse P (Q^l) m N E (F*l) j) :
     Quiet P (Q^l) N i := by
   induction i using Nat.strong_induction_on with
   | h i ih =>
-    obtain ⟨μ,d,hμ,hd',hcap⟩ := hw i le_rfl
+    have hpast : ∀ p < i, Quiet P (Q^l) N p := fun p hp =>
+      ih p hp (by omega) (fun j hj => hw j (by omega))
+    obtain ⟨μ,d,hμ,hd',hcap⟩ := hw i le_rfl hpast
     refine isolate hm hi hb hd hμ hcap ?_
     intro p hp'
     have hlim : F*l*m+(p+1)*E < i*m+E*m := by
@@ -50,7 +52,25 @@ theorem quiet_power {l : ℕ} (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
       have := Nat.mul_le_mul_right E (show q+1 ≤ p+1 by omega)
       omega
     exact ⟨X^q,monic_X_pow _,natDegree_X_pow _,
-      fun _ h => (ih j hj' (by omega) (fun k hk => hw k (by omega))).global hm (by omega) hb hd h⟩
+      fun _ h => (hpast j hj').global hm (by omega) hb hd h⟩
+
+theorem quiet_power {l : ℕ} (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
+    (hp : Level (dir 1 γ) P m) (hq : Level (dir 1 γ) Q n)
+    (hb : (border P).Monic) (hd : (border P).natDegree = m)
+    (hm : 0 < m) (hγ : 0 < γ) (he : E+E' = m*γ) (hf : F+F' = n*γ)
+    (hc' : (γ-c)*m ≤ E') (hi : i < N)
+    (hw : ∀ j ≤ i, Sparse P (Q^l) m N E (F*l) j) :
+    Quiet P (Q^l) N i := by
+  exact quiet_power_of hs hc hp hq hb hd hm hγ he hf hc' hi (fun j hj _ => hw j hj)
+
+theorem quiet_of (t : Table P Q R m n γ) (hm : 0 < m) (hγ : 0 < γ)
+    (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
+    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
+    (hi : i < N) (hw : ∀ j ≤ i, (∀ p < j, Quiet P Q N p) → Sparse P Q m N E F j) :
+    Quiet P Q N i := by
+  have ht := quiet_power_of (l := 1) hs hc t.first t.second t.monic.border_monic
+    t.monic.border_degree hm hγ he hf hc' hi (by simpa)
+  rwa [pow_one] at ht
 
 theorem quiet (t : Table P Q R m n γ) (hm : 0 < m) (hγ : 0 < γ)
     (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
