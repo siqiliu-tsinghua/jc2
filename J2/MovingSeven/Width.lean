@@ -21,6 +21,21 @@ structure Upper (P Q : Plane K) (f : Polynomial K) (J z : K) : Prop extends
   nz : z ≠ 0
   base : border (center z (Moment.tilt 1 8 32 P)) = X^8
 
+theorem arc [CharZero K] [IsAlgClosed K] (hn : J ≠ 0) (hz : z ≠ 0)
+    (hU : border (center z (Moment.tilt 1 8 32 P)) = X^8)
+    (he : localJac 40 60 (Moment.tilt 1 8 32 P) (Moment.tilt 1 12 48 Q) =
+      MvPolynomial.C (-J)*x K^96*y K^2) :
+    ∃ p : Polynomial K, p.eval 0 = z ∧
+      Light.Deep 5 40 (translateY p (Moment.tilt 1 8 32 P)) ∧
+      Light.Deep 5 60 (translateY p (Moment.tilt 1 12 48 Q)) := by
+  have hu : localJac (↑(40:ℕ)) (↑(60:ℕ)) (Moment.tilt 1 8 32 P) (Moment.tilt 1 12 48 Q) =
+      x K^(40+60-4:ℕ)*(MvPolynomial.C (-J)*y K^2) := by
+    rw [show (↑(40:ℕ):ℤ) = 40 from rfl,show (↑(60:ℕ):ℤ) = 60 from rfl,he]
+    change _ = x K^96*_
+    ring
+  exact Light.unit_arc (FourSplit.starts hU) (by decide) (by decide : 40 = 5*8)
+    (by decide : 4 < 5) hu (by simp [hn,hz]) (by decide +kernel)
+
 namespace Upper
 variable (h : Upper P Q f J z)
 include h
@@ -37,14 +52,8 @@ theorem equation_tilt :
 theorem width [IsAlgClosed K] :
     ∃ p : Polynomial K, p.eval 0 = z ∧
       Light.Deep 5 40 (translateY p (Moment.tilt 1 8 32 P)) ∧
-      Light.Deep 5 60 (translateY p (Moment.tilt 1 12 48 Q)) := by
-  have hu : localJac (↑(40:ℕ)) (↑(60:ℕ)) (Moment.tilt 1 8 32 P) (Moment.tilt 1 12 48 Q) =
-      x K^(40+60-4:ℕ)*(MvPolynomial.C (-J)*y K^2) := by
-    rw [show (↑(40:ℕ):ℤ) = 40 from rfl,show (↑(60:ℕ):ℤ) = 60 from rfl,h.equation_tilt]
-    change _ = x K^96*_
-    ring
-  exact Light.unit_arc (FourSplit.starts h.base) (by decide) (by decide : 40 = 5*8)
-    (by decide : 4 < 5) hu (by simp [h.jn,h.nz]) (by decide +kernel)
+      Light.Deep 5 60 (translateY p (Moment.tilt 1 12 48 Q)) :=
+  arc h.jn h.nz h.base h.equation_tilt
 
 theorem resonance (hw : Light.Deep 5 40 (translateY p (Moment.tilt 1 8 32 P))) :
     (p^3).coeff 4 = 0 := by
