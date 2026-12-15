@@ -54,8 +54,35 @@ theorem odd_action (h : Congruent Q 2 (5*14)) (a t u b c : K) :
   simp only [dilate,pow_one,weight,map_mul,he,hc,subst_y]
   simp only [← mul_assoc,← map_mul,inv_mul_cancel₀ hn,map_one,one_mul]
 
-theorem origin (hp : Regular P 4 c d) (hq : Regular Q 5 c d)
-    (h : Value P (y K*G*Q) (4*2) 200 22 v) : v = 0 := by
+def extended (a t u b w p q : K) :=
+  weight a t u b w + C p*x K^3*(y K^2-C (a^2)) + C q*x K^4*y K
+
+theorem extended_bound (a t u b w p q : K) :
+    Bound (dir 1 1) (extended a t u b w p q) (↑(5:ℕ)) := by
+  have hx : Bound (dir 1 1) (x K) 1 := bound_x _ _
+  have hy : Bound (dir 1 1) (y K) 1 := bound_y _ _
+  exact ((weight_bound _ _ _ _ _).add (((hx.pow 3).C_mul _).mul
+    ((hy.pow 2).sub ((bound_C _ _).mono (by decide))))).add (((hx.pow 4).C_mul _).mul hy)
+
+theorem extended_action (h : Congruent Q 2 (5*14)) (a t u b w p q : K) :
+    Character 1 2 1 (extended a t u b w p q*Q) := by
+  intro v hv
+  have hn : v ≠ 0 := by intro hz; simp [hz] at hv
+  have he := even_action h v hv
+  have hw := odd_action h a t u b w v hv
+  simp only [dilate,pow_zero,pow_one,inv_one,map_one,one_mul] at he hw ⊢
+  rw [extended,add_mul,add_mul,map_add,map_add,mul_add,mul_add,hw]
+  have hv' : (C v : Plane K)^2 = 1 := by rw [← map_pow,hv,map_one]
+  have h₃ : (C v : Plane K)^3 = C v := by rw [pow_succ,hv',one_mul]
+  have h₄ : (C v : Plane K)^4 = 1 := by rw [show 4 = 2*2 from rfl,pow_mul,hv',one_pow]
+  simp only [map_mul,map_sub,map_pow,subst_C,subst_x,subst_y,he,mul_pow,h₃,h₄,hv',one_mul]
+  simp only [← mul_assoc,← map_mul]
+  simp [mul_assoc, mul_left_comm,mul_comm, hn]
+  left
+  rw [← map_mul, mul_inv_cancel₀ hn, map_one, mul_one]
+
+theorem origin (hp : Regular P 4 c d) (hq : Regular Q 5 c d) (a t u b w p q : K)
+    (h : Value P (extended a t u b w p q*Q) (4*2) 200 22 v) : v = 0 := by
   have hh := (h.shift (by decide) (by decide : 0 < 3) c).shift
     (by decide) (by decide : 0 < 5) d
   have he (A : Plane K) :
@@ -63,7 +90,7 @@ theorem origin (hp : Regular P 4 c d) (hq : Regular Q 5 c d)
     simp only [shiftY,adjust,subst_subst,map_add,map_pow,map_mul,subst_x,subst_y,subst_C]
     congr 2
     ring
-  rw [he,he,map_mul,map_mul] at hh
+  rw [he,he,map_mul] at hh
   have hy : x K^3 ∣ zoom 7 1 (adjust c d (y K)) := by
     refine ⟨x K^4*y K+C c+C d*x K^2,?_⟩
     simp only [adjust,zoom,subst_y,subst_x,map_add,map_pow,map_mul,subst_C,pow_one]
@@ -71,9 +98,14 @@ theorem origin (hp : Regular P 4 c d) (hq : Regular Q 5 c d)
   have hq' : x K^70 ∣ zoom 7 1 (adjust c d Q) := by
     rw [zoom_eq (a := 7) (b := 1) hq]
     exact dvd_mul_right _ _
-  have hd : x K^73 ∣ zoom 7 1 (adjust c d (y K)*adjust c d G*adjust c d Q) := by
-    rw [map_mul,map_mul,show 73 = 3+70 from rfl,pow_add]
-    exact mul_dvd_mul (dvd_mul_of_dvd_left hy _) hq'
+  have hw : x K^3 ∣ zoom 7 1 (adjust c d (extended a t u b w p q)) := by
+    have hx : zoom 7 1 (adjust c d (x K)) = x K := by simp [zoom,adjust]
+    simp only [extended,weight,map_add,map_mul,map_pow,hx]
+    exact dvd_add (dvd_add (dvd_mul_of_dvd_left hy _)
+      (dvd_mul_of_dvd_left (dvd_mul_left _ _) _)) (dvd_mul_of_dvd_right hy _)
+  have hd : x K^73 ∣ zoom 7 1 (adjust c d (extended a t u b w p q)*adjust c d Q) := by
+    rw [map_mul,show 73 = 3+70 from rfl,pow_add]
+    exact mul_dvd_mul hw hq'
   by_contra hn
   have := hh.zoom_min hn (by decide) (by decide : 0 < 7) (by decide : 0 < 1) hp hd
     (by decide)

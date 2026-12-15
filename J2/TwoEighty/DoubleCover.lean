@@ -54,24 +54,24 @@ theorem frame (h : Branch P Q H z 56 r 5 42 14 7 2 14 5 k)
   rw [map_pow]
   exact (h₁.pow p).mono (by rw [mul_neg,← Nat.cast_mul,← mul_assoc,hp])
 
-theorem Frame.test (h : Frame r p k P Q f J a c d) (t u b w : K) :
-    Vanishes (center a (P^p)) (center a (weight a t u b w*Q)) (4*k) 200 22 := by
+theorem Frame.moment (h : Frame r p k P Q f J a c d) (t u b w l m : K) :
+    Vanishes (center a (P^p)) (center a (extended a t u b w l m*Q)) (4*k) 200 22 := by
   have hp : 0 < p := Nat.pos_of_ne_zero (by intro he; have := h.power; simp [he] at this)
   have hs : Source P Q (r*14) (5*14) 5 := by
     refine ⟨J,?_⟩
     rw [show (5:ℤ) = ↑(5:ℕ) from rfl,← Nat.cast_add,← add_mul,← Nat.cast_sub (by omega : 5 ≤ (r+5)*14),
       Int.toNat_natCast,h.data.axis.equation]
-  have hv := ((hs.multiple (weight a t u b w)).denominator hp)
+  have hv := ((hs.multiple (extended a t u b w l m)).denominator hp)
   have hm := h.data.first_monic.pow p
   have hb := level_pow (diag h.data.first) p
   rw [← mul_assoc,h.power] at hm hb hv
   obtain ⟨R,hw,hR⟩ := Poles.Data.diagonal_test hm (by decide) hb (diag h.data.second)
-    (weight_bound a t u b w) (N := 200) (i := 22) (by decide)
+    (extended_bound a t u b w l m) (N := 200) (i := 22) (by decide)
   have he : border (P^p) = f^4 := by rw [map_pow,h.data.axis.first,← pow_mul,mul_comm,h.power]
   have h₀ := (Polynomial.rootMultiplicity_pos h.data.monic.ne_zero).mp
     (show 0 < f.rootMultiplicity 0 by rw [h.base]; decide)
   refine Cover.orbit_zero hw he h.data.monic h.data.degree h₀ (by decide)
-    ((even_action h.data.left).pow p) (odd_action h.data.right _ _ _ _ _)
+    ((even_action h.data.left).pow p) (extended_action h.data.right _ _ _ _ _ _ _)
     (by decide) (a := 1) (by decide) (by simp [Nat.ModEq]) (by have := h.size; omega)
     (by decide) h.nonzero (h.orbit _ rfl) h.orbit ?_ hR
   intro x hx hne v hv'
@@ -79,12 +79,16 @@ theorem Frame.test (h : Frame r p k P Q f J a c d) (t u b w : K) :
   · subst x
     rw [h.base] at hv'
     simp only [center,map_zero,add_zero,subst_id] at hv'
-    exact origin h.regP h.regQ hv'
+    exact origin h.regP h.regQ _ _ _ _ _ _ _ hv'
   obtain ⟨B,T,hT,hB,ht⟩ := hv'
   have hl : f.rootMultiplicity x = 1 := (h.rest _ hz hne).antisymm hx
   rw [hl] at hT hB ht
   by_contra hn
   have := hT.rational_weight (by decide) hB (by decide) (ht ▸ hn) (hv.centered x) (by decide)
   omega
+
+theorem Frame.test (h : Frame r p k P Q f J a c d) (t u b w : K) :
+    Vanishes (center a (P^p)) (center a (weight a t u b w*Q)) (4*k) 200 22 := by
+  simpa [extended] using h.moment t u b w 0 0
 
 end J2.TwoEighty
