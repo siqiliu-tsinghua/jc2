@@ -79,6 +79,43 @@ theorem mother (s : Stage P Q a g) (ho : Split g L) :
   exact coeff_eq_zero_of_natDegree_lt (hc.trans_lt hi)
 
 omit [CharZero K] [IsAlgClosed K] in
+theorem reverse_theta (df : f.natDegree ≤ 5) (dg : g.natDegree ≤ 12)
+    (he : theta 3 2 f g = C u*X^17) :
+    let A := Polynomial.reflect 5 f
+    let B := Polynomial.reflect 12 g
+    (-9:K[X])*(A*B)-3*(GD.radial A*B)+2*(A*GD.radial B) = C u := by
+  have hh := congrArg (Polynomial.reflect (5+12)) he
+  rw [theta,reflect_sub,← map_natCast C,← map_natCast C,reflect_C_mul,reflect_C_mul,
+    reflect_mul _ _ ((radial_le _).trans df) dg,
+    reflect_mul _ _ df ((radial_le _).trans dg),
+    reflect_radial df,reflect_radial dg,map_natCast,map_natCast,
+    reflect_C_mul,reflect_monomial,revAt_le le_rfl,
+    Nat.sub_self,pow_zero,mul_one] at hh
+  push_cast at hh
+  linear_combination hh
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem reverse_dvd (hd : f.natDegree = 5) (hN : g.natDegree ≤ 12) (hl : E.natDegree ≤ 4)
+    (hu : f ∣ C v*g-E^3) :
+    reflect 5 f ∣ C v*reflect 12 g-(reflect 4 E)^3 := by
+  obtain ⟨D,hD⟩ := hu
+  have ht : D.natDegree ≤ 7 := by
+    by_cases h₀ : D = 0
+    · simp [h₀]
+    have hh := natDegree_sub_le (C v*g) (E^3)
+    rw [hD,natDegree_mul (ne_zero_of_natDegree_gt (hd.trans_gt (by decide : 0 < 5))) h₀,hd,natDegree_pow] at hh
+    have := (natDegree_C_mul_le v g).trans hN
+    omega
+  refine ⟨reflect 7 D,?_⟩
+  have hh := congrArg (Polynomial.reflect 12) hD
+  rw [reflect_sub,reflect_C_mul,
+      show E^3 = E^2*E from pow_succ _ _,show 12 = 8+4 by decide,
+      reflect_mul _ _ (by rw [natDegree_pow]; omega : (E^2).natDegree ≤ 8) hl,
+      sq,show 8 = 4+4 by decide,reflect_mul _ _ hl hl,show 4+4+4 = 5+7 by decide,
+      reflect_mul _ _ hd.le ht] at hh
+  rw [pow_succ,sq,hh]
+
+omit [CharZero K] [IsAlgClosed K] in
 theorem Bracket.reflect (h : Bracket L.reverse S) (hd : L.natDegree = 5) :
     let N := Polynomial.reflect 12 S
     (-9:K[X])*(L*N)-3*(GD.radial L*N)+2*(L*GD.radial N) = C (-9*L.eval 0*S.coeff 12) := by
@@ -87,14 +124,9 @@ theorem Bracket.reflect (h : Bracket L.reverse S) (hd : L.natDegree = 5) :
   rw [h.df,h.dg,he,coeff_C_mul_X_pow,ite_eq_left (by decide),
     ← coeff_natDegree,← coeff_natDegree,h.df,h.dg,coeff_reverse,hd,revAt_le (by decide),
     Nat.sub_self,coeff_zero_eq_eval_zero] at h₀
-  have hh := congrArg (Polynomial.reflect (5+12)) he
-  rw [theta,reflect_sub,← map_natCast C,← map_natCast C,reflect_C_mul,reflect_C_mul,
-    reflect_mul _ _ ((radial_le _).trans h.df.le) h.dg.le,
-    reflect_mul _ _ h.df.le ((radial_le _).trans h.dg.le),
-    reflect_radial h.df.le,reflect_radial h.dg.le,map_natCast,map_natCast,
-    reverse,hd,reflect_reflect,reflect_C_mul,reflect_monomial,revAt_le le_rfl,
-    Nat.sub_self,pow_zero,mul_one] at hh
-  push_cast at h₀ hh
+  have hh := reverse_theta h.df.le h.dg.le he
+  simp only [reverse,hd,reflect_reflect] at hh
+  push_cast at h₀
   rw [show c = -9*L.eval 0*S.coeff 12 by linear_combination h₀] at hh
   linear_combination hh
 
@@ -132,23 +164,11 @@ theorem Relation.compatible (h : Relation L E v r) (ho : Split g L)
       ring
     omega
   have hN : N.natDegree ≤ 12 := natDegree_reflect_le.trans (max_le le_rfl hb.dg.le)
-  obtain ⟨D,hD⟩ := hu
-  have ht : D.natDegree ≤ 7 := by
-    by_cases h₀ : D = 0
-    · simp [h₀]
-    have hh := natDegree_sub_le (C (v/c)*N) (E^3)
-    rw [hD,natDegree_mul ho.ne h₀,hd,natDegree_pow] at hh
-    have := (natDegree_C_mul_le (v/c) N).trans hN
-    have := h.low
-    omega
-  refine ⟨reflect 4 E,v/c,natDegree_reflect_le.trans (max_le le_rfl h.low),div_ne_zero h.nz hc,⟨reflect 7 D,?_⟩,?_⟩
-  · have hh := congrArg (Polynomial.reflect 12) hD
-    rw [reflect_sub,reflect_C_mul,show N = _ from rfl,reflect_reflect,
-      show E^3 = E^2*E from pow_succ _ _,show 12 = 8+4 by decide,
-      reflect_mul _ _ (by rw [natDegree_pow]; have := h.low; omega : (E^2).natDegree ≤ 8) h.low,
-      sq,show 8 = 4+4 by decide,reflect_mul _ _ h.low h.low,show 4+4+4 = 5+7 by decide,
-      reflect_mul _ _ hd.le ht] at hh
-    rw [reverse,hd,pow_succ,sq,hh]
+  refine ⟨reflect 4 E,v/c,natDegree_reflect_le.trans (max_le le_rfl h.low),div_ne_zero h.nz hc,?_,?_⟩
+  · have hh := reverse_dvd hd hN h.low hu
+    rw [show N = _ from rfl,reflect_reflect] at hh
+    rw [reverse,hd]
+    exact hh
   rw [coeff_reflect,revAt_le le_rfl,Nat.sub_self,coeff_zero_eq_eval_zero]
   unfold c
   have h₀ := ho.nz
