@@ -329,6 +329,96 @@ end J2.MixedOrbit.Data
     (out / "Pivots.lean").write_text(s)
 
 
+triples = list(powers(range(4),3))
+
+
+def cubic(z,w,y,f,U,D):
+    X = [R(0),R(1)]
+    u = list(zip(*U[:8]))
+    vbase = mul(X,pw([R(-1),R(1)],2),[-z,R(1)])
+    v = [mul(vbase,c) for c in zip(*D[:12])]
+    ends = [(1,base(f,1),8,2,w),(0,base(f,0),20,3,y)]
+
+    def column(tail,T,m=()):
+        ud,uuu,uv = [],[],[]
+        if m:
+            scale = [0,1,3,6][len(set(m))]
+            uuu = sc(mul(*(u[i] for i in m)),scale)
+            for i in set(m):
+                j = list(m)
+                j.remove(i)
+                k = pairs.index(tuple(j))
+                ud = add(ud,sc(der(u[i]),D[12][k]))
+                uv = add(uv,mul(u[i],v[k]))
+        h = add(tail,sc(mul(f,f,ud),-1))
+        e = add(mul(f,der(T)),sc(mul(der(f),T),-4),
+                mul(f,add(mul(X,uuu),sc(uv,-2),h)))
+        P = add(mul(X,uuu),sc(uv,6),sc(h,3))
+        rows = [at(e,i) for i in range(30)]
+        for root,(t,r,a,c),o,j,ratio in ends:
+            dots = ([diag(P,i,1) for i in range(7)] if root
+                    else [R(0),at(P,0),R(0),at(P,1),R(0),at(P,2),R(0)])
+            A = dots[3:]
+            b,d,B = R(0),R(0),R(0)
+            if m.count(j) >= 2:
+                l = sum(m)-2*j
+                b = U[o][l]*3*t[0]*(1+ratio)
+                d = U[o+1][l]*3*t[0]*(1+ratio)
+                if l == j:
+                    B = t[0]*(23+42*ratio+30*ratio**2)
+            rows += dots[:3]+[11*A[0]-B,A[1]-27*r*A[0],
+                              2*A[2]-42*r*A[1]-18*a*A[0]-6*b,
+                              3*A[3]-57*r*A[2]-33*a*A[1]-7*66*r*b-9*c*A[0]-60*d]
+        rows.append(val(h,z))
+        return rows
+
+    cols = [column(idrow(11,i),[]) for i in range(11)]
+    cols += [column([],idrow(24,i)) for i in range(24)]
+    cols += [column([],[],m) for m in triples]
+    E,I = reduce_columns(cols)
+    assert I[:35] == list(range(35)) and len(I) == 37, I
+    return [row[35:55] for row in E[35:37]],[row[55:] for row in E[35:37]]
+
+
+def emit_cubic(C,W):
+    s = """module
+
+public import J2.MixedOrbit.Third
+
+/-! # Two cubic consequences of the third primitive and the three local expansions -/
+
+@[expose] public section
+namespace J2.MixedOrbit.Data
+open J2.Dense
+
+def triples : List Term := """+terms(triples)+"""
+
+def leftCubic := Term.dot triples """+codes(C[0])+"""
+
+def rightCubic := Term.dot triples """+codes(C[1])+"""
+
+private def cubeWeights : List (List ℕ) := """+matrix(W)+"""
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 75000000 in
+private theorem cubeCheck :
+    Term.check rules cubicSystem [leftCubic,rightCubic] cubeWeights = true := by
+  decide +kernel
+
+def forms := [quadValue 13,quadValue 14,leftCubic,rightCubic]
+
+theorem Assigned.forms_eq {K : Type*} [Field K] [CharP K 61] {E : Term.Env K} {s : Family K}
+    (a : Assigned E s) (hx : val E.x modulus = 0) (g : Candidate E.x s) : Term.Holds E forms := by
+  let : CharP K rules.prime := inferInstanceAs (CharP K 61)
+  have hq := (recover_quad hx (a.quadratic hx g)).2
+  exact Term.holds_cons.mpr ⟨hq.1,Term.holds_cons.mpr
+    ⟨hq.2,(a.cubic hx g).solve (valid hx) cubeCheck⟩⟩
+
+end J2.MixedOrbit.Data
+"""
+    (out / "Forms.lean").write_text(s)
+
+
 if __name__ == "__main__":
     prim = primitive()
     emit_constants(prim)
@@ -339,3 +429,5 @@ if __name__ == "__main__":
     emit_linear(U,W)
     D,Q,W2 = quadratic(z,w,y,f,U)
     emit_quadratic(D,Q,W2)
+    C,W3 = cubic(z,w,y,f,U,D)
+    emit_cubic(C,W3)
