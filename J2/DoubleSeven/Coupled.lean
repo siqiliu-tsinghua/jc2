@@ -13,8 +13,8 @@ variable {K : Type*} [Field K] {F G H f g : K[X]}
     {d h a c r s u v m e l q t b z w x y w₀ w₁ J α π₀ π₁ ν₀ ν₁ : K}
 open TwoTwentyEight
 
-def gap₂ (h r u : K) := r-1-h^2*(u-1)
-def gap₃ (h r s u v : K) := s-3*r+2-h^3*(v-3*u+2)
+def gap₂ {K : Type*} [CommRing K] (h r u : K) := r-1-h^2*(u-1)
+def gap₃ {K : Type*} [CommRing K] (h r s u v : K) := s-3*r+2-h^3*(v-3*u+2)
 def start₀ (h r u x : K) := x+1-h-gap₂ h r u
 def start₁ (h r u y : K) := (y+h*(h-1)+gap₂ h r u)/h^2
 
