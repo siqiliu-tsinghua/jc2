@@ -16,9 +16,10 @@ variable {K : Type*} [Field K]
 def system (r s u v h k : K) : Frame K :=
   ⟨r,s,u,v,h,k,h⁻¹,(11*r-21)⁻¹,(11*u-21)⁻¹⟩
 
-theorem Linked.test (g : Linked h r u x y e l t k A n) (c : Coupled h r s u v x y l q t w₀ w₁)
+theorem Linked.values (g : Linked h r u x y e l t k A n) (c : Coupled h r s u v x y l q t w₀ w₁)
     (hh : h ≠ 0) (hr : 11*r-21 ≠ 0) (hu : 11*u-21 ≠ 0) :
-    (system r s u v h k).test = 0 := by
+    let f := system r s u v h k
+    f.low A l = 0 ∧ f.high A l = 0 ∧ f.skew A l = 0 ∧ f.q₀ A l = q ∧ f.t A l = t := by
   let p := system r s u v h k
   have hx : p.x A = x := by
     change h⁻¹*(A-adjust h r u) = x
@@ -44,7 +45,8 @@ theorem Linked.test (g : Linked h r u x y e l t k A n) (c : Coupled h r s u v x 
     rw [Frame.t,Frame.q₁,hz',hw',hq]
     change tilt₁ h r s u v y l w₁-q = t
     rw [← c.right,add_sub_cancel_left]
-  apply p.vanishes (A := A) (l := l)
+  change p.low A l = 0 ∧ p.high A l = 0 ∧ p.skew A l = 0 ∧ p.q₀ A l = q ∧ p.t A l = t
+  refine ⟨?_,?_,?_,hq,ht⟩
   · rw [Frame.low,hz,hw,hx,hy,hq,ht]
     have he := c.low
     rw [bend₀,div_eq_inv_mul] at he
@@ -56,6 +58,12 @@ theorem Linked.test (g : Linked h r u x y e l t k A n) (c : Coupled h r s u v x 
     exact he
   · rw [Frame.skew,ht]
     exact g.skew
+
+theorem Linked.test (g : Linked h r u x y e l t k A n) (c : Coupled h r s u v x y l q t w₀ w₁)
+    (hh : h ≠ 0) (hr : 11*r-21 ≠ 0) (hu : 11*u-21 ≠ 0) :
+    (system r s u v h k).test = 0 := by
+  obtain ⟨h₀,h₁,h₂,_⟩ := g.values c hh hr hu
+  exact Frame.vanishes _ h₀ h₁ h₂
 
 end Extra
 

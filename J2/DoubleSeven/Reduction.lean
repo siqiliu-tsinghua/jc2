@@ -16,10 +16,13 @@ variable {K : Type*} [Field K] {B : ValuationSubring K} {i j : Fin 5}
     {p ν p' ν' h r s u v k x y w₀ w₁ A t e l q n : K}
     {r' s' u' v' h' k' : ResidueField B}
 
+def specializes (B : ValuationSubring K) (p : Frame K) (q : Frame (ResidueField B)) : Prop :=
+  ∃ m : Frame B, m.map B.subtype = p ∧ m.map (residue B) = q
+
 theorem frame_red {a b c : K} {a' b' c' : ResidueField B}
     (hr : Red B r r') (hs : Red B s s') (hu : Red B u u') (hv : Red B v v')
     (hh : Red B h h') (hk : Red B k k') (ha : Red B a a') (hb : Red B b b') (hc : Red B c c') :
-    Red B (Frame.mk r s u v h k a b c).test (Frame.mk r' s' u' v' h' k' a' b' c').test := by
+    specializes B (Frame.mk r s u v h k a b c) (Frame.mk r' s' u' v' h' k' a' b' c') := by
   obtain ⟨r₀,rfl,rfl⟩ := hr
   obtain ⟨s₀,rfl,rfl⟩ := hs
   obtain ⟨u₀,rfl,rfl⟩ := hu
@@ -30,16 +33,25 @@ theorem frame_red {a b c : K} {a' b' c' : ResidueField B}
   obtain ⟨b₀,rfl,rfl⟩ := hb
   obtain ⟨c₀,rfl,rfl⟩ := hc
   let m := Frame.mk r₀ s₀ u₀ v₀ h₀ k₀ a₀ b₀ c₀
-  exact ⟨m.test,m.test_map B.subtype,m.test_map (residue B)⟩
+  exact ⟨m,rfl,rfl⟩
 
 theorem red_den (h : Red B r r') : Red B (11*r-21) (11*r'-21) := by
   simpa only [Nat.cast_ofNat] using ((Red.nat B 11).mul h).sub (Red.nat B 21)
+
+theorem system_specializes (hr : Red B r r') (hs : Red B s s') (hu : Red B u u') (hv : Red B v v')
+    (hh : Red B h h') (hk : Red B k k')
+    (hn : h' ≠ 0) (hi : 11*r'-21 ≠ 0) (hj : 11*u'-21 ≠ 0) :
+    specializes B (system r s u v h k) (system r' s' u' v' h' k') :=
+  frame_red hr hs hu hv hh hk (hh.inv hn) ((red_den hr).inv hi) ((red_den hu).inv hj)
 
 theorem system_red (hr : Red B r r') (hs : Red B s s') (hu : Red B u u') (hv : Red B v v')
     (hh : Red B h h') (hk : Red B k k')
     (hn : h' ≠ 0) (hi : 11*r'-21 ≠ 0) (hj : 11*u'-21 ≠ 0) :
     Red B (system r s u v h k).test (system r' s' u' v' h' k').test :=
-  frame_red hr hs hu hv hh hk (hh.inv hn) ((red_den hr).inv hi) ((red_den hu).inv hj)
+by
+  obtain ⟨m,h₀,h₁⟩ := system_specializes hr hs hu hv hh hk hn hi hj
+  rw [← h₀,← h₁]
+  exact ⟨m.test,m.test_map B.subtype,m.test_map (residue B)⟩
 
 structure Chosen (B : ValuationSubring K) (i : Fin 5) (p ν r s : K) : Prop where
   angle : Angle p ν r s
