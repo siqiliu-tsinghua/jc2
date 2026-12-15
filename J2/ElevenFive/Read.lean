@@ -34,18 +34,17 @@ theorem raw_rows (he : localJac 3 5 P Q = MvPolynomial.C J*y K^2) :
   constructor
   · linear_combination h₁
   · linear_combination h₂
-theorem Data.extract [CharZero K] [IsAlgClosed K] (h : Data P Q R f J) :
-    ∃ A B p N Z W c d, Angle A B (-J) ∧ Flow A p N Z W c d := by
-  obtain ⟨U,V,S,h,hq',hp'⟩ := h.lower
-  have ht := h.end_form.1
-  have hp : Frame 3 U := ⟨⟨hp',h.table.monic.bound⟩,ht.first⟩
-  have hq : Frame 5 V := ⟨⟨hq',h.table.second.axis_of_level (by decide)⟩,ht.second⟩
-  obtain ⟨u,hu,hb⟩ := h.width hp (h.far hp' hq')
+
+theorem Column.extract_at [CharZero K] (h : Column P Q f J)
+    (hp : Frame 3 P) (hq : Frame 5 Q) {u : Polynomial K} (hu : u.eval 0 = 0)
+    (hb : let U := translateY u (angular 3 P)
+      (3*border U*coeffX U 2 - coeffX U 1^2).natDegree ≤ 16) :
+    ∃ A B p N Z W, Angle A B (-J) ∧ Flow A p N Z W (u.coeff 1) (u.coeff 2) := by
   obtain ⟨β,hβ,hf⟩ := h.shape
   have h₁ := h.first.trans (congrArg (· ^ 3) hf)
   have h₂ := h.second.trans (congrArg (· ^ 5) hf)
-  obtain ⟨h₀,hl,hs⟩ := raw_rows (frame_equation h hp hq)
-  have ha : Angle (border (angular 3 U)) (border (angular 5 V)) (-J) :=
+  obtain ⟨h₀,hl,hs⟩ := raw_rows (h.frame_equation hp hq)
+  have ha : Angle (border (angular 3 P)) (border (angular 5 Q)) (-J) :=
     ⟨hp.degree h₁ hβ,hq.degree h₂ hβ,by simpa [X_dvd_iff] using hp.vanish (i := 0) (by decide),
       by simpa using hq.double (i := 0) (by decide),neg_ne_zero.mpr h.jn,h₀⟩
   dsimp only at hb
@@ -53,6 +52,16 @@ theorem Data.extract [CharZero K] [IsAlgClosed K] (h : Data P Q R f J) :
   obtain ⟨N,Z,W,hf⟩ := ha.flow (X_dvd_iff.mpr (hp.vanish (by decide))) (hq.double (by decide))
     (X_dvd_iff.mpr (hq.vanish (by decide))) (hp.vertical.horizontal_degree 1) (hp.first_top h₁ hβ) hl hs
     (translateY_second hu _) hb
-  exact ⟨_,_,_,_,_,_,_,_,ha,hf⟩
+  exact ⟨_,_,_,_,_,_,ha,hf⟩
+
+theorem Data.extract [CharZero K] [IsAlgClosed K] (h : Data P Q R f J) :
+    ∃ A B p N Z W c d, Angle A B (-J) ∧ Flow A p N Z W c d := by
+  obtain ⟨U,V,S,h,hq',hp'⟩ := h.lower
+  have ht := h.end_form.1
+  have hp : Frame 3 U := ⟨⟨hp',h.table.monic.bound⟩,ht.first⟩
+  have hq : Frame 5 V := ⟨⟨hq',h.table.second.axis_of_level (by decide)⟩,ht.second⟩
+  obtain ⟨u,hu,hb⟩ := h.width hp (h.far hp' hq')
+  obtain ⟨A,B,p,N,Z,W,ha,hf⟩ := h.column.extract_at hp hq hu hb
+  exact ⟨A,B,p,N,Z,W,_,_,ha,hf⟩
 
 end J2.ElevenFive

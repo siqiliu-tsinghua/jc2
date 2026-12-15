@@ -61,8 +61,8 @@ structure Setup where
   system : System f p N Z W c d
   active : Active (p.map red) (N.map red) (Z.map red) (W.map red) (red c) (red d)
 
-theorem Pure.setup [CharZero K] [IsAlgClosed K] [CharP E 29] (h : Pure f g J)
-    (hs : Solution f) : Nonempty (Setup O) := by
+theorem Pure.setup_packet {W : K[X]} [CharZero K] [IsAlgClosed K] [CharP E 29] (h : Pure f g J)
+    (hs : Packet f p N Z W c d) : ∃ S : Setup O, d = 0 → S.d = 0 := by
   let := closed_residue O
   obtain ⟨a,F,G,l,ha,hF,hG,ht⟩ := h.reduce red
   obtain ⟨b,t,hb,hm⟩ := ht.classify
@@ -74,13 +74,19 @@ theorem Pure.setup [CharZero K] [IsAlgClosed K] [CharP E 29] (h : Pure f g J)
   obtain ⟨F',h₁,h₁'⟩ := hf.dilate hr
   obtain ⟨G',h₂,_⟩ := hg.dilate hr
   have hu := (h.change ha).change hy
-  have hv := (hs.change ha).change hy
+  have hv := (hs.change ha one_ne_zero one_ne_zero).change hy one_ne_zero one_ne_zero
+  simp only [map_one,one_mul] at hv
   rw [← h₁,← h₂] at hu
   rw [← h₁] at hv
-  obtain ⟨p,N,Z,W,c,d,hp⟩ := hv
   have h₀ := hu.f0
   rw [coeff_map,← map_one O.subtype] at h₀
-  obtain ⟨p',N',Z',W',c',d',hs',ha'⟩ := hp.model (O.subtype_injective h₀)
-  exact ⟨⟨F',G',p',N',Z',W',c',d',_,t,hu,h₁'.symm ▸ hm,hs',ha'⟩⟩
+  obtain ⟨p',N',Z',W',c',d',hs',ha',hd⟩ := hv.model_with_d (O.subtype_injective h₀)
+  refine ⟨⟨F',G',p',N',Z',W',c',d',_,t,hu,h₁'.symm ▸ hm,hs',ha'⟩,fun he => hd (by simp [he])⟩
+
+theorem Pure.setup [CharZero K] [IsAlgClosed K] [CharP E 29] (h : Pure f g J)
+    (hs : Solution f) : Nonempty (Setup O) := by
+  obtain ⟨p,N,Z,W,c,d,hp⟩ := hs
+  obtain ⟨S,_⟩ := h.setup_packet O hp
+  exact ⟨S⟩
 
 end J2.ElevenFive

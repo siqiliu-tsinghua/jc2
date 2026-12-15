@@ -45,19 +45,29 @@ theorem Packet.weighted (h : Packet f p N Z W c d) (O : ValuationSubring K) :
   rw [e₅,map_zero] at hd'
   fin_cases i <;> contradiction
 
+theorem Packet.model_with_d {F₀ : Polynomial O} (h : Packet (F₀.map O.subtype) p N Z W c d)
+    (hf : F₀.coeff 0 = 1) :
+    ∃ (p N Z W : Polynomial O) (c d' : O), System F₀ p N Z W c d' ∧
+      Active (p.map (residue O)) (N.map (residue O)) (Z.map (residue O))
+        (W.map (residue O)) (residue O c) (residue O d') ∧ (d = 0 → d' = 0) := by
+  obtain ⟨v,_,_,_,_,_,_,hv,⟨P,hP,rfl⟩,⟨L,hL,rfl⟩,⟨U,hU,rfl⟩,⟨V,hV,rfl⟩,
+    ⟨a,ha,rfl⟩,⟨b,hb,rfl⟩,hn⟩ := h.weighted O
+  change O.subtype a = _ at ha
+  change O.subtype b = _ at hb
+  refine ⟨P,L,U,V,a,b,System.of_map O.subtype O.subtype_injective ?_,hn,?_⟩
+  · rw [hP,hL,hU,hV,ha,hb]
+    have hh := h.scale one_ne_zero hv
+    rw [map_one,one_mul,one_mul,one_mul] at hh
+    exact hh.system (by rw [coeff_map,hf,map_one])
+  intro hd
+  exact O.subtype_injective (by rw [hb,hd,mul_zero,map_zero])
+
 theorem Packet.model {F₀ : Polynomial O} (h : Packet (F₀.map O.subtype) p N Z W c d)
     (hf : F₀.coeff 0 = 1) :
     ∃ (p N Z W : Polynomial O) (c d : O), System F₀ p N Z W c d ∧
       Active (p.map (residue O)) (N.map (residue O)) (Z.map (residue O))
         (W.map (residue O)) (residue O c) (residue O d) := by
-  obtain ⟨v,_,_,_,_,_,_,hv,⟨P,hP,rfl⟩,⟨L,hL,rfl⟩,⟨U,hU,rfl⟩,⟨V,hV,rfl⟩,
-    ⟨a,ha,rfl⟩,⟨b,hb,rfl⟩,hn⟩ := h.weighted O
-  refine ⟨P,L,U,V,a,b,System.of_map O.subtype O.subtype_injective ?_,hn⟩
-  change O.subtype a = _ at ha
-  change O.subtype b = _ at hb
-  rw [hP,hL,hU,hV,ha,hb]
-  have hh := h.scale one_ne_zero hv
-  rw [map_one,one_mul,one_mul,one_mul] at hh
-  exact hh.system (by rw [coeff_map,hf,map_one])
+  obtain ⟨P,L,U,V,a,b,hs,hn,_⟩ := h.model_with_d hf
+  exact ⟨P,L,U,V,a,b,hs,hn⟩
 
 end J2.ElevenFive
