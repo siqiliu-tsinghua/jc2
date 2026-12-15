@@ -57,15 +57,9 @@ theorem sixth_moment (h : Data 4 5 4 3 12 1 P Q R f J)
   simp only [Nat.cast_one,Nat.cast_ofNat,mul_one,quad_face,eval_mul,eval_sub,eval_X,eval_C]
   exact ⟨(h₀ z).1,fun hz => by rw [(h₀ z).2 hz,zero_mul]⟩
 
-theorem alone (h : Data 4 5 4 3 12 1 P Q R f J)
-    (hz : f.rootMultiplicity 0 = 5) (hs : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 1) :
-    False := by
-  obtain ⟨U,V,W,g,ht⟩ := h.triple_choice (by decide) (by decide) rfl
-    (z := 0) (by omega) (by omega)
-  obtain ⟨S,hS⟩ := g.table.power_table (by decide : 0 < 1) (by decide) (by decide)
-    (quad_level 0)
-  have hv := g.single_moment hS (by decide) hz (by decide) (by decide) hs (by decide)
-    (N := 256) (i := 6) (by decide) (by decide) (sixth_moment g ht hS)
+theorem alone_of_value (g : Face 4 5 4 3 12 P Q f J)
+    (hz : f.rootMultiplicity 0 = 5)
+    (hv : Value (P^1) (G*Q) (1*(4*5)) 256 6 0) (hg : MomentLead 3 4 2 G) : False := by
   have ch := g.chart hz (by decide)
   obtain ⟨A,B,path,h',t⟩ := ch.forced (a := 3) (b := 4) (by decide +kernel) (by decide) rfl
   obtain ⟨L,hL,_⟩ := order_factor g.monic.ne_zero 0
@@ -76,9 +70,20 @@ theorem alone (h : Data 4 5 4 3 12 1 P Q R f J)
   obtain ⟨rfl,rfl⟩ := path.trivial ch (by decide)
   simp only [center,map_zero,add_zero,subst_id] at t form hterm
   obtain ⟨T,hd,hr,hdiv⟩ := hv.weighted_power_leading (by decide) t.ap t.bp t.first t.second
-    (MomentLead.quad (by decide)) rfl (by decide) form.da
+    hg rfl (by decide) form.da
   rw [pow_one] at hr hdiv
   exact second_nonzero hterm (a := 1) one_ne_zero hd (hr.trans (zero_mul _)) (by simpa)
+
+theorem alone (h : Data 4 5 4 3 12 1 P Q R f J)
+    (hz : f.rootMultiplicity 0 = 5) (hs : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 1) :
+    False := by
+  obtain ⟨U,V,W,g,ht⟩ := h.triple_choice (by decide) (by decide) rfl
+    (z := 0) (by omega) (by omega)
+  obtain ⟨S,hS⟩ := g.table.power_table (by decide : 0 < 1) (by decide) (by decide)
+    (quad_level 0)
+  have hv := g.single_moment hS (by decide) hz (by decide) (by decide) hs (by decide)
+    (N := 256) (i := 6) (by decide) (by decide) (sixth_moment g ht hS)
+  exact alone_of_value g.toFace hz hv (MomentLead.quad (by decide))
 
 theorem two_fives (h : Branch P Q H z 56 4 5 44 12 4 1 4 3 5) :
     ∃ U V W f J t, Data 4 5 4 3 12 1 U V W f J ∧ t ≠ 0 ∧
