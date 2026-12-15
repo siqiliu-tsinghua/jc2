@@ -197,6 +197,66 @@ theorem invariant (h : Zeroes σ basis) (hj : eval σ jacobian = 0) :
     write("Invariant", parts)
 
 
+def obstruct(tab):
+    parts = doc("FivePair.Saturated", "The third variation cannot meet the symmetric clock")
+    A = series(6,10)
+    phase1 = rep(a*A[8] + sy.Rational(9,2)*A[9])
+    phase2 = rep((2*a*a+1)*A[8] + 12*a*A[9] + 10*A[10])
+    parts.append(f"""def phaseOne : Fraction := {literal(clear(phase1))}
+def phaseTwo : Fraction := {literal(clear(phase2))}
+""")
+    # Eliminate B from x+yB=0 and 5B³+6B²+20B+120=0 by cross products.
+    p, q = shift(phase1,3), phase2
+    xs = sumof(scaled(q,4),p,-40)
+    ys = sumof(scaled(q,5),p,-8)
+    lines = []
+
+    def step(name, f, den, src):
+        u, aux = tab.normal(f)
+        v, num = clear(u)
+        cert = scaled(aux, den*v)
+        target = scaled(sumof(f,u,-1), den*v)
+        chk = certificate(tab.polys,target,cert)
+        parts.append(f"""private def {name} : Fraction := {literal((v,num))}
+private def {name}Proof : Cert := {literal(chk)}
+""")
+        lines.append(f"  have h{name} : Rep σ {name} _ := ({src}).reduce (c := {name}Proof) h (by decide +kernel) (by decide +kernel)")
+        return v,u
+
+    n = clear(phase1)[0]*clear(phase2)[0]
+    dx, x = step("left",xs,n,"((Rep.lit σ 4).mul h₂).sub ((Rep.lit σ 40).mul hc)")
+    dy, y = step("right",ys,n,"((Rep.lit σ 5).mul h₂).sub ((Rep.lit σ 8).mul hc)")
+    du, u = step("quad",product(sumof(scaled(x,-5),y,6),x), dx*dy*dx,
+                 "(((Rep.lit σ 6).mul hright).sub ((Rep.lit σ 5).mul hleft)).mul hleft")
+    dv, v = step("other",product(y,y), dy*dy, "hright.mul hright")
+    dr, r = step("norm",sumof(product(sumof(u,v,-20),x),product(v,y),120),du*dv*dx*dv*dy,
+                 "((hquad.sub ((Rep.lit σ 20).mul hother)).mul hleft).add (((Rep.lit σ 120).mul hother).mul hright)")
+    inv = tab.inverse(r)
+    den, num = clear(inv)
+    parts.append(f"private def inverse : Fraction := {literal((den,num))}\n")
+    step("unit",product(r,inv),dr*den,"hnorm.mul hinv")
+    parts.append("""theorem obstruct {p q B : K} (h : Zeroes σ basis) (h₁ : Rep σ phaseOne p)
+    (h₂ : Rep σ phaseTwo q) (hb : 5*B^3+6*B^2+20*B+120 = 0)
+    (hk : (4+5*B)*q-8*(5+B)*value σ 3*p = 0) : False := by
+  have hc := (Rep.var σ 3).mul h₁
+  have hinv : Rep σ inverse (eval σ inverse.2 / inverse.1) := by
+    have hn : inverse.1 ≠ 0 := by decide +kernel
+    exact ⟨hn,(mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hn)).symm⟩
+""" + "\n".join(lines) + """
+  let X := 4*q-40*(value σ 3*p)
+  let Y := 5*q-8*(value σ 3*p)
+  have he : X = -Y*B := by unfold X Y; linear_combination hk
+  have hz : ((6*Y-5*X)*X-20*(Y*Y))*X+120*(Y*Y)*Y = 0 := by
+    rw [he]
+    linear_combination Y^3*hb
+  apply hunit.nonzero (n := 1) (a := 1) (by decide +kernel)
+    (by rw [value_one]; exact one_ne_zero) one_ne_zero
+  exact mul_eq_zero_of_left hz _
+""")
+    write("Obstruction", parts)
+
+
 if __name__ == "__main__":
     tab = saturate()
     invariant(tab)
+    obstruct(tab)
