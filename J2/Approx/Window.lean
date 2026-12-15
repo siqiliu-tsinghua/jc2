@@ -37,19 +37,19 @@ theorem Bound.focus_power (h : Bound (inward a b) P (-((a:ℤ)*m))) (n : ℕ) :
 
 namespace Approx
 
-/-- An omitted horizontal corner descends to a divisibility constraint on
-the first error at a split. All high coefficients of the error agree with
-the linearized power times a polynomial vanishing at zero. -/
-theorem window [CharZero K] [IsAlgClosed K]
+/-- Lift the missing corner together with an exact representative of the error.
+The new root has the same border as the original root at the split. -/
+theorem trim [CharZero K] [IsAlgClosed K]
     (hn : 1 < n) (hm : 0 < m) (hl : 0 < l) (hb : 0 < b)
     (hp : Starts P (n*m)) (hw : Bound (inward a b) P (-((a:ℤ)*↑(n*m:ℕ))))
     (hq : a*m+l ≤ b*q) (hd : x K^q ∣ P-S^n)
     (hj : b*i = a*m+l)
     (hs : entry S i 0 = 0)
-    (hr : (border R).natDegree = m) (hr' : entry R l 0 = 0)
+    (hr : (border R).natDegree = m)
     (he : focus a b (n*m) P-R^n = x K^l*W)
     (hM : a*(n*m)+l < b*q+a*(M+1)) :
-    ∃ Z : K[X], Z.eval 0 = 0 ∧ (border W-(border R)^(n-1)*Z).natDegree ≤ M := by
+    ∃ V Z U, V-R = x K^l*U ∧ border V = border R ∧ entry V l 0 = 0 ∧
+      focus a b (n*m) P-V^n = x K^l*Z ∧ (border Z).natDegree ≤ M := by
   have hq' : 0 < q := Nat.pos_of_mul_pos_left (by omega : 0 < b*q)
   have hv := (starts_pow hp hd.choose_spec hq' hn.le).power_bound hp hm hn hw hd (by omega) hq'
   let T := focus a b m S
@@ -74,21 +74,46 @@ theorem window [CharZero K] [IsAlgClosed K]
   obtain ⟨U,hU⟩ := dvd_neg.mpr hv'
   rw [neg_sub] at hU
   change V-R = _ at hU
-  have hu : (border U).eval 0 = 0 := by
-    rw [← coeff_zero_eq_eval_zero,← entry_row U l,← hU,entry_sub,hr',sub_zero]
-    change entry (MvPolynomial.C c*T) l 0 = 0
-    rw [← slice_coeff,slice_scale,coeff_C_mul,slice_coeff,ht,mul_zero]
-  obtain ⟨Z,hZ,hz⟩ := correction R U hl n
+  have ha := congrArg border hU
+  rw [map_sub,map_mul _ (x K^l),map_pow,border_x,zero_pow hl.ne',zero_mul,sub_eq_zero] at ha
+  have hz : entry V l 0 = 0 := by
+    rw [show V = _ from rfl,← slice_coeff,slice_scale,coeff_C_mul,slice_coeff,ht,mul_zero]
+  obtain ⟨Z,hZ,_⟩ := correction R U hl n
   have hv'' : V^n = T^n := by rw [show V = _ from rfl,mul_pow,← map_pow,hc,map_one,one_mul]
-  have he' : focus a b (n*m) P-T^n = x K^l*(W-Z) := by
-    rw [← hv'',show V = R+x K^l*U by rw [← hU]; ring,hZ,mul_sub,← he]
+  have he' : focus a b (n*m) P-V^n = x K^l*(W-Z) := by
+    rw [show V = R+x K^l*U by rw [← hU]; ring,hZ,mul_sub,← he]
     ring
-  refine ⟨n*border U,by rw [eval_mul,hu,mul_zero],?_⟩
-  rw [show border W-(border R)^(n-1)*(n*border U) = border (W-Z) by rw [map_sub,hz]; ring]
+  refine ⟨V,W-Z,U,hU,ha,hz,he',?_⟩
   apply natDegree_le_iff_coeff_eq_zero.mpr
   intro j hj
-  rw [← entry_row _ l,← he']
+  rw [← entry_row _ l,← he',hv'']
   exact hg _ _ (hM.trans_le (Nat.add_le_add_left (Nat.mul_le_mul_left a hj) _))
+
+/-- An omitted horizontal corner descends to a divisibility constraint on
+the first error at a split. All high coefficients of the error agree with
+the linearized power times a polynomial vanishing at zero. -/
+theorem window [CharZero K] [IsAlgClosed K]
+    (hn : 1 < n) (hm : 0 < m) (hl : 0 < l) (hb : 0 < b)
+    (hp : Starts P (n*m)) (hw : Bound (inward a b) P (-((a:ℤ)*↑(n*m:ℕ))))
+    (hq : a*m+l ≤ b*q) (hd : x K^q ∣ P-S^n)
+    (hj : b*i = a*m+l)
+    (hs : entry S i 0 = 0)
+    (hr : (border R).natDegree = m) (hr' : entry R l 0 = 0)
+    (he : focus a b (n*m) P-R^n = x K^l*W)
+    (hM : a*(n*m)+l < b*q+a*(M+1)) :
+    ∃ Z : K[X], Z.eval 0 = 0 ∧ (border W-(border R)^(n-1)*Z).natDegree ≤ M := by
+  obtain ⟨V,L,U,hU,_,ht,he',hd'⟩ := trim hn hm hl hb hp hw hq hd hj hs hr he hM
+  have hu : (border U).eval 0 = 0 := by
+    rw [← coeff_zero_eq_eval_zero,← entry_row U l,← hU,entry_sub,hr',sub_zero]
+    exact ht
+  obtain ⟨Z,hZ,hz⟩ := correction R U hl n
+  have hl' : L = W-Z := by
+    apply mul_left_cancel₀ (pow_ne_zero l (MvPolynomial.X_ne_zero (R := K) (0:Fin 2)))
+    rw [← he',show V = R+x K^l*U by rw [← hU]; ring,hZ,mul_sub,← he]
+    ring
+  refine ⟨n*border U,by rw [eval_mul,hu,mul_zero],?_⟩
+  rw [show border W-(border R)^(n-1)*(n*border U) = border L by rw [hl',map_sub,hz]; ring]
+  exact hd'
 
 end Approx
 
