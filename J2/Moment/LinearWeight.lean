@@ -1,7 +1,7 @@
 module
 
 public import J2.Moment.Estimate
-public import J2.Residue.Unpad
+public import J2.Moment.FactorWeight
 
 /-! # Inward gain for a numerator vanishing at the center -/
 
@@ -22,21 +22,7 @@ theorem zoom_linear (h : Piece P (y K*Q) B R k N) (hk : 0 < k)
       j+2*(b*E-a*k) < n ∧
       Piece (reindex (inward a b) (-((a:ℤ)*k)) 1 P) (y K*zoom a b Q)
         (reindex (inward a b) (-((a:ℤ)*k)) 1 B) T k n ∧ entry T j (k-1) ≠ 0 := by
-  have hN := shift_precision hi hb hl
-  have hx := Nat.mul_lt_mul_of_pos_left (by omega : E < N) hb
-  have hg := h.zoom hk he ha hb hw (show a*k+(b*N-a*k) ≤ b*N by omega)
-  rw [map_mul,show zoom a b (y K) = x K^a*y K from subst_y _ _,mul_assoc] at hg
-  have hn : entry (zoom a b R) (b*i+a*(k-1)) (k-1) ≠ 0 := by
-    rw [entry_zoom _ hb]; exact hr
-  have ha' : a ≤ b*i+a*(k-1) := by
-    by_contra! hlt
-    exact hn (hg.cancel (by omega) (dvd_mul_of_dvd_left (pow_dvd_pow _ hlt) _))
-  obtain ⟨j,hj'⟩ := Nat.exists_eq_add_of_le' ha'
-  obtain ⟨n,hN'⟩ := Nat.exists_eq_add_of_le (show a ≤ b*N-a*k by omega)
-  rw [hN'] at hg
-  obtain ⟨T,hT,hpad⟩ := hg.unpad
-  rw [hpad,hj',entry_pad] at hn
-  exact ⟨j,n,T,hj',hN',by omega,hT,hn⟩
+  exact h.gain hk he hi hr ha hb hl hw (subst_y _ _)
 
 /-- An extra factor of the centered coordinate contributes its entire
 inward weight, even if the face has several different children. -/
