@@ -85,6 +85,34 @@ theorem only_denominator (h : Horizontal P Q T p q a b)
 
 /-- Every coefficient above the degree bound vanishes separately. Earlier
 coefficients can be nonzero and need no local analysis. -/
+theorem single_series_character (h : Branch P Q H z g p q M b u v D c l)
+    (hh : Horizontal P Q T p q a b)
+    (hs : ∀ t : K, t ≠ 0 → (row T).rootMultiplicity t ≤ b)
+    (hb : 0 < p*b) (hn : 0 < N) (he : q*D+u = p*D+e)
+    (hw : 0 < w) (ht : w*b ≤ a ∨ (w-1)*b < a ∧ 1 < w) :
+    ∃ (U V B W : Plane K) (J : K),
+      Poles.Face p q D c b U V (GD.unitLeading (col H)) J ∧
+      Cover.Character u v (p*D) U ∧ Cover.Character u v (q*D) V ∧
+      Piece U V B W (p*b) N ∧ border B = border U ∧
+      ∀ i < N, e < v*w+i → entry W i (p*b-1) = 0 := by
+  have hP := h.minimal.horizontal hh.left
+  have hQ := h.minimal.horizontal_right hh.right
+  obtain ⟨n,R,hr⟩ := fraction hP.bound hb hQ.bound
+  have hm := pow_ne_zero n hh.top_orders.1
+  obtain ⟨U,V,L,W,J,hf,hU,hV,hW,hl,hx⟩ := h.face_piece_character hP hb he hn hr
+  obtain ⟨k,hk⟩ := only_denominator hh hs hr hm
+  refine ⟨U,V,L,W,J,hf,hU,hV,hW,hl,?_⟩
+  intro i hi hi'
+  rw [← slice_coeff]
+  apply hx.vanish (mul_ne_zero hm hh.top_orders.1) hk h.edge.pos hi _ hi'
+  intro hne
+  rcases ht with ht|⟨ht,h₁⟩
+  · exact hh.infinity hr hm hne hw ht
+  have := hh.ceiling hr hm hne (by omega : 0 < w-1) ht
+  omega
+
+/-- Every coefficient above the degree bound vanishes separately. Earlier
+coefficients can be nonzero and need no local analysis. -/
 theorem single_series (h : Branch P Q H z g p q M b u v D c l)
     (hh : Horizontal P Q T p q a b)
     (hs : ∀ t : K, t ≠ 0 → (row T).rootMultiplicity t ≤ b)
@@ -94,20 +122,7 @@ theorem single_series (h : Branch P Q H z g p q M b u v D c l)
       Poles.Face p q D c b U V (GD.unitLeading (col H)) J ∧
       Piece U V B W (p*b) N ∧ border B = border U ∧
       ∀ i < N, e < v*w+i → entry W i (p*b-1) = 0 := by
-  have hP := h.minimal.horizontal hh.left
-  have hQ := h.minimal.horizontal_right hh.right
-  obtain ⟨n,R,hr⟩ := fraction hP.bound hb hQ.bound
-  have hm := pow_ne_zero n hh.top_orders.1
-  obtain ⟨U,V,L,W,J,hf,hW,hl,hx⟩ := h.face_piece hP hb he hn hr
-  obtain ⟨k,hk⟩ := only_denominator hh hs hr hm
-  refine ⟨U,V,L,W,J,hf,hW,hl,?_⟩
-  intro i hi hi'
-  rw [← slice_coeff]
-  apply hx.vanish (mul_ne_zero hm hh.top_orders.1) hk h.edge.pos hi _ hi'
-  intro hne
-  rcases ht with ht|⟨ht,h₁⟩
-  · exact hh.infinity hr hm hne hw ht
-  have := hh.ceiling hr hm hne (by omega : 0 < w-1) ht
-  omega
+  obtain ⟨U,V,B,W,J,hf,_,_,hW,hl,he'⟩ := single_series_character h hh hs hb hn he hw ht
+  exact ⟨U,V,B,W,J,hf,hW,hl,he'⟩
 
 end J2.Residue

@@ -45,7 +45,7 @@ theorem Bound.parent_gap (a : K) (hu : Bound (mixed u 1) P E)
   intro j hj
   rw [reindex_monomial,reindex_monomial,reindex_monomial,idx_right,hi j hj]
 
-theorem PositiveSide.next_zero [CharZero K] [IsAlgClosed K]
+theorem PositiveSide.next_zero_character [CharZero K] [IsAlgClosed K]
     (p : PositiveSide P Q L r s g A b M B u 1 l E C')
     (f : Branch P Q H z g r s M B w v D c k)
     (hc : Centered P Q r s A b q) (hq : A ≤ q+b) (hB : 0 < B) (hb : B < b)
@@ -54,6 +54,7 @@ theorem PositiveSide.next_zero [CharZero K] [IsAlgClosed K]
     (hv : e < t+i) (hw : ((r*E:ℕ)+i-(s*E:ℕ):ℤ)*(r*l:ℕ) < (r*E:ℕ))
     (hs : SideVanish K r s E C' l i) (hi : j+d*(s*B) = v*i+d*(r*B-1)) :
     ∃ U V J, Poles.Face r s D c B U V (GD.unitLeading (col H)) J ∧
+      Cover.Character w v (r*D) U ∧ Cover.Character w v (s*D) V ∧
       AtIndex U V (r*B) N j 0 := by
   obtain ⟨T,hT⟩ := hc.toNormal.horizontal_data
   have hp := hT.minimal.horizontal hT.left
@@ -86,6 +87,21 @@ theorem PositiveSide.next_zero [CharZero K] [IsAlgClosed K]
     (Nat.le_mul_of_pos_left _ f.edge.pos)
   have hh' := h₁.next (Nat.mul_pos f.degrees.left_pos hB) hd f.edge.pos h₄ h₆ hi hn
   rw [h₅,h₇] at hh'
-  exact ⟨_,_,_,hf,hh'⟩
+  exact ⟨_,_,_,hf,Cover.from_mixed f.edge.pos f.leading_left.bound a,
+    Cover.from_mixed f.edge.pos f.leading_right.bound b',hh'⟩
+
+theorem PositiveSide.next_zero [CharZero K] [IsAlgClosed K]
+    (p : PositiveSide P Q L r s g A b M B u 1 l E C')
+    (f : Branch P Q H z g r s M B w v D c k)
+    (hc : Centered P Q r s A b q) (hq : A ≤ q+b) (hB : 0 < B) (hb : B < b)
+    (hd : 0 < d) (hg : v*u = w+d) (he : v*E = D+d*B)
+    (hu : s*E+u = r*E+e) (ht : 0 < t) (ht' : t*b ≤ A ∨ (t-1)*b < A ∧ 1 < t)
+    (hv : e < t+i) (hw : ((r*E:ℕ)+i-(s*E:ℕ):ℤ)*(r*l:ℕ) < (r*E:ℕ))
+    (hs : SideVanish K r s E C' l i) (hi : j+d*(s*B) = v*i+d*(r*B-1)) :
+    ∃ U V J, Poles.Face r s D c B U V (GD.unitLeading (col H)) J ∧
+      AtIndex U V (r*B) N j 0 := by
+  obtain ⟨U,V,J,hf,_,_,hz⟩ := p.next_zero_character (N := N) f hc hq hB hb hd hg he hu
+    ht ht' hv hw hs hi
+  exact ⟨U,V,J,hf,hz⟩
 
 end J2
