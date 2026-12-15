@@ -18,12 +18,14 @@ variable [CharZero K]
 
 /-- Before the common depth d, positive layer heights have the same
 ratio as the two initial multiplicities. -/
-theorem proportions (hp : Starts P m) (hq : Starts Q l)
+theorem joint_front (hp : Starts P m) (hq : Starts Q l)
     (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
     (hj : localJac E F P Q = x K^(E+F-1)*T) (hn : (border T).eval 0 ≠ 0)
     (ha : 0 < a) (hb : 0 < b) (hl : a*m < b*E)
-    (hw : Bound (inward a b) P (-((a:ℤ)*m))) (z : K) :
-    ∃ n : ℕ, l*(col (front P m a b)).rootMultiplicity z = m*n := by
+    (hw : Bound (inward a b) P (-((a:ℤ)*m))) :
+    Bound (inward a b) Q (-((a:ℤ)*l)) ∧
+    ∀ z : K, l*(col (front P m a b)).rootMultiplicity z =
+      m*(col (front Q l a b)).rootMultiplicity z := by
   let D : ℤ := (b:ℤ)*d-a
   have hD : 0 < D := by
     apply sub_pos.mpr
@@ -73,8 +75,22 @@ theorem proportions (hp : Starts P m) (hq : Starts Q l)
     apply le_of_mul_le_mul_right _ hm'
     rw [← he',mul_right_comm D (l:ℤ)]
     exact mul_le_mul_of_nonneg_left (Int.ofNat_le.mpr hg₀) hpos.le
+  have hC : A-(b:ℤ)*F = -((a:ℤ)*l) := by
+    rw [hB,hF,Nat.cast_mul]; unfold D; ring
+  refine ⟨by rw [← hC]; exact hg.top.bound,fun z => ?_⟩
   have ho := hr.orders hpos hne hg' hd' z
   rw [hB,mul_assoc,mul_assoc] at ho
-  exact ⟨g.rootMultiplicity z,by exact_mod_cast (mul_left_cancel₀ hD.ne' ho).symm⟩
+  have hrow := hg.row
+  rw [hC] at hrow
+  rw [← hrow] at ho
+  exact_mod_cast (mul_left_cancel₀ hD.ne' ho).symm
+
+theorem proportions (hp : Starts P m) (hq : Starts Q l)
+    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-1)*T) (hn : (border T).eval 0 ≠ 0)
+    (ha : 0 < a) (hb : 0 < b) (hl : a*m < b*E)
+    (hw : Bound (inward a b) P (-((a:ℤ)*m))) (z : K) :
+    ∃ n : ℕ, l*(col (front P m a b)).rootMultiplicity z = m*n := by
+  exact ⟨_,(joint_front hp hq hm hd hE hF hj hn ha hb hl hw).2 z⟩
 
 end J2.MomentLimit
