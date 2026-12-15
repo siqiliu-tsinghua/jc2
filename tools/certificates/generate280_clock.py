@@ -4,15 +4,15 @@ The normalized mother has residual factor 1 + (R-1-B)X + B X².
 Its auxiliary has six coefficients.  All elimination identities are
 checked in Lean, as is the characteristic-23 comparison.
 """
-from pathlib import Path
+from ast import literal_eval
 
 import sympy as sy
 from flint import nmod_mat, nmod_poly
 
 from generate168 import groups
-from generate280 import certificate, doc, write
-from linear import clear, combine, lean_list, literal
-from reduction import Q, scaled, sparse, sumof
+from generate280 import OUT, certificate, doc, write
+from linear import clear, lean_list
+from reduction import sparse
 
 r, b, x, y = sy.symbols("r b x y")
 cs = sy.symbols("g0:6")
@@ -139,5 +139,95 @@ theorem eliminate (h : Zeroes σ clock) :
     return dense(q,y)
 
 
+def packed(grid):
+    return lean_list([(1, [sum(int(c) << (6*i) for i,c in enumerate(row)) for row in grid])])
+
+
+def compare(seventh):
+    # Use the actual list as input. The kernel checks the Bezout identity
+    # against Exact.angle, independently of this parsing step.
+    text = (OUT / "Invariant.lean").read_text()
+    angle = literal_eval(text.split("def angle : List ℤ := ")[1].splitlines()[0])
+    p = 23
+    u, v = nmod_poly(angle,p), nmod_poly(seventh,p)
+    X = nmod_poly([0,1],p)
+    n, m = u.degree(), v.degree()
+    assert (n,m) == (14,18)
+    # Invert U(XY) modulo U(X) and V(Y).
+    a = nmod_mat(n*m,n*m,p)
+    px = [X**i % u for i in range(2*n)]
+    py = [X**i % v for i in range(m+n)]
+    for i in range(n):
+        for j in range(m):
+            for k, z in enumerate(u):
+                for l, w in enumerate(px[i+k]):
+                    for h, t in enumerate(py[j+k]):
+                        a[h*n+l,j*n+i] += w*t*z
+    w = a.solve(nmod_mat(n*m,1,[1]+[0]*(n*m-1),p))
+    grid = [[w[j*n+i,0] for i in range(n)] for j in range(m)]
+    # Difference from the unit as a sum of two multiples.
+    h = [nmod_poly([],p) for _ in range(n+m)]
+    for j,row in enumerate(grid):
+        for k,z in enumerate(u):
+            h[j+k] += nmod_poly(row,p)*z*X**k
+    h[0] -= 1
+    q, g = zip(*(divmod(row,u) for row in h))
+    q2 = []
+    for i in range(n):
+        col, rem = divmod(nmod_poly([row[i] for row in g],p),v)
+        assert rem == 0
+        q2.append(col)
+    yrows = [[row[j] for row in q2] for j in range(n)]
+    parts = doc("FivePair.Eliminate FivePair.Invariant Check.Lanes.Form Good.Horner",
+                "The seventh power of a nonsymmetric ratio is impossible")
+    parts[0] = parts[0].replace("[CharZero K] {σ : ℕ → K}", "").rstrip()+"\n"
+    parts.append(f"""open Lanes
+
+private def poly (t : Form) : List ℤ → Form
+  | [] => 0
+  | z::zs => .int z + t * poly t zs
+
+private theorem eval_poly (e : Form.Env K) (t : Form) (l : List ℤ) :
+    Form.eval e (poly t l) = Horner.val (Form.eval e t) l := by
+  induction l with
+  | nil => change ((0:ℤ):K) = 0; exact Int.cast_zero
+  | cons z zs ih => simp only [poly,Form.eval_add,Form.eval_int,Form.eval_mul,ih,Horner.val]
+
+private def mult : Form := .code {packed(grid)}
+private def quoX : Form := .code {packed(q)}
+private def quoY : Form := .code {packed(yrows)}
+
+private theorem identity :
+    Form.test 23 (1+quoX*poly .fst angle+quoY*poly .snd seventh
+      -mult*poly (.fst*.snd) angle) = true := by decide +kernel
+
+theorem disjoint [CharP K 23] (x y : K) (h : Horner.val x angle = 0)
+    (g : Horner.val y seventh = 0) (k : Horner.val (x*y) angle = 0) : False := by
+  have he := Form.verified (K := K) ⟨x,y,fun _ => 0⟩ (by decide) (by decide) identity
+  simp [eval_poly,h,g,k] at he
+  change ((1:ℤ):K) = 0 at he
+  norm_num at he
+
+open Good IsLocalRing in
+theorem compare [CharZero K] {{x y : K}} (h : Horner.val x angle = 0)
+    (g : Horner.val y seventh = 0) (k : Horner.val (x*y) angle = 0) : False := by
+  obtain ⟨A,hA⟩ := over_prime K (by decide : Nat.Prime 23)
+  obtain ⟨u,hu,hu'⟩ := Horner.reduce_root (A := A) h (by
+    norm_num [angle,Horner.val]
+    intro hz
+    rw [← Nat.cast_ofNat,CharP.cast_eq_zero_iff _ 23] at hz
+    revert hz
+    decide +kernel)
+  obtain ⟨v,hv,hv'⟩ := Horner.reduce_root (A := A) g (by
+    norm_num [seventh,Horner.val]
+    intro hz
+    rw [← Nat.cast_ofNat,CharP.cast_eq_zero_iff _ 23] at hz
+    revert hz
+    decide +kernel)
+  exact disjoint u v hu' hv' ((Horner.red (hu.mul hv) angle).of_eq_zero k)
+""")
+    write("Compare", parts)
+
+
 if __name__ == "__main__":
-    seventh = eliminate()
+    compare(eliminate())
