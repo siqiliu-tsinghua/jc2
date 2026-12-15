@@ -419,6 +419,79 @@ end J2.MixedOrbit.Data
     (out / "Forms.lean").write_text(s)
 
 
+def macaulay(Q,C):
+    degree = 7
+    basis = list(powers(range(4),degree))
+    rows = []
+    for monomials,forms in [(pairs,Q),(triples,C)]:
+        for f in forms:
+            for m in powers(range(4),degree-len(monomials[0])):
+                row = {tuple(sorted(m+t)):v for t,v in zip(monomials,f)}
+                rows.append([row.get(k,R(0)) for k in basis])
+    for i,row in enumerate(rows):
+        row.extend(idrow(len(rows),i))
+    E,I = rref(rows,len(basis))
+    assert len(I) == len(basis)
+    return [E[basis.index((i,)*degree)][len(basis):] for i in range(4)]
+
+
+def emit_nullstellensatz(Z):
+    s = """module
+
+public import J2.MixedOrbit.Forms
+
+/-! # Degree-seven witnesses for the radical of the four homogeneous equations -/
+
+@[expose] public section
+namespace J2.MixedOrbit.Data
+open J2.Dense
+
+def fourths : List Term := """+terms(powers(range(4),4))+"""
+
+def fifths : List Term := """+terms(powers(range(4),5))+"""
+
+def combination (l : List (List ℕ)) : Term :=
+  quadValue 13*Term.dot fifths (l[0]?.getD [])+
+  quadValue 14*Term.dot fifths (l[1]?.getD [])+
+  leftCubic*Term.dot fourths (l[2]?.getD [])+
+  rightCubic*Term.dot fourths (l[3]?.getD [])
+
+def powerTest (i : ℕ) (l : List (List ℕ)) :=
+  ((Term.input i).power 7-combination l).test rules
+
+private theorem radical {K : Type*} [Field K] [CharP K 61] {E : Term.Env K}
+    (hx : val E.x modulus = 0) (h : Term.Holds E forms)
+    {i : ℕ} {l : List (List ℕ)} (hc : powerTest i l = true) :
+    Term.eval E (.input i) = 0 := by
+  let : CharP K rules.prime := inferInstanceAs (CharP K 61)
+  have he := Term.verified E (valid hx) (f := (Term.input i).power 7-combination l) hc
+  simp only [forms,Term.holds_cons,Term.holds_nil,and_true] at h
+  simp only [combination,Term.eval_sub,Term.eval_power,Term.eval_add,Term.eval_mul,
+    h.1,h.2.1,h.2.2.1,h.2.2.2,zero_mul,add_zero,sub_zero] at he
+  exact eq_zero_of_pow_eq_zero he
+
+set_option Elab.async false
+"""
+    for v,row in zip(free,Z):
+        w = [row[i:j] for i,j in [(0,56),(56,112),(112,147),(147,182)]]
+        s += f"""
+private def proof{v} : List (List ℕ) := {matrix(w)}
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 60000000 in
+private theorem check{v} : powerTest {v} proof{v} = true := by decide +kernel
+"""
+    s += """
+theorem parameters {K : Type*} [Field K] [CharP K 61] {E : Term.Env K}
+    (hx : val E.x modulus = 0) (h : Term.Holds E forms) : Term.Holds E freeVars := by
+  simp only [freeVars,Term.holds_cons,Term.holds_nil,and_true]
+  exact ⟨radical hx h check6,radical hx h check7,radical hx h check19,radical hx h check22⟩
+
+end J2.MixedOrbit.Data
+"""
+    (out / "Radical.lean").write_text(s)
+
+
 if __name__ == "__main__":
     prim = primitive()
     emit_constants(prim)
@@ -431,3 +504,4 @@ if __name__ == "__main__":
     emit_quadratic(D,Q,W2)
     C,W3 = cubic(z,w,y,f,U,D)
     emit_cubic(C,W3)
+    emit_nullstellensatz(macaulay(Q,C))
