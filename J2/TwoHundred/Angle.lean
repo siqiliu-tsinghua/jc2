@@ -29,10 +29,11 @@ theorem Angle.topB (h : Angle A B) : B.coeff 16 = 1 :=
 
 variable [CharZero K]
 
-theorem angle (h : Chart P Q 3 4 2 5 4) (t : Tie P Q 3 4 4 1 3) :
-    Angle (unitLeading (initialCol P 1 3 12)) (unitLeading (initialCol Q 1 3 16)) := by
-  let A := initialCol P 1 3 12
-  let B := initialCol Q 1 3 16
+theorem angle_of_tie {D c i : ℕ} (h : Chart P Q 3 4 D c 4) (t : Tie P Q 3 4 4 i 3)
+    (hd : 3*D = i*4+2) (heq : 3*((3+4)*D-c)+i = i*(3*4+4*4)) :
+    Angle (unitLeading (initialCol P i 3 12)) (unitLeading (initialCol Q i 3 16)) := by
+  let A := initialCol P i 3 12
+  let B := initialCol Q i 3 16
   have ha : A.natDegree = 12 := h.first.column_degree t.ap t.bp t.first
   have hb : B.natDegree = 16 := h.second.column_degree t.ap t.bp t.second
   have ha' : A ≠ 0 := by rintro he; rw [he,natDegree_zero] at ha; contradiction
@@ -51,7 +52,7 @@ theorem angle (h : Chart P Q 3 4 2 5 4) (t : Tie P Q 3 4 4 1 3) :
     rw [t.second.initial_gap t.coprime (by omega) (by omega),zero_mul]
   obtain ⟨J,hj,he⟩ := h.equation
   have hh : 3*A*derivative B-4*derivative A*B = C ((3:K)*J/2) := by
-    simpa using t.end_eqn (D := 2) he (d := 2) rfl (by decide) rfl
+    simpa using t.end_eqn (D := D) he (d := 2) hd (by decide) heq
   let a := A.leadingCoeff⁻¹
   let b := B.leadingCoeff⁻¹
   have hn : a ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr ha')
@@ -60,6 +61,10 @@ theorem angle (h : Chart P Q 3 4 2 5 4) (t : Tie P Q 3 4 4 1 3) :
   change 3*(A*C a*derivative (B*C b))-4*(derivative (A*C a)*(B*C b)) = _
   rw [derivative_mul,derivative_mul,derivative_C,derivative_C,map_mul,map_mul]
   linear_combination C a*C b*hh
+
+theorem angle (h : Chart P Q 3 4 2 5 4) (t : Tie P Q 3 4 4 1 3) :
+    Angle (unitLeading (initialCol P 1 3 12)) (unitLeading (initialCol Q 1 3 16)) :=
+  angle_of_tie h t rfl rfl
 
 set_option maxHeartbeats 2200000 in
 theorem Angle.scalars (h : Angle A B) :

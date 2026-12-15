@@ -58,12 +58,14 @@ theorem Angle.raw_division (h : Angle (unitLeading A) (unitLeading B))
   · intro i hi
     rw [coeff_mul_C,hr i hi,zero_mul]
 
-theorem terminal_residue (h : Chart P Q 3 4 2 5 4) (t : Tie P Q 3 4 4 1 3)
-    (hv : Vanishes Q (P^2) 16 160 3) : False := by
-  have hb : (initialCol Q 1 3 16).natDegree = 16 := h.second.column_degree t.ap t.bp t.second
-  obtain ⟨R,hr,he,hd⟩ := Value.power_leading hv (by decide) t.ap t.bp t.second t.first
-    (by decide) (by decide) hb
-  refine (angle h t).raw_division ?_ hd ?_
+theorem terminal_zero {D c i N : ℕ}
+    (h : Chart P Q 3 4 D c 4) (t : Tie P Q 3 4 4 i 3)
+    (hd : 3*D = i*4+2) (heq : 3*((3+4)*D-c)+i = i*(3*4+4*4))
+    (hv : Vanishes Q (P^2) 16 N (3*i)) (hn : i*16+(i*(2*12)+1) ≤ 3*N) : False := by
+  have hb : (initialCol Q i 3 16).natDegree = 16 := h.second.column_degree t.ap t.bp t.second
+  obtain ⟨R,hr,he,hdiv⟩ := Value.power_leading hv (by decide) t.ap t.bp t.second t.first
+    (by omega) hn hb
+  refine (angle_of_tie h t hd heq).raw_division ?_ hdiv ?_
   · intro hz
     rw [hz,natDegree_zero] at hb
     contradiction
@@ -71,5 +73,9 @@ theorem terminal_residue (h : Chart P Q 3 4 2 5 4) (t : Tie P Q 3 4 4 1 3)
   rcases eq_or_lt_of_le hi with rfl|hgt
   · exact he.trans (zero_mul _)
   exact coeff_eq_zero_of_degree_lt (hr.trans_le (by exact_mod_cast hgt))
+
+theorem terminal_residue (h : Chart P Q 3 4 2 5 4) (t : Tie P Q 3 4 4 1 3)
+    (hv : Vanishes Q (P^2) 16 160 3) : False :=
+  terminal_zero h t rfl rfl hv (by decide)
 
 end J2.TwoHundred
