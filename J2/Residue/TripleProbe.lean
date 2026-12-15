@@ -21,8 +21,8 @@ def Test (P Q : Plane K) (m N i j : ℕ) : Prop :=
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem probe (t : Table P Q R m n 1) (s : Source P Q E F 4)
-    (hc : 4 ≤ E+F) (he : 0 < E) (hm : m = 3*E) (hn : n = 3*F)
+theorem probe {c₀ : ℤ} (hc₀ : 1 ≤ c₀) (t : Table P Q R m n 1) (s : Source P Q E F c₀)
+    (hc : c₀ ≤ (E:ℤ)+F) (he : 0 < E) (hm : m = 3*E) (hn : n = 3*F)
     (hq : E+q = F) (h₁ : 0 < q) (h₂ : h ≤ 2)
     (hb : 1 ≤ b) (hb' : b ≤ 3) (hp : Level (dir b 1) P m)
     (hG : Level (dir 1 1) G j) (hg : Level (dir b 1) G j)
@@ -41,7 +41,7 @@ theorem probe (t : Table P Q R m n 1) (s : Source P Q E F 4)
     (L := 2*E) (H := 2*F) (by omega) (by omega) (by omega)
     (b := b) (a := 1) hG hg hp hb (u := b-1) (by omega) (by omega)
     (d := d) (by unfold d; omega) (l := l) (by unfold d l; interval_cases b <;> omega)
-    (by interval_cases b <;> decide) (by interval_cases b <;> omega)
+    (by interval_cases b <;> norm_num <;> omega) (by interval_cases b <;> omega)
     (k := (3-b)*E) (by interval_cases b <;> omega) hne
   have ht' : (↑((3-b)*E:ℕ):ℤ)+l-↑(b*(2*F):ℕ) = (j:ℤ)+1-↑(b*h:ℕ) := by
     unfold l

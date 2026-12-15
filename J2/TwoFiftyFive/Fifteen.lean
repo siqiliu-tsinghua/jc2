@@ -38,14 +38,14 @@ theorem simple_early (h : Fifteen P Q R f J) (hi : i ≤ 7)
 theorem fifteen_two (h : Fifteen P Q R f J) (hs : TripleFourSide P 30 10)
     (ht : ∀ z, f.rootMultiplicity z ≤ 2) : PowerMoments f 2 3 5 := by
   have hw (j : ℕ) (hj : j < 5) : Test P Q (2*15) 128 7 j :=
-    triple_tests h.table h.source (by decide) (by decide) rfl rfl (q := 5) rfl
+    triple_tests (by decide) h.table h.source (by decide) (by decide) rfl rfl (q := 5) rfl
       (by decide) hs (h := 2) (by decide) (by omega) 128
   exact fifteen_two_of_tests h.toFace ht hw
 
 theorem fifteen_three (h : Fifteen P Q R f J) (hs : TripleFourSide P 30 10)
     (ht : ∀ z, f.rootMultiplicity z ≤ 3) : PowerMoments f 3 7 2 := by
   have hw (j : ℕ) (hj : j < 2) : Test P Q (2*15) 128 6 j :=
-    triple_tests h.table h.source (by decide) (by decide) rfl rfl (q := 5) rfl
+    triple_tests (by decide) h.table h.source (by decide) (by decide) rfl rfl (q := 5) rfl
       (by decide) hs (h := 1) (by decide) (by omega) 128
   exact fifteen_three_of_tests h.toFace ht hw
 

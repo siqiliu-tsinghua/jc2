@@ -39,23 +39,23 @@ theorem power_face (K : Type*) [Field K] (j : ℕ) :
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem triple_tests (t : Table P Q R m n 1) (s : Source P Q E F 4)
-    (hc : 4 ≤ E+F) (he : 0 < E) (hm : m = 3*E) (hn : n = 3*F)
+theorem triple_tests {c₀ : ℤ} (hc₀ : 1 ≤ c₀) (t : Table P Q R m n 1) (s : Source P Q E F c₀)
+    (hc : c₀ ≤ (E:ℤ)+F) (he : 0 < E) (hm : m = 3*E) (hn : n = 3*F)
     (hq : E+q = F) (h₁ : 0 < q) (hs : Poles.TripleFourSide P m E)
     (h₂ : h ≤ 2) (hj : j+1 < 3*h) (N : ℕ) :
     Test P Q m N (q+h) j := by
   have hy (b : ℕ) : Level (dir b 1) (y K^j) j := (bound_y K _).pow j
   rcases hs with h₃|⟨h₂',a,ha⟩|⟨b,hb,h₀,hb',hp,hp'⟩
-  · exact Test.plain (probe t s hc he hm hn hq h₁ h₂ (b := 3) (by decide) le_rfl h₃
+  · exact Test.plain (probe hc₀ t s hc he hm hn hq h₁ h₂ (b := 3) (by decide) le_rfl h₃
       (hy 1) (hy 3) (.inl hj) N)
   · by_cases hl : j+1 ≤ 2*h
-    · exact Test.plain (probe t s hc he hm hn hq h₁ h₂ (b := 2) (by decide) (by decide)
+    · exact Test.plain (probe hc₀ t s hc he hm hn hq h₁ h₂ (b := 2) (by decide) (by decide)
         h₂' (hy 1) (hy 2) (.inr ⟨by decide,.inl hl⟩) N)
     have : h = 2 := by omega
     have : j = 4 := by omega
     subst j h
     refine ⟨fourthWeight a,0,by simp [fourthWeight]; ring,fun _ => rfl,
-      probe t s hc he hm hn hq h₁ le_rfl (b := 2) (by decide) (by decide)
+      probe hc₀ t s hc he hm hn hq h₁ le_rfl (b := 2) (by decide) (by decide)
         h₂' (fourth_level a 1 (by decide)) (fourth_level a 2 le_rfl)
         (.inr ⟨by decide,.inr ⟨rfl,?_⟩⟩) N⟩
     intro z
@@ -65,7 +65,7 @@ theorem triple_tests (t : Table P Q R m n 1) (s : Source P Q E F 4)
   have h₀' : Level (dir (↑(1:ℕ)) 1) P m := t.first
   by_cases hl : j ≤ h
   · apply Test.plain
-    apply probe t s hc he hm hn hq h₁ h₂ (b := 1) le_rfl (by decide) h₀' (hy 1) (hy 1) _ N
+    apply probe hc₀ t s hc he hm hn hq h₁ h₂ (b := 1) le_rfl (by decide) h₀' (hy 1) (hy 1) _ N
     refine .inr ⟨by decide,?_⟩
     rcases hl.eq_or_lt with rfl|hl'
     · refine .inr ⟨by omega,fun z => ?_⟩
@@ -84,7 +84,7 @@ theorem triple_tests (t : Table P Q R m n 1) (s : Source P Q E F 4)
   have hh : h = 2 := by omega
   subst h
   obtain ⟨l,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j ≠ 0)
-  obtain ⟨c,hc'⟩ := split_test t s hc he hm hn hq (j := l) (by omega) (by omega)
+  obtain ⟨c,hc'⟩ := split_test hc₀ t s hc he hm hn hq (j := l) (by omega) (by omega)
     hb h₀ hb' hp hp' N
   exact ⟨_,c,by simp [splitWeight,pow_succ]; ring,by omega,hc'⟩
 

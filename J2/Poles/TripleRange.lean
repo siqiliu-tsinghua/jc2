@@ -37,7 +37,7 @@ include h hm
 
 theorem triple_mono (hp : Level (dir 3 2) P m)
     (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0)
-    (hc : n+2 = E+F) : MonoRow (dir 3 2) P m := by
+    {c : ℕ} (h₀ : 0 < c) (hc : n+c = E+F) : MonoRow (dir 3 2) P m := by
   have he := h.ep
   have hL : dir 3 2 0*(E:ℤ) < m*dir 3 2 1 := by simp; omega
   have ht := top_of_mem hp h.vertex (by simp [wt_idx])
@@ -57,16 +57,20 @@ theorem triple_mono (hp : Level (dir 3 2) P m)
     rw [he,rootMultiplicity_mul (mul_ne_zero (C_ne_zero.mpr hn)
       (pow_ne_zero _ (X_sub_C_ne_zero _))),rootMultiplicity_C,zero_add,
       rootMultiplicity_X_sub_C_pow]
-  obtain ⟨_,z,hz,hdiv⟩ := outer_pole hj hn hc h.vertex (by omega) (by omega)
+  obtain ⟨_,z,hz,hdiv⟩ := outer_pole hj hn hc h.vertex (by omega)
+    (lt_of_lt_of_le (by omega) (Nat.le_mul_of_pos_left m h₀))
     (by decide) (by decide) hL hp hh
   have hle := (order_le_degree _ z).trans_eq hd
   apply hx z
   obtain ⟨u,hu⟩ := h.orders (by decide) (by decide) hL ht z
-  have h₃ : (3:ℤ)*E ∣ 4*(u:ℤ)*E := by
+  have h₃ : (3:ℤ)*E ∣ (3*(c:ℤ)-2)*u*E := by
     rw [hu,hm,dir_one,dir_zero] at hdiv
     push_cast at hdiv
     convert hdiv using 1 <;> ring
   have hdv := (mul_dvd_mul_iff_right (Int.natCast_pos.mpr he).ne').mp h₃
+  have h₂ : (3:ℤ) ∣ 2*u := by
+    obtain ⟨a,ha⟩ := hdv
+    exact ⟨(c:ℤ)*u-a,by linear_combination -ha⟩
   have hh' : u ≤ 3 := by rw [hu,hm,mul_comm 3] at hle; exact Nat.le_of_mul_le_mul_left hle he
   have hp' := Nat.pos_of_mul_pos_left (hu ▸ hz : 0 < E*u)
   rw [hu,show u = 3 by omega,mul_comm,hm]
@@ -103,8 +107,8 @@ theorem jump_triple {v w : Weight} (hp : Level v P m) (hf : MonoRow v P m)
 
 theorem half_of_triple (hp : Level (dir 3 2) P m)
     (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0)
-    (hc : n+2 = E+F) : Level (dir 2 1) P m := by
-  apply h.jump_triple hm hp (h.triple_mono hm hp hj hn hc)
+    {c : ℕ} (h₀ : 0 < c) (hc : n+c = E+F) : Level (dir 2 1) P m := by
+  apply h.jump_triple hm hp (h.triple_mono hm hp hj hn h₀ hc)
   intro u t hu ht
   let y := blend (dir 3 2) (dir 2 1) u t
   have hx : y 0 = u*3+t*2 := by simp [y,blend]

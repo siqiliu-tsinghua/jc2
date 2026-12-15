@@ -90,8 +90,8 @@ theorem kill_split [CharZero K] [IsAlgClosed K] (h : Piece P (backWeight j b c*Q
   rw [ha z hh he he']
   simp
 
-theorem split_test [CharZero K] [IsAlgClosed K] {m n : ℕ} (h : Table P Q R m n 1)
-    (hs : Source P Q E F 4) (hc : 4 ≤ E+F) (he : 0 < E)
+theorem split_test {c₀ : ℤ} (hc₀ : 1 ≤ c₀) [CharZero K] [IsAlgClosed K] {m n : ℕ} (h : Table P Q R m n 1)
+    (hs : Source P Q E F c₀) (hc : c₀ ≤ (E:ℤ)+F) (he : 0 < E)
     (hm : m = 3*E) (hn : n = 3*F) (hq : E+q = F) (hl : 2 ≤ j) (hu : j ≤ 3)
     (hb : b ≠ 0) (h₀ : (faceCol (dir 1 1) m P).rootMultiplicity 0 = 2*E)
     (h₁ : (faceCol (dir 1 1) m P).rootMultiplicity b = E)
@@ -120,7 +120,7 @@ theorem split_test [CharZero K] [IsAlgClosed K] {m n : ℕ} (h : Table P Q R m n
   have hd : (border (invert 1 (3*E) P)) = faceCol (dir 1 1) ↑(3*E:ℕ) P := by
     simpa only [invert,Nat.cast_one,mul_one] using! h.first.border_reindex (1 : Fin 2)
   rw [← g.reverse_entry (u := 2*q+j) (by omega)]
-  exact kill_split hh hi (by decide) he hq hl hu le_rfl
+  exact kill_split hh hi (by omega) he hq hl hu le_rfl
     (by
       rw [hd]
       simpa using (show Level (dir 1 1) P (3*E) from h.first).faceCol_degree

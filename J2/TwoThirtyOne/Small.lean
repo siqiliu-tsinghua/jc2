@@ -16,7 +16,7 @@ theorem small (h : Data 2 7 3 2 9 1 P Q R f J) (hz : f.rootMultiplicity 0 = 4)
     (hp : Level (dir 3 2) P 18) : Test P Q := by
   have ho := (h.outer_orders (by decide) (by decide) (by decide) (z := 0)
     (by omega) (by omega)).2
-  have hu := ho.half_of_triple rfl hp h.equation h.jn rfl
+  have hu := ho.half_of_triple rfl hp h.equation h.jn (by decide : 0 < 2) rfl
   rcases ho.endpoint (k := 2) (by decide) rfl hu with h₀|h₀
   · have hm := zero_mono hu ho.vertex (by decide) (by decide) (by simpa using h₀)
     have hh := ho.third_of_half rfl hu hm
