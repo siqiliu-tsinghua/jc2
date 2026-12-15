@@ -30,7 +30,7 @@ def seventeenCorners (M m : ℕ) : Prop :=
   ((Sieve.Edge.mk M m 3 1 6 2 17).corners 2 3).all (fun t =>
     decide (t.2.sum < 17+17) && t.2.all fun i => decide (i ≤ 3 ∨ i = 17)) = true
 
-private theorem at_mark (g : Branch P Q H z d 2 3 M m 3 1 6 2 17)
+theorem seventeen_mark (g : Branch P Q H z d 2 3 M m 3 1 6 2 17)
     (hm : 18 < m) (hc : seventeenCorners M m)
     {U V : Plane K} {J : K} (h : Face 2 3 6 2 m U V (GD.unitLeading (col H)) J) :
     Seventeen.Marked m (center (z^3) U) (center (z^3) V)
@@ -55,7 +55,7 @@ theorem marked_order (g : Branch P Q H z d 2 3 M m 3 1 6 2 17)
     g.face_piece hp (by omega) (e := 9) rfl (N := 100) (by decide) hr
   have hs (i : ℕ) (hi : i ≤ 6) : (slice W (2*m-1)).coeff i = 0 ↔ i < 6 := by
     rw [slice_coeff,← shift_entry hw.low (by omega) (z^3)]
-    exact (at_mark g hm hc h).initial (hw.shift _) (by rw [border_center,border_center,ht]) hi
+    exact (seventeen_mark g hm hc h).initial (hw.shift _) (by rw [border_center,border_center,ht]) hi
   have h₁ : X^6 ∣ slice W (2*m-1) := X_pow_dvd_iff.mpr fun i hi => (hs i hi.le).mpr hi
   have h₂ : (slice W (2*m-1)).coeff 6 ≠ 0 := mt (hs 6 le_rfl).mp (lt_irrefl _)
   obtain ⟨h₃,h₄⟩ := hx.ramified_order (by decide) hd (by decide : 6 < 100) h₁ h₂
@@ -66,7 +66,7 @@ theorem marked_input (g : Routed P Q H z 2 3 n m M m 3 1 6 2 17 ⟨M,3,[]⟩)
     ∃ (U V : Plane K) (f : K[X]) (J : K), Seventeens U V f J m := by
   obtain ⟨U,V,J,h,hp,hq,hd,ho⟩ := g.toBranch.sharp_box g.centered hk hu
     (marked_order g.toBranch hm hc)
-  refine ⟨_,_,_,_,at_mark g.toBranch hm hc h,hm,?_,hp.centered _,hq.centered _,?_,?_⟩
+  refine ⟨_,_,_,_,seventeen_mark g.toBranch hm hc h,hm,?_,hp.centered _,hq.centered _,?_,?_⟩
   · refine ⟨-(z^3),neg_ne_zero.mpr (pow_ne_zero 3 g.root_ne),?_⟩
     rw [order_comp h.monic.ne_zero (by rw [derivative_add,derivative_C]; simp),
       eval_add,eval_X,eval_C,neg_add_cancel]
