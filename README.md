@@ -9,7 +9,7 @@
 ```sh
 lake build
 lake env lean Checks/Axioms.lean
-lake env lean Checks/Degree287.lean
+lake env lean Checks/Degree293.lean
 lake env lean Checks/GD.lean
 lake env lean Checks/Paths.lean
 ```
@@ -22,7 +22,7 @@ lake env lean Checks/Paths.lean
 
 [全路径筛选](docs/lean-paths.md)从最小反例推出完整的正向分裂路径、水平行和反向首标。1 至 404 次试跑共得 1,242 个配置、6,983 个首标，列出与正文 7,040 个首标的差异和相应检查。加入反向横截距界后，保留 1,234 个配置、6,274 个首标。
 
-**[J2.jc2_le_287](J2/Degree287.lean)** 已从原假设证明了 $d\le287$ 的主定理。[外部检查](Checks/Degree287.lean)直接用两个偏导的行列式和代数自同构陈述。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
+**[J2.jc2_le_293](J2/Degree293.lean)** 已从原假设证明了 $d\le293$ 的主定理。[外部检查](Checks/Degree293.lean)直接用两个偏导的行列式和代数自同构陈述。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
 
 - [定义](J2/Basic.lean)、[链式法则](J2/Calculus.lean)、[偏导与次数](J2/Degree.lean)、[三角变换](J2/Triangular.lean)给出多项式对的基本运算、显式逆和线性分量情形。
 - [最小反例](J2/Reduction.lean)按较大、较小次数的字典序选取，证明整除时降次和任意特征零域上的 `jc2_le_2`。
@@ -101,5 +101,6 @@ lake env lean Checks/Paths.lean
 - [279 次证明导读](docs/lean-279.md)说明双八重根留数不相消以及八个单根的四次因子障碍。
 - [280 至 284 次证明导读](docs/lean-284.md)说明七条路径、十一重根的加权二阶初式和第三中心系数检验。
 - [285 至 287 次证明导读](docs/lean-287.md)说明七重、十四重和八重路径，以及六次余式的消元证书。
+- [288 至 293 次证明导读](docs/lean-293.md)列出 29 条路径，说明双七重角的三阶矩、端点导数和六次微分方程的消元。
 
 **404 次主定理尚未完成。** 完整覆盖和逐分支排除都需要独立证明。原文若只给结论或数目，不能直接作为 Lean 假设使用。
