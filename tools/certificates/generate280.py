@@ -88,5 +88,115 @@ private theorem {name}_ok :
     return tab.verify()
 
 
+# Label 11 holds the rescaled Jacobian, so 121 is its square.
+def certificate(rows, target, proof):
+    """Clear the auxiliary denominators and verify the sparse identity."""
+    den, terms = clear(proof)
+    check = scaled(target, -den)
+    for (j, m), v in terms.items():
+        combine(check, v, shift(rows[j], m))
+    assert not check
+    return den, [(j, m, v) for (j, m), v in sorted(terms.items())]
+
+
+def invariant(tab):
+    parts = doc("FivePair.Saturated", "A separating invariant and a second amplitude")
+    key = sumof({11:1}, jac, -1)
+    Z, rz = tab.normal(product(jac, jac))
+    w, z0 = clear(sumof({121:1}, Z, -1))
+    cert = {(i+1,m):v*w for (i,m),v in rz.items()}
+    for m, v in sumof({11:1},jac).items():
+        cert[0,m] = v*w
+    cs = certificate([key]+tab.polys, z0, cert)
+    parts.append(f"""def jacobian : Check.Sum := {literal(key)}
+
+private def square : Check.Sum := {literal(z0)}
+
+private theorem square_ok :
+    Check.divide 1 (jacobian :: basis) [square] [{literal(cs)}] = true := by decide +kernel
+""")
+    # Order the even basis by the monomial labels. Only multiplication by
+    # the one even invariant is needed.
+    ms = [m for m in tab.standard if tab.key(m)[0]%2 == 0]
+    actions, checks, scale = [], [], {}
+    for m in ms:
+        v, aux = tab.normal(shift(Z,m))
+        r, row = clear(sumof({121*m:1}, v, -1))
+        cert = {(i+1,n):r*k for (i,n),k in aux.items()}
+        cert[0,m] = Q(r,w)
+        checks.append(certificate([z0]+tab.polys, row, cert))
+        scale[m] = len(actions), r
+        actions.append(row)
+    parts.append(f"""private def actions : List Check.Sum := {lean_list(actions)}
+
+private def multipliers : List Cert := {lean_list(checks)}
+
+private theorem action_ok :
+    Check.divide 1 (square :: basis) actions multipliers = true := by decide +kernel
+""")
+    # Interpolate the two elements Z^14 and c*jac in the power basis of Z.
+    table = Tableau(weights)
+    v = {1:Q(1)}
+    for i in range(14):
+        assert table.insert(v,{i:1})[0]
+        v = tab.normal(product(v,Z))[0]
+    source = actions+[key]+tab.polys
+    for name, target in [("angle",v), ("mixed",tab.normal(shift(jac,3))[0])]:
+        rest, rel = table.reduce(target)
+        assert not rest
+        if name == "angle":
+            rel[14] = Q(1)
+        den, ints = clear(rel)
+        coeff = [ints.get(i,0) for i in range(max(ints)+1)]
+        goal = {121**i:k for i,k in ints.items()}
+        proof, accum = {}, {}
+        for i in reversed(range(len(coeff))):
+            for m,k in accum.items():
+                j,r = scale[m]
+                proof[j,121**i] = Q(k)/r
+            accum = tab.normal(sumof(product(Z,accum), {1:coeff[i]}))[0]
+        if name == "mixed":
+            goal[33] = den
+            combine(accum,den,shift(jac,3))
+            proof[len(actions),3] = den
+            expr = f"Horner.linear 121 33 [{den}] mixed"
+        else:
+            expr = "Horner.encode 121 angle"
+        rem, extras = tab.normal(accum)
+        assert not rem
+        for (j,m),k in extras.items():
+            proof[j+len(actions)+1,m] = k
+        t, terms = certificate(source,goal,proof)
+        parts.append(f"""def {name} : List ℤ := {coeff}
+
+private def {name}Proof : Groups := {lean_list(groups(terms))}
+
+private theorem {name}_ok :
+    Check.identity (actions ++ jacobian :: basis) ({expr})
+      {t} {name}Proof = true := by decide +kernel
+""")
+    parts.append(f"""def mixedScale : ℤ := {den}
+
+theorem scale_ne : mixedScale ≠ 0 := by decide +kernel
+
+theorem invariant (h : Zeroes σ basis) (hj : eval σ jacobian = 0) :
+    Horner.val (value σ 11 ^ 2) angle = 0 ∧
+    (mixedScale:K) * (value σ 3 * value σ 11) + Horner.val (value σ 11 ^ 2) mixed = 0 := by
+  have hu : value σ 1 ≠ 0 := by rw [value_one]; exact one_ne_zero
+  have hs := (h.cons hj).divide hu square_ok
+  have ht := (h.cons (hs square List.mem_cons_self)).divide hu action_ok
+  have hv := ht.append (h.cons hj)
+  have ha := hv.identity angle_ok
+  have hb := hv.identity mixed_ok
+  rw [Horner.encode_eval,show value σ 121 = value σ 11 ^ 2 from value_pow σ 11 2] at ha
+  rw [Horner.linear_eval,show value σ 121 = value σ 11 ^ 2 from value_pow σ 11 2,
+    show value σ 33 = value σ 3 * value σ 11 from value_mul σ 3 11,
+    Horner.val,Horner.val,mul_zero,add_zero] at hb
+  exact ⟨ha,hb⟩
+""")
+    write("Invariant", parts)
+
+
 if __name__ == "__main__":
     tab = saturate()
+    invariant(tab)
