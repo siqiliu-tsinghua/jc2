@@ -95,16 +95,36 @@ theorem ratio_of_source {c : ℤ} (h : Source P Q E F c) : Ratio P Q E F c := by
     exact dvd_mul_left _ _
   simpa using (ht.power 1).as_ratio
 
+theorem coefficient_place [CharZero K] [IsAlgClosed K]
+    (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
+    (hp : Bound (axis 1) P m) (hm : 0 < m)
+    (ht : (slice P m).eval 0 ≠ 0) (hr : entry R i (m-1) ≠ 0)
+    {c : ℤ} (hj : Source P Q E F c) (hc : c*m ≤ E) :
+    ∃ (z : K) (k q : ℕ), 0 < k ∧ k ≤ m ∧ (border P).rootMultiplicity z = k ∧
+      q ≤ d ∧ (d+1)*k ≤ (q+1)*m ∧ ((q:ℤ)+1)*E ≤ ((E:ℤ)+i-F)*k := by
+  obtain ⟨B,W,j,N,hg,hj',hi,hn⟩ := h.nonzero_piece hp hm ht hr E
+  obtain ⟨z,k,l,q,D,S,hk,hkm,hz,hl,hq,he,hS,hD,hZ,hv⟩ :=
+    pick hg hm (by omega) (initial hb hm hp ht hg (by omega)) hn
+  refine ⟨z,k,q,hk,hkm,hz,hq,he,?_⟩
+  by_contra! hh
+  exact hv (centered hS hD hk ((ratio_of_source hj).centered z) (less_count hc hkm)
+    (by omega) ((mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)).trans_lt hh) hZ)
+
+theorem whole {k q : ℕ} {L G : ℤ}
+    (hk : 0 < k) (he : (d+1)*k ≤ (q+1)*m) (hG : 0 ≤ G)
+    (hh : ((q:ℤ)+1)*G ≤ L*k) : ((d:ℤ)+1)*G ≤ L*m := by
+  have he' : ((d:ℤ)+1)*k ≤ ((q:ℤ)+1)*m := by exact_mod_cast he
+  apply le_of_mul_le_mul_right _ (Int.natCast_pos.mpr hk)
+  linear_combination mul_le_mul_of_nonneg_right he' hG +
+    mul_le_mul_of_nonneg_right hh (Int.natCast_nonneg m)
+
 theorem coefficient [CharZero K] [IsAlgClosed K]
     (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
     (hp : Bound (axis 1) P m) (hm : 0 < m)
     (ht : (slice P m).eval 0 ≠ 0) (hr : entry R i (m-1) ≠ 0)
     {c : ℤ} (hj : Source P Q E F c) (hc : c*m ≤ E) :
     ((d:ℤ)+1)*E ≤ ((E:ℤ)+i-F)*m := by
-  obtain ⟨B,W,j,N,hg,hj',hi,hn⟩ := h.nonzero_piece hp hm ht hr E
-  by_contra! he
-  apply hn
-  refine order hg hm (ratio_of_source hj) hc hi ?_ (initial hb hm hp ht hg (by omega))
-  exact (mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)).trans_lt he
+  obtain ⟨_,_,_,hk,_,_,_,he,hh⟩ := coefficient_place h hb hp hm ht hr hj hc
+  exact whole hk he (Int.natCast_nonneg _) hh
 
 end J2.MomentOrder

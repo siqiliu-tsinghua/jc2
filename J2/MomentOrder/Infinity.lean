@@ -13,12 +13,14 @@ variable {K : Type*} [Field K] {P Q B R S : Plane K} {A : K[X]}
     {m d p i j N E F : ℕ} {b r s : ℤ}
 variable [CharZero K] [IsAlgClosed K]
 
-theorem signed_direction {a t c : ℤ} (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
+theorem signed_place {a t c : ℤ} (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
     (hp : Bound (axis 1) P m) (hm : 0 < m) (ha : a ≠ 0) (hw : Bound (dir a b) P r)
     (hA : Bound (dir a b) (along A) t) (he : (j:ℤ)*a+m*b = r) (hn : (slice P m).coeff j ≠ 0)
     (hr : (slice R (m-1)).coeff i ≠ 0) (hj : Source P Q E F c)
     (hc : c ≤ (E:ℤ)+F) (hE : 0 ≤ r-a*E) (hg : (b-a*c)*m ≤ r-a*E) :
-    ((d:ℤ)+1)*(r-a*E) ≤ (r-a*E+t+d*b+a*F-i*a-((m:ℤ)-1)*b)*m := by
+    ∃ (z : K) (k q : ℕ), 0 < k ∧ k ≤ m ∧ (faceCol (dir a b) r P).rootMultiplicity z = k ∧
+      q ≤ d ∧ (d+1)*k ≤ (q+1)*m ∧
+      ((q:ℤ)+1)*(r-a*E) ≤ (r-a*E+t+d*b+a*F-i*a-((m:ℤ)-1)*b)*k := by
   have hy := (bound_y K (dir a b)).pow d
   have hv : Fraction P (y K^d*Q^1) m A R := by rwa [pow_one]
   obtain ⟨s,U,hF,hq,hR,h'⟩ := hv.dir_product_at (a*F) hA hw hy (by decide)
@@ -33,11 +35,23 @@ theorem signed_direction {a t c : ℤ} (h : Fraction P (y K^d*Q) m A R) (hb : Be
   have hu : (u:ℤ) = t+(d*b+s)-(i:ℤ)*a-(m-1:ℕ)*b :=
     Int.toNat_of_nonneg (by omega)
   have h₃ := hR.dir_entry (i := i) (u := u) (j := m-1) ha (by omega)
-  have ht := coefficient h' (lower hb hm ha hw hq) (reindex_y _ hp) hm h₂ (h₃.trans_ne hr) h₁
-    (by rw [Int.toNat_of_nonneg hE]; exact hg)
+  obtain ⟨z,k,q,hk,hkm,hz,hqd,hprop,ht⟩ :=
+    coefficient_place h' (lower hb hm ha hw hq) (reindex_y _ hp) hm h₂ (h₃.trans_ne hr) h₁
+      (by rw [Int.toNat_of_nonneg hE]; exact hg)
+  rw [hw.border_reindex] at hz
+  refine ⟨z,k,q,hk,hkm,hz,hqd,hprop,?_⟩
   rw [Int.toNat_of_nonneg hE,Int.toNat_of_nonneg (sub_nonneg.mpr hF),hu,Nat.cast_sub hm,
     Nat.cast_one] at ht
   linear_combination ht
+
+theorem signed_direction {a t c : ℤ} (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
+    (hp : Bound (axis 1) P m) (hm : 0 < m) (ha : a ≠ 0) (hw : Bound (dir a b) P r)
+    (hA : Bound (dir a b) (along A) t) (he : (j:ℤ)*a+m*b = r) (hn : (slice P m).coeff j ≠ 0)
+    (hr : (slice R (m-1)).coeff i ≠ 0) (hj : Source P Q E F c)
+    (hc : c ≤ (E:ℤ)+F) (hE : 0 ≤ r-a*E) (hg : (b-a*c)*m ≤ r-a*E) :
+    ((d:ℤ)+1)*(r-a*E) ≤ (r-a*E+t+d*b+a*F-i*a-((m:ℤ)-1)*b)*m := by
+  obtain ⟨_,_,_,hk,_,_,_,he',hh⟩ := signed_place h hb hp hm ha hw hA he hn hr hj hc hE hg
+  exact whole hk he' hE hh
 
 theorem direction {c : ℤ} (h : Fraction P (y K^d*Q) m A R) (hb : Below P Q m d)
     (hp : Bound (axis 1) P m) (hm : 0 < m) (hw : Bound (dir 1 b) P r)
