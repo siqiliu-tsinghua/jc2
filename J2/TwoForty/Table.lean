@@ -1,6 +1,7 @@
 module
 
 public import J2.Eightfold.Screen
+public import J2.TwoForty.Cases
 
 /-! # Sixteen tracks in three degree pairs through degree 242 -/
 
@@ -23,6 +24,9 @@ theorem to242 : remaining 240 242 = [
     track 3 4 48 12 44 12 4 1 4 3 3 ⟨44,4,[]⟩ [44, 4],
     track 2 3 55 25 55 25 5 2 15 3 11 ⟨55,5,[]⟩ [55],
     track 2 3 64 16 60 16 4 1 4 3 7 ⟨60,4,[]⟩ [60, 4],
-    track 2 3 60 20 60 20 4 1 20 3 15 ⟨60,20,[]⟩ [60]] := by decide +kernel
+    track 2 3 60 20 60 20 4 1 20 3 15 ⟨60,20,[]⟩ [60]] := by
+  unfold remaining closedTracks tracks
+  rw [corners242]
+  decide +kernel
 
 end J2.Sieve
