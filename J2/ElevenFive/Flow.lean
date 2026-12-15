@@ -69,15 +69,14 @@ theorem weight_bound {W : K[X]} (ha : A.natDegree = 12) (hp : p.natDegree ≤ 12
   rw [natDegree_mul (ne_zero_of_natDegree_gt (by omega : 0 < A.natDegree)) hw] at ht
   omega
 
-theorem Angle.flow {E : K[X]} (h : Angle A B κ) (hp : X ∣ p) (hq : X^2 ∣ q) (ht : X ∣ T)
+theorem Angle.flow_given {E W : K[X]} (h : Angle A B κ) (hu : X ∣ U)
+    (hv : 7*X*V = X*derivative U+2*U) (h₁ : p = U*derivative A-3*V*A)
+    (hs : X*(2*S-(U*derivative p-2*V*p)) = 2*X*derivative A*W-A*(X*derivative W+2*W))
     (hd : p.natDegree ≤ 12) (hn : p.coeff 12 ≠ 0)
-    (hl : Variation 7 A B p q) (hh : Second A B p q S T)
     (he : 2*E = 2*S + 2*C c*derivative p + 2*C d*derivative A +
       C c^2*derivative (derivative A))
     (hw : (3*A*E-(p+C c*derivative A)^2).natDegree ≤ 16) :
-    ∃ N Z H, Flow A p N Z H c d := by
-  obtain ⟨U,V,hu,hv,h₁,h₂⟩ := h.first hp hq hl
-  obtain ⟨W,hs⟩ := h.second hh hl hu hq ht h₁ h₂
+    ∃ r Z, Flow A p (X^2*U) Z (X^2*W+C r*A^2) c d := by
   have hfirst : theta 7 3 A (X^2*U) = 7*(X^3*p) := by
     rw [theta_eq,derivative_mul,derivative_pow,derivative_X]
     norm_num [map_ofNat]
@@ -93,7 +92,7 @@ theorem Angle.flow {E : K[X]} (h : Angle A B κ) (hp : X ∣ p) (hq : X^2 ∣ q)
     unfold Z H centered
     ring
   have hy : X^2 ∣ A^2 := pow_dvd_pow_of_dvd h.za 2
-  refine ⟨X^2*U,Z,H,h.da,hd,hn,dn,hr,weight_bound h.da hd dn hr hc,?_,?_,?_,hfirst,hc,?_⟩
+  refine ⟨r,Z,h.da,hd,hn,dn,hr,weight_bound h.da hd dn hr hc,?_,?_,?_,hfirst,hc,?_⟩
   · rw [show 3 = 2+1 by decide,pow_succ]
     exact mul_dvd_mul_left _ hu
   · exact dvd_sub (dvd_mul_right ..) (dvd_mul_of_dvd_right
@@ -104,5 +103,17 @@ theorem Angle.flow {E : K[X]} (h : Angle A B κ) (hp : X ∣ p) (hq : X^2 ∣ q)
     norm_num [map_ofNat]
     ring
   simpa only [Z,theta_sub,theta_scale,hz,mul_zero,sub_zero] using dz
+
+theorem Angle.flow {E : K[X]} (h : Angle A B κ) (hp : X ∣ p) (hq : X^2 ∣ q) (ht : X ∣ T)
+    (hd : p.natDegree ≤ 12) (hn : p.coeff 12 ≠ 0)
+    (hl : Variation 7 A B p q) (hh : Second A B p q S T)
+    (he : 2*E = 2*S + 2*C c*derivative p + 2*C d*derivative A +
+      C c^2*derivative (derivative A))
+    (hw : (3*A*E-(p+C c*derivative A)^2).natDegree ≤ 16) :
+    ∃ N Z H, Flow A p N Z H c d := by
+  obtain ⟨U,V,hu,hv,h₁,h₂⟩ := h.first hp hq hl
+  obtain ⟨W,hs⟩ := h.second hh hl hu hq ht h₁ h₂
+  obtain ⟨r,Z,hZ⟩ := h.flow_given hu hv h₁ hs hd hn he hw
+  exact ⟨_,Z,_,hZ⟩
 
 end J2.ElevenFive
