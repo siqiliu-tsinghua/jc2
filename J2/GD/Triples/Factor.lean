@@ -28,14 +28,15 @@ theorem degree (xs : List K) : (core xs).natDegree = xs.length := by
     rw [show core (a::xs) = (X-C a)*core xs from rfl,
       (monic_X_sub_C a).natDegree_mul (monic xs),natDegree_X_sub_C,ih,List.length_cons,add_comm]
 
-theorem split [IsAlgClosed K] (hf : f.Monic) (hn : xs.Nodup)
-    (hx : ∀ z ∈ xs, f.rootMultiplicity z = 3)
+/-- Split off every root of the common multiplicity, leaving only simple factors. -/
+theorem split_uniform [IsAlgClosed K] {n : ℕ} (hf : f.Monic) (hn : xs.Nodup)
+    (hx : ∀ z ∈ xs, f.rootMultiplicity z = n+1)
     (hy : ∀ z ∉ xs, f.rootMultiplicity z ≤ 1) :
-    ∃ H, H.Monic ∧ f = core xs ^ 3 * H ∧ rad f = core xs * H := by
+    ∃ H, H.Monic ∧ f = core xs ^ (n+1) * H ∧ rad f = core xs * H := by
   have hs : xs.toFinset ⊆ f.roots.toFinset := by
     intro z hz
     rw [root_mem hf.ne_zero,hx _ (List.mem_toFinset.mp hz)]
-    decide
+    exact Nat.succ_pos _
   have hc : core xs = ∏ z ∈ xs.toFinset, (X-C z) :=
     (List.prod_toFinset _ hn).symm
   have hh : core xs ∣ rad f := by
@@ -45,20 +46,26 @@ theorem split [IsAlgClosed K] (hf : f.Monic) (hn : xs.Nodup)
   have he := (IsAlgClosed.splits f).eq_prod_roots_of_monic hf
   rw [Finset.prod_multiset_map_count] at he
   simp only [count_roots] at he
-  have ht : f = core xs^2 * rad f := by
-    have ht : core xs^2 = ∏ z ∈ f.roots.toFinset, (X-C z)^(f.rootMultiplicity z-1) := by
+  have ht : f = core xs^n * rad f := by
+    have ht : core xs^n = ∏ z ∈ f.roots.toFinset, (X-C z)^(f.rootMultiplicity z-1) := by
       rw [hc,← Finset.prod_pow,← Finset.prod_subset hs (f := fun z => (X-C z)^(f.rootMultiplicity z-1))
         (by intro z _ hz; rw [Nat.sub_eq_zero_of_le (hy _ (by simpa using hz)),pow_zero])]
       apply Finset.prod_congr rfl
       intro z hz
-      rw [hx _ (List.mem_toFinset.mp hz)]
+      rw [hx _ (List.mem_toFinset.mp hz),Nat.add_sub_cancel]
     rw [ht,rad,← Finset.prod_mul_distrib]
     refine he.trans (Finset.prod_congr rfl ?_)
     intro z hz
     rw [← pow_succ,Nat.sub_add_cancel ((root_mem hf.ne_zero).mp hz)]
   refine ⟨H,(monic xs).of_mul_monic_left (hH ▸ rad_monic f),?_,hH⟩
-  rw [ht,hH]
+  rw [ht,hH,pow_succ]
   ring
+
+theorem split [IsAlgClosed K] (hf : f.Monic) (hn : xs.Nodup)
+    (hx : ∀ z ∈ xs, f.rootMultiplicity z = 3)
+    (hy : ∀ z ∉ xs, f.rootMultiplicity z ≤ 1) :
+    ∃ H, H.Monic ∧ f = core xs ^ 3 * H ∧ rad f = core xs * H :=
+  split_uniform (n := 2) hf hn hx hy
 
 /-- The clock equation with its forced common factors cancelled. -/
 def Relation (A H L : Polynomial K) (c : K) : Prop :=
