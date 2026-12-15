@@ -3,7 +3,7 @@ module
 public import J2.TwoForty.InnerEleven
 public import J2.Eleven.Read
 
-/-! # The angular coordinates of a trapezoid of slope one -/
+/-! # The angular coordinates of a trapezoid of slope two -/
 
 @[expose] public section
 noncomputable section
@@ -17,16 +17,16 @@ variable {K : Type*} [Field K] {P Q A B : Plane K} {f : Polynomial K}
 /-- The monomial x^i y^j contributes at degree 4i+j-h in the parameter
 and degree m-i in the angular variable. -/
 def angle (m M h : ℕ) : Plane K →ₗ[K] Plane K :=
-  (reindex (dir 1 5) ((M:ℤ)+5*m-h) 1).comp (Moment.tilt 1 m M)
+  (reindex (dir 1 6) ((M:ℤ)+6*m-h) 1).comp (Moment.tilt 2 m M)
 
-structure Window (P : Plane K) (m M h : ℕ) : Prop extends Trapezoid P 1 m M where
+structure Window (P : Plane K) (m M h : ℕ) : Prop extends Trapezoid P 2 m M where
   low : Bound (inward 1 4) P (-(h:ℤ))
 
 namespace Window
 variable (w : Window P m M h)
 include w
 
-theorem bound : Bound (dir 1 5) (Moment.tilt 1 m M P) ((M:ℤ)+5*m-h) := by
+theorem bound : Bound (dir 1 6) (Moment.tilt 2 m M P) ((M:ℤ)+6*m-h) := by
   intro d hd
   obtain ⟨t,ht,rfl⟩ := reindex_hit (P := reindex (axis 0) m 1 P) hd
   obtain ⟨e,he,rfl⟩ := reindex_hit ht
@@ -41,13 +41,13 @@ theorem bound : Bound (dir 1 5) (Moment.tilt 1 m M P) ((M:ℤ)+5*m-h) := by
 
 omit w in
 theorem vertical : Bound (axis 1) (angle m M h P) m :=
-  reindex_y _ (tilt_height 1 m M P)
+  reindex_y _ (tilt_height 2 m M P)
 
 theorem vanish (hj : j < 4*m-h) : (coeffX (angle m M h P) j).coeff 0 = 0 := by
   rw [coeffX_coeff]
   by_contra hn
-  obtain ⟨d,hd,he⟩ := reindex_hit (P := Moment.tilt 1 m M P) (w := dir 1 5)
-    (R := (M:ℤ)+5*m-h) (i := 1) (MvPolynomial.mem_support_iff.mpr hn)
+  obtain ⟨d,hd,he⟩ := reindex_hit (P := Moment.tilt 2 m M P) (w := dir 1 6)
+    (R := (M:ℤ)+6*m-h) (i := 1) (MvPolynomial.mem_support_iff.mpr hn)
   have hb := w.bound _ hd
   obtain ⟨t,ht,rfl⟩ := reindex_hit (P := reindex (axis 0) m 1 P) hd
   obtain ⟨e,he',rfl⟩ := reindex_hit ht
@@ -57,9 +57,9 @@ theorem vanish (hj : j < 4*m-h) : (coeffX (angle m M h P) j).coeff 0 = 0 := by
   simp only [wt_dir,wt_axis,idx_left,idx_right] at he hb
   omega
 
-theorem read (hi : i+v = m) (hj : 4*i+j = h+u) (hl : j ≤ M+i) :
+theorem read (hi : i+v = m) (hj : 4*i+j = h+u) (hl : j ≤ M+2*i) :
     entry (angle m M h P) u v = entry P i j :=
-  (w.bound.reindex_entry (u := u) (j := v) (i := M+i-j) (by omega)).trans
+  (w.bound.reindex_entry (u := u) (j := v) (i := M+2*i-j) (by omega)).trans
     (w.toTrapezoid.read (j := j) hi (by omega))
 
 theorem top (hj : h+j ≤ M) :
@@ -80,15 +80,15 @@ theorem equation (p : Window P 9 36 33) (q : Window Q 12 48 44)
     (he : localJac 9 12 P Q = MvPolynomial.C J*x K^19) :
     localJac 3 4 (F P) (G Q) = MvPolynomial.C J*y K := by
   have hv := p.tilt_eqn q.toTrapezoid he (j := 1) (by decide)
-  change localJac 45 60 _ _ = MvPolynomial.C (-J)*x K^102*y K^1 at hv
-  have hx : inward (-5) (-1) = dir 1 5 := rfl
+  change localJac 54 72 _ _ = MvPolynomial.C (-J)*x K^121*y K^1 at hv
+  have hx : inward (-6) (-1) = dir 1 6 := rfl
   have hb := p.bound
   have hc := q.bound
   rw [← hx] at hb hc
-  have hw := reindex_inward hb hc 45 60
+  have hw := reindex_inward hb hc 54 72
   rw [hv,hx] at hw
-  have hz : MvPolynomial.C J*x K^102*y K =
-      MvPolynomial.monomial (idx 102 1) J := by
+  have hz : MvPolynomial.C J*x K^121*y K =
+      MvPolynomial.monomial (idx 121 1) J := by
     rw [monomial_pair,idx_left,idx_right,pow_one]
     exact mul_assoc _ _ _
   norm_num [neg_mul] at hw
@@ -102,13 +102,13 @@ theorem clear {d e a b : ℕ} (p : Window P m M h) (q : Window Q n N k)
     (hr : h+a = b+k) (he : x K^(d+1) ∣ y K^b*Q-P*A) :
     Low (y K*angle n N k Q-angle m M h P*angle d e a A) m := by
   have ht := tilt_clear p.toTrapezoid q.toTrapezoid z.toTrapezoid hm hi hj he
-  have hy : Bound (dir 1 5) (y K^1) 5 := ((bound_y K _).pow 1).mono (by decide)
-  have hh := reindex_y (w := dir 1 5) ((M:ℤ)+5*m-h+(e+5*d-a)) ht
-  have hx : reindex (dir 1 5) 5 1 (y K^1) = y K := by
+  have hy : Bound (dir 1 6) (y K^1) 6 := ((bound_y K _).pow 1).mono (by decide)
+  have hh := reindex_y (w := dir 1 6) ((M:ℤ)+6*m-h+(e+6*d-a)) ht
+  have hx : reindex (dir 1 6) 6 1 (y K^1) = y K := by
     rw [show y K^1 = MvPolynomial.monomial (idx 0 1) 1 by rw [monomial_pair]; simp,
       reindex_term]
     norm_num [wt_idx]
-  have hl : (M:ℤ)+5*m-h+(e+5*d-a) = 5+(N+5*n-k) := by omega
+  have hl : (M:ℤ)+6*m-h+(e+6*d-a) = 6+(N+6*n-k) := by omega
   rw [map_sub,p.bound.reindex_mul z.bound,hl,hy.reindex_mul q.bound,hx] at hh
   exact hh
 
@@ -118,7 +118,7 @@ theorem Window.product (w : Window P m M h) (t : Window Q n N k) :
     angle (m+n) (M+N) (h+k) (P*Q) = angle m M h P*angle n N k Q := by
   refine ⟨⟨w.mul t.toTrapezoid,by rw [Nat.cast_add,neg_add]; exact w.low.mul t.low⟩,?_⟩
   rw [angle,LinearMap.comp_apply,w.tilt_mul t.toTrapezoid,
-    show (↑(M+N:ℕ):ℤ)+5*↑(m+n:ℕ)-↑(h+k:ℕ) = M+5*(m:ℤ)-h+(N+5*(n:ℤ)-k) by omega,
+    show (↑(M+N:ℕ):ℤ)+6*↑(m+n:ℕ)-↑(h+k:ℕ) = M+6*(m:ℤ)-h+(N+6*(n:ℤ)-k) by omega,
     w.bound.reindex_mul t.bound]
   rfl
 

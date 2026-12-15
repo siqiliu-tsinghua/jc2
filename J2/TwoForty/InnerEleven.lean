@@ -15,16 +15,18 @@ open Polynomial Poles Residue Moment
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q H : Plane K} {z : K}
     {A B : Plane K} {f : Polynomial K} {J w : K}
 
+/-- A coefficient in row i can extend up to powers 36+2i and 48+2i.
+The same bound includes both the integral and the quadratic cover. -/
 structure InnerEleven (P Q : Plane K) (f : Polynomial K) (J : K) : Prop
     extends Poles.Face 3 4 3 2 12 P Q f J where
   root : f.rootMultiplicity 0 = 11
   simple : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 1
-  hp : Bound (dir (-1) 1) P 36
-  hq : Bound (dir (-1) 1) Q 48
+  hp : Bound (dir (-2) 1) P 36
+  hq : Bound (dir (-2) 1) Q 48
 
 structure TwoPowers (P Q A B : Plane K) : Prop where
-  a : Trapezoid A 1 4 17
-  b : Trapezoid B 1 7 30
+  a : Trapezoid A 2 4 17
+  b : Trapezoid B 2 7 30
   wa : Bound (inward 1 4) A (-16)
   wb : Bound (inward 1 4) B (-28)
   divA : x K^5 ∣ y K^5*Q-P*A
@@ -96,30 +98,30 @@ theorem quotients : ∃ A B, TwoPowers P Q A B := by
     (first_coeff hP (by rw [h.first]; exact pow_ne_zero _ h.monic.ne_zero)) hAx hA
   have hb' := Moment.bound ht.second h₂ (k := 44) (by rw [wt_inward,idx_left,idx_right]; decide)
     (first_coeff hQ (by rw [h.second]; exact pow_ne_zero _ h.monic.ne_zero)) hBx hB
-  have hy (i : ℕ) : Bound (dir (-1) 1) (y K^i) i := ((bound_y _ _).pow _).mono (by simp)
-  have hx : Trapezoid A 1 4 17 := ⟨hAx,Moment.bound h.hp ((hy 5).mul h.hq)
+  have hy (i : ℕ) : Bound (dir (-2) 1) (y K^i) i := ((bound_y _ _).pow _).mono (by simp)
+  have hx : Trapezoid A 2 4 17 := ⟨hAx,Moment.bound h.hp ((hy 5).mul h.hq)
     (k := 36) (by rw [wt_dir,idx_left,idx_right]; decide) (h.top.1.trans_ne one_ne_zero) hAx hA⟩
-  have hz : Trapezoid B 1 7 30 := ⟨hBx,Moment.bound h.hq ((hy 6).mul (h.hp.pow 2))
+  have hz : Trapezoid B 2 7 30 := ⟨hBx,Moment.bound h.hq ((hy 6).mul (h.hp.pow 2))
     (k := 48) (by rw [wt_dir,idx_left,idx_right]; decide) (h.top.2.trans_ne one_ne_zero) hBx hB⟩
   exact ⟨A,B,hx,hz,ha',hb',hA,hB⟩
 
 theorem moments (hp : Bound (axis 0) P 9) (hq : Bound (axis 0) Q 12)
     (t : TwoPowers P Q A B) :
     entry A 4 2 = 0 ∧ entry A 4 3 = 0 ∧ entry B 7 3 = 0 := by
-  have p : Trapezoid P 1 9 36 := ⟨hp,h.hp⟩
-  have q : Trapezoid Q 1 12 48 := ⟨hq,h.hq⟩
-  let U := Moment.tilt 1 9 36 P
-  let V := Moment.tilt 1 12 48 Q
+  have p : Trapezoid P 2 9 36 := ⟨hp,h.hp⟩
+  have q : Trapezoid Q 2 12 48 := ⟨hq,h.hq⟩
+  let U := Moment.tilt 2 9 36 P
+  let V := Moment.tilt 2 12 48 Q
   have hh := p.tilt_eqn q h.equation (j := 1) (by decide)
-  change localJac 45 60 U V = MvPolynomial.C (-J)*x K^102*y K^1 at hh
+  change localJac 54 72 U V = MvPolynomial.C (-J)*x K^121*y K^1 at hh
   rw [pow_one] at hh
-  have hj : Order U V 45 60 3 := by
+  have hj : Order U V 54 72 5 := by
     refine ⟨MvPolynomial.C (-J)*y K,?_⟩
-    change localJac 45 60 U V = x K^102 * _
+    change localJac 54 72 U V = x K^121 * _
     rw [hh]; ring
-  have hk : Order V U 60 45 3 := by
+  have hk : Order V U 72 54 5 := by
     refine ⟨-(MvPolynomial.C (-J)*y K),?_⟩
-    change localJac 60 45 V U = x K^102 * _
+    change localJac 72 54 V U = x K^121 * _
     unfold localJac at hh ⊢
     linear_combination -hh
   have hA := tilt_mark p q t.a (by decide) rfl rfl t.divA
@@ -127,10 +129,10 @@ theorem moments (hp : Bound (axis 0) P 9) (hq : Bound (axis 0) Q 12)
   rw [pow_two] at hB
   have hm := tilt_mark q (p.mul p) t.b (by decide) rfl rfl hB
   rw [p.tilt_mul p,← pow_two] at hm
-  have hj' : Power U V 45 60 3 := by simpa only [pow_one,mul_one] using hj.power 1
-  have h₂ := hA.zero_unit (i := 19) (by decide) (p.top h.top.1) hj' (by decide) (by decide)
-  have h₃ := hA.zero_unit (i := 18) (by decide) (p.top h.top.1) hj' (by decide) (by decide)
-  have h₄ := hm.zero_unit (i := 34) (by decide) (q.top h.top.2) (hk.power 2) (by decide) (by decide)
+  have hj' : Power U V 54 72 5 := by simpa only [pow_one,mul_one] using hj.power 1
+  have h₂ := hA.zero_unit (i := 23) (by decide) (p.top h.top.1) hj' (by decide) (by decide)
+  have h₃ := hA.zero_unit (i := 22) (by decide) (p.top h.top.1) hj' (by decide) (by decide)
+  have h₄ := hm.zero_unit (i := 41) (by decide) (q.top h.top.2) (hk.power 2) (by decide) (by decide)
   rw [slice_coeff,t.a.read (i := 4) (j := 2) rfl rfl] at h₂
   rw [slice_coeff,t.a.read (i := 4) (j := 3) rfl rfl] at h₃
   rw [slice_coeff,t.b.read (i := 7) (j := 3) rfl rfl] at h₄
