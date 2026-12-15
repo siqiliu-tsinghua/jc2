@@ -11,7 +11,9 @@ abbrev Item := ℕ × Cell
 abbrev Expr := List Item
 abbrev Codes := List (ℕ × List ℕ)
 
-def load (l : Codes) : Expr := l.map fun t => (t.1,Cell.read t.2)
+def loadBase (radix : ℕ) (l : Codes) : Expr := l.map fun t => (t.1,Cell.readBase radix t.2)
+
+abbrev load := loadBase 64
 
 def insertRow (x : Item) (p : Expr) (f : Expr → Expr) : Expr → Expr
   | [] => x::p
@@ -95,22 +97,30 @@ theorem prod (h : Means σ x y s u) (ht : Means σ x y t v) :
     rw [add_mul]
     exact (ht.times hb n).add ih
 
-theorem zero [CharP K p] (h : Means σ x y s u) (hp : p ≤ 64)
+theorem zero_byte [CharP K p] (h : Means σ x y s u) (hp : p ≤ 256)
     (he : vanish p s = true) : u = 0 := by
   induction h with
   | nil => rfl
   | cons ha _ ih =>
     rw [vanish,List.all_cons,Bool.and_eq_true] at he
-    rw [ha.zero hp he.1,ih he.2,mul_zero,zero_add]
+    rw [ha.zero_byte hp he.1,ih he.2,mul_zero,zero_add]
+
+theorem zero [CharP K p] (h : Means σ x y s u) (hp : p ≤ 64)
+    (he : vanish p s = true) : u = 0 :=
+  h.zero_byte (by omega) he
 
 end Means
 
-theorem load_ok (σ : ℕ → K) (x y : K) (l : Codes) : ∃ u, Means σ x y (load l) u := by
+theorem load_base_ok (σ : ℕ → K) (x y : K) (radix : ℕ) (l : Codes) :
+    ∃ u, Means σ x y (loadBase radix l) u := by
   induction l with
   | nil => exact ⟨0,.nil⟩
   | cons t l ih =>
-    obtain ⟨u,hu⟩ := Cell.read_ok x y t.2
+    obtain ⟨u,hu⟩ := Cell.read_base_ok x y radix t.2
     obtain ⟨v,hv⟩ := ih
     exact ⟨_,.cons hu hv⟩
+
+theorem load_ok (σ : ℕ → K) (x y : K) (l : Codes) : ∃ u, Means σ x y (load l) u :=
+  load_base_ok σ x y 64 l
 
 end J2.Check.Lanes
