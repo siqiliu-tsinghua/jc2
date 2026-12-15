@@ -4,6 +4,7 @@ public import J2.MomentOrder.Group
 public import J2.Cover.Full
 public import J2.Cover.Orbit
 public import J2.Path.Crossing
+public import J2.Cluster.Unique
 
 /-! # Full crossing tables with one heavy multiplicity class -/
 
@@ -26,11 +27,12 @@ structure FullClass (r s D c B γ k l : ℕ) (P Q R : Plane K) (f : K[X]) (J : K
   masses : ∀ t, f.rootMultiplicity t ≤ l ∨ f.rootMultiplicity t = k
   count : (group f k).card*k < B
 
-theorem full_class [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u v D c k)
+theorem full_class_at [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u v D c k)
     (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D < c*(l+1)) (hk : l < k)
     (hc : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
       t.2.all fun j => decide (j ≤ l ∨ j = k)) = true) :
-    ∃ U V W : Plane K, ∃ f J, FullClass r s D c B γ k l U V W f J := by
+    ∃ U V W : Plane K, ∃ x J, FullClass r s D c B γ k l U V W
+      ((GD.unitLeading (col H)).comp (X+C x)) J := by
   obtain ⟨U,V,W,J,t,_,_⟩ := Cover.full h hγ he
   obtain ⟨x,_,hx,_⟩ := Cover.orbit h
   obtain ⟨L,_,ho,hz⟩ := h.positions
@@ -43,7 +45,7 @@ theorem full_class [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u 
   have h₁ : f.rootMultiplicity 0 ≤ l := Nat.le_of_lt_succ
     (Nat.lt_of_mul_lt_mul_left (hn.2.trans_lt h₀))
   have t' := t.translate x
-  refine ⟨_,_,_,_,_,t',by rw [ha,zero_add]; exact hx x rfl,?_,?_⟩
+  refine ⟨_,_,_,x,_,t',by rw [ha,zero_add]; exact hx x rfl,?_,?_⟩
   · intro a
     rw [ha]
     by_cases hu : a+x = 0
@@ -58,6 +60,33 @@ theorem full_class [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u 
   apply group_lt t'.monic.ne_zero (z := -x)
   · rw [ha,neg_add_cancel]; exact hn.1
   · rw [ha,neg_add_cancel]; exact (h₁.trans_lt hk).ne
+
+theorem full_class [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u v D c k)
+    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D < c*(l+1)) (hk : l < k)
+    (hc : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
+      t.2.all fun j => decide (j ≤ l ∨ j = k)) = true) :
+    ∃ U V W : Plane K, ∃ f J, FullClass r s D c B γ k l U V W f J := by
+  obtain ⟨_,_,_,_,_,hh⟩ := full_class_at h hγ he h₀ hk hc
+  exact ⟨_,_,_,_,_,hh⟩
+
+theorem full_index [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u v D c k)
+    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D < c*(l+1)) (hk : l < k)
+    (hc : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
+      t.2.all fun j => decide (j ≤ l ∨ j = k)) = true)
+    (hi : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
+      decide (i ∈ t.2)) = true) :
+    ∃ U V W : Plane K, ∃ f J, FullClass r s D c B γ k l U V W f J ∧ Cluster.Parent U r D i := by
+  obtain ⟨U,V,W,x,J,t⟩ := full_class_at h hγ he h₀ hk hc
+  obtain ⟨L,_,ho,hz⟩ := h.positions
+  have hh := h.column_positions ho
+  have hm := of_decide_eq_true (List.all_eq_true.mp hi _ (h.corners ho hz))
+  obtain ⟨y,_,hy⟩ := Cluster.realize h.col_ne hh hm
+  refine ⟨U,V,W,_,J,t,?_⟩
+  intro d e _ hd
+  have hw := hd (y-x)
+  rw [t.first,order_pow t.monic.ne_zero,order_comp (GD.unit_monic h.col_ne).ne_zero (by simp),
+    eval_add,eval_X,eval_C,sub_add_cancel,GD.unit_order h.col_ne,hy] at hw
+  exact cancel_step (Nat.zero_lt_of_lt t.left) hw
 
 namespace FullClass
 
