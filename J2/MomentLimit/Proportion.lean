@@ -18,9 +18,9 @@ variable [CharZero K]
 
 /-- Before the common depth d, positive layer heights have the same
 ratio as the two initial multiplicities. -/
-theorem joint_front (hp : Starts P m) (hq : Starts Q l)
-    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
-    (hj : localJac E F P Q = x K^(E+F-1)*T) (hn : (border T).eval 0 ≠ 0)
+theorem joint_front_at {n : ℕ} (hp : Starts P m) (hq : Starts Q l)
+    (hm : 0 < m) (hE : E = d*m) (hF : F = d*l)
+    (hi : E+F < n+d) (hj : localJac E F P Q = x K^n*T) (hn : (border T).eval 0 ≠ 0)
     (ha : 0 < a) (hb : 0 < b) (hl : a*m < b*E)
     (hw : Bound (inward a b) P (-((a:ℤ)*m))) :
     Bound (inward a b) Q (-((a:ℤ)*l)) ∧
@@ -58,10 +58,8 @@ theorem joint_front (hp : Starts P m) (hq : Starts Q l)
     omega
   have hr : RowRel (D*m) A (col (front P m a b)) g := by
     apply hf.rel hg (GD.unit_layer ha hb hn hj)
-    have hE' : 0 < E := hE ▸ Nat.mul_pos (by omega) hm
-    rw [show (E:ℤ)+F-↑(E+F-1:ℕ) = 1 by omega,mul_one]
     have h₁ := mul_le_mul_of_nonneg_left (show (1:ℤ) ≤ m by omega) hD.le
-    have h₂ := mul_lt_mul_of_pos_left (show (1:ℤ) < d by omega) (Int.natCast_pos.mpr hb)
+    have h₂ := mul_lt_mul_of_pos_left (show (E:ℤ)+F-n < d by omega) (Int.natCast_pos.mpr hb)
     have h₃ := mul_nonneg hD.le (Int.natCast_nonneg l)
     dsimp [D] at *
     omega
@@ -84,6 +82,16 @@ theorem joint_front (hp : Starts P m) (hq : Starts Q l)
   rw [hC] at hrow
   rw [← hrow] at ho
   exact_mod_cast (mul_left_cancel₀ hD.ne' ho).symm
+
+theorem joint_front (hp : Starts P m) (hq : Starts Q l)
+    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-1)*T) (hn : (border T).eval 0 ≠ 0)
+    (ha : 0 < a) (hb : 0 < b) (hl : a*m < b*E)
+    (hw : Bound (inward a b) P (-((a:ℤ)*m))) :
+    Bound (inward a b) Q (-((a:ℤ)*l)) ∧
+    ∀ z : K, l*(col (front P m a b)).rootMultiplicity z =
+      m*(col (front Q l a b)).rootMultiplicity z := by
+  exact joint_front_at hp hq hm hE hF (by omega) hj hn ha hb hl hw
 
 theorem proportions (hp : Starts P m) (hq : Starts Q l)
     (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
