@@ -22,10 +22,13 @@ def quadrics : Mode → Book
   | .short => []
   | .pair => pairQBook
 
-variable {K : Type*} [Field K] (c : Candidate K)
+variable {K : Type*} [Field K] {moving : Bool} (c : Candidate K moving)
 
 def L := leftGap (model K) (Angular.mark c.i).z (Angular.mark c.j).z c.r c.d c.u c.w
 def R := rightGap (model K) (Angular.mark c.i).z (Angular.mark c.j).z c.r c.d c.v c.t
+
+variable (c : Candidate K)
+
 def pairLine := 16*c.D.coeff 3+(18-14*(model K).coeff 1)*c.D.coeff 4
 
 def slopeLine := c.D.coeff 5+(2-(model K).coeff 1)*c.D.coeff 6

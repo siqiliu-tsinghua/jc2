@@ -1,6 +1,7 @@
-"""Eliminate the two primitive polynomials at the split place of degrees 228 and 240.
+"""Eliminate the two primitive polynomials at the split place of degrees 228, 240 and 300.
 
 The first system has 17 pivots, leaving D(0), D(1), U_10, D_5 and D_6.
+For a moving center there is one extra unknown D_7.
 The two endpoint values of E are additional quadratic parameters.
 All combinations are checked against the differential operators in Lean.
 """
@@ -13,12 +14,16 @@ from linear import lean_list
 
 out = Path(__file__).resolve().parents[2] / "J2/TwoTwentyEight"
 p = 5189
-labels = list(primerange(67, 300))
+labels = list(primerange(67, 330))
 X = nmod_poly([0, 1], p)
 S = X * (X - 1)
 M = X**2 + 554 * X + 1220
-free = [0, 1, 16, 22, 23]
-pivots = [i for i in range(4, 23) if i not in free]
+pivots = [i for i in range(4, 22) if i != 16]
+
+
+def layout(moving):
+    names = labels[:17] + (labels[40:48] if moving else labels[17:24])
+    return names, [0, 1, 16] + list(range(22, len(names)))
 
 
 def op(a, b, c, f):
@@ -32,7 +37,7 @@ def speed(i):
 
 
 def first_rows(x):
-    U, D = nmod_poly(x[6:17], p), nmod_poly(x[17:24], p)
+    U, D = nmod_poly(x[6:17], p), nmod_poly(x[17:], p)
     F = op(2, 9, 1, U) - D
     rows = [int(F[i]) for i in range(13)] + [int(D(i)) - x[i] for i in range(2)]
     for i in range(2):
@@ -42,15 +47,16 @@ def first_rows(x):
     return rows
 
 
-def column(k):
-    return first_rows([int(i == k) for i in range(24)])
-
-
 def matrix(cols):
     return nmod_mat([[v % p for v in row] for row in cols], p).transpose()
 
 
-def solve_first():
+def solve_first(moving):
+    names, free = layout(moving)
+
+    def column(k):
+        return first_rows([int(i == k) for i in range(len(names))])
+
     change = -matrix([column(j) for j in pivots]).inv()
     coeff = change * matrix([column(j) for j in free])
     return coeff, change
@@ -61,9 +67,10 @@ def combos(change):
             for i in range(change.nrows())]
 
 
-def first_book():
-    coeff, change = solve_first()
-    book = [(labels[k], 1, {labels[l]: int(coeff[i, j]) for j, l in enumerate(free)
+def first_book(moving=False):
+    names, free = layout(moving)
+    coeff, change = solve_first(moving)
+    book = [(names[k], 1, {names[l]: int(coeff[i, j]) for j, l in enumerate(free)
                             if coeff[i, j]}) for i, k in enumerate(pivots)]
     return book, combos(change)
 
@@ -97,16 +104,17 @@ theorem {name}_cert :
 """
 
 
-def second_rows(a, b, k, x, e, V):
+def second_rows(a, b, k, x, e, V, moving):
     # x holds the linear parameters. e holds E(0) and E(1).
-    coeff, _ = solve_first()
+    names, free = layout(moving)
+    coeff, _ = solve_first(moving)
     solved = coeff * matrix([x])
-    u = [0] * 24
+    u = [0] * len(names)
     for j, v in zip(free, x):
         u[j] = v
     for i, j in enumerate(pivots):
         u[j] = int(solved[i, 0])
-    D = nmod_poly(u[17:24], p)
+    D = nmod_poly(u[17:], p)
     F = 9 * D**2 - op(4, 19, 5, V)
     H = S * M.derivative() * V + D**2
     upper = a * F - b * D**2
@@ -119,20 +127,22 @@ def second_rows(a, b, k, x, e, V):
     return rows
 
 
-def second_book(a, b, k):
-    def sample(x=(0, 0, 0, 0, 0), e=(0, 0), V=X*0):
-        return second_rows(a, b, k, x, e, V)
+def second_book(a, b, k, moving=False):
+    names, free = layout(moving)
 
-    # Polarization gives the coefficient columns for the fifteen quadratics.
+    def sample(x=(0,)*len(free), e=(0, 0), V=X*0):
+        return second_rows(a, b, k, x, e, V, moving)
+
+    # Polarization gives the coefficient columns for the quadratics.
     columns = {labels[2]: sample(e=[1, 0]), labels[3]: sample(e=[0, 1])}
     axes = [[int(i == j) for j in free] for i in free]
     singles = [sample(x=t) for t in axes]
-    for i in range(5):
-        pi = labels[free[i]]
+    for i in range(len(free)):
+        pi = names[free[i]]
         columns[pi*pi] = singles[i]
         for j in range(i):
             both = sample(x=[u+v for u, v in zip(axes[i], axes[j])])
-            columns[pi*labels[free[j]]] = [r-s-t for r, s, t in zip(both, singles[i], singles[j])]
+            columns[pi*names[free[j]]] = [r-s-t for r, s, t in zip(both, singles[i], singles[j])]
     # The endpoint equations, the two roots and degrees 8..14 form a basis.
     basis = [*range(6), *range(13-k, 20-k)]
     extra = list(range(6, 13-k))
@@ -165,7 +175,8 @@ systems = dict(common=(1, 7, 7), paired=(2, 15, 7), fullQ=(1, 7, 4), lineQ=(1, 7
 def generate_second():
     buf = header("SecondRows", "Projection of the second two-factor system")
     for name, (a, b, k) in systems.items():
-        buf += batch(name, f"secondRows {a} {b} {k}", *second_book(a, b, k))
+        buf += batch(name, f"secondRows false {a} {b} {k}", *second_book(a, b, k))
+    buf += batch("movingQ", "secondRows true 1 7 4", *second_book(1, 7, 4, True))
     buf += """
 end J2.TwoTwentyEight.Candidate
 """
@@ -174,13 +185,20 @@ end J2.TwoTwentyEight.Candidate
 
 if __name__ == "__main__":
     buf = header("Coordinates", "Inverting the first two-factor system at the split place")
-    buf += batch("first", "firstRows", *first_book())
+    buf += batch("first", "firstRows false", *first_book())
+    buf += batch("moving", "firstRows true", *first_book(True))
     buf += """
-theorem first_unit : firstBook.all (fun b => b.2.1 == 1) = true := by decide +kernel
+def solution (moving : Bool) := if moving then movingBook else firstBook
 
-theorem first_solved {K : Type*} [Field K] [CharP K 5189] (c : Candidate K) :
-    Holds c.assign firstBook :=
-  c.first_ok.modBatch first_cert
+theorem first_unit (moving : Bool) :
+    (solution moving).all (fun b => b.2.1 == 1) = true := by
+  cases moving <;> decide +kernel
+
+theorem first_solved {K : Type*} [Field K] [CharP K 5189] {moving : Bool}
+    (c : Candidate K moving) : Holds c.assign (solution moving) := by
+  cases moving
+  · exact c.first_ok.modBatch first_cert
+  exact c.first_ok.modBatch moving_cert
 
 end J2.TwoTwentyEight.Candidate
 """

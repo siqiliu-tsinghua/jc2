@@ -12,9 +12,9 @@ open Polynomial Check
 open Check.Packed
 
 def lines (i j : Fin 5) : Mode → List Expr
-  | .full => [merge (gapL i j) (gapR i j)]
-  | .line => [gapL i j,gapR i j]
-  | .short => [gapL i j,gapR i j,plain lastKey]
+  | .full => [merge (gapL false i j) (gapR false i j)]
+  | .line => [gapL false i j,gapR false i j]
+  | .short => [gapL false i j,gapR false i j,plain lastKey]
   | .pair => [plain lastKey,pairExpr i j]
 
 def equations (i j : Fin 5) (m : Mode) :=

@@ -10,15 +10,18 @@ noncomputable section
 namespace J2.TwoTwentyEight.Candidate
 open Polynomial Check
 
-variable {K : Type*} [Field K] (c : Candidate K)
+variable {K : Type*} [Field K] {moving : Bool} (c : Candidate K moving)
 
-/-- Endpoint values first, followed by the coefficients of U, D and V. -/
+/-- Keep the old labels for the horizontal case. The moving first row
+uses eight consecutive labels after the angular and projective coordinates. -/
+def dBase (moving : Bool) : ℕ := if moving then 40 else 17
 def coordinate (i : ℕ) : K :=
   if i = 0 then c.D.eval 0 else if i = 1 then c.D.eval 1 else
   if i = 2 then c.E.eval 0 else if i = 3 then c.E.eval 1 else
   if i = 4 then c.u else if i = 5 then c.v else
   if i ≤ 16 then c.U.coeff (i-6) else if i ≤ 23 then c.D.coeff (i-17) else
-  if i ≤ 36 then c.V.coeff (i-24) else if i = 37 then c.r else c.d
+  if i ≤ 36 then c.V.coeff (i-24) else if i = 37 then c.r else
+  if i < 40 then c.d else c.D.coeff (i-40)
 
 def assign (m : ℕ) := c.coordinate (decode m)
 
@@ -34,11 +37,14 @@ theorem uSeries : ModelsCoeffs c.assign (.slots 6 10) c.U := by
   rw [c.val (by omega),coordinate]
   split_ifs <;> first | omega | rw [Nat.add_sub_cancel_left]
 
-theorem dSeries : ModelsCoeffs c.assign (.slots 17 6) c.D := by
-  apply ModelsCoeffs.slots (show c.D.natDegree ≤ 6 from c.data.dd)
+theorem dSeries : ModelsCoeffs c.assign (.slots (dBase moving) (firstLimit moving)) c.D := by
+  apply ModelsCoeffs.slots c.data.dd
   intro i hi
-  rw [c.val (by omega),coordinate]
-  split_ifs <;> first | omega | rw [Nat.add_sub_cancel_left]
+  have h : dBase moving+i < 512 := by
+    cases moving <;> simp [firstLimit,dBase] at hi ⊢ <;> omega
+  rw [c.val h,coordinate]
+  cases moving <;> simp [firstLimit,dBase] at hi ⊢ <;>
+    split_ifs <;> first | rfl | omega
 
 theorem vSeries : ModelsCoeffs c.assign (.slots 24 12) c.V := by
   apply ModelsCoeffs.slots c.data.vd
@@ -72,19 +78,19 @@ theorem operator_ok (a b d : ℕ) (h : ModelsCoeffs σ s f) :
   simpa [operator,GD.twoFactor] using ((((A.scalar a).prod M).prod h.deriv).diff
     (((A.deriv.scalar b).prod M).prod h)).diff (((A.scalar d).prod M.deriv).prod h)
 
-def anchors (s : Series) : List Check.Sum :=
-  [minus (Series.sample s 6 0) (atom 0),minus (Series.sample s 6 1) (atom 1),
+def anchors (d : ℕ) (s : Series) : List Check.Sum :=
+  [minus (Series.sample s d 0) (atom 0),minus (Series.sample s d 1) (atom 1),
    minus (scaleSum (14*1220^2) (atom 4))
      (add (scaleSum (-12*1220-11*4798*1220+554) (atom 0))
-       (scaleSum 1220 (Series.sample s.deriv 5 0))),
+       (scaleSum 1220 (Series.sample s.deriv (d-1) 0))),
    minus (scaleSum (14*1775^2) (atom 5))
      (add (scaleSum (12*1775-11*2844*1775+556) (atom 1))
-       (scaleSum 1775 (Series.sample s.deriv 5 1)))]
+       (scaleSum 1775 (Series.sample s.deriv (d-1) 1)))]
 
-def firstRows :=
-  let D := Series.slots 17 6
+def firstRows (moving : Bool) :=
+  let D := Series.slots (dBase moving) (firstLimit moving)
   let F := Series.diff (operator 2 9 1 (.slots 6 10)) D
-  ((List.range 13).map fun j => F (0+j)) ++ anchors D
+  ((List.range 13).map fun j => F (0+j)) ++ anchors (firstLimit moving) D
 
 theorem model_deriv : derivative (model K) = 2*X + 554 := by
   simp [model,derivative_pow,map_ofNat]
@@ -106,8 +112,8 @@ theorem speeds : c.w = 4798 ∧ c.t = 2844 := by
     rw [← Nat.cast_ofNat,Ne,CharP.cast_eq_zero_iff _ 5189]; decide)
   linear_combination g - 12642*hp
 
-theorem anchors_ok : Zeroes c.assign (anchors (.slots 17 6)) := by
-  have hd : (derivative c.D).natDegree ≤ 5 :=
+theorem anchors_ok : Zeroes c.assign (anchors (firstLimit moving) (.slots (dBase moving) (firstLimit moving))) := by
+  have hd : (derivative c.D).natDegree ≤ firstLimit moving-1 :=
     (natDegree_derivative_le _).trans (Nat.sub_le_sub_right c.data.dd 1)
   have h := c.data.left.tangent
   have g := c.data.right.tangent
@@ -117,13 +123,13 @@ theorem anchors_ok : Zeroes c.assign (anchors (.slots 17 6)) := by
   simp only [Zeroes,anchors,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,
     implies_true,and_true,eval_minus,Check.eval_add,eval_scaleSum,
     c.slot (i := 0) (by decide),c.slot (i := 1) (by decide),c.slot (i := 4) (by decide),
-    c.slot (i := 5) (by decide),c.dSeries.sample _ (show c.D.natDegree ≤ 6 from c.data.dd),c.dSeries.deriv.sample _ hd]
+    c.slot (i := 5) (by decide),c.dSeries.sample _ c.data.dd,c.dSeries.deriv.sample _ hd]
   norm_num [coordinate]
   constructor
   · linear_combination h
   linear_combination g
 
-theorem first_ok : Zeroes c.assign firstRows := by
+theorem first_ok : Zeroes c.assign (firstRows moving) := by
   have he := (operator_ok 2 9 1 c.uSeries).diff c.dSeries
   apply Zeroes.append _ c.anchors_ok
   apply he.rows (a := 0) (b := 12)

@@ -9,54 +9,54 @@ noncomputable section
 namespace J2.TwoTwentyEight.Candidate
 open Polynomial Check
 
-def known (i : ℕ) := (lookup (label i) firstBook).2
-def solvedD := Series.ofBook firstBook 17 6
-def squareD := Series.prod solvedD solvedD
-def scaledE := Series.diff (.scalar 9 squareD) (operator 4 19 5 (.slots 24 12))
+def known (moving : Bool) (i : ℕ) := (lookup (label i) (solution moving)).2
+def solvedD (moving : Bool) := Series.ofBook (solution moving) (dBase moving) (firstLimit moving)
+def squareD (moving : Bool) := Series.prod (solvedD moving) (solvedD moving)
+def scaledE (moving : Bool) := Series.diff (.scalar 9 (squareD moving)) (operator 4 19 5 (.slots 24 12))
 
-def endRows : List Check.Sum :=
-  [minus (Series.sample scaledE 14 0) (scaleSum 16 (atom 2)),
-   minus (Series.sample scaledE 14 1) (scaleSum 16 (atom 3)),
-   minus (Series.sample scaledE.deriv 13 0)
+def endRows (moving : Bool) : List Check.Sum :=
+  [minus (Series.sample (scaledE moving) 14 0) (scaleSum 16 (atom 2)),
+   minus (Series.sample (scaledE moving) 14 1) (scaleSum 16 (atom 3)),
+   minus (Series.sample (scaledE moving).deriv 13 0)
      (scaleSum 16 (add (scaleSum (9*4798+10) (atom 2))
-       (scaleSum (12*1220) (mul (known 4) (atom 0))))),
-   minus (Series.sample scaledE.deriv 13 1)
+       (scaleSum (12*1220) (mul (known moving 4) (atom 0))))),
+   minus (Series.sample (scaledE moving).deriv 13 1)
      (scaleSum 16 (add (scaleSum (9*2844-10) (atom 3))
-       (scaleSum (12*1775) (mul (known 5) (atom 1)))))]
+       (scaleSum (12*1775) (mul (known moving 5) (atom 1)))))]
 
-def rootRow (j : ℕ) :=
+def rootRow (moving : Bool) (j : ℕ) :=
   let z := (j:ℤ)
-  let D := Series.sample solvedD 6 j
+  let D := Series.sample (solvedD moving) (firstLimit moving) j
   add (scaleSum (z*(z-1)*(2*z+554)) (Series.sample (.slots 24 12) 12 j)) (mul D D)
 
-def upper (a b : ℕ) := Series.diff (.scalar a scaledE) (.scalar b squareD)
+def upper (moving : Bool) (a b : ℕ) := Series.diff (.scalar a (scaledE moving)) (.scalar b (squareD moving))
 
-def secondRows (a b k : ℕ) : List Check.Sum :=
-  (endRows ++ [rootRow 2253,rootRow 2382]) ++
-    (List.range (15-(k+1))).map fun j => upper a b (k+1+j)
+def secondRows (moving : Bool) (a b k : ℕ) : List Check.Sum :=
+  (endRows moving ++ [rootRow moving 2253,rootRow moving 2382]) ++
+    (List.range (15-(k+1))).map fun j => upper moving a b (k+1+j)
 
-variable {K : Type*} [Field K] [CharP K 5189] (c : Candidate K)
+variable {K : Type*} [Field K] [CharP K 5189] {moving : Bool} (c : Candidate K moving)
 
 theorem known_ok {i : ℕ} (hi : i < 512) :
-    Check.eval c.assign (known i) = c.coordinate i :=
-  (c.first_solved.unit_lookup first_unit _).trans (c.val hi)
+    Check.eval c.assign (known moving i) = c.coordinate i :=
+  (c.first_solved.unit_lookup (first_unit moving) _).trans (c.val hi)
 
-theorem solvedD_ok : ModelsCoeffs c.assign solvedD c.D :=
-  c.dSeries.book c.first_solved first_unit
+theorem solvedD_ok : ModelsCoeffs c.assign (solvedD moving) c.D :=
+  c.dSeries.book c.first_solved (first_unit moving)
 
-theorem squareD_ok : ModelsCoeffs c.assign squareD (c.D^2) := by
+theorem squareD_ok : ModelsCoeffs c.assign (squareD moving) (c.D^2) := by
   rw [sq]
   exact c.solvedD_ok.prod c.solvedD_ok
 
-theorem scaledE_ok : ModelsCoeffs c.assign scaledE (C (16:K)*c.E) := by
+theorem scaledE_ok : ModelsCoeffs c.assign (scaledE moving) (C (16:K)*c.E) := by
   have he := (c.squareD_ok.scalar 9).diff (operator_ok 4 19 5 c.vSeries)
   rw [← secondOp,c.data.second] at he
   norm_num [map_ofNat] at he ⊢
   exact he
 
-theorem endRows_ok : Zeroes c.assign endRows := by
+theorem endRows_ok : Zeroes c.assign (endRows moving) := by
   have hd : (C (16:K)*c.E).natDegree ≤ 14 :=
-    (natDegree_C_mul_le ..).trans (c.data.ed.trans (by decide))
+    (natDegree_C_mul_le ..).trans (c.data.ed.trans (by cases moving <;> decide))
   have hg : (derivative (C (16:K)*c.E)).natDegree ≤ 13 :=
     (natDegree_derivative_le _).trans (Nat.sub_le_sub_right hd 1)
   have h := c.data.left.next
@@ -75,17 +75,17 @@ theorem endRows_ok : Zeroes c.assign endRows := by
   linear_combination 16*g
 
 theorem rootRow_ok {j : ℕ} (hj : (model K).eval (j:K) = 0) :
-    Check.eval c.assign (rootRow j) = 0 := by
+    Check.eval c.assign (rootRow moving j) = 0 := by
   have h := eval_eq_zero_of_dvd_of_eval_eq_zero c.data.remainder hj
   rw [model_deriv,span] at h
   simp only [Polynomial.eval_add,Polynomial.eval_mul,eval_sub,eval_pow,eval_X,
     eval_one,eval_ofNat] at h
   rw [rootRow,Check.eval_add,eval_scaleSum,c.vSeries.sample _ c.data.vd,
-    Check.eval_mul,c.solvedD_ok.sample _ (show c.D.natDegree ≤ 6 from c.data.dd)]
+    Check.eval_mul,c.solvedD_ok.sample _ c.data.dd]
   push_cast
   linear_combination h
 
-theorem low_ok : Zeroes c.assign (endRows ++ [rootRow 2253,rootRow 2382]) := by
+theorem low_ok : Zeroes c.assign (endRows moving ++ [rootRow moving 2253,rootRow moving 2382]) := by
   have hp : (5189:K) = 0 := CharP.cast_eq_zero _ 5189
   apply c.endRows_ok.append
   simp only [Zeroes,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
@@ -99,7 +99,7 @@ theorem low_ok : Zeroes c.assign (endRows ++ [rootRow 2253,rootRow 2382]) := by
 
 theorem second_ok (a b k : ℕ)
     (h : ((a:Polynomial K)*(16*c.E)-b*c.D^2).natDegree ≤ k) :
-    Zeroes c.assign (secondRows a b k) := by
+    Zeroes c.assign (secondRows moving a b k) := by
   have he := (c.scaledE_ok.scalar a).diff (c.squareD_ok.scalar b)
   simp only [Int.cast_natCast,map_natCast,map_ofNat] at he
   apply c.low_ok.append

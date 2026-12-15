@@ -37,21 +37,21 @@ def equation (i j : Fin 5) : Expr :=
 def plain (m : ℕ) : Expr := [(m,lit 1)]
 def coeff (n : ℕ) (z : ℤ) := prod (power n) (residue 5189 z)
 
-def gap (i j : Fin 5) (a b : ℤ) (h : Fin 5) (m : ℤ) (n t : ℕ) :=
+def gap (moving : Bool) (i j : Fin 5) (a b : ℤ) (h : Fin 5) (m : ℤ) (n t : ℕ) :=
   merge (scale 1 (coeff 0 (a*1220*(mark i).z)) (plain freeKey))
     (merge (scale 1 (coeff 5 (b*1775*(mark j).z)) (plain freeKey))
-      (scale 1 (coeff n (2*m*(mark h).z)) (specialize i j (known t))))
+      (scale 1 (coeff n (2*m*(mark h).z)) (specialize i j (known moving t))))
 
-def gapL (i j : Fin 5) := gap i j (4+7*4798) 2 i 1220 0 4
-def gapR (i j : Fin 5) := gap i j (-2) (-4+7*2844) j 1775 4 5
+def gapL (moving : Bool) (i j : Fin 5) := gap moving i j (4+7*4798) 2 i 1220 0 4
+def gapR (moving : Bool) (i j : Fin 5) := gap moving i j (-2) (-4+7*2844) j 1775 4 5
 
 def pairCore (s t : Expr) :=
   merge (scale 1 (residue 5189 16) s) (scale 1 (residue 5189 (18-14*554)) t)
 
 def pairExpr (i j : Fin 5) :=
-  pairCore (specialize i j (known 20)) (specialize i j (known 21))
+  pairCore (specialize i j (known false 20)) (specialize i j (known false 21))
 
-variable {K : Type*} [Field K] (c : Candidate K)
+variable {K : Type*} [Field K] {moving : Bool} (c : Candidate K moving)
 
 abbrev Enc (w : Word) (v : K) := Encodes (value c.assign angleKey) w v
 abbrev Read (e : Expr) (v : K) := Means c.assign angleKey e v
@@ -123,12 +123,12 @@ theorem coeff_ok (n : ℕ) (z : ℤ) : c.Enc (coeff n z) (c.r^n*(z:K)) :=
   (c.power_enc n).mul (c.enc_res z)
 
 theorem known_read {t : ℕ} (ht : t < 512) :
-    c.Read (specialize c.i c.j (known t)) (c.coordinate t) := by
+    c.Read (specialize c.i c.j (known moving t)) (c.coordinate t) := by
   rw [← c.known_ok ht]
   exact c.specialize_ok _
 
 theorem gap_ok (a b : ℤ) (h : Fin 5) (m : ℤ) (n t : ℕ) (ht : t < 512) :
-    c.Read (gap c.i c.j a b h m n t)
+    c.Read (gap moving c.i c.j a b h m n t)
       ((a:K)*1220*(mark c.i).z*c.d+(c.r^5*((b:K)*1775*(mark c.j).z)*c.d+
         c.r^n*(2*(m:K)*(mark h).z)*c.coordinate t)) := by
   have hd := c.plain_ok freeKey
@@ -139,7 +139,7 @@ theorem gap_ok (a b : ℤ) (h : Fin 5) (m : ℤ) (n t : ℕ) (ht : t < 512) :
   simpa only [Read,gap,Int.cast_natCast,Int.cast_mul,Int.cast_ofNat,pow_zero,one_mul]
     using ha.merge (hb.merge hc)
 
-theorem left_ok : c.Read (gapL c.i c.j) c.L := by
+theorem left_ok : c.Read (gapL moving c.i c.j) c.L := by
   have h := c.gap_ok (4+7*4798) 2 c.i 1220 0 4 (by decide)
   rw [show c.coordinate 4 = c.u from rfl] at h
   simp only [Int.cast_add,Int.cast_mul,Int.cast_ofNat] at h
@@ -147,13 +147,15 @@ theorem left_ok : c.Read (gapL c.i c.j) c.L := by
   convert h using 1
   ring
 
-theorem right_ok : c.Read (gapR c.i c.j) c.R := by
+theorem right_ok : c.Read (gapR moving c.i c.j) c.R := by
   have h := c.gap_ok (-2) (-4+7*2844) c.j 1775 4 5 (by decide)
   rw [show c.coordinate 5 = c.v from rfl] at h
   simp only [Int.cast_add,Int.cast_mul,Int.cast_ofNat,Int.cast_neg] at h
   rw [gapR,R,rightGap,model_left,model_right,momentValue,momentValue,momentSlope,c.speeds.2]
   convert h using 1
   ring
+
+variable (c : Candidate K)
 
 theorem pair_read {s t : Expr} (h : c.Read s (c.coordinate 20)) (g : c.Read t (c.coordinate 21)) :
     c.Read (pairCore s t) c.pairLine := by
@@ -170,7 +172,7 @@ theorem pair_read {s t : Expr} (h : c.Read s (c.coordinate 20)) (g : c.Read t (c
 attribute [local irreducible] pairCore
 
 theorem pair_ok : c.Read (pairExpr c.i c.j) c.pairLine :=
-  c.pair_read (s := specialize c.i c.j (known 20)) (t := specialize c.i c.j (known 21))
+  c.pair_read (s := specialize c.i c.j (known false 20)) (t := specialize c.i c.j (known false 21))
     (c.known_read (t := 20) (by decide)) (c.known_read (t := 21) (by decide))
 
 end J2.TwoTwentyEight.Candidate

@@ -43,7 +43,7 @@ def commonOps : List Combo := [
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem common_cert :
-    modBatch 5189 (secondRows 1 7 7) commonBook commonOps = true := by
+    modBatch 5189 (secondRows false 1 7 7) commonBook commonOps = true := by
   decide +kernel
 
 def pairedBook : Book := [
@@ -79,7 +79,7 @@ def pairedOps : List Combo := [
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem paired_cert :
-    modBatch 5189 (secondRows 2 15 7) pairedBook pairedOps = true := by
+    modBatch 5189 (secondRows false 2 15 7) pairedBook pairedOps = true := by
   decide +kernel
 
 def fullQBook : Book := [
@@ -95,7 +95,7 @@ def fullQOps : List Combo := [
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem fullQ_cert :
-    modBatch 5189 (secondRows 1 7 4) fullQBook fullQOps = true := by
+    modBatch 5189 (secondRows false 1 7 4) fullQBook fullQOps = true := by
   decide +kernel
 
 def lineQBook : Book := [
@@ -107,7 +107,7 @@ def lineQOps : List Combo := [
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem lineQ_cert :
-    modBatch 5189 (secondRows 1 7 6) lineQBook lineQOps = true := by
+    modBatch 5189 (secondRows false 1 7 6) lineQBook lineQOps = true := by
   decide +kernel
 
 def pairQBook : Book := [
@@ -119,7 +119,23 @@ def pairQOps : List Combo := [
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem pairQ_cert :
-    modBatch 5189 (secondRows 2 15 6) pairQBook pairQOps = true := by
+    modBatch 5189 (secondRows false 2 15 6) pairQBook pairQOps = true := by
+  decide +kernel
+
+def movingQBook : Book := [
+  (0,1,[(73,3312),(79,4945),(4489,1430),(4757,2481),(5041,278),(9983,540),(10579,3475),(20837,1203),(20971,3293),(21239,2781),(22081,1420),(22201,2008),(22223,408),(22507,2781),(46339,4472),(46637,1001),(47233,758),(96721,1600),(97343,727),(97969,4184),(98587,4506),(99221,1314),(100489,3486)]),
+  (0,1,[(73,4518),(79,4478),(4489,702),(4757,1290),(5041,4877),(9983,352),(10579,1799),(20837,994),(20971,3968),(21239,1689),(22081,853),(22201,2525),(22223,4339),(22507,4702),(46339,3203),(46637,4521),(47233,3977),(96721,3159),(97343,501),(97969,1719),(98587,3569),(99221,2432),(100489,1494)]),
+  (0,1,[(73,51),(79,341),(4489,3779),(4757,2292),(5041,1065),(9983,2142),(10579,3873),(20837,4096),(20971,1070),(21239,2469),(22081,923),(22201,3849),(22223,3744),(22507,3598),(46339,3835),(46637,4233),(47233,1400),(96721,1427),(97343,318),(97969,3987),(98587,4405),(99221,780),(100489,1787)])]
+
+def movingQOps : List Combo := [
+  [(0,1,3618),(1,1,4733),(2,1,878),(3,1,3399),(4,1,4615),(5,1,4088),(6,1,1),(9,1,807),(10,1,2976),(11,1,3725),(12,1,911),(13,1,418),(14,1,4782),(15,1,3054)],
+  [(0,1,5022),(1,1,217),(2,1,4682),(3,1,1557),(4,1,2401),(5,1,4908),(7,1,1),(9,1,1868),(10,1,1641),(11,1,1365),(12,1,4785),(13,1,689),(14,1,1691),(15,1,3498)],
+  [(0,1,3537),(1,1,547),(2,1,339),(3,1,3831),(4,1,1517),(5,1,401),(8,1,1),(9,1,7),(10,1,3772),(11,1,3065),(12,1,744),(13,1,2067),(14,1,4898),(15,1,496)]]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem movingQ_cert :
+    modBatch 5189 (secondRows true 1 7 4) movingQBook movingQOps = true := by
   decide +kernel
 
 end J2.TwoTwentyEight.Candidate
