@@ -28,7 +28,7 @@ structure FullClass (r s D c B γ k l : ℕ) (P Q R : Plane K) (f : K[X]) (J : K
   count : (group f k).card*k < B
 
 theorem full_class_at [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u v D c k)
-    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D < c*(l+1)) (hk : l < k)
+    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D ≤ c*(l+1)) (hk : l < k)
     (hc : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
       t.2.all fun j => decide (j ≤ l ∨ j = k)) = true) :
     ∃ U V W : Plane K, ∃ x J, FullClass r s D c B γ k l U V W
@@ -42,8 +42,9 @@ theorem full_class_at [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B
   have ha (a : K) : (f.comp (X+C x)).rootMultiplicity a = f.rootMultiplicity (a+x) := by
     rw [order_comp t.monic.ne_zero (by simp),eval_add,eval_X,eval_C]
   have hn := Cover.positive_zero h
+  obtain ⟨_,hclock⟩ := t.clock
   have h₁ : f.rootMultiplicity 0 ≤ l := Nat.le_of_lt_succ
-    (Nat.lt_of_mul_lt_mul_left (hn.2.trans_lt h₀))
+    (Nat.lt_of_mul_lt_mul_left ((lt_of_le_of_ne hn.2 (hclock.no_resonance 0)).trans_le h₀))
   have t' := t.translate x
   refine ⟨_,_,_,x,_,t',by rw [ha,zero_add]; exact hx x rfl,?_,?_⟩
   · intro a
@@ -62,7 +63,7 @@ theorem full_class_at [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B
   · rw [ha,neg_add_cancel]; exact (h₁.trans_lt hk).ne
 
 theorem full_class [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u v D c k)
-    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D < c*(l+1)) (hk : l < k)
+    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D ≤ c*(l+1)) (hk : l < k)
     (hc : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
       t.2.all fun j => decide (j ≤ l ∨ j = k)) = true) :
     ∃ U V W : Plane K, ∃ f J, FullClass r s D c B γ k l U V W f J := by
@@ -70,7 +71,7 @@ theorem full_class [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u 
   exact ⟨_,_,_,_,_,hh⟩
 
 theorem full_index [CharZero K] [IsAlgClosed K] (h : Branch P Q H z g r s M B u v D c k)
-    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D < c*(l+1)) (hk : l < k)
+    (hγ : γ = u+v) (he : D+v*g = B*γ) (h₀ : D ≤ c*(l+1)) (hk : l < k)
     (hc : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
       t.2.all fun j => decide (j ≤ l ∨ j = k)) = true)
     (hi : ((Sieve.Edge.mk M B u v D c k).corners r s).all (fun t =>
