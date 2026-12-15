@@ -42,17 +42,27 @@ variable [CharZero K] [IsAlgClosed K]
 theorem point {r s g : ℕ} {x y : Sieve.Vertex} {m : List ℕ}
     (h : Transition P Q r s g x y m) (hi : i ∈ m) :
     ∃ (F : Plane K) (l : ℕ) (z : K), PositiveSide P Q F r s g y.M y.B x.M x.B y.u y.v l
-      (y.u*y.B-y.v*y.M) (y.u-y.v) ∧ (col F).rootMultiplicity z = i := by
+      (y.u*y.B-y.v*y.M) (y.u-y.v) ∧ z ≠ 0 ∧ (col F).rootMultiplicity z = i := by
   cases h with
-  | @step _ _ _ _ _ M B u v _ D c _ _ _ side _ _ _ ho =>
+  | @step _ _ _ _ _ M B u v len D c H _ _ side _ _ _ ho =>
     have he : u*B-v*M = D := by
       have := side.weight
       rw [← Nat.cast_mul,← Nat.cast_mul] at this
       omega
-    obtain ⟨z,hz⟩ := side.column_orders ho hi
-    dsimp
-    rw [he,← side.source]
-    exact ⟨_,_,z,side,hz⟩
+    obtain ⟨x,hx,h₁⟩ := ho.orders side.row_ne hi
+    obtain ⟨w,hw⟩ := IsAlgClosed.exists_pow_nat_eq x side.vp'
+    have hn : w ≠ 0 := fun hz => hx (by rw [← hw,hz,zero_pow side.vp'.ne'])
+    have hv : (row H).comp (X^v) ≠ 0 := by
+      rw [← expand_eq_comp_X_pow]
+      exact (expand_ne_zero side.vp').mpr side.row_ne
+    refine ⟨H,len,w^u,?_,pow_ne_zero _ hn,?_⟩
+    · dsimp
+      rw [he,← side.source]
+      exact side
+    rw [← order_comp_pow side.col_ne hn side.up',mixed_projections side.homogeneous,
+      rootMultiplicity_mul (mul_ne_zero (pow_ne_zero D X_ne_zero) hv),
+      rootMultiplicity_eq_zero (by rw [IsRoot,eval_X_pow]; exact pow_ne_zero _ hn),
+      zero_add,order_comp_pow side.row_ne hn side.vp',hw,h₁]
 
 abbrev Route (P Q H : Plane K) (z : K) (k : ℕ) :=
   Routed P Q H z 2 3 75 15 45 10 5 1 5 4 k ⟨75,15,[(⟨75,15,6,1,15⟩,[5])]⟩
@@ -83,12 +93,11 @@ theorem input (g : Route P Q H z k) (hk : k = 2 ∨ k = 3) :
     ∃ U V t J, Pair t (GD.unitLeading (col H)) J U V ∧
       Level (dir 1 1) U 30 ∧ Level (dir 1 1) V 45 := by
   obtain ⟨_,_,h⟩ := g.legs
-  obtain ⟨L,l,t,s,ht⟩ := point h.head (i := 5) (by simp)
+  obtain ⟨L,l,t,s,hn,ht⟩ := point h.head (i := 5) (by simp)
   have he : 15 = 10+1*l := s.rise
   have hl : l = 5 := by omega
   subst l
   change PositiveSide P Q L 2 3 90 75 15 45 10 6 1 5 15 5 at s
-  have hn : t ≠ 0 := by intro he; rw [he,s.col_zero] at ht; contradiction
   obtain ⟨a,b,J,ha,hb,hf⟩ := Cover.face_coordinates g.toBranch
   let U := MvPolynomial.C a*reindex (mixed 6 1) 30 1 P
   let V := MvPolynomial.C b*reindex (mixed 6 1) 45 1 Q
