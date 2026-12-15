@@ -28,11 +28,13 @@ structure Column (r s D n : ℕ) (P Q : Plane K) (f : K[X]) : Prop where
 
 variable [CharZero K]
 
-theorem Expansion.jac (h : Expansion r s F) (hr : 0 < r) (hd : 0 < D)
-    (hf : f ≠ 0) (hq : q ≠ 0) (hQ : border Q = C q*f^s)
-    (hJ : J ≠ 0) (hj : localJac (↑(r*D:ℕ)) (↑(s*D:ℕ)) P Q = MvPolynomial.C J*x K^n) :
+/-- Only the first nonzero column of the source enters the bracket.
+In particular the source can also vanish at some of the centres. -/
+theorem Expansion.leadingJac (h : Expansion r s F) (hr : 0 < r) (hd : 0 < D)
+    (hq : border Q ≠ 0) (hs : First (localJac (↑(r*D:ℕ)) (↑(s*D:ℕ)) P Q) n g) :
     First (localJac (↑r*↑D) (↑(r*s*D:ℕ)) P (F D P Q)) n
-      (C ((r:K)*q^(r-1)*J)*f^((r-1)*s)) := by
+      (r*border Q^(r-1)*g) := by
+  obtain ⟨hg,W,hj,hw⟩ := hs
   rw [← Nat.cast_mul r D]
   induction h with
   | base =>
@@ -42,12 +44,9 @@ theorem Expansion.jac (h : Expansion r s F) (hr : 0 < r) (hd : 0 < D)
     rw [← Nat.cast_mul,← mul_assoc,mul_comm s r,
       show localJac (↑(r*D:ℕ)) (↑(r*D:ℕ)) P P = 0 by unfold localJac; ring,mul_zero] at ht'
     rw [localJac_sub,ht,ht',sub_zero]
-    refine ⟨mul_ne_zero (C_ne_zero.mpr (mul_ne_zero
-      (mul_ne_zero (Nat.cast_ne_zero.mpr hr.ne') (pow_ne_zero _ hq)) hJ)) (pow_ne_zero _ hf),
-      (r:Plane K)*Q^(r-1)*MvPolynomial.C J,by ring,?_⟩
-    rw [map_mul,map_mul,map_natCast,map_pow,border_C,hQ,mul_pow,← pow_mul,
-      mul_comm s (r-1),map_mul,map_mul,map_natCast,map_pow]
-    ring
+    refine ⟨mul_ne_zero (mul_ne_zero (Nat.cast_ne_zero.mpr hr.ne') (pow_ne_zero _ hq)) hg,
+      (r:Plane K)*Q^(r-1)*W,by ring,?_⟩
+    rw [map_mul,map_mul,map_natCast,map_pow,hw]
   | @sub F u v k _ hk he α ih =>
     have ha := localJac_correction (i := u) (j := v) (E := ↑(r*D:ℕ)) (F := ↑(s*D:ℕ))
       (B := ↑(u*(r*D)+v*(s*D):ℕ)) (by push_cast; rfl)
@@ -59,9 +58,22 @@ theorem Expansion.jac (h : Expansion r s F) (hr : 0 < r) (hd : 0 < D)
     rw [localJac_sub,ha]
     have hlt : n < n+k*D := Nat.lt_add_of_pos_right (Nat.mul_pos hk hd)
     convert ih.subtract hlt
-      (P^u*(MvPolynomial.C (v:K)*(Q^(v-1)*MvPolynomial.C J))) α using 1
+      (P^u*(MvPolynomial.C (v:K)*(Q^(v-1)*W))) α using 1
     rw [pow_add]
     ring
+
+theorem Expansion.jac (h : Expansion r s F) (hr : 0 < r) (hd : 0 < D)
+    (hf : f ≠ 0) (hq : q ≠ 0) (hQ : border Q = C q*f^s)
+    (hJ : J ≠ 0) (hj : localJac (↑(r*D:ℕ)) (↑(s*D:ℕ)) P Q = MvPolynomial.C J*x K^n) :
+    First (localJac (↑r*↑D) (↑(r*s*D:ℕ)) P (F D P Q)) n
+      (C ((r:K)*q^(r-1)*J)*f^((r-1)*s)) := by
+  have hs : First (localJac (↑(r*D:ℕ)) (↑(s*D:ℕ)) P Q) n (C J) :=
+    ⟨C_ne_zero.mpr hJ,MvPolynomial.C J,hj.trans (mul_comm _ _),border_C _⟩
+  have ht := h.leadingJac hr hd (by rw [hQ]; exact mul_ne_zero (C_ne_zero.mpr hq) (pow_ne_zero _ hf)) hs
+  rw [hQ,mul_pow,← pow_mul,mul_comm s (r-1)] at ht
+  convert ht using 1
+  rw [map_mul,map_mul,map_natCast,map_pow]
+  ring
 
 theorem Column.jac (h : Column r s D n P Q f) (e : Expansion r s F) :
     ∃ q, First (localJac (↑r*↑D) (↑(r*s*D:ℕ)) P (F D P Q)) n (C q*f^((r-1)*s)) := by
