@@ -23,27 +23,53 @@ structure Column (P Q R : Plane K) (f : K[X]) (J b : K) : Prop extends
   other : b ≠ 0
   shape : f = X^16*(X-C b)^4
 
+/-- The old origin, viewed along the same arc for both members of the pair. -/
+def Placed (P Q : Plane K) (b : K) : Prop :=
+  ∃ p : K[X], p.eval 0 = b ∧
+    Bound (inward 5 1) (subst (x K) (y K + along p) P) (-40) ∧
+    Bound (inward 5 1) (subst (x K) (y K + along p) Q) (-60)
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Placed.shear (t : Placed P Q b) (hi : 0 < i) (z : K) :
+    Placed (subst (x K) (shiftY i z) P) (subst (x K) (shiftY i z) Q) b := by
+  obtain ⟨p,hp,hu,hv⟩ := t
+  refine ⟨p-C z*X^i,by simp [hp,zero_pow hi.ne'],?_⟩
+  simp only [subst_subst,shiftY,map_add,map_mul,map_pow,subst_y,subst_x,subst_C,
+    map_sub,along_X,along_C,add_assoc,sub_add_cancel]
+  exact ⟨hu,hv⟩
+
 theorem column (h : Branch P Q H z 100 2 3 80 20 5 1 20 4 16) :
-    ∃ U V R : Plane K, ∃ f J b, Column U V R f J b := by
-  obtain ⟨U,V,R,u,J,t⟩ := full_class_at h (γ := 6) rfl rfl (l := 4)
-    (by decide) (by decide) (by decide +kernel)
-  have he (v : K) : ((GD.unitLeading (col H)).comp (X+C u)).rootMultiplicity v =
-      (col H).rootMultiplicity (v+u) := by
-    rw [order_comp (GD.unit_monic h.col_ne).ne_zero (by simp),eval_add,eval_X,eval_C,
-      GD.unit_order h.col_ne]
-  have hu : u ≠ 0 := by
-    have hh := t.root
-    rw [he,zero_add] at hh
-    intro h₀
-    rw [h₀] at hh
+    ∃ U V R : Plane K, ∃ f J b, Column U V R f J b ∧ Placed U V b := by
+  obtain ⟨α,β,R,J,D⟩ := Cover.full_coordinates h (γ := 6) rfl rfl
+  obtain ⟨u,hu,hx,_⟩ := Cover.orbit h
+  have hw := neg_ne_zero.mpr hu
+  have t := D.translate u
+  let F := (GD.unitLeading (col H)).comp (X+C u)
+  have he (v : K) : F.rootMultiplicity v =
+      (GD.unitLeading (col H)).rootMultiplicity (v+u) := by
+    rw [order_comp D.monic.ne_zero (by simp),eval_add,eval_X,eval_C]
+  have hr : F.rootMultiplicity 0 = 16 := by rw [he,zero_add]; exact hx _ rfl
+  have hl (x : K) (hn : x ≠ 0) : F.rootMultiplicity x ≤ 4 := by
+    have hh := Cover.two_orders t.monic.ne_zero hn
+    rw [hr,t.degree] at hh
+    unfold F
+    omega
+  have hs : F.rootMultiplicity (-u) = 4 := by
+    refine le_antisymm (hl _ hw) ?_
+    rw [he,neg_add_cancel,GD.unit_order h.col_ne]
     have := h.col_zero
     omega
-  have hw := neg_ne_zero.mpr hu
-  refine ⟨_,_,_,_,_,_,t,hw,two_roots t.monic hw t.degree t.root ?_⟩
-  have hh := t.others (by decide) (by decide) hw
-  rw [he,neg_add_cancel] at hh ⊢
-  have := h.col_zero
-  omega
+  refine ⟨_,_,_,F,J,-u,⟨⟨t,hr,?_,?_⟩,hw,two_roots t.monic hw t.degree hr hs⟩,?_⟩
+  · intro x
+    by_cases hn : x = 0
+    · exact Or.inr (hn ▸ hr)
+    exact Or.inl (hl x hn)
+  · rw [← t.degree]
+    exact group_lt t.monic.ne_zero (z := -u) (by rw [hs]; decide) (by rw [hs]; decide)
+  refine ⟨C (-u),eval_C,?_⟩
+  simp only [center,subst_subst,subst_x,map_add,subst_y,subst_C,along_C,map_neg,
+    add_assoc,neg_add_cancel,add_zero,subst_id]
+  exact ⟨Cover.original_bound h.leading_left.bound α,Cover.original_bound h.leading_right.bound β⟩
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem Column.parent (t : Column P Q R f J b) : ParentColumn P Q 40 60 32 4 6 := by
