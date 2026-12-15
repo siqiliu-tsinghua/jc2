@@ -55,7 +55,7 @@ theorem reverse_no_linear (hd : 1 < d) (hl : p.coeff 1 = 0)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem reduced_rectangle (hp : Box P m E) (hq : Box Q l F)
+theorem reduced_pair (hp : Box P m E) (hq : Box Q l F)
     (he : localJac m l P Q = MvPolynomial.C J*x K^u) (hn : J ≠ 0)
     (hc : (m:ℤ)+l-u = j+1)
     (ht : (slice P E).eval 0 = 1) (ht' : (slice Q F).eval 0 = 1)
@@ -63,8 +63,9 @@ theorem reduced_rectangle (hp : Box P m E) (hq : Box Q l F)
     (hr : 0 < r) (hk : 0 < k) (hrs : r.Coprime s) (hd : 1 < d)
     (hm : m = r*k) (hl : l = s*k) (hE : E = d*m) (hF : F = d*l)
     (hL : GD.lightTest (d*k) 1 k = false) :
-    ∃ q : Polynomial K, q.natDegree < d ∧ q.coeff 1 = 0 ∧
-      x K^E ∣ subst (x K) (x K^d*y K+along q) (Moment.turn m E P) := by
+    ∃ p : Polynomial K, p.eval 0 = z⁻¹ ∧ p.coeff 1 = 0 ∧
+      Deep d E (translateY p (Moment.turn m E P)) ∧
+      Deep d F (translateY p (Moment.turn l F Q)) := by
   subst hm hl
   have hm := Nat.mul_pos hr hk
   have h₁ : 0 < E := hE ▸ Nat.mul_pos (by omega) hm
@@ -87,7 +88,7 @@ theorem reduced_rectangle (hp : Box P m E) (hq : Box Q l F)
       (center z⁻¹ (Moment.turn (s*k) F Q)) =
       x K^(E+F-1)*(MvPolynomial.C (-J)*(y K+MvPolynomial.C z⁻¹)^j) := by
     rw [center,localJac_subst_y,hj]; simp [y]
-  obtain ⟨U,path,_,hU⟩ := reduced_light hu (row_center_starts h₂ h₄) hr hk hrs hd hE hF
+  obtain ⟨U,path,hU₀,hU⟩ := reduced_light hu (row_center_starts h₂ h₄) hr hk hrs hd hE hF
     ht₀ (by simp [hn,hz]) hL
   obtain ⟨p,hp₀,rfl⟩ := arc path
   have h₂' : Deep 2 (r*k*2) (translateY p (Moment.turn (r*k) E P)) := by
@@ -96,6 +97,24 @@ theorem reduced_rectangle (hp : Box P m E) (hq : Box Q l F)
     have hw' := weaken (u := 2) (v := 1) hw (by decide) (by omega)
     rw [Nat.cast_one,← Nat.cast_mul,mul_comm 2] at hw'
     exact hw'
-  exact short_arc hd hU (hp.no_linear hq he hn hc ht hm h₁ (hp₀.trans_ne (inv_ne_zero hz)) h₂')
+  refine ⟨p,hp₀,hp.no_linear hq he hn hc ht hm h₁ (hp₀.trans_ne (inv_ne_zero hz)) h₂',hU,?_⟩
+  apply unit_companion (F := F) (c := 1) hU₀ hm hE hd
+    (W := translateY p (MvPolynomial.C (-J)*y K^j)) _ _ hU
+  · rw [translateY,localJac_subst_y,hj]; simp [y,along_dy]
+  · simp [translateY,border_along,hp₀,hn,hz]
+
+theorem reduced_rectangle (hp : Box P m E) (hq : Box Q l F)
+    (he : localJac m l P Q = MvPolynomial.C J*x K^u) (hn : J ≠ 0)
+    (hc : (m:ℤ)+l-u = j+1)
+    (ht : (slice P E).eval 0 = 1) (ht' : (slice Q F).eval 0 = 1)
+    (hv : (slice P E).natDegree = m) (hz : z ≠ 0) (ho : (slice P E).rootMultiplicity z = m)
+    (hr : 0 < r) (hk : 0 < k) (hrs : r.Coprime s) (hd : 1 < d)
+    (hm : m = r*k) (hl : l = s*k) (hE : E = d*m) (hF : F = d*l)
+    (hL : GD.lightTest (d*k) 1 k = false) :
+    ∃ q : Polynomial K, q.natDegree < d ∧ q.coeff 1 = 0 ∧
+      x K^E ∣ subst (x K) (x K^d*y K+along q) (Moment.turn m E P) := by
+  obtain ⟨p,_,h₁,hp',_⟩ :=
+    reduced_pair hp hq he hn hc ht ht' hv hz ho hr hk hrs hd hm hl hE hF hL
+  exact short_arc hd hp' h₁
 
 end J2.MomentLimit
