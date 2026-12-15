@@ -91,7 +91,7 @@ theorem truncate (h : Level (dir 1 1) S m) (l : ℕ) :
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem balanced_reverse {k : ℕ} (hk : 0 < k) (hn : 1 < n) (h : Rim (n*e) P d)
+theorem balanced_reverse {k : ℕ} (hk : 0 < e+k) (hn : 1 < n) (h : Rim (n*e) P d)
     (hl : Level (dir 1 1) P (2*(n*e))) (hp : MonicY P (2*(n*e))) :
     ∃ T, border T = Polynomial.X^(e+k+1) ∧ y K ∣ T ∧
       x K^(2*(e+k+1)) ∣ (y K*(y K-C d*x K)^k)^n * Moment.turn (n*e) (2*(n*e)) P - T^n := by
@@ -115,7 +115,7 @@ theorem balanced_reverse {k : ℕ} (hk : 0 < k) (hn : 1 < n) (h : Rim (n*e) P d)
 
 /-- For a column of height twice its width, the forward lifted root
 cannot reach the outermost allowed X power on the horizontal axis. -/
-theorem balanced_corner {k : ℕ} (hk : 0 < k) (hn : 1 < n) (h : Rim (n*e) P d)
+theorem balanced_corner {k : ℕ} (hk : 0 < e+k) (hn : 1 < n) (h : Rim (n*e) P d)
     (hl : Level (dir 1 1) P (2*(n*e))) (hp : MonicY P (2*(n*e)))
     (hs : Level (dir 1 1) S (2*e+(2*k+1))) (ht : (border S).coeff (2*e+(2*k+1)) = 1)
     (he : x K^(e+k+1+1) ∣ (balanced k d)^n*P-S^n) : entry S (e+k+1) 0 = 0 := by
@@ -154,13 +154,13 @@ theorem reverse_lift (hn : 1 < n) (h : Rim (n*e) P d)
     ∃ T, border T = Polynomial.X^(e+2) ∧ y K ∣ T ∧
       x K^(2*e+4) ∣ (y K*(y K-C d*x K))^n * Moment.turn (n*e) (2*(n*e)) P - T^n := by
   simpa only [pow_one,show 2*(e+1+1) = 2*e+4 by ring]
-    using balanced_reverse (by decide : 0 < 1) hn h hl hp
+    using balanced_reverse (k := 1) (by omega) hn h hl hp
 
 theorem corner (hn : 1 < n) (h : Rim (n*e) P d)
     (hl : Level (dir 1 1) P (2*(n*e))) (hp : MonicY P (2*(n*e)))
     (hs : Level (dir 1 1) S (2*e+3)) (ht : (border S).coeff (2*e+3) = 1)
     (he : x K^(e+2+1) ∣ (factor d)^n*P-S^n) : entry S (e+2) 0 = 0 := by
   rw [factor_eq] at he
-  exact balanced_corner (by decide : 0 < 1) hn h hl hp hs ht he
+  exact balanced_corner (k := 1) (by omega) hn h hl hp hs ht he
 
 end J2.Approx
