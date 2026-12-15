@@ -74,7 +74,7 @@ theorem Column.full (h : Column P Q R f J b) (hp : Level (dir 1 2) P 40)
 
 /-- Each block remains a single root through all inward slopes below two.
 Translations of degree one lift to translations of degree one before inversion. -/
-theorem Column.width (h : Column P P R f J b) (hq : Level (dir 1 2) P 40)
+theorem Column.width (h : Column P Q R f J b) (hq : Level (dir 1 2) P 40)
     (hs : Starts (center z (invert 2 40 P)) 20) :
     ∃ d, Bound (inward 2 1) (subst (x K) (shiftY 1 d) (center z (invert 2 40 P))) (-40) := by
   let V := center z (invert 2 40 P)
