@@ -5,7 +5,7 @@ public import J2.Moment.BoxQuotient
 public import J2.Poles.Light
 public import J2.Poles.PrincipalBound
 
-/-! # The elevenfold branch with a complementary horizontal root -/
+/-! # The elevenfold branches with light complementary horizontal roots -/
 
 @[expose] public section
 noncomputable section
@@ -16,12 +16,16 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H T : Plane K} {z : K} {f g W : Polynomial K} {J : K}
 open TwoTwentyEight
 
-structure Wide (P Q : Plane K) (f W : Polynomial K) (J : K) : Prop extends
-    Principal 3 4 3 2 15 11 9 P Q f W J where
+variable {B : ℕ}
+
+structure Wide (B : ℕ) (P Q : Plane K) (f W : Polynomial K) (J : K) : Prop extends
+    Principal 3 4 3 2 B 11 9 P Q f W J where
+  size : 13 ≤ B
+  upper : B < 30
   simple : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 1
 
 namespace Wide
-variable (h : Wide P Q f W J)
+variable (h : Wide B P Q f W J)
 include h
 
 theorem tie : Tie P Q 3 4 11 1 4 := by
@@ -52,11 +56,12 @@ theorem light (ht : z ≠ 0) : (border P).rootMultiplicity z ≤ 3 := by
   omega
 
 theorem pole : W.coeff 3 ≠ 0 := by
-  obtain ⟨B,R,hb,hu,hv⟩ := h.poly.jet h.pos (by decide : 0 < 40)
+  have hb' := h.size
+  obtain ⟨T,R,hb,hu,hv⟩ := h.poly.jet h.pos (by decide : 0 < 40)
   rw [← hv 3 (by decide)]
   obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero 0
   rw [h.root,map_zero,sub_zero] at hg
-  have hv := hb.select_zero (show (border B).rootMultiplicity 0 = 33 by rw [hu,h.heavy]) (by decide) (by decide)
+  have hv := hb.select_zero (show (border T).rootMultiplicity 0 = 33 by rw [hu,h.heavy]) (by decide) (by omega)
     (i := 3) (by decide) h.source (by
       intro z hz _
       rw [hu]
@@ -67,14 +72,15 @@ theorem pole : W.coeff 3 ≠ 0 := by
     hn (mul_ne_zero (by norm_num) h.jn)
 
 theorem third (cap : Bound (axis 0) P 9) : Value P (y K^3*Q) 33 40 4 0 := by
-  have h₁ : Moment.Box P 9 45 := ⟨cap,h.poly.height⟩
-  have h₂ : Moment.Box Q 12 60 :=
-    ⟨h.right (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) cap,
+  have hb' := h.size
+  have h₁ : Moment.Box P 9 (3*B) := ⟨cap,h.poly.height⟩
+  have h₂ : Moment.Box Q 12 (4*B) :=
+    ⟨h.right (by decide) (by decide) (by decide) (by decide) (by omega) (by omega) cap,
      h.secondHeight⟩
-  obtain ⟨B,R,hb,hu,he⟩ := h₁.cutoff h₂ h.poly.origin (by decide) (d := 3) rfl
-    (j := 3) (by decide) (by decide) h.equation (k := 1) (by decide)
+  obtain ⟨T,R,hb,hu,he⟩ := h₁.cutoff h₂ h.poly.origin (by decide) (d := 3) rfl
+    (j := 3) (by omega) (by omega) h.equation (k := 1) (by decide)
     (i := 4) (by decide) (t := 40) (by decide)
-  have hv := hb.select_power (show (border B).rootMultiplicity 0 = 33 by rw [hu,h.heavy]) (by decide) (by decide)
+  have hv := hb.select_power (show (border T).rootMultiplicity 0 = 33 by rw [hu,h.heavy]) (by decide) (by omega)
     (i := 4) (by decide) (h.source.multiple (y K^3)) (by
       intro z ht _
       rw [hu]
@@ -98,24 +104,26 @@ theorem stationary (cap : Bound (axis 0) P 9) (hf : f = X^11*g)
   rw [← coeff_zero_eq_eval_zero,coeff_derivative] at h₁
   simpa using h₁
 
-theorem impossible (hp : CornerBound (dir 1 (↑(3+1:ℕ))) P 9 45) : False := by
+theorem impossible (hp : CornerBound (dir 1 (↑(3+1:ℕ))) P 9 (3*B)) : False := by
   obtain ⟨U,V,h',hu⟩ := h.lower h.pole (by decide) hp
   obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero 0
   rw [h.root,map_zero,sub_zero] at hg
+  have hb := h.size
+  have hb' := h.upper
   have hd := h.deg
   rw [hg,natDegree_mul (pow_ne_zero _ X_ne_zero)
     (show g ≠ 0 from fun he => hn (by rw [he,eval_zero])),natDegree_X_pow] at hd
   obtain ⟨S,hs⟩ := h.clock
   have hv := hs.prime_tail rfl (p := 19) rfl (by decide) (by decide) hg hn
     (by omega) (by omega) h.simple
-  exact hv ((Wide.mk h' h.simple).stationary hu hg hn)
+  exact hv ((Wide.mk h' h.size h.upper h.simple).stationary hu hg hn)
 
 end Wide
 
 theorem twelfth (h : Branch P Q H z 60 3 4 42 15 3 1 3 2 11)
     (w : Normal P Q 3 4 45 15) : False := by
   obtain ⟨U,V,f,W,J,g,hp,ho⟩ := principal_of_orders h w rfl (n := 9) rfl (.inl (by decide))
-  refine Wide.impossible ⟨g,?_⟩ hp
+  refine Wide.impossible ⟨g,by decide,by decide,?_⟩ hp
   intro t ht
   rw [ho]
   exact h.other_orders (by decide) (by decide +kernel) _ (by simpa using ht)
