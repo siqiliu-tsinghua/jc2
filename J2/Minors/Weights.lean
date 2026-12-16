@@ -38,11 +38,11 @@ def principal (M : ℕ → K[X]) (h : ℕ) := block M (Fin.val : Fin h → ℕ) 
 
 /-- Reading the same bilinear form in polynomial coordinates multiplies
 the determinant by a constant. No independence hypothesis is needed. -/
-theorem Table.change {ι : Type*} [Fintype ι] [DecidableEq ι] (t : Table P Q B m N d M)
+theorem Table.change_scale {ι : Type*} [Fintype ι] [DecidableEq ι] (t : Table P Q B m N d M)
     (e : ι ≃ Fin (d+1)) (W : ι → K[X]) (hW : ∀ r, (W r).natDegree ≤ d) :
     ∃ A : Matrix ι ι K[X],
       (∀ r s, Read P (vertical (W r)*vertical (W s)*Q) B m N (A r s)) ∧
-      ∀ i, (principal M (d+1)).det.coeff i = 0 → A.det.coeff i = 0 := by
+      ∃ c : K, ∀ i, A.det.coeff i = c * (principal M (d+1)).det.coeff i := by
   let U : Matrix (Fin (d+1)) (Fin (d+1)) K :=
     .of fun r s => (W (e.symm r)).coeff s.val
   let V := (C : K →+* K[X]).mapMatrix U
@@ -61,10 +61,17 @@ theorem Table.change {ι : Type*} [Fintype ι] [DecidableEq ι] (t : Table P Q B
     simp only [transpose_apply]
     conv_rhs => enter [2,j]; rw [mul_comm]
     simpa [V,U] using weighted hw (hW s)
-  intro i hi
+  refine ⟨U.det*U.det,fun i => ?_⟩
   rw [det_submatrix_equiv_self,det_mul,det_mul,det_transpose,show V.det = C U.det
     from (RingHom.map_det _ _).symm,mul_comm _ (C U.det),coeff_C_mul,coeff_C_mul]
-  change U.det * (U.det * (principal M (d+1)).det.coeff i) = 0
-  rw [hi,mul_zero,mul_zero]
+  exact (mul_assoc ..).symm
+
+theorem Table.change {ι : Type*} [Fintype ι] [DecidableEq ι] (t : Table P Q B m N d M)
+    (e : ι ≃ Fin (d+1)) (W : ι → K[X]) (hW : ∀ r, (W r).natDegree ≤ d) :
+    ∃ A : Matrix ι ι K[X],
+      (∀ r s, Read P (vertical (W r)*vertical (W s)*Q) B m N (A r s)) ∧
+      ∀ i, (principal M (d+1)).det.coeff i = 0 → A.det.coeff i = 0 := by
+  obtain ⟨A,ha,c,hc⟩ := t.change_scale e W hW
+  exact ⟨A,ha,fun i hi => by rw [hc,hi,mul_zero]⟩
 
 end J2.Minors

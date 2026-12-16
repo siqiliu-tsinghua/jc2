@@ -62,15 +62,16 @@ theorem light (h : Pair P Q m z w) (t : Read P (G*Q) D n 30 g) (hn : 0 < n)
   rw [hp] at hl
   interval_cases k <;> omega
 
-theorem decompose (h : Pair P Q m z w) (t : Read P (G*Q) P m 30 g) :
+theorem decompose (h : Pair P Q m z w) (t : Read P (G*Q) U m 30 g)
+    (hu : border U = border P) :
     ∃ A B a b, Read P (G*Q) A 16 30 a ∧ Read P (G*Q) B 16 30 b ∧
       border A = (X-C z)^16 ∧ border B = (X-C w)^16 ∧ X^6 ∣ g-(a+b) := by
   have hm := h.size
   obtain ⟨k,hk,e⟩ : ∃ k, 0 < k ∧ m = 16+(16+k) := ⟨m-32,by omega,by omega⟩
   rw [e] at t
-  obtain ⟨A,D,a,d,ha,hd,he,he',hz,ht⟩ := remove t h.left (by omega)
+  obtain ⟨A,D,a,d,ha,hd,he,he',hz,ht⟩ := remove t (by rw [hu]; exact h.left) (by omega)
   have hw := h.right
-  rw [he',rootMultiplicity_mul (by rw [← he']; obtain ⟨_,hp,_⟩ := t; exact hp.monic.border_ne),
+  rw [← hu,he',rootMultiplicity_mul (by rw [← he']; obtain ⟨_,hp,_⟩ := t; exact hp.monic.border_ne),
     rootMultiplicity_eq_zero (by simp [sub_ne_zero.mpr h.ne.symm]),zero_add] at hw
   obtain ⟨B,U,b,u,hb,hu,hB,hD,hw',ht'⟩ := remove hd hw hk
   rw [hD,eval_mul] at hz
