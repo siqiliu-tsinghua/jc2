@@ -12,27 +12,29 @@ open Polynomial Poles Residue
 variable {K : Type*} [Field K] {P Q R G : Plane K} {H : K[X]} {J z : K}
     {a b i j k γ : ℕ} {w : Weight}
 
-variable {E c u v : ℕ}
+variable {E c u v step : ℕ}
 
-def checkDepth (E c k d : ℕ) (exception : Bool) : Bool :=
-  (List.range (k/6+1)).all fun v => (List.range v).all fun u => (List.range (k/6+1)).all fun l =>
-    decide (0 < u → d*u < v → u.Coprime v → u*k < v*E → 6*v ≤ k →
-      0 < 6*l → 6*l < k → 6*v+6*l ≤ k ∨ v*(6*l) ≤ k →
-      v*E-u*k ∣ (v*c+u)*(6*l) → exception = true ∧ u = 2 ∧ v = 3)
+def checkDepth (step E c k d : ℕ) (exception : Bool) : Bool :=
+  (List.range (k/step+1)).all fun v => (List.range v).all fun u => (List.range (k/step+1)).all fun l =>
+    decide (0 < u → d*u < v → u.Coprime v → u*k < v*E → step*v ≤ k →
+      0 < step*l → step*l < k → step*v+step*l ≤ k ∨ v*(step*l) ≤ k →
+      v*E-u*k ∣ (v*c+u)*(step*l) → exception = true ∧ u = 2 ∧ v = 3)
 
-theorem Early.check {d : ℕ} {flag : Bool} (h : Early E c k u v)
-    (hd : d*u < v) (ht : checkDepth E c k d flag = true) :
+theorem Early.check {d : ℕ} {flag : Bool} (h : Early E c k u v step)
+    (hd : d*u < v) (ht : checkDepth step E c k d flag = true) :
     flag = true ∧ u = 2 ∧ v = 3 := by
   obtain ⟨l,hl,hl',⟨s,rfl⟩,hm,hh⟩ := h.pole
-  have hv := h.size
+  have hs : 0 < step := Nat.pos_of_dvd_of_pos ⟨s,rfl⟩ hl
+  have hv := (Nat.le_div_iff_mul_le hs).mpr (by rw [mul_comm]; exact h.size : v*step ≤ k)
+  have ht' := (Nat.le_div_iff_mul_le hs).mpr (by rw [mul_comm]; exact hl'.le : s*step ≤ k)
   simp only [checkDepth,List.all_eq_true,List.mem_range,decide_eq_true_eq] at ht
-  exact ht v (by omega) u h.below s (by omega) h.pos hd h.cop h.height hv hl hl' hm hh
+  exact ht v (by omega) u h.below s (by omega) h.pos hd h.cop h.height h.size hl hl' hm hh
 
 namespace Cluster
 variable [CharZero K] [IsAlgClosed K]
 
-theorem safe {d : ℕ} (h : Cluster P E c k) (hd : 0 < d)
-    (hr : k ≤ d*E) (ht : checkDepth E c k d false = true) :
+theorem safe {d : ℕ} (h : Cluster P E c k step) (hd : 0 < d)
+    (hr : k ≤ d*E) (ht : checkDepth step E c k d false = true) :
     Bound (inward 1 d) P (-(k:ℤ)) := by
   rcases h.at_depth hd hr with hx|⟨u,v,hv,he,_⟩
   · simpa using hx

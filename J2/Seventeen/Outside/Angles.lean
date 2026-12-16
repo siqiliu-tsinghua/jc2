@@ -73,14 +73,14 @@ theorem allowed (hm : m = 21 ∨ m = 24) (ha : 0 < a) (hb : 0 < b) (hc : a.Copri
       decide +kernel
     exact ht ⟨a,by omega⟩ ⟨b,by omega⟩ ⟨k,by omega⟩ ha hb hc hl hu hk (by dsimp; omega) hd
 
-structure Frame (m : ℕ) (P : Plane K) (a b : ℕ) : Prop where
+structure Frame (m : ℕ) (P : Plane K) (a b : ℕ) (stride : ℕ := 6) : Prop where
   ap : 0 < a
   bp : 0 < b
   cop : a.Coprime b
   level : Level (dir b a) P (2*m)
   ne : edge m P a b ≠ 0
   degree : (edge m P a b).natDegree = (2*m)
-  step : ∀ z : K, 6 ∣ (edge m P a b).rootMultiplicity z
+  step : ∀ z : K, stride ∣ (edge m P a b).rootMultiplicity z
 
 namespace Column
 

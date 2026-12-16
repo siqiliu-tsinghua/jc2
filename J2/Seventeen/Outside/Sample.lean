@@ -84,7 +84,7 @@ theorem Sample.pole [CharZero K] [IsAlgClosed K]
 abbrev Hit (m : ℕ) (P G : Plane K) (a b : ℕ) (t : ℤ) (z : K) (k : ℕ) :=
   WeightedPole (outside m P a b) G (2*m*a-12*b) t z k
 
-theorem Frame.border_eq (r : Frame m P a b) :
+theorem Frame.border_eq {stride : ℕ} (r : Frame m P a b stride) :
     border (outside m P a b) = edge m P a b :=
   r.level.border_reindex 1
 
@@ -103,15 +103,16 @@ theorem below_one (hm : 0 < m) (hp : Level (dir b a) P (2*m)) (ha : a < b) : ent
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Frame.mass (r : Frame m P a b) (hr : (edge m P a b).rootMultiplicity 0 < (2*m)) :
-    (edge m P a b).rootMultiplicity 0+6*b ≤ (2*m) := by
+theorem Frame.mass {stride : ℕ} (r : Frame m P a b stride) (hr : (edge m P a b).rootMultiplicity 0 < (2*m)) :
+    (edge m P a b).rootMultiplicity 0+stride*b ≤ (2*m) := by
   obtain ⟨z,_,hz,ht⟩ := (primitive_gaps (m := m) r.cop).order_at_zero r.ne (hr.trans_eq r.degree.symm)
   have := Nat.mul_le_mul_left b (Nat.le_of_dvd hz (r.step z))
   rw [r.degree] at ht
+  rw [mul_comm stride]
   omega
 
 omit [IsAlgClosed K] in
-theorem Frame.orbit (r : Frame m P a b) (hz : z ≠ 0) :
+theorem Frame.orbit {stride : ℕ} (r : Frame m P a b stride) (hz : z ≠ 0) :
     (edge m P a b).rootMultiplicity 0+b*(edge m P a b).rootMultiplicity z ≤ (2*m) :=
   ((primitive_gaps (m := m) r.cop).mass r.ne hz).trans_eq r.degree
 

@@ -16,16 +16,17 @@ variable {K : Type*} [Field K] {P Q R G : Plane K} {H : K[X]} {J z : K}
 
 variable {E c u v : ℕ}
 
-structure Cluster (P : Plane K) (E c k : ℕ) : Prop where
+/-- A centered outer group with a common multiplicity divisor on further faces. -/
+structure Cluster (P : Plane K) (E c k : ℕ) (step : ℕ := 6) : Prop where
   start : Starts P k
   positive : 0 < k
   source : ∃ (Q : Plane K) (F : ℤ) (n : ℕ) (J : K), J ≠ 0 ∧ (n:ℤ) = E+F+c ∧
     localJac E F P Q = MvPolynomial.C J*x K^n
   orders : ∀ {u v : ℕ}, 0 < u → u < v → u*k < v*E →
     Bound (inward u v) P (-((u:ℤ)*k)) →
-    ∀ z : K, 6 ∣ (col (front P k u v)).rootMultiplicity z
+    ∀ z : K, step ∣ (col (front P k u v)).rootMultiplicity z
 
-theorem Frame.starts (r : Frame m P a b) (hz : (edge m P a b).rootMultiplicity z = k) :
+theorem Frame.starts {stride : ℕ} (r : Frame m P a b stride) (hz : (edge m P a b).rootMultiplicity z = k) :
     Starts (center z (outside m P a b)) k := by
   constructor
   · rw [border_center,r.border_eq]

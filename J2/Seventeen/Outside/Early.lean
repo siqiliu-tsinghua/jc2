@@ -12,26 +12,26 @@ open Polynomial Poles Residue
 variable {K : Type*} [Field K] {P Q R G : Plane K} {H : K[X]} {J z : K}
     {a b i j k γ : ℕ} {w : Weight}
 
-variable {E c u v : ℕ}
+variable {E c u v step : ℕ}
 
 /-- A proper separation before one unit of depth. The mass `l` may
 lie either at zero or on a nonzero orbit of length `v`. -/
-structure Early (E c k u v : ℕ) : Prop where
+structure Early (E c k u v step : ℕ) : Prop where
   pos : 0 < u
   below : u < v
   cop : u.Coprime v
   height : u*k < v*E
-  size : 6*v ≤ k
-  pole : ∃ l : ℕ, 0 < l ∧ l < k ∧ 6 ∣ l ∧ (6*v+l ≤ k ∨ v*l ≤ k) ∧
+  size : step*v ≤ k
+  pole : ∃ l : ℕ, 0 < l ∧ l < k ∧ step ∣ l ∧ (step*v+l ≤ k ∨ v*l ≤ k) ∧
     v*E-u*k ∣ (v*c+u)*l
 
 namespace Cluster
-variable [CharZero K] [IsAlgClosed K] (h : Cluster P E c k)
+variable [CharZero K] [IsAlgClosed K] (h : Cluster P E c k step)
 include h
 
 theorem split (hu : 0 < u) (hv : u < v) (hc : u.Coprime v) (he : u*k < v*E)
     (hp : Bound (inward u v) P (-((u:ℤ)*k))) (hw : Wide (front P k u v)) :
-    Early E c k u v ∧ ∀ w : K,
+    Early E c k u v step ∧ ∀ w : K,
       (border (reindex (inward u v) (-((u:ℤ)*k)) 1 P)).rootMultiplicity w ≠ k := by
   have hb := hu.trans hv
   have hs : J2.Split P P (front P k u v) 1 1 k u v := by
@@ -47,11 +47,12 @@ theorem split (hu : 0 < u) (hv : u < v) (hc : u.Coprime v) (he : u*k < v*E)
     have := hs.integer hb hc h.positive hz
     omega
   have hg : Gaps v f := hs.column_gaps hc
-  have ho (z : K) : 6 ∣ f.rootMultiplicity z := h.orders hu hv he hp z
+  have ho (z : K) : step ∣ f.rootMultiplicity z := h.orders hu hv he hp z
   obtain ⟨t,_,ht,hm⟩ := hg.order_at_zero (hs.col_ne hb) ((hf _).trans_eq hd.symm)
-  have hm' : 6*v+f.rootMultiplicity 0 ≤ k := by
+  have hm' : step*v+f.rootMultiplicity 0 ≤ k := by
     have := Nat.mul_le_mul_left v (Nat.le_of_dvd ht (ho t))
     rw [hd] at hm
+    rw [mul_comm step]
     omega
   refine ⟨⟨hu,hv,hc,he,by omega,?_⟩,?_⟩
   · obtain ⟨Q,F,n,J,hj,hn,hq⟩ := h.source
@@ -80,7 +81,7 @@ theorem split (hu : 0 < u) (hv : u < v) (hc : u.Coprime v) (he : u*k < v*E)
 
 theorem at_depth {d : ℕ} (hd : 0 < d) (hr : k ≤ d*E) :
     Bound (inward 1 d) P (-((1:ℤ)*k)) ∨
-      ∃ u v : ℕ, Early E c k u v ∧ d*u < v ∧
+      ∃ u v : ℕ, Early E c k u v step ∧ d*u < v ∧
         Bound (inward u v) P (-((u:ℤ)*k)) ∧
         ∀ w : K, (border (reindex (inward u v) (-((u:ℤ)*k)) 1 P)).rootMultiplicity w ≠ k := by
   have hk := h.positive
