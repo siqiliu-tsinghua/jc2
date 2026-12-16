@@ -32,7 +32,8 @@ include h
 theorem split (hu : 0 < u) (hv : u < v) (hc : u.Coprime v) (he : u*k < v*E)
     (hp : Bound (inward u v) P (-((u:ℤ)*k))) (hw : Wide (front P k u v)) :
     Early E c k u v step ∧ ∀ w : K,
-      (border (reindex (inward u v) (-((u:ℤ)*k)) 1 P)).rootMultiplicity w ≠ k := by
+      let l := (border (reindex (inward u v) (-((u:ℤ)*k)) 1 P)).rootMultiplicity w
+      l < k ∧ (step*v+l ≤ k ∨ v*l ≤ k) := by
   have hb := hu.trans hv
   have hs : J2.Split P P (front P k u v) 1 1 k u v := by
     refine ⟨hw.ne,homogeneous_face _ _ _,hw,h.start.front_height hu v,1,1,
@@ -77,13 +78,19 @@ theorem split (hu : 0 < u) (hv : u < v) (hc : u.Coprime v) (he : u*k < v*E)
     · exact Or.inl (he' ▸ hm')
     exact Or.inr ((hg.order_bound he').trans_eq hd)
   rw [hp.border_reindex]
-  exact fun w => (hf w).ne
+  intro w
+  refine ⟨hf w,?_⟩
+  by_cases he' : w = 0
+  · subst w
+    exact Or.inl hm'
+  exact Or.inr ((hg.order_bound he').trans_eq hd)
 
-theorem at_depth {d : ℕ} (hd : 0 < d) (hr : k ≤ d*E) :
+theorem at_depth_bound {d : ℕ} (hd : 0 < d) (hr : k ≤ d*E) :
     Bound (inward 1 d) P (-((1:ℤ)*k)) ∨
       ∃ u v : ℕ, Early E c k u v step ∧ d*u < v ∧
         Bound (inward u v) P (-((u:ℤ)*k)) ∧
-        ∀ w : K, (border (reindex (inward u v) (-((u:ℤ)*k)) 1 P)).rootMultiplicity w ≠ k := by
+        ∀ w : K, let l := (border (reindex (inward u v) (-((u:ℤ)*k)) 1 P)).rootMultiplicity w
+          l < k ∧ (step*v+l ≤ k ∨ v*l ≤ k) := by
   have hk := h.positive
   have he : 0 < E := Nat.pos_of_mul_pos_left (hk.trans_le hr)
   obtain ⟨u,v,hu,hv,hL,hp,ho⟩ := slope h.start hk he
@@ -97,6 +104,15 @@ theorem at_depth {d : ℕ} (hd : 0 < d) (hr : k ≤ d*E) :
   obtain ⟨hco,hw⟩ := ho hh
   obtain ⟨hh',hs⟩ := h.split hu hv' hco hh hp hw
   exact Or.inr ⟨u,v,hh',hlt,hp,hs⟩
+
+theorem at_depth {d : ℕ} (hd : 0 < d) (hr : k ≤ d*E) :
+    Bound (inward 1 d) P (-((1:ℤ)*k)) ∨
+      ∃ u v : ℕ, Early E c k u v step ∧ d*u < v ∧
+        Bound (inward u v) P (-((u:ℤ)*k)) ∧
+        ∀ w : K, (border (reindex (inward u v) (-((u:ℤ)*k)) 1 P)).rootMultiplicity w ≠ k := by
+  rcases h.at_depth_bound hd hr with hx|⟨u,v,hv,he,hp,hw⟩
+  · exact Or.inl hx
+  exact Or.inr ⟨u,v,hv,he,hp,fun w => (hw w).1.ne⟩
 
 end Cluster
 
