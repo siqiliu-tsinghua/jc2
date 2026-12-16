@@ -40,7 +40,7 @@ theorem read_cap (hl : Level (dir 1 1) P (a+d))
 
 theorem root_moment [CharZero K] [IsAlgClosed K] (h : Fifth P Q R H f L J b)
     (hl : Level (dir 1 1) P 40) (hu : Agree 40 U P) (hp : Lower 32 U)
-    (hn : 0 < n) (hn' : n ≤ 5) : ∃ S, RootMoment (read 32 U) S (-b) n := by
+    (hn : 0 < n) (hn' : n ≤ 7) : ∃ S, RootMoment (read 32 U) S (-b) n := by
   obtain ⟨S,hs,ht,hb,hd⟩ := h.lift hl (by decide) hn
   have hv : border U ≠ 0 := by
     have he := coeffX_eq hu (by decide : 0 < 40)

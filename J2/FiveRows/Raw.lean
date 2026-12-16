@@ -2,7 +2,7 @@ module
 
 public import J2.FiveRows.Prepare
 
-/-! # Both orbit patterns give the same three polynomial identities and five moment bounds -/
+/-! # Both orbit patterns give the same three polynomial identities and seven moment bounds -/
 
 @[expose] public section
 noncomputable section
@@ -27,7 +27,10 @@ structure Raw (P Q W : Plane K) (f : K[X]) (b J : K) : Prop
   large : Width Q 12
   third : Width W 18
   sixth : tab W 6 6 = 0
-  moments : ∀ n, 0 < n → n ≤ 5 → ∃ S, RootMoment (tab P) S b n
+  moments : ∀ n, 0 < n → n ≤ 7 → ∃ S, RootMoment (tab P) S b n
+  p_all : ∀ k m, tab P k m ≠ 0 → m ≤ 6*k ∧ 5*k ≤ 32+m
+  q_all : ∀ k m, tab Q k m ≠ 0 → m ≤ 6*k ∧ 5*k ≤ 48+m
+  w_all : ∀ k m, tab W k m ≠ 0 → 5*k ≤ 72+m
 
 theorem cube [CharZero K] (h : FoldPlane.Source P Q W J) (hp : border P = f^2)
     (hb : f.coeff 0 = b^4) (hq : tab Q 0 0 = b^12) (hn : b ≠ 0) : border Q = f^3 := by
@@ -77,9 +80,25 @@ theorem raw (h : Fifth P Q R H f L J b) (hl : Level (dir 1 1) P 40) :
   have hq : tab V 0 0 = (-b)^12 := by
     rw [hv,(show At 48 0 0 0 48 by constructor <;> decide).read_eq,TwoTwentyFive.Full.base hc.q]
   refine ⟨U,V,W,⟨hs,sparse hu hv he hc.eighth,hh.bn,hh.jn,hb,hd,hp,
-    cube hs hp hb hq hh.bn,hw,hv',he',?_,?_⟩,?_⟩
+    cube hs hp hb hq hh.bn,hw,hv',he',?_,?_,?_,?_,?_⟩,?_⟩
   · rw [he]; exact hc.twelfth
   · rw [hu]; exact fun _ => root_moment h hl ht hc.low
+  · rw [hu]
+    intro k m hn
+    have := of_read hn
+    unfold At at this
+    omega
+  · rw [hv]
+    intro k m hn
+    have := of_read hn
+    unfold At at this
+    omega
+  · rw [he]
+    intro k m hn
+    unfold companion Fold.drop at hn
+    have := of_read hn
+    unfold At at this
+    omega
   intro k
   rw [hu]
   by_cases hk : k ≤ 6
