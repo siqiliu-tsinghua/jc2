@@ -25,7 +25,9 @@ theorem SideVanish.light (h : c*l ≤ D) : SideVanish K r s D c l j := by
   intro _ _ _ _ _ _ hk _ _ g
   exact (g.heavy.not_ge ((Nat.mul_le_mul_left _ hk).trans h)).elim
 
-theorem PositiveSide.select [IsAlgClosed K] (h : PositiveSide P Q H r s g M B p q u v l D c)
+/-- The length controls the weight estimate. To test heavy points it suffices
+to use any upper bound on the individual nonzero column multiplicities. -/
+theorem PositiveSide.select_bounded [IsAlgClosed K] {l' : ℕ} (h : PositiveSide P Q H r s g M B p q u v l D c)
     (ha : a ≠ 0) (he : e ≠ 0)
     (hU : U = C a*reindex (mixed u v) (↑(r*D:ℕ)) 1 P)
     (hV : V = C e*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q)
@@ -33,7 +35,8 @@ theorem PositiveSide.select [IsAlgClosed K] (h : PositiveSide P Q H r s g M B p 
     (hj : Source U V (r*D) (s*D) c)
     (hq : 0 < q) (hb : q < B) (hi : i ≤ j) (ht : j+2*(r*D) < N)
     (hl : ((r*D:ℕ)+i-(s*D:ℕ):ℤ)*(r*l:ℕ) < (r*D:ℕ))
-    (hs : SideVanish K r s D c l j) :
+    (hs : SideVanish K r s D c l' j)
+    (hmass : ∀ t : K, t ≠ 0 → (col H).rootMultiplicity t ≤ l') :
     Value U V (r*q) N i (entry W i (r*B-1)) := by
   have hr := h.degrees.left_pos
   have hm := Nat.mul_lt_mul_of_pos_left hb hr
@@ -55,7 +58,7 @@ theorem PositiveSide.select [IsAlgClosed K] (h : PositiveSide P Q H r s g M B p 
   subst k
   rcases lt_or_ge D (c*m) with hd|hd
   · have H' := h.chart (b := 1) h.col_ne (a := t) rfl hd
-    apply hs hle hi ht _ hv
+    apply hs (hmass t hne) hi ht _ hv
     rw [hU,hV,center,map_mul,map_mul,subst_C,subst_C]
     obtain ⟨J,hJ,hJac⟩ := H'.equation
     refine ⟨H'.left,H'.right,H'.coprime,H'.dp,H'.heavy,H'.bound,
@@ -73,5 +76,17 @@ theorem PositiveSide.select [IsAlgClosed K] (h : PositiveSide P Q H r s g M B p 
     omega
   exact hl.not_ge (hh.trans (mul_le_mul_of_nonneg_left
     (by exact_mod_cast Nat.mul_le_mul_left r hle) hpos))
+
+theorem PositiveSide.select [IsAlgClosed K] (h : PositiveSide P Q H r s g M B p q u v l D c)
+    (ha : a ≠ 0) (he : e ≠ 0)
+    (hU : U = C a*reindex (mixed u v) (↑(r*D:ℕ)) 1 P)
+    (hV : V = C e*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q)
+    (hw : Piece U V T W (r*B) N) (h₀ : (border T).rootMultiplicity 0 = r*q)
+    (hj : Source U V (r*D) (s*D) c)
+    (hq : 0 < q) (hb : q < B) (hi : i ≤ j) (ht : j+2*(r*D) < N)
+    (hl : ((r*D:ℕ)+i-(s*D:ℕ):ℤ)*(r*l:ℕ) < (r*D:ℕ))
+    (hs : SideVanish K r s D c l j) :
+    Value U V (r*q) N i (entry W i (r*B-1)) :=
+  h.select_bounded ha he hU hV hw h₀ hj hq hb hi ht hl hs (fun _ => h.col_order_le)
 
 end J2

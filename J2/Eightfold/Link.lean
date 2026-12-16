@@ -30,13 +30,14 @@ private theorem ramified_change (a : K)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem link (h : Branch P Q H z g 2 3 M B 3 1 3 2 8)
+theorem link_bounded {l' : ℕ} (h : Branch P Q H z g 2 3 M B 3 1 3 2 8)
     (s : PositiveSide P Q L 2 3 g m b M B u v l D c)
     (hd : 0 < d) (hu : u = v*3+d) (he : D = v*3+d*B)
-    (hc : SideVanish K 2 3 D c l (D+d)) (hl : d*l < D) (hB : 0 < B) (hb : B < b)
+    (hc : SideVanish K 2 3 D c l' (D+d)) (hl : d*l < D) (hB : 0 < B) (hb : B < b)
     (hm : Mark B (GD.unitLeading (col H)) (z^3))
     (hp : Top (axis 1) P (↑(2*b:ℕ))) (hr : Fraction P Q (2*b) A R)
-    (hn : A*slice P (2*b) ≠ 0) :
+    (hn : A*slice P (2*b) ≠ 0)
+    (hmass : ∀ t : K, t ≠ 0 → (col L).rootMultiplicity t ≤ l') :
     TwoSixteen.Third (slice R (2*b-1)) (A*slice P (2*b)) := by
   obtain ⟨a,e,J,ha,hv,hf⟩ := Cover.face_coordinates h
   let N := D+d+2*(2*D)+1+(d*(2*B)+(d*(3*B)+v*30))
@@ -46,7 +47,7 @@ theorem link (h : Branch P Q H z g 2 3 M B 3 1 3 2 8)
   let U := MvPolynomial.C a*reindex (mixed u v) (↑(2*D:ℕ)) 1 P
   let V := MvPolynomial.C e*reindex (mixed u v) (↑(3*D:ℕ)) 1 Q
   have hz (i : ℕ) (hi : i ≤ D+d) : Value U V (2*B) N i (entry W i (2*b-1)) := by
-    refine s.select ha hv rfl rfl hw h0 hsrc hB hb hi (by unfold N; omega) ?_ hc
+    refine s.select_bounded ha hv rfl rfl hw h0 hsrc hB hb hi (by unfold N; omega) ?_ hc hmass
     have hx := mul_le_mul_of_nonneg_right
       (by omega : (↑(2*D:ℕ):ℤ)+i-↑(3*D:ℕ) ≤ d)
       (Int.natCast_nonneg (2*l))
@@ -77,6 +78,16 @@ theorem link (h : Branch P Q H z g 2 3 M B 3 1 3 2 8)
   refine ⟨h₇,Nat.le_of_mul_le_mul_left ?_ hv'⟩
   rw [mul_add]
   omega
+
+theorem link (h : Branch P Q H z g 2 3 M B 3 1 3 2 8)
+    (s : PositiveSide P Q L 2 3 g m b M B u v l D c)
+    (hd : 0 < d) (hu : u = v*3+d) (he : D = v*3+d*B)
+    (hc : SideVanish K 2 3 D c l (D+d)) (hl : d*l < D) (hB : 0 < B) (hb : B < b)
+    (hm : Mark B (GD.unitLeading (col H)) (z^3))
+    (hp : Top (axis 1) P (↑(2*b:ℕ))) (hr : Fraction P Q (2*b) A R)
+    (hn : A*slice P (2*b) ≠ 0) :
+    TwoSixteen.Third (slice R (2*b-1)) (A*slice P (2*b)) :=
+  link_bounded h s hd hu he hc hl hB hb hm hp hr hn (fun _ => s.col_order_le)
 
 theorem exclude_link {q : ℕ} (h : Branch P Q H z g 2 3 M B 3 1 3 2 8)
     (s : PositiveSide P Q L 2 3 g m b M B u v l D c)
