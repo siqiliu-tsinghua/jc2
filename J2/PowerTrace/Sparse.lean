@@ -48,14 +48,14 @@ theorem quiet_reverse (t : Table P Q R m n γ)
     exact ⟨X^q,monic_X_pow _,natDegree_X_pow _,
       fun _ h => (hpast j hj').global hm (by omega) hb hd h⟩
 
-/-- The first moment whose residue survives is tested on the inverted
-    table. Both powers can be chosen before doing the local estimates. -/
-theorem quiet_ratio (t : Table P Q R m n γ) (hm : 0 < m) (hγ : 0 < γ)
+omit [CharZero K] [IsAlgClosed K] in
+theorem reverse_ratio (t : Table P Q R m n γ) (hm : 0 < m) (hγ : 0 < γ)
     (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
     (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
-    (hp : 0 < p) (hi : i < N)
-    (hw : ∀ j ≤ i, (∀ l < j, Quiet (P^p) (Q^q) N l) →
-      Sparse (P^p) (Q^q) (p*m) N (p*E) (F*q) j) : Quiet (P^p) (Q^q) N i := by
+    (hp : 0 < p) (q : ℕ) :
+    ∃ S, Table (P^p) (Q^q) S (p*m) (n*q) γ ∧
+      Ratio (invert γ (p*m) (P^p)) (invert γ (n*q) (Q^q)) (p*E') (F'*q) (γ-c) ∧
+      (γ-c)*↑(p*m:ℕ) ≤ ↑(p*E':ℕ) := by
   have hh : Order (invert γ m P) (invert γ n Q) E' F' (γ-c) := by
     obtain ⟨u,hu⟩ := t.source hs hc he hf
     rw [Order,hu]
@@ -68,10 +68,42 @@ theorem quiet_ratio (t : Table P Q R m n γ) (hm : 0 < m) (hγ : 0 < γ)
     rw [Nat.cast_mul,mul_comm (n:ℤ),mul_assoc]
     exact t.second.pow q
   obtain ⟨S,u⟩ := table (t.monic.pow p) (Nat.mul_pos hp hm) hγ (level_pow t.first p) hq
-  refine quiet_reverse u hr (Nat.mul_pos hp hm) hγ (by rw [← mul_add,he,mul_assoc])
-    (by rw [← add_mul,hf]; ring) ?_ hi hw
+  refine ⟨_,u,hr,?_⟩
   rw [Nat.cast_mul,Nat.cast_mul,mul_left_comm]
   exact mul_le_mul_of_nonneg_left hc' (Int.natCast_nonneg p)
+
+/-- The first moment whose residue survives is tested on the inverted
+    table. Both powers can be chosen before doing the local estimates. -/
+theorem quiet_ratio (t : Table P Q R m n γ) (hm : 0 < m) (hγ : 0 < γ)
+    (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
+    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
+    (hp : 0 < p) (hi : i < N)
+    (hw : ∀ j ≤ i, (∀ l < j, Quiet (P^p) (Q^q) N l) →
+      Sparse (P^p) (Q^q) (p*m) N (p*E) (F*q) j) : Quiet (P^p) (Q^q) N i := by
+  obtain ⟨_,u,hr,hc'⟩ := reverse_ratio t hm hγ hs hc he hf hc' hp q
+  exact quiet_reverse u hr (Nat.mul_pos hp hm) hγ (by rw [← mul_add,he,mul_assoc])
+    (by rw [← add_mul,hf]; ring) hc' hi hw
+
+/-- Any monic weight below the first surviving degree can be used at the
+    next index, without requiring enough rows for full separation there. -/
+theorem ratio_test (t : Table P Q R m n γ) (hm : 0 < m) (hγ : 0 < γ)
+    (hs : Source P Q E F c) (hc : c ≤ (E:ℤ)+F)
+    (he : E+E' = m*γ) (hf : F+F' = n*γ) (hc' : (γ-c)*m ≤ E')
+    (hp : 0 < p) (hi : i < N) (hd : f.natDegree = d) (hf' : f.Monic)
+    (hlim : F*q*(p*m)+(d+1)*(p*E) < i*(p*m)+(p*E)*(p*m))
+    (hw : ∀ j < i, Quiet (P^p) (Q^q) N j) :
+    AtIndex (P^p) (vertical f*Q^q) (p*m) N i 0 := by
+  obtain ⟨_,u,hr,hc'⟩ := reverse_ratio t hm hγ hs hc he hf hc' hp q
+  refine reverse_test u (Nat.mul_pos hp hm) hγ hr (by rw [← mul_add,he,mul_assoc])
+    (by rw [← add_mul,hf]; ring) hc' hd hf' hlim ?_
+  intro w hw' j hj
+  have hj' : j < i := by
+    apply Nat.lt_of_mul_lt_mul_right (a := p*m)
+    have := Nat.mul_le_mul_right (p*E) (show w+1 ≤ d+1 by omega)
+    omega
+  exact ⟨X^w,monic_X_pow _,natDegree_X_pow _,
+    fun _ h => (hw j hj').global (Nat.mul_pos hp hm) (by omega)
+      u.monic.border_monic u.monic.border_degree h⟩
 
 open Poles
 
