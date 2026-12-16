@@ -70,16 +70,41 @@ theorem terminal [CharZero K] (h : Layers B L g l p q) (hl : l.coeff 0 ≠ 0)
   obtain ⟨ha,hh⟩ := mul_ne_zero_iff.mp hn
   rw [(hs ha).obstruction hv hb ha hh,mul_zero]
 
-theorem Sheet.terminal [CharZero K] [IsAlgClosed K] {R : Plane K} {f : Polynomial K} {a : K}
-    (h : Sheet P Q R f g a J) : ∃ A F V : Polynomial K, ∃ L : K, Terminal A F V L := by
-  obtain ⟨D,T,U,ht,hu,hj⟩ := h.exchange
+open TwoTen.Ten (cross)
+
+theorem OrbitData.terminal [CharZero K] [IsAlgClosed K] {T U : Plane K}
+    {f D : Polynomial K} {a : K} (h : OrbitData P Q f a J)
+    (ht : ExchangeRows 2 P T a D) (hu : ExchangeRows 3 Q U a D)
+    (hj : localJac 4 6 T U = MvPolynomial.C (J/2)*x K^9*vertical D)
+    (hl : ∀ W, Bound (axis 0) W 9 →
+      x K^10 ∣ Nine.pole (a^2)^9*cross 15 U-cross 10 T*W → Limits W) :
+    ∃ A F V : Polynomial K, ∃ L : K, Terminal A F V L := by
   obtain ⟨W,hz,hw⟩ := h.clear ht hu (j := 3) (by decide)
+  have hh := hl W hz hw
   obtain ⟨hb,h₀,h₁⟩ := h.quotient ht hu hw hz
-  have hl := focus_unit hu.reflected (hu.starts h.second h.monic h.plus)
-  refine ⟨_,_,_,_,Nine.terminal (h.layers ht hu hj) hl h₀ h₁ ?_⟩
+  have hl' := focus_unit hu.reflected (hu.starts h.second h.monic h.plus)
+  refine ⟨_,_,_,_,Nine.terminal (h.layers ht hu hj) hl' h₀ h₁ ?_⟩
   rw [← coeffX_zero,read_focus hb (by decide),read_focus hb (by decide),
     read_focus hb (by decide),read_focus hb (by decide),read_focus hb (by decide),
     read_focus hb (by decide),read_focus hb (by decide),read_focus hb (by decide)]
-  exact h.signature ht hu hw hj hz
+  exact h.signature ht hu hw hh
+
+theorem Sheet.terminal [CharZero K] [IsAlgClosed K] {R : Plane K} {f : Polynomial K} {a : K}
+    (h : Sheet P Q R f g a J) : ∃ A F V : Polynomial K, ∃ L : K, Terminal A F V L := by
+  obtain ⟨D,T,U,ht,hu,hj⟩ := h.exchange
+  refine h.orbitData.terminal ht.core hu.core hj ?_
+  intro W hz hw
+  have hx := ht.core.unit h.first h.monic h.degree
+  change (slice (cross 10 T) 24).eval 0 = 1 at hx
+  have hh : Bound (axis 1) (Nine.pole (a^2)^9*cross 15 U) (24+21) :=
+    ((pole_bound _).pow _).mul (cross_bound hu.box.left 15)
+  have hy : Bound (axis 1) W 21 := by
+    refine Moment.jet_quotient (u := 24) (d := 9) (cross_bound ht.box.left 10) hh ?_ hz hw
+    rw [slice_border] at hx
+    intro he
+    have hd := congrArg (fun p : Polynomial K => p.coeff 24) he
+    rw [border_coeff,coeff_face,ite_eq_left (by norm_num [wt_axis]),coeff_zero] at hd
+    exact zero_ne_one (hd.symm.trans (by rwa [border_coeff] at hx))
+  exact limits ht.box hu.box hj hx ⟨hz,hy⟩ hw
 
 end J2.TwoFiftyFive.Nine

@@ -116,6 +116,32 @@ theorem ExchangeData.pull_eq (h : ExchangeData e P T a D) :
     flip_D h.dm h.dd,← h.flip_light]
   ring
 
+/-- Only the two heavy places and the simple remaining roots enter
+the quotient calculation. The polynomial may have higher vertical
+degree away from the border. -/
+structure OrbitData (P Q : Plane K) (f : Polynomial K) (a J : K) : Prop extends
+    Poles.Face 2 3 5 3 25 P Q f J where
+  nz : a ≠ 0
+  plus : f.rootMultiplicity a = 9
+  minus : f.rootMultiplicity (-a) = 9
+  light : ∀ t : K, t ≠ a → t ≠ -a → f.rootMultiplicity t ≤ 1
+
+theorem Column.orbitData (h : Column P Q R f a J) : OrbitData P Q f a J :=
+  ⟨h.toData.toFace,h.nz,h.plus,h.minus,h.light⟩
+
+/-- Data common to the rectangular and sloping versions of the
+quadratic exchange. -/
+structure ExchangeRows (e : ℕ) (P T : Plane K) (a : K) (D : Polynomial K) : Prop where
+  nz : a ≠ 0
+  dm : D.Monic
+  dd : D.natDegree = 2
+  heavy : Bound (inward 1 2) (center a P) (-↑(9*e:ℕ))
+  height : Bound (axis 1) T (↑(5*e:ℕ))
+  pull_eq : y K^e*lift D (cross (↑(5*e:ℕ)) T) = delta D^(2*e)*pull P
+
+theorem ExchangeData.core (h : ExchangeData e P T a D) : ExchangeRows e P T a D :=
+  ⟨h.nz,h.dm,h.dd,h.heavy,h.box.right,h.pull_eq⟩
+
 @[simp] theorem border_delta (D : Polynomial K) : border (delta D) = 1 := by
   simp [delta]
 

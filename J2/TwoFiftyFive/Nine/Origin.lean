@@ -84,7 +84,7 @@ theorem low_at_origin (h : x K^10 ∣ y K*lift D W-delta D^2*pull V)
     sub_zero,slice_coeff] at ht
   exact (coeffX_coeff ..).trans ht
 
-theorem Sheet.cross_ne (h : Sheet P Q R f g a J) (ht : ExchangeData 2 P T a D) :
+theorem OrbitData.cross_ne (h : OrbitData P Q f a J) (ht : ExchangeRows 2 P T a D) :
     border (cross 10 T) ≠ 0 := by
   have hh : (slice (cross 10 T) 24).eval 0 = 1 := ht.unit h.first h.monic h.degree
   rw [slice_border] at hh
@@ -92,8 +92,8 @@ theorem Sheet.cross_ne (h : Sheet P Q R f g a J) (ht : ExchangeData 2 P T a D) :
   rw [he,Polynomial.coeff_zero] at hh
   exact zero_ne_one hh
 
-theorem Sheet.at_zero [CharZero K] [IsAlgClosed K] (h : Sheet P Q R f g a J)
-    (ht : ExchangeData 2 P T a D) (hu : ExchangeData 3 Q U a D)
+theorem OrbitData.at_zero [CharZero K] [IsAlgClosed K] (h : OrbitData P Q f a J)
+    (ht : ExchangeRows 2 P T a D) (hu : ExchangeRows 3 Q U a D)
     (hw : x K^10 ∣ Nine.pole (a^2)^9*cross 15 U-cross 10 T*W)
     (hi : 6 ≤ i) (hj : i ≤ 9) : Polynomial.X^3 ∣ coeffX W i := by
   obtain ⟨Z,hz⟩ := h.old_clear (j := 3) (by decide) D

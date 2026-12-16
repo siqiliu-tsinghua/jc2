@@ -117,12 +117,12 @@ theorem press_eq (B : K) (P Q : Plane K) :
 def layer (e : ℕ) (B : K) (T : Plane K) :=
   focus (-↑(9*e:ℕ)) (center B (cross (↑(5*e:ℕ)) T))
 
-theorem source [CharZero K] (ht : ExchangeData 2 P T a D) (hu : ExchangeData 3 Q U a D)
+theorem source [CharZero K] (ht : ExchangeRows 2 P T a D) (hu : ExchangeRows 3 Q U a D)
     (hj : localJac 4 6 T U = C J*x K^9*vertical D) :
     output (a^2) (layer 2 (a^2) T) (layer 3 (a^2) U) =
       C J*(x K+C (a^2))^9*(y K^22*focus 0 (delta D)) := by
   have he := pressure ht.reflected hu.reflected (a^2)
-  have hh := crossover ht.box.right hu.box.right ht.dm ht.dd hj (a^2)
+  have hh := crossover ht.height hu.height ht.dm ht.dd hj (a^2)
   dsimp only at hh
   norm_num only [Nat.reduceMul,Nat.cast_ofNat] at he
   rw [hh,focus_rhs,press_eq] at he

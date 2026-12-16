@@ -58,7 +58,7 @@ theorem near_top {r : ℤ} (ht : Top cornerWt P r) (ha : a ≠ 0) :
     subst_id,map_zero] at he
   exact ht.ne he
 
-theorem ExchangeData.reflected (h : ExchangeData e P T a D) :
+theorem ExchangeRows.reflected (h : ExchangeRows e P T a D) :
     Bound cornerWt (center (a^2) (cross (↑(5*e:ℕ)) T)) (-↑(9*e:ℕ)) := by
   let L := center (a^2) (cross (↑(5*e:ℕ)) T)
   have he : (y K+C a)^e * subst (x K) (change D a) L =

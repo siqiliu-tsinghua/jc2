@@ -72,12 +72,19 @@ theorem powers (h₀ : X^3 ∣ p) (h₁ : X^3 ∣ b) (h₂ : X^3 ∣ c) (h₃ : 
     exact dvd_sub (mul_dvd_mul h₀ h₂) (mul_dvd_mul h₁ h₁)
   exact Moment.skew_dvd (k := 0) h₀ h₁ h₂ h₃
 
-variable [CharZero K] [IsAlgClosed K] (h : Sheet P Q R f g a J)
-    (ht : ExchangeData 2 P T a D) (hu : ExchangeData 3 Q U a D)
+/-- The numerical part of the argument at infinity. The two choices
+of upper edge yield the same bounds after reflection. -/
+def Limits (W : Plane K) : Prop :=
+  (coeffX W 6).natDegree ≤ 9 ∧ ((coeffX W 6).coeff 9 ≠ 0 →
+    (hankel (coeffX W 6) (coeffX W 7) (coeffX W 8)).natDegree ≤ 14 ∧
+    (skew (coeffX W 6) (coeffX W 7) (coeffX W 8) (coeffX W 9)).natDegree ≤ 21)
+
+variable [CharZero K] [IsAlgClosed K] (h : OrbitData P Q f a J)
+    (ht : ExchangeRows 2 P T a D) (hu : ExchangeRows 3 Q U a D)
     (hw : x K^10 ∣ Nine.pole (a^2)^9*cross 15 U-cross 10 T*W)
 include h ht hu hw
 
-theorem Sheet.recover (hj : j ≤ 3) :
+theorem OrbitData.recover (hj : j ≤ 3) :
     ∃ p : Polynomial K, coeffX W (6+j) = (X-C (a^2))^(6-2*j)*p ∧ X^3 ∣ p := by
   obtain ⟨V,_,hv⟩ := h.clear ht hu hj
   let q := X-C (a^2)
@@ -98,8 +105,7 @@ theorem Sheet.recover (hj : j ≤ 3) :
   rw [he] at hv'
   exact (GD.xpow_cancel (f := q^(6-2*j)) (by simp [q,h.nz])).mp hv'
 
-theorem Sheet.powers (hj : localJac 4 6 T U = MvPolynomial.C (J/2)*x K^9*vertical D)
-    (hz : Moment.Box W 9 21) :
+theorem OrbitData.powers (hh : Limits W) :
     ∃ p b c d : Polynomial K, coeffX W 6 = (X-C (a^2))^6*p ∧
       coeffX W 7 = (X-C (a^2))^4*b ∧ coeffX W 8 = (X-C (a^2))^2*c ∧
       coeffX W 9 = d ∧ (p.eval (a^2) ≠ 0 → Powers p b c d) := by
@@ -108,7 +114,7 @@ theorem Sheet.powers (hj : localJac 4 6 T U = MvPolynomial.C (J/2)*x K^9*vertica
   obtain ⟨c,hc,hc'⟩ := h.recover ht hu hw (j := 2) (by decide)
   have hd := h.at_zero ht hu hw (by decide : 6 ≤ 9) le_rfl
   refine ⟨p,b,c,_,hp,hb,hc,rfl,?_⟩
-  have hh := limits ht.box hu.box hj (ht.unit h.first h.monic h.degree) hz hw
+  unfold Limits at hh
   norm_num only [Nat.reduceAdd,Nat.reduceMul,Nat.reduceSub] at hp hb hc
   rw [hp,hb,hc] at hh
   exact Nine.powers hp' hb' hc' hd hh.1 hh.2

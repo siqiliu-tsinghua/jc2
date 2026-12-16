@@ -47,7 +47,7 @@ theorem focus_bound (P : Plane K) (r : ℤ) (i n : ℕ) (hn : (i:ℤ) < r+2*(n+1
   simp only [idx_eq_iff,wt_inward] at he
   omega
 
-theorem ExchangeData.starts [CharZero K] (h : ExchangeData e P T a D)
+theorem ExchangeRows.starts [CharZero K] (h : ExchangeRows e P T a D)
     (hf : border P = f^e) (hm : f.Monic) (ha : f.rootMultiplicity a = 9) :
     Starts (center (a^2) (cross (↑(5*e:ℕ)) T)) (9*e) := by
   open Polynomial in

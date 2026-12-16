@@ -75,8 +75,8 @@ theorem layers (hb : B ≠ 0) (hj : J ≠ 0) (hn : (border P).coeff 0 ≠ 0)
   rw [map_mul,map_neg,map_pow] at hi
   linear_combination -h₁-9*X*hi
 
-theorem Sheet.layers [CharZero K] [IsAlgClosed K] {R T U : Plane K} {a : K} {f D : Polynomial K}
-    (h : Sheet P Q R f g a J) (ht : ExchangeData 2 P T a D) (hu : ExchangeData 3 Q U a D)
+theorem OrbitData.layers [CharZero K] [IsAlgClosed K] {T U : Plane K} {a : K} {f D : Polynomial K}
+    (h : OrbitData P Q f a J) (ht : ExchangeRows 2 P T a D) (hu : ExchangeRows 3 Q U a D)
     (hj : localJac 4 6 T U = MvPolynomial.C (J/2)*x K^9*vertical D) :
     let A := layer 2 (a^2) T
     let F := layer 3 (a^2) U

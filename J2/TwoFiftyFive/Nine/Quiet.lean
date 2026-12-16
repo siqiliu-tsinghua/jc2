@@ -33,15 +33,16 @@ theorem angle_bound {z : K} (D : Polynomial K) (hz : z^2 = a^2) :
   exact ((bound_y _ _).mul (nonpos _ 1 2)).add (((bound_x _ _).mul
     (nonpos _ 1 2)).mono (by decide))
 
-variable [CharZero K] [IsAlgClosed K] (h : Column P Q R f a J)
+variable [CharZero K] [IsAlgClosed K] (h : OrbitData P Q f a J)
 include h
 
-theorem Column.old_quiet (hj : j ≤ 3) (D : Polynomial K) :
-    Moment.Quiet P ((angle D a)^(3+2*j)*Q) 50 (7+j) := by
-  intro W T hr i hi
+theorem OrbitData.old_quiet (hj : j ≤ 3) (D : Polynomial K)
+    (hb : Moment.Prepared P R T U 50 64) :
+    Moment.Quiet R (T*(angle D a^(3+2*j)*Q)) 50 (7+j) := by
+  intro W L' hr i hi
   by_contra hn
-  have ht := whole (m := 50) h.table.monic hr (Q := W*(angle D a^(3+2*j)*Q))
-    (by rw [sub_sub_cancel]; exact dvd_mul_right _ _) 64
+  rw [mul_left_comm W T] at hr hn
+  have ht := hb.piece hr
   obtain ⟨z,n,B,L,hk,_,he,hp,hB,hn'⟩ := ht.pole (by decide) (by omega : i < 64) hn
   rw [h.first,order_pow h.monic.ne_zero] at he
   by_cases hz : z^2 = a^2
@@ -49,7 +50,9 @@ theorem Column.old_quiet (hj : j ≤ 3) (D : Polynomial K) :
       rcases sq_eq_sq_iff_eq_or_eq_neg.mp hz with rfl|rfl
       · exact h.plus
       exact h.minus
-    have t := h.tie ho
+    have g := h.chart ho (by decide)
+    obtain ⟨_,_,path,_,t⟩ := g.forced (a := 1) (b := 2) (by decide +kernel) (by decide) rfl
+    obtain ⟨rfl,rfl⟩ := path.trivial g (by decide)
     rw [ho] at he
     subst n
     apply hn'
@@ -68,10 +71,13 @@ theorem Column.old_quiet (hj : j ≤ 3) (D : Polynomial K) :
   have hw := hp.power_weight (by decide) hB (by omega) hn' hq (by decide)
   omega
 
-theorem Column.old_clear (hj : j ≤ 3) (D : Polynomial K) :
+theorem OrbitData.old_clear (hj : j ≤ 3) (D : Polynomial K) :
     ∃ W, x K^(7+j) ∣ angle D a^(3+2*j)*Q-P*W := by
-  obtain ⟨_,hb⟩ := bound_exists (angle D a^(3+2*j)*Q) (axis 1)
-  obtain ⟨W,_,_,hw⟩ := (h.old_quiet hj D).clear h.table.monic (by decide) hb
+  obtain ⟨B,S,V,hb⟩ := Moment.preparation
+    (show (border P).Monic by rw [h.first]; exact h.monic.pow _)
+    (show (border P).natDegree = 50 by rw [h.first,Polynomial.natDegree_pow,h.degree])
+    (by decide) (by decide : 0 < 64)
+  obtain ⟨W,_,hw⟩ := hb.clear (by decide) (by omega) (h.old_quiet hj D hb)
   exact ⟨W,hw⟩
 
 end J2.TwoFiftyFive.Nine

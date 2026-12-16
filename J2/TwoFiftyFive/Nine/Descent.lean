@@ -1,7 +1,7 @@
 module
 
 public import J2.TwoFiftyFive.Nine.Pull
-public import J2.Moment.Unit
+public import J2.Moment.Prepare
 
 /-! # Descending polynomial quotient jets through the quadratic orbit -/
 
@@ -51,24 +51,24 @@ theorem lift_cancel (hm : MonicY P m) (hr : Low R m)
     rw [pow_succ']
     exact mul_dvd_mul_left _ h₂
 
-theorem descend_clear {k d : ℕ} (hm : 0 < m) (hp : Bound (axis 1) P m)
-    (ht : (slice P m).eval 0 = 1) (hq : Bound (axis 1) Q (↑(m+d:ℕ)))
-    (he : x K^k ∣ y K*lift D Q-lift D P*Z) :
-    ∃ W, Moment.Box W (k-1) d ∧ x K^k ∣ Q-P*W := by
-  obtain ⟨B,u,h⟩ := Moment.model hp ht k
-  have hs : Moment.Quiet B (along u*Q) m k := by
+theorem descend_clear {k : ℕ} (hm : 0 < m) (hp : (border P).Monic)
+    (hd : (border P).natDegree = m)
+    (he : x K^(k+1) ∣ y K*lift D Q-lift D P*Z) :
+    ∃ W, Bound (axis 0) W k ∧ x K^(k+1) ∣ Q-P*W := by
+  obtain ⟨B,u,v,h⟩ := Moment.preparation hp hd hm (by omega : 0 < k+1)
+  have hs : Moment.Quiet B (u*Q) m (k+1) := by
     intro L T hr i hi
     apply x_dvd_entry _ hi
     apply lift_cancel h.monic hr (D := D)
-      (Z := lift D (L*along u)*lift D (along (slice P m))*Z-y K*lift D T)
+      (Z := lift D (L*u)*lift D v*Z-y K*lift D T)
     obtain ⟨A,hA⟩ := he
     obtain ⟨V,hV⟩ := h.repr
     have hv := congrArg (lift D) hV
     rw [map_sub,map_mul,map_mul,map_pow,show lift D (x K) = x K from subst_x _ _] at hv
-    refine ⟨lift D (L*along u)*(A+lift D V*Z),?_⟩
+    refine ⟨lift D (L*u)*(A+lift D V*Z),?_⟩
     simp only [map_sub,map_mul]
-    linear_combination lift D L*lift D (along u)*hA + lift D L*lift D (along u)*Z*hv
-  obtain ⟨W,ha,hb,hw⟩ := h.clear hm le_rfl hq hs
-  exact ⟨W,⟨hb.mono (by omega),ha.mono (by omega)⟩,hw⟩
+    linear_combination lift D L*lift D u*hA + lift D L*lift D u*Z*hv
+  obtain ⟨W,hb,hw⟩ := h.clear hm le_rfl hs
+  exact ⟨W,hb.mono (by omega),hw⟩
 
 end J2.TwoFiftyFive.Nine

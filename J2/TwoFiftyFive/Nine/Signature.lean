@@ -62,15 +62,14 @@ theorem read_pair {W : Plane K} {p : Polynomial K} {i : ℕ}
 variable {P Q R T U W : Plane K} {f g D : Polynomial K} {J : K}
 open TwoTen.Ten (cross)
 
-theorem Sheet.signature [CharZero K] [IsAlgClosed K] (h : Sheet P Q R f g a J)
-    (ht : ExchangeData 2 P T a D) (hu : ExchangeData 3 Q U a D)
+theorem OrbitData.signature [CharZero K] [IsAlgClosed K] (h : OrbitData P Q f a J)
+    (ht : ExchangeRows 2 P T a D) (hu : ExchangeRows 3 Q U a D)
     (hw : x K^10 ∣ Nine.pole (a^2)^9*cross 15 U-cross 10 T*W)
-    (hj : localJac 4 6 T U = MvPolynomial.C (J/2)*x K^9*vertical D)
-    (hz : Moment.Box W 9 21) :
+    (hh : Limits W) :
     let r := read (center (a^2) W)
     r 6 0 ≠ 0 → Signature (a^2) (r 6 0) (r 7 0) (r 8 0) (r 9 0)
       (r 6 1) (r 7 1) (r 8 1) (r 9 1) := by
-  obtain ⟨p,b,c,d,hp,hb,hc,hd,hs⟩ := h.powers ht hu hw hj hz
+  obtain ⟨p,b,c,d,hp,hb,hc,hd,hs⟩ := h.powers ht hu hw hh
   have ha := read_pair (i := 6) (B := a^2) (p := p) hp
   have he := read_pair (i := 7) (B := a^2) (p := b) hb
   have hf := read_pair (i := 8) (B := a^2) (p := c) hc
