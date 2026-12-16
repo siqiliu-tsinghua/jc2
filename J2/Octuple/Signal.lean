@@ -18,10 +18,9 @@ def Signal (P Q : Plane K) (z v : K) : Prop :=
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem signal (h : Face 2 3 3 2 n P Q f J) (hz : f.rootMultiplicity z = 8) :
-    ∃ v, v ≠ 0 ∧ Signal P Q z v := by
-  obtain ⟨F,hF,hn⟩ := order_factor h.monic.ne_zero z
-  rw [hz] at hF
+theorem signal_law {F : K[X]} (h : Face 2 3 3 2 n P Q f J) (hz : f.rootMultiplicity z = 8)
+    (hF : f = (X-C z)^8*F) (hn : F.eval z ≠ 0) :
+    ∃ v, v ≠ 0 ∧ Signal P Q z v ∧ Angle.Law (3*J) (F.eval z) v := by
   have hc := h.chart hz (by decide)
   have ht := tie hc
   have hform := ht.endForm hc .refl h.first h.second (h.centered z) hF
@@ -29,7 +28,8 @@ theorem signal (h : Face 2 3 3 2 n P Q f J) (hz : f.rootMultiplicity z = 8) :
   obtain ⟨a,b,t,d,e,ha⟩ := Angle.representation hform hn
   obtain ⟨rows,hs⟩ := rows hform hn ha
   have hJ : (3:K)*J/1 ≠ 0 := div_ne_zero (mul_ne_zero (by norm_num) h.jn) one_ne_zero
-  refine ⟨F.eval z*t,mul_ne_zero hn (hs.nonzero (by simpa using hJ)).1,?_⟩
+  refine ⟨F.eval z*t,mul_ne_zero hn (hs.nonzero (by simpa using hJ)).1,?_,?_⟩
+  case refine_2 => simpa using hs.law (by simpa using hJ)
   rintro j i hi v ⟨D,R,hR,hD,hr⟩
   have cz : center (0:K) = AlgHom.id K (Plane K) := by
     ext r; fin_cases r <;> simp [center]
@@ -52,15 +52,22 @@ theorem signal (h : Face 2 3 3 2 n P Q f J) (hz : f.rootMultiplicity z = 8) :
   rw [hS]
   exact X_pow_dvd_iff.mp (dvd_mul_right _ _) _ (by omega)
 
+theorem signal (h : Face 2 3 3 2 n P Q f J) (hz : f.rootMultiplicity z = 8) :
+    ∃ v, v ≠ 0 ∧ Signal P Q z v := by
+  obtain ⟨F,hF,hn⟩ := order_factor h.monic.ne_zero z
+  rw [hz] at hF
+  obtain ⟨v,hv,hv',_⟩ := signal_law h hz hF hn
+  exact ⟨v,hv,hv'⟩
+
 structure Trio (f : K[X]) (z w u : K) : Prop where
   base : f.IsRoot 0
   distinct : [0,z,w,u].Nodup
   high : ∀ t ∈ [z,w,u], f.rootMultiplicity t = 8
   low : ∀ t, t ∉ [z,w,u] → f.rootMultiplicity t ≤ 1
 
-theorem marked (h : Face 2 3 3 2 n P Q f J) (hs : Trio f z w u)
+theorem marked {B : Plane K} (h : Face 2 3 3 2 n P Q f J) (hs : Trio f z w u)
     (ha : Signal P Q z a) (hb : Signal P Q w b) (hc : Signal P Q u c)
-    (t : Piece P (y K^j*Q) P D (2*n) 30) (hi : k ≤ 3) :
+    (t : Piece P (y K^j*Q) B D (2*n) 30) (hi : k ≤ 3) (he : border B = border P := by rfl) :
     entry D k (2*n-1) = if k = 3 then z^j*a+w^j*b+u^j*c else 0 := by
   have hh (v) (hv : 0 < f.rootMultiplicity v) (hr : v ∉ [z,w,u]) :
       Silent P (y K^j*Q) 2 (f.rootMultiplicity v) 30 k v := by
@@ -71,7 +78,7 @@ theorem marked (h : Face 2 3 3 2 n P Q f J) (hs : Trio f z w u)
     have := ht.power_weight (by decide) he (by omega : k+2*6 < 30) (hx.trans_ne hn)
       ((h.source.multiple _).centered v) (by decide)
     omega
-  obtain ⟨g,hg,hv⟩ := t.gather h.first h.monic h.degree hs.base (by decide) (by omega)
+  obtain ⟨g,hg,hv⟩ := t.gather (he.trans h.first) h.monic h.degree hs.base (by decide) (by omega)
     hs.distinct (by intro t h₁; rw [hs.high t h₁]; decide) hh
   have hv' (t) (ht : t ∈ [z,w,u]) : Value (center t P) (center t (y K^j*Q)) 16 30 k (g t) := by
     simpa only [hs.high t ht] using hv t ht

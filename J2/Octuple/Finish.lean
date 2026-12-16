@@ -19,14 +19,14 @@ variable [CharZero K] [IsAlgClosed K]
 
 /-- A single shared square identity would require at least six simple
 roots in addition to the three eightfold roots. -/
-theorem exclude_three (h : Poles.Data 2 3 3 2 27 4 P Q D f J) (s : Trio f z w u) : False := by
-  obtain ⟨U,V,R,g,hu,hv⟩ := bounds h s
-  have hm : Many 27 (center z U) (center z V) (f.comp (X+C z)) J := by
-    refine ⟨g.toFace.translate z,?_,?_⟩
-    · rw [order_comp h.monic.ne_zero (by simp),eval_add,eval_X,eval_C,zero_add]
+theorem exclude_box (g : Face 2 3 3 2 27 P Q f J) (s : Trio f z w u)
+    (hu : Bound (axis 0) P 6) (hv : Bound (axis 0) Q 9) : False := by
+  have hm : Many 27 (center z P) (center z Q) (f.comp (X+C z)) J := by
+    refine ⟨g.translate z,?_,?_⟩
+    · rw [order_comp g.monic.ne_zero (by simp),eval_add,eval_X,eval_C,zero_add]
       exact s.high z (by simp)
     intro t
-    rw [order_comp h.monic.ne_zero (by simp),eval_add,eval_X,eval_C]
+    rw [order_comp g.monic.ne_zero (by simp),eval_add,eval_X,eval_C]
     by_cases ht : t+z ∈ [z,w,u]
     · exact .inr (s.high _ ht)
     exact .inl (s.low _ ht)
@@ -36,7 +36,7 @@ theorem exclude_three (h : Poles.Data 2 3 3 2 27 4 P Q D f J) (s : Trio f z w u)
   have hlo := hs.lower (by omega)
   have hh (a : K) (ha : a ∈ [z,w,u]) : 0 < H.rootMultiplicity (a-z) := by
     have he := hs.order (a-z)
-    rw [order_comp h.monic.ne_zero (by simp),eval_add,eval_X,eval_C,sub_add_cancel,
+    rw [order_comp g.monic.ne_zero (by simp),eval_add,eval_X,eval_C,sub_add_cancel,
       s.high a ha] at he
     have := hs.orders (a-z)
     omega
@@ -51,6 +51,10 @@ theorem exclude_three (h : Poles.Data 2 3 3 2 27 4 P Q D f J) (s : Trio f z w u)
     (show w-z ≠ u-z by simpa using hne.2.2)
   omega
 
+
+theorem exclude_three (h : Poles.Data 2 3 3 2 27 4 P Q D f J) (s : Trio f z w u) : False := by
+  obtain ⟨U,V,R,g,hu,hv⟩ := bounds h s
+  exact exclude_box g.toFace s hu hv
 
 theorem classify {L : K[X]} (h : Poles.Data 2 3 3 2 27 4 P Q D f J)
     (ho : Orbits f L 1 k) (hz : f.rootMultiplicity 0 = 1)
