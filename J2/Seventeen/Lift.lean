@@ -49,7 +49,7 @@ theorem angle [CharZero K] [IsAlgClosed K] (t : Terminal 2 3 17 3 28 P Q f g u L
   obtain ⟨R,hR⟩ := over_prime K (by decide : Nat.Prime 7)
   let E := AlgebraicClosure (IsLocalRing.ResidueField R)
   let φ := (algebraMap (IsLocalRing.ResidueField R) E).comp (IsLocalRing.residue R)
-  obtain ⟨a,F,S,G,H,A,B,_,hf,hu,q,h₀,hh⟩ := reduce (n := 9) φ t hs (by omega) (by decide)
+  obtain ⟨a,F,S,G,H,A,B,_,hf,hu,q,h₀,hh⟩ := reduce (n := 9) φ t hs (by omega)
   have hv := lift_test φ hf hu ((q.noMixedZero h₀ (hh.lower (by decide))).test _)
   have p := pair t
   refine ⟨s,⟨p.sixth (hs.lower (by decide)),?_,?_⟩,hs,lift_hankel φ hu (q.next_hankel h₀ hh),
