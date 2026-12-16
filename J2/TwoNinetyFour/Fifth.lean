@@ -13,9 +13,9 @@ open Polynomial GD
 
 variable {K : Type*} [Field K] [CharZero K] {f g A B R l : Polynomial K} {u J v : K}
 
-theorem jet_law (h : GD.Jet 3 2 8 f g) (s : GD.Jet 1 2 3 f l)
+theorem jet_pair (h : GD.Jet 3 2 8 f g) (s : GD.Jet 1 2 3 f l)
     (hf : f.natDegree ≤ 3) (hg : g.natDegree ≤ 5) :
-    f.coeff 3*g.coeff 5 = 2*l.coeff 2^4 := by
+    f.coeff 3*g.coeff 5 = 2*l.coeff 2^4 ∧ 3*f.coeff 3^2 = 16*l.coeff 2^3 := by
   let a := f.coeff 1
   let t := l.coeff 2
   let r := f.coeff 3-a*t
@@ -62,15 +62,15 @@ theorem jet_law (h : GD.Jet 3 2 8 f g) (s : GD.Jet 1 2 3 f l)
     linear_combination he/14
   rw [coeff_eq_zero_of_natDegree_lt (by omega : g.natDegree < 6)] at v6
   rw [coeff_eq_zero_of_natDegree_lt (by omega : g.natDegree < 7)] at v7
-  change f.coeff 3*g.coeff 5 = 2*t^4
+  change f.coeff 3*g.coeff 5 = 2*t^4 ∧ 3*f.coeff 3^2 = 16*t^3
   rw [h₃,v5]
   by_cases hr : r = 0
   · rw [hr] at v6
     have ht : t = 0 := by
       apply eq_zero_of_pow_eq_zero (n := 3)
       linear_combination 2*v6
-    rw [ht]
-    ring
+    rw [ht,hr]
+    norm_num
   have hv : a*r+4*t^2 = 0 := by
     apply mul_left_cancel₀ hr
     linear_combination 16*v7/3
@@ -78,11 +78,18 @@ theorem jet_law (h : GD.Jet 3 2 8 f g) (s : GD.Jet 1 2 3 f l)
     apply mul_left_cancel₀ hr
     linear_combination t*hv-8*v6
   rw [show a*t = -3*r by linear_combination ha]
-  linear_combination -4*t*v6
+  constructor
+  · linear_combination -4*t*v6
+  linear_combination -32*v6
 
-theorem amplitude (h : EndForm 2 3 5 3 A B u (3*J/2)) (hj : J ≠ 0)
+theorem jet_law (h : GD.Jet 3 2 8 f g) (s : GD.Jet 1 2 3 f l)
+    (hf : f.natDegree ≤ 3) (hg : g.natDegree ≤ 5) :
+    f.coeff 3*g.coeff 5 = 2*l.coeff 2^4 :=
+  (jet_pair h s hf hg).1
+
+theorem amplitude_pair (h : EndForm 2 3 5 3 A B u (3*J/2)) (hj : J ≠ 0)
     (hd : R.degree < 10) (hr : R.coeff 9 = v*A.coeff 10) (hv : A ∣ B-R) :
-    4*v^4*u = -J := by
+    4*v^4*u = -J ∧ 3*A.coeff 1^2 = 16*u*v^3 := by
   obtain ⟨f,g,t⟩ := h.compress (by simp [hj]) (by decide) (by decide) (by decide) (q := 8) rfl
   have hf : f.natDegree ≤ 3 := by have := t.small.low; omega
   have hg : g.natDegree ≤ 5 := by have := t.large.low; omega
@@ -98,6 +105,18 @@ theorem amplitude (h : EndForm 2 3 5 3 A B u (3*J/2)) (hj : J ≠ 0)
   norm_num at ht
   rw [eq_div_iff (by simp [t.unit])] at ht
   rw [hh]
-  linear_combination -2*ht/3 - 2*u^5*(jet_law t.jet hl hf hg)
+  obtain ⟨h₁,h₂⟩ := jet_pair t.jet hl hf hg
+  constructor
+  · linear_combination -2*ht/3 - 2*u^5*h₁
+  have ha := congrArg (fun p => coeff p (3*3)) t.small.eqn
+  rw [coeff_reflect,revAt_le (by decide),coeff_C_mul,coeff_expand_mul' (by decide)] at ha
+  change A.coeff 1 = u^2*f.coeff 3 at ha
+  rw [ha]
+  linear_combination u^4*h₂
+
+theorem amplitude (h : EndForm 2 3 5 3 A B u (3*J/2)) (hj : J ≠ 0)
+    (hd : R.degree < 10) (hr : R.coeff 9 = v*A.coeff 10) (hv : A ∣ B-R) :
+    4*v^4*u = -J :=
+  (amplitude_pair h hj hd hr hv).1
 
 end J2.TwoNinetyFour
