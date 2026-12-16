@@ -113,8 +113,8 @@ class Stage:
                 res.append(f)
         return res
 
-    def lean(self,tag,prev,system):
-        check = f"Packed.stage 37 key relation {system} {prev} {tag}Rows"
+    def lean(self,tag,prev,system,prime=37):
+        check = f"Packed.stage {prime} key relation {system} {prev} {tag}Rows"
         return f"""
 def {tag}Rows : List (ℕ × ℕ) := {literal(self.keys)}
 
