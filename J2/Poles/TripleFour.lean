@@ -44,25 +44,28 @@ private theorem allowed_four (ha : 0 < a) (hb : 0 < b) (hl : b < 3*a)
 
 variable [CharZero K] [IsAlgClosed K]
 
-/-- For the height ratio three and area exponent four, every proper exterior
-split with positive radial degree lies on the diagonal or at slope one half. -/
-theorem OuterOrders.triple_four (h : OuterOrders P m E) (hm : m = 3*E)
+/-- Reduce a proper exterior split to the primitive weights (b,a) and
+the integral pole mass k in units of the radial degree E. The last
+implication distinguishes a nonzero pole from one at the origin. -/
+theorem OuterOrders.reduced_pole {W c : ℕ} (h : OuterOrders P m E) (hm : m = W*E)
     (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0)
-    (hc : n+4 = E+F) (hx : 0 < w 0) (hy : 0 < w 1) (hw : w 0 < 3*w 1)
-    (hp : Level w P m) (hh : ¬ ∃ z : K, PureRow w P m z) :
-    (w 0 = w 1 ∧ ∃ z : K, (faceCol w (m*w 1) P).rootMultiplicity z = 2*E) ∨
-      w 0 = 2*w 1 := by
+    (hc : n+c = E+F) (hpos : E < c*m) (hx : 0 < w 0) (hy : 0 < w 1)
+    (hw : w 0 < W*w 1) (hp : Level w P m) (hh : ¬ ∃ z : K, PureRow w P m z) :
+    ∃ (a b k : ℕ) (d : ℤ) (z : K), 0 < a ∧ 0 < b ∧ 0 < d ∧ a.Coprime b ∧
+      w 1 = d*a ∧ w 0 = d*b ∧ b < W*a ∧ a < c*b ∧ 0 < k ∧ k < W ∧
+      (b+k ≤ W ∨ b*k ≤ W) ∧ W*a-b ∣ (c*b-a)*k ∧
+      (faceCol w (m*w 1) P).rootMultiplicity z = E*k ∧ (z ≠ 0 → b*k ≤ W) := by
   have he := h.ep
+  have hm' : 0 < m := Nat.pos_of_mul_pos_left (by omega : 0 < c*m)
   have hd : w 0*E < m*w 1 := by
-    rw [hm,Nat.cast_mul,Nat.cast_ofNat,mul_right_comm]
+    rw [hm,Nat.cast_mul,mul_right_comm]
     exact mul_lt_mul_of_pos_right hw (Nat.cast_pos.mpr he)
-  obtain ⟨hu,z,hz,hdiv⟩ := outer_pole hj hn hc h.vertex (by omega) (by omega)
-    hx hy hd hp hh
+  obtain ⟨hu,z,hz,hdiv⟩ := outer_pole hj hn hc h.vertex hm' hpos hx hy hd hp hh
   obtain ⟨a,b,d,ha,hb,hd',hco,h₁,h₂⟩ := reduce_pair hy hx
-  have hl : b < 3*a := by
-    rw [h₁,h₂,← mul_assoc,mul_comm 3,mul_assoc] at hw
+  have hl : b < W*a := by
+    rw [h₁,h₂,← mul_assoc,mul_comm (W:ℤ),mul_assoc] at hw
     exact_mod_cast lt_of_mul_lt_mul_left hw hd'.le
-  have hu' : a < 4*b := by
+  have hu' : a < c*b := by
     rw [h₁,h₂,mul_assoc,mul_comm (b:ℤ)] at hu
     exact_mod_cast lt_of_mul_lt_mul_left hu hd'.le
   let f := faceCol w (m*w 1) P
@@ -74,29 +77,42 @@ theorem OuterOrders.triple_four (h : OuterOrders P m E) (hm : m = 3*E)
     ((order_le_degree f z).trans_eq hdeg) (fun hz => hh ⟨z,full_multiplicity hf hdeg hz⟩)
   obtain ⟨k,hk⟩ := ho z
   have hk' : 0 < k := Nat.pos_of_mul_pos_left (hk ▸ (show 0 < f.rootMultiplicity z from hz))
-  have hn' : k < 3 := Nat.lt_of_mul_lt_mul_left (by rwa [← hk,mul_comm E,← hm])
+  have hn' : k < W := Nat.lt_of_mul_lt_mul_left (by rwa [← hk,mul_comm E,← hm])
   have hgap := reduced_gaps (P := P) (A := m*w 1) hco hd' h₂ h₁
-  have hs : b+k ≤ 3 ∨ b*k ≤ 3 := by
-    by_cases ht' : z = 0
+  have hne (ht' : z ≠ 0) : b*k ≤ W := by
+    have hh' := (hgap.order_bound ht').trans_eq hdeg
+    rw [hk,mul_left_comm,hm,mul_comm W] at hh'
+    exact Nat.le_of_mul_le_mul_left hh' he
+  refine ⟨a,b,k,d,z,ha,hb,hd',hco,h₁,h₂,hl,hu',hk',hn',?_,?_,hk,hne⟩
+  · by_cases ht' : z = 0
     · subst z
       obtain ⟨t,_,hpos,hv⟩ := hgap.order_at_zero hf (hlt.trans_eq hdeg.symm)
       have hv' := Nat.mul_le_mul_left b (Nat.le_of_dvd hpos (ho t))
       rw [hdeg,hk] at hv
       left
       apply Nat.le_of_mul_le_mul_left _ he
-      rw [mul_add,mul_comm E b,mul_comm E 3,← hm]
+      rw [mul_add,mul_comm E b,mul_comm E W,← hm]
       omega
-    have hh' := (hgap.order_bound ht').trans_eq hdeg
-    rw [hk,mul_left_comm,hm,mul_comm 3] at hh'
-    exact .inr (Nat.le_of_mul_le_mul_left hh' he)
-  have ht' : 3*a-b ∣ (4*b-a)*k := by
-    rw [← Int.natCast_dvd_natCast,Nat.cast_mul,Nat.cast_sub hl.le,Nat.cast_sub hu'.le,
+    exact .inr (hne ht')
+  · rw [← Int.natCast_dvd_natCast,Nat.cast_mul,Nat.cast_sub hl.le,Nat.cast_sub hu'.le,
       Nat.cast_mul,Nat.cast_mul]
     apply (mul_dvd_mul_iff_left (mul_pos hd' (Int.natCast_pos.mpr he)).ne').mp
-    change (m:ℤ)*w 1-w 0*E ∣ (w 0*↑(4:ℕ)-w 1)*↑(f.rootMultiplicity z) at hdiv
+    change (m:ℤ)*w 1-w 0*E ∣ (w 0*↑c-w 1)*↑(f.rootMultiplicity z) at hdiv
     rw [hm,h₁,h₂,hk] at hdiv
     push_cast at hdiv ⊢
     convert hdiv using 1 <;> ring
+
+/-- For the height ratio three and area exponent four, every proper exterior
+split with positive radial degree lies on the diagonal or at slope one half. -/
+theorem OuterOrders.triple_four (h : OuterOrders P m E) (hm : m = 3*E)
+    (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0)
+    (hc : n+4 = E+F) (hx : 0 < w 0) (hy : 0 < w 1) (hw : w 0 < 3*w 1)
+    (hp : Level w P m) (hh : ¬ ∃ z : K, PureRow w P m z) :
+    (w 0 = w 1 ∧ ∃ z : K, (faceCol w (m*w 1) P).rootMultiplicity z = 2*E) ∨
+      w 0 = 2*w 1 := by
+  have he := h.ep
+  obtain ⟨a,b,k,d,z,ha,hb,_,_,h₁,h₂,hl,hu',hk',hn',hs,ht',hk,_⟩ :=
+    h.reduced_pole hm hj hn hc (by omega) hx hy hw hp hh
   rcases allowed_four ha hb hl hu' hk' hn' hs ht' with ⟨rfl,rfl,rfl⟩|⟨rfl,rfl,_⟩
   · exact .inl ⟨h₂.trans h₁.symm,z,hk.trans (mul_comm _ _)⟩
   exact .inr (by rw [h₁,h₂]; push_cast; ring)
