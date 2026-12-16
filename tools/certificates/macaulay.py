@@ -41,8 +41,10 @@ def solve(equations, weights, period, cut, target):
     r = pivots(A.transpose())
     c = pivots(flint.nmod_mat([rows[i] for i in r], 65521))
     B = flint.fmpz_mat([[rows[i][j] for i in r] for j in c])
-    t = [int(m == target) for m in cols]
-    assert sum(t) == 1
+    # A single monomial or a sparse integral target in the same grading.
+    rhs = target if isinstance(target, dict) else {target: 1}
+    assert rhs and rhs.keys() <= cols.keys()
+    t = [rhs.get(m, 0) for m in cols]
     result = B.solve(flint.fmpz_mat([[t[j]] for j in c]))
     d, mult = clear({i: a for i, a in zip(r, result.entries()) if a})
     for j in range(len(cols)):
