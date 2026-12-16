@@ -149,7 +149,7 @@ theorem balanced_corner {k : ℕ} (hk : 0 < e+k) (hn : 1 < n) (h : Rim (n*e) P d
   rw [heq,← slice_coeff,slice_mul]
   simp [hy']
 
-theorem reverse_lift (hn : 1 < n) (h : Rim (n*e) P d)
+theorem reverse_rim_lift (hn : 1 < n) (h : Rim (n*e) P d)
     (hl : Level (dir 1 1) P (2*(n*e))) (hp : MonicY P (2*(n*e))) :
     ∃ T, border T = Polynomial.X^(e+2) ∧ y K ∣ T ∧
       x K^(2*e+4) ∣ (y K*(y K-C d*x K))^n * Moment.turn (n*e) (2*(n*e)) P - T^n := by
