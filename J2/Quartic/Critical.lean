@@ -109,4 +109,13 @@ theorem disc_bound : (disc A D F).natDegree ≤ 8 := by
   omega
 
 end System
+/-- The two lowest source rows can be replaced by an independent bound
+at the critical line, for example one obtained along two light arcs. -/
+structure Upper (A B D H F I L : Polynomial K) (J : K) : Prop
+    extends FirstRows A B D H F I L J where
+  disc_bound : (disc A D F).natDegree ≤ 8
+
+theorem System.upper [CharZero K] (h : System A B D H F I G L J) :
+    Upper A B D H F I L J := ⟨h.toFirstRows,h.disc_bound⟩
+
 end J2.Quartic

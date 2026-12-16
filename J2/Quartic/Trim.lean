@@ -9,7 +9,7 @@ noncomputable section
 namespace J2.Quartic
 open Polynomial
 
-variable {K : Type*} [Field K] [CharZero K] {A B D H F I G L N R : Polynomial K} {J : K}
+variable {K : Type*} [Field K] [CharZero K] {A B D H F I L N R : Polynomial K} {J : K}
 
 def op (m n : ℕ) (A N : Polynomial K) :=
   (m:Polynomial K)*N*derivative A-n*A*derivative N
@@ -39,9 +39,9 @@ theorem trim {m n t : ℕ} (hn : 0 < n) (ha : A.natDegree = 8)
   by_contra! h
   exact hb.ne ((large _ hu h).symm.trans (large _ hf (lt_of_not_ge hl)))
 
-namespace System
+namespace Upper
 
-variable (h : System A B D H F I G L J)
+variable (h : Upper A B D H F I L J)
 include h
 
 theorem fdeg : F.natDegree ≤ 8 := by
@@ -94,5 +94,5 @@ theorem first_form :
   apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2:Polynomial K) ≠ 0) hn)
   linear_combination hs+3*B*hd-4*S*h.top-A^2*hk
 
-end System
+end Upper
 end J2.Quartic

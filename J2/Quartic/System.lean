@@ -15,7 +15,8 @@ open Polynomial
 
 variable {K : Type*} [Field K]
 
-structure System (A B D H F I G L : Polynomial K) (J : K) : Prop where
+/-- The three highest source rows, shared by the parabolic and quadratic charts. -/
+structure FirstRows (A B D H F I L : Polynomial K) (J : K) : Prop where
   a : A.natDegree = 8
   b : B.natDegree = 12
   d : D.natDegree ≤ 8
@@ -25,6 +26,9 @@ structure System (A B D H F I G L : Polynomial K) (J : K) : Prop where
   first : D*derivative B+2*A*derivative H-3*derivative D*B-2*derivative A*H = 0
   second : 2*A*derivative I-derivative A*I-3*derivative F*B+D*derivative H-2*derivative D*H =
     -2*C J*L
+
+structure System (A B D H F I G L : Polynomial K) (J : K) : Prop
+    extends FirstRows A B D H F I L J where
   third : 2*A*derivative G+D*derivative I-derivative D*I-2*derivative F*H = 0
   last : D*derivative G-derivative F*I = C J*L^2
 

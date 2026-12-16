@@ -9,7 +9,7 @@ noncomputable section
 namespace J2.Quartic
 open Polynomial
 
-variable {K : Type*} [Field K] [CharZero K] {A B D H F I G L : Polynomial K} {J : K}
+variable {K : Type*} [Field K] [CharZero K] {A B D H F I L : Polynomial K} {J : K}
 
 def combination (A T W V : Polynomial K) :=
   T*(2*A*derivative (derivative A)-(derivative A)^2) +
@@ -19,7 +19,7 @@ def Relation (A : Polynomial K) : Prop :=
   ∃ T W V : Polynomial K, T.natDegree ≤ 2 ∧ W.natDegree ≤ 2 ∧ V.natDegree ≤ 1 ∧
     (W.coeff 2 ≠ 0 ∨ V.coeff 1 ≠ 0) ∧ (combination A T W V).natDegree ≤ 8
 
-theorem System.relation (h : System A B D H F I G L J) : Relation A := by
+theorem Upper.relation (h : Upper A B D H F I L J) : Relation A := by
   obtain ⟨S,k,hs,hd,hh⟩ := h.first_form
   let u := (derivative S).coeff 0
   have hu : derivative S = C u := eq_C_of_natDegree_eq_zero (by rw [natDegree_derivative]; omega)

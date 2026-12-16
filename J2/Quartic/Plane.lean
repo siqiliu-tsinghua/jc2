@@ -49,8 +49,8 @@ theorem impossible [CharZero K] {P Q : Plane K} {J : K} {L : Polynomial K}
   norm_num [hs,ht] at h₀ h₁ h₂ h₃ h₄
   apply System.impossible (H := coeffX Q 2) (F := border P) (I := coeffX Q 1) (G := border Q)
     (A := coeffX P 2) (B := coeffX Q 3) (D := coeffX P 1) (J := J) (L := L)
-  exact ⟨ha,hb,hd,hl,hj,by linear_combination h₄,by linear_combination h₃,
-    by linear_combination h₂,by linear_combination h₁,by linear_combination h₀⟩
+  exact ⟨⟨ha,hb,hd,hl,hj,by linear_combination h₄,by linear_combination h₃,
+    by linear_combination h₂⟩,by linear_combination h₁,by linear_combination h₀⟩
 
 end Quartic
 end J2

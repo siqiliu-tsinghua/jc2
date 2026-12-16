@@ -35,8 +35,11 @@ theorem Terminal.independent (h : Terminal A B J) : ¬ Relation A := by
   rw [top_entry p ht hw hv,hz,mul_zero,zero_add] at hh
   exact he.elim (fun w => w hz) (fun v => v hh)
 
-theorem System.impossible (h : System A B D H F I G L J) : False := by
+theorem Upper.impossible (h : Upper A B D H F I L J) : False := by
   obtain ⟨_,_,_,hc,hr⟩ := h.normalize
   exact hc.independent hr
+
+theorem System.impossible (h : System A B D H F I G L J) : False :=
+  h.upper.impossible
 
 end J2.Quartic

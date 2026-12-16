@@ -14,7 +14,7 @@ noncomputable section
 namespace J2.Quartic
 open Polynomial
 
-variable {K : Type*} [Field K] [CharZero K] {A B D H F I G L S : Polynomial K} {J k : K}
+variable {K : Type*} [Field K] [CharZero K] {A B D H F I L S : Polynomial K} {J k : K}
 
 def seed (A S : Polynomial K) (u : K) :=
   C u^2*A-8*C u*S*derivative A+8*S^2*derivative (derivative A)
@@ -47,8 +47,8 @@ theorem force_degree (hl : L.natDegree = 1) (hj : J ≠ 0) (u : K) :
   rw [ht]
   exact lt_of_le_of_lt natDegree_mul_le (by norm_num)
 
-namespace System
-variable (h : System A B D H F I G L J)
+namespace Upper
+variable (h : Upper A B D H F I L J)
 include h
 
 omit [CharZero K] in
@@ -91,5 +91,5 @@ theorem second_form {V W M : Polynomial K} (hv : V.natDegree ≤ 8) (hm : M.natD
   norm_num [op,derivative_mul,map_ofNat] at hn hb ⊢
   linear_combination hn-C b*hb
 
-end System
+end Upper
 end J2.Quartic

@@ -9,7 +9,7 @@ noncomputable section
 namespace J2.Quartic
 open Polynomial
 
-variable {K : Type*} [Field K] {A B D H F I G L : Polynomial K} {J : K}
+variable {K : Type*} [Field K] {A B D H F I L : Polynomial K} {J : K}
 
 structure Terminal (A B : Polynomial K) (J : K) : Prop where
   a : A.natDegree = 8
@@ -58,7 +58,7 @@ theorem depress (ha : A.natDegree = 8) (hm : A.Monic) :
   norm_num [Finset.sum_range_succ,add_comp,mul_comp,pow_comp,coeff_add,coeff_C_mul,
     coeff_X,coeff_X_add_C_pow,Nat.choose,hc]
 
-theorem System.normalize (h : System A B D H F I G L J) :
+theorem Upper.normalize (h : Upper A B D H F I L J) :
     ∃ U V : Polynomial K, ∃ j : K, Terminal U V j ∧ Relation U := by
   have an := ne_zero_of_natDegree_gt (show 0 < A.natDegree by rw [h.a]; decide)
   have bn := ne_zero_of_natDegree_gt (show 0 < B.natDegree by rw [h.b]; decide)
