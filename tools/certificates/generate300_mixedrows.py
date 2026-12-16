@@ -310,6 +310,61 @@ theorem use{name} (g : Holds σ db{prev}) : Holds σ db{name} :=
     return facts, out
 
 
+def flat(facts):
+    facts = rewrite(facts, 2, c, {a*a: 95, b: 12})
+    out = f"""
+def dbLeft := rewriteBook 103 {c} left dbSecond
+
+theorem onLeft (h : Solution σ system) (hc : value σ {c} = Check.eval σ left) : Holds σ dbLeft :=
+  (common h).rewrite hc
+"""
+    facts, body = stage(5, facts, "Left", "L5")
+    write("Left5", "MixedRows.Row4 Check.Index", "The first factor through row five", out+body)
+    facts, body = stage(6, facts, "L5", "L6")
+    write("Left6", "MixedRows.Left5", "Quadrics at both simple positions", body)
+    facts, body = reexpress(facts, [
+        (j, {}, 1),
+        (d, {g: 57, a*b: 6, f: 6, a**3: 76}, 3),
+        (e, {a**3: 90, a*b: 57, f: 98, g: 3}, 2),
+        (b, {a*a: 5}, 4),
+        (g, {f: 36, a**3: 98}, 2)], "L6", "Third")
+    write("LeftThird", "MixedRows.Left6", "Determining the third row when both amplitudes vanish", body)
+    facts, body = stage(7, facts, "Third", "L7")
+    write("Left7", "MixedRows.LeftThird", "The seventh row after the amplitude collapse", body)
+    facts, body = stage(8, facts, "L7", "L8")
+    facts, extra = reexpress(facts, [
+        (k, {h: 14, i: 73, a**4: 82}, 2)], "L8", "Fourth")
+    write("Left8", "MixedRows.Left7", "A square from the eighth row", body+extra)
+    facts, body = stage(9, facts, "Fourth", "L9")
+    facts, extra = reexpress(facts, [
+        (f, {a**3: 10}, 3), (i, {h: 76, a**4: 52}, 2)], "L9", "Fifth")
+    write("Left9", "MixedRows.Left8", "A cube and a square from the next two rows", body+extra)
+    facts, body = stage(10, facts, "Fifth", "L10")
+    write("Left10", "MixedRows.Left9", "Recovering the tenth row of the adjusted companion", body)
+    facts, body = stage(11, facts, "L10", "L11")
+    facts, extra = reexpress(facts, [
+        (a, {}, 11), (m, {}, 2), (l, {}, 2)], "L11", "Last")
+    write("Left11", "MixedRows.Left10", "Only the fourth-row translation can remain", body+extra)
+    return facts
+
+
+def end_left():
+    write("LeftEnd", "MixedRows.Left11 MixedRows.Match",
+          "The first factor forces the forbidden translated pair", f"""
+theorem translated : shapeMatch {h} dbLast = true := by decide +kernel
+
+theorem allZero : cleared dbLast [{h}] = true := by decide +kernel
+
+theorem excludeLeft {{T : Board K}} (g : Complete T)
+    (hc : value (values T) {c} = Check.eval (values T) left) : False := by
+  have hs := g.solution
+  have g₃ := useThird (rowL6 hs (rowL5 hs (onLeft hs hc)))
+  have g₄ := useFourth (rowL8 hs (rowL7 hs g₃))
+  have g₅ := useFifth (rowL9 hs g₄)
+  exact g.forced (useLast (rowL11 hs (rowL10 hs g₅))) translated allZero
+""")
+
+
 def signs(facts, x, q, r, prev, name, ls, rs):
     target = product(add((1, q), (-1, {x: 1})), add((1, r), (-1, {x: 1})))
     cert = proof(facts, {1: 1, **WT}, target, 6)
@@ -395,6 +450,8 @@ theorem negative (h : Solution σ system) (hb : value σ {b} = Check.eval σ nor
 
 def main():
     facts = first()
+    flat(facts)
+    end_left()
     for state, side in right_branch(facts):
         signed_end(state, side)
     end_right()
