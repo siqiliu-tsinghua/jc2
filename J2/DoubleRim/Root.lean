@@ -28,19 +28,6 @@ theorem x_power (k : ℕ) (d : K) : Rim k (x K^k) d := by
     ⟨bound_x _ _,by rw [tilt,subst_x];exact bound_x _ _,fun _ => bound_x _ _⟩
   simpa using hx.power k
 
-theorem height (h : Rim m P d) : Bound (axis 1) P (↑(2*m:ℕ)) := by
-  by_cases hz : P = 0
-  · rw [hz];exact bound_zero _ _
-  obtain ⟨a,ha⟩ := top_exists (axis 1) hz
-  obtain ⟨v,hv⟩ := support_nonempty.mpr ha.ne
-  obtain ⟨hv,hv'⟩ := mem_face_iff.mp hv
-  rw [wt_axis] at hv'
-  have he : entry P (v 0) (v 1) ≠ 0 := by
-    rw [entry,idx_eta]
-    exact mem_support_iff.mp hv
-  have := h.leading (ha.bound.mono hv'.ge) he
-  exact ha.bound.mono (by omega)
-
 private theorem reduce (hm : MonicY S m) (hb : Bound (axis 1) (S*W) n) :
     Bound (axis 1) W ((n:ℤ)-m) := by
   by_cases hz : W = 0

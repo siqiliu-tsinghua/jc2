@@ -23,8 +23,8 @@ include h
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem monic : MonicY P 40 := by
-  refine ⟨h.left.height,?_⟩
-  have hl := h.left.slice_le h.left.height (i := 0) (by decide)
+  refine ⟨h.left.vertical_degree,?_⟩
+  have hl := h.left.slice_le h.left.vertical_degree (i := 0) (by decide)
   rw [eq_C_of_natDegree_le_zero hl,coeff_zero_eq_eval_zero,slice_border,h.face.first,
     show 2*20 = (f^2).natDegree by rw [natDegree_pow,h.face.degree],
     coeff_natDegree,(h.face.monic.pow 2).leadingCoeff,map_one]
