@@ -84,10 +84,10 @@ theorem sound (hp : 0 < p) (f : Bundle) :
 theorem verified (hp : 0 < p) (hq : p ≤ 256) {f : Bundle} (he : test p f = true) :
     eval e f = 0 := (sound e hp f).zero_byte hq he
 
-theorem entry_zero {e : Form.Env K} {s : Tagged.Blocks} {n i k : ℕ}
+theorem entry_zero {e : Form.Env K} {s : Tagged.Blocks} {n i k w : ℕ}
     (h : Tagged.Total e.assign e.x e.y s 0) (hp : p ≤ 256)
-    (hc : Tagged.Covered p ((0,[(label i ^ k,.lit 1)])::s) n)
-    (he : Tagged.bounded n ((0,[(label i ^ k,.lit 1)])::s) = true)
+    (hc : Tagged.Covered p ((w,[(label i ^ k,.lit 1)])::s) n)
+    (he : Tagged.bounded n ((w,[(label i ^ k,.lit 1)])::s) = true)
     (hi : i < 512) : e.z i = 0 := by
   have ht := Means.single (σ := e.assign) (Cell.lit_ok e.x e.y 1) (label i ^ k)
   have hv := (Tagged.Total.cons ht h).zero hp hc he
