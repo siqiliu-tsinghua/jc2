@@ -50,12 +50,17 @@ theorem pure (h : OuterOrders P m E) (hm : m = 2*E)
   have : k < 3 := lt_of_mul_lt_mul_left (by omega) hx.le
   omega
 
-theorem lower (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D)
-    (hz : 0 < f.rootMultiplicity z) (hu : f.rootMultiplicity z < B)
+/-- The exterior divisibility may also come from an extra common row
+when the clock and exterior degree have a common factor. -/
+def Exterior (r s D B γ : ℕ) (f : K[X]) (J : K) : Prop :=
+  ∀ ⦃P Q R⦄, Data r s D 3 B γ P Q R f J →
+    Guides P (↑(r*D:ℕ)) Q (↑(s*D:ℕ)) (↑(s*D:ℕ)) ∧ OuterOrders P (r*B) (r*D)
+
+theorem lower_of_orders (h : Data r s D 3 B γ P Q R f J) (hb : B = 2*D)
+    (ho : Exterior r s D B γ f J)
     (hj : 1 ≤ l) (hγ : l ≤ γ) (hp : Level (dir 1 l) P (r*B)) :
     ∃ U V W, Data r s D 3 B γ U V W f J ∧ Level (dir 1 1) U (r*B) := by
-  have hl : D < B := by have := h.dp; omega
-  have hr : 0 < r*B := Nat.mul_pos (by have := h.left; omega) (by omega)
+  have hr : 0 < r*B := Nat.mul_pos (by have := h.left; omega) (by have := h.dp; omega)
   have hm : r*B = 2*(r*D) := by rw [hb]; ring
   induction l,hj using Nat.le_induction generalizing P Q R with
   | base => exact ⟨_,_,_,h,by simpa using hp⟩
@@ -63,7 +68,7 @@ theorem lower (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D
     have upper {U V W : Plane K} {v : Weight} (g : Data r s D 3 B γ U V W f J)
         (hx : 0 < v 0) (hy : v 0 < v 1) (hh : Level v U (r*B)) :
         ∃ a : K, PureRow v U (r*B) a :=
-      pure (g.outer_orders (by decide) hd hl hz hu).2 hm g.equation g.jn
+      pure (ho g).2 hm g.equation g.jn
         (by rw [Nat.sub_add_cancel g.bound,add_mul]) hx hy hh
     obtain ⟨a,ha⟩ := upper h (by simp) (by simp; omega) hp
     obtain ⟨h₁,h₂⟩ := ha.translate hp (by simp) (n := j+1) (by simp)
@@ -78,11 +83,11 @@ theorem lower (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D
 
 /-- Both components have the two simultaneous width bounds. The
 centres may coincide, in which case the doubled weight is available. -/
-theorem rims (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D)
-    (hz : 0 < f.rootMultiplicity z) (hu : f.rootMultiplicity z < B) (hγ : 1 ≤ γ) :
+theorem rims_of_orders (h : Data r s D 3 B γ P Q R f J) (hb : B = 2*D)
+    (ho : Exterior r s D B γ f J) (hγ : 1 ≤ γ) :
     ∃ U V W d, Data r s D 3 B γ U V W f J ∧ Level (dir 1 1) U (r*B) ∧
       Level (dir 1 1) V (s*B) ∧ Rim (r*D) U d ∧ Rim (s*D) V d := by
-  obtain ⟨U,V,W,g,hp⟩ := lower h hd hb hz hu hγ le_rfl h.table.first
+  obtain ⟨U,V,W,g,hp⟩ := lower_of_orders h hb ho hγ le_rfl h.table.first
   have hl : D < B := by have := h.dp; omega
   have hr : 0 < r := Nat.lt_trans (by decide) h.left
   have hs := hr.trans h.right
@@ -90,7 +95,7 @@ theorem rims (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D)
   have hn := Nat.mul_pos hr h.dp
   have ht (b : K) : Data r s D 3 B γ (tilt b U) (tilt b V) (tilt b W) f J :=
     g.shear (by decide) hγ b
-  have h₁ (b : K) := (ht b).outer_orders (by decide) hd hl hz hu
+  have h₁ (b : K) := ho (ht b)
   have h₂ (b : K) : Level (dir 1 1) (tilt b U) (r*B) := hp.tilt (by decide) b
   have h₃ (b : K) : Top (dir 1 1) (tilt b U) (↑(r*B:ℕ)) :=
     top_of_mem (by simpa [Level] using h₂ b) (h₁ b).2.vertex (by simp [wt_idx])
@@ -98,7 +103,7 @@ theorem rims (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D)
     (by rw [← (ht b).second,he,map_zero])
   have h₅ : (faceCol (dir 1 1) (↑(r*B:ℕ)) U).natDegree = r*B := by
     simpa using hp.faceCol_degree
-      (g.outer_orders (by decide) hd hl hz hu).2.vertex (by decide) (by decide)
+      (ho g).2.vertex (by decide) (by decide)
   obtain ⟨b,d,hU,hV⟩ := two_rims hn (Nat.mul_pos hs h.dp) (Q := V) (hm ▸ h₅)
     (fun b => ⟨hm ▸ h₃ b,(h₁ b).2.orders,(h₁ b).1,h₄ b⟩)
   refine ⟨_,_,_,d,ht b,h₂ b,?_,hU,hV⟩
@@ -114,5 +119,21 @@ theorem rims (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D)
   apply mul_left_cancel₀ (Nat.cast_ne_zero.mpr hn.ne' : (↑(r*D:ℕ):ℤ) ≠ 0)
   push_cast at hh ⊢
   linear_combination hh
+
+theorem lower (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D)
+    (hz : 0 < f.rootMultiplicity z) (hu : f.rootMultiplicity z < B)
+    (hj : 1 ≤ l) (hγ : l ≤ γ) (hp : Level (dir 1 l) P (r*B)) :
+    ∃ U V W, Data r s D 3 B γ U V W f J ∧ Level (dir 1 1) U (r*B) := by
+  apply lower_of_orders h hb _ hj hγ hp
+  intro _ _ _ g
+  exact g.outer_orders (by decide) hd (by have := h.dp; omega) hz hu
+
+theorem rims (h : Data r s D 3 B γ P Q R f J) (hd : D.Coprime 3) (hb : B = 2*D)
+    (hz : 0 < f.rootMultiplicity z) (hu : f.rootMultiplicity z < B) (hγ : 1 ≤ γ) :
+    ∃ U V W d, Data r s D 3 B γ U V W f J ∧ Level (dir 1 1) U (r*B) ∧
+      Level (dir 1 1) V (s*B) ∧ Rim (r*D) U d ∧ Rim (s*D) V d := by
+  apply rims_of_orders h hb _ hγ
+  intro _ _ _ g
+  exact g.outer_orders (by decide) hd (by have := h.dp; omega) hz hu
 
 end J2.DoubleRim
