@@ -28,18 +28,20 @@ theorem incompatible (ha : a ≠ 0) (h : Eightfold.Angle.Opposite a b)
 
 variable [IsAlgClosed K]
 
-theorem response (h : Face 2 3 30 5 18 P Q f J) (hz : f.rootMultiplicity z = 9)
-    (hi : Index 2 3 30 145 P Q f 130) (e : CommonRow.Expansion 2 3 F)
-    (ht : First (F 30 P Q) 130 g) (hl : Law 30 180 145 f 130 g)
-    (hv : Value (center z P) (center z Q) 18 180 33 v) :
+theorem response {D E N q i j : ℕ} (step : Approach D E q i j)
+    (h : Face 2 3 D E N P Q f J) (hz : f.rootMultiplicity z = 9)
+    (hi : Index 2 3 D ((2+3)*D-E) P Q f i) (e : CommonRow.Expansion 2 3 F)
+    (ht : First (F D P Q) i g) (hl : Law D (2*3*D) ((2+3)*D-E) f i g)
+    (hv : Value (center z P) (center z Q) 18 180 j v) :
     ∃ d : K, d ≠ 0 ∧ Eightfold.Angle.Law (3*J) (amplitude f 9 z*d) v ∧
       455*d^5*amplitude g 15 z = -243*J*amplitude f 9 z := by
-  obtain ⟨U,V,H,a,b,path,hg,t,hc,s,ha,hb,hne⟩ := resolve h hz hi
+  obtain ⟨U,V,H,a,b,path,hg,t,hc,s,ha,hb,hne⟩ := resolve step h hz hi
+  have hdata := step.data
   have hs := stage h hz path hg t hc s ha hb hne
   have ht' := (hv.shifts (by decide) path).next (by decide) t.ap t.bp t.first t.second
-    (j := 3) (M := 30) (by decide) (by decide)
-  obtain ⟨G,hG,hd,hcoeff⟩ := e.split_at (j := 13) (l := 15) ht hl (by decide)
-    hz path hg t hc s (p := a) (by rw [ha]; decide) (by rw [ha]; decide) rfl rfl
+    (j := 3) (M := 30) (by omega) step.precision
+  obtain ⟨G,hG,hd,hcoeff⟩ := e.split_at (j := 13) (l := 15) ht hl (by have := t.ap; omega)
+    hz path hg t hc s (p := a) (by rw [ha]; decide) (by rw [ha]; decide) (by omega) (by omega)
   have hm := mul_ne_zero (C_ne_zero.mpr hs.hu) (monic_pair a b).ne_zero
   have ho := source_equation e hm hs.first hs.second hs.hn hs.equation hG
   refine ⟨a-b,sub_ne_zero.mpr hne,hs.angle ht',?_⟩
@@ -81,8 +83,8 @@ theorem noncancel (h : Face 2 3 30 5 18 P Q f J) (hz : z ≠ 0)
   rw [h₁] at hb
   obtain ⟨hn,hf⟩ := amplitudes (by decide : Odd 9) h.monic.ne_zero hz h.degree h₀ h₁
   obtain ⟨hG,hg⟩ := amplitudes (by decide : Odd 15) t.ne hz (by omega) (by omega) (by omega)
-  obtain ⟨a,ha',qa,ea⟩ := response h h₀ hi e t l hv
-  obtain ⟨b,_,qb,eb⟩ := response h h₁ hi e t l hw
+  obtain ⟨a,ha',qa,ea⟩ := response approach h h₀ hi e t l hv
+  obtain ⟨b,_,qb,eb⟩ := response approach h h₁ hi e t l hw
   rw [hf,neg_mul,← mul_neg] at qa
   rw [show w = -v by linear_combination -hh] at qb
   have ho := qa.opposite (mul_ne_zero (by norm_num) h.jn) qb

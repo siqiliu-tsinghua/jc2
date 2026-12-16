@@ -20,18 +20,32 @@ theorem choices : live 2 3 30 5 30 0 1 9 =
 
 variable [IsAlgClosed K]
 
-theorem resolve (h : Face 2 3 30 5 18 P Q f J) (hz : f.rootMultiplicity z = 9)
-    (hi : Index 2 3 30 145 P Q f 130) :
+/-- Both integral approaches to the 8+1 split have a second, ramified
+alternative. The first common coefficient rules it out. -/
+structure Approach (D E q i j : ℕ) : Prop where
+  data : D = 3+9*q ∧ E = 2+q ∧ i = 13*(1+3*q) ∧ j = 3+10*q
+  precision : q*18+(q*27+30) ≤ 180
+  direct : Sieve.gridEnd 2 3 D E 0 1 9 = false
+  options : live 2 3 D E D 0 1 9 =
+    [⟨q,1,3,2,8,[1]⟩,⟨q,1,3,2,1,[8]⟩,⟨q,1,3,2,0,[8,1]⟩,⟨4*q+1,4,3,7,5,[1]⟩]
+
+theorem approach : Approach 30 5 3 130 33 :=
+  ⟨by decide,by decide,by decide +kernel,choices⟩
+
+variable {D E N q i j : ℕ}
+
+theorem resolve (step : Approach D E q i j) (h : Face 2 3 D E N P Q f J) (hz : f.rootMultiplicity z = 9)
+    (hi : Index 2 3 D ((2+3)*D-E) P Q f i) :
     ∃ U V H : Plane K, ∃ a b : K,
-      Shifts 2 3 5 9 (center z P) (center z Q) U V ∧
-      Chart U V 2 3 30 5 9 ∧ Tie U V 2 3 9 3 1 ∧ Cut 2 3 30 5 9 3 1 3 2 ∧
-      Split U V H 2 3 9 3 1 ∧ (col H).rootMultiplicity a = 8 ∧
+      Shifts 2 3 E 9 (center z P) (center z Q) U V ∧
+      Chart U V 2 3 D E 9 ∧ Tie U V 2 3 9 q 1 ∧ Cut 2 3 D E 9 q 1 3 2 ∧
+      Split U V H 2 3 9 q 1 ∧ (col H).rootMultiplicity a = 8 ∧
       (col H).rootMultiplicity b = 1 ∧ a ≠ b := by
-  obtain ⟨U,V,a,b,d,e,path,g,t,c,hend|⟨hlt,H,s,hm⟩⟩ := (h.chart hz (by decide)).resolve
-  · exact absurd (g.gridEnd t c hend (grid_one _) (grid_one _)) (by decide +kernel)
-  have hp : Parent U 2 30 30 := fun _ _ h _ => h
+  obtain ⟨U,V,a,b,d,e,path,g,t,c,hend|⟨hlt,H,s,hm⟩⟩ := (h.chart hz (by have := step.data; omega)).resolve
+  · exact absurd (g.gridEnd t c hend (grid_one _) (grid_one _)) (by simp [step.direct])
+  have hp : Parent U 2 D D := fun _ _ h _ => h
   obtain ⟨L,ho,hl⟩ := Cluster.split g hp (grid_one _) (grid_one _) t c hlt s hm
-  rw [choices] at hl
+  rw [step.options] at hl
   simp only [List.mem_cons,Choice.mk.injEq,List.not_mem_nil,or_false] at hl
   have hn := s.col_ne t.bp
   rcases hl with h₁|h₁|h₁|h₁
@@ -48,6 +62,7 @@ theorem resolve (h : Face 2 3 30 5 18 P Q f J) (hz : f.rootMultiplicity z = 9)
   obtain ⟨rfl,rfl,rfl,rfl,h₀,_⟩ := h₁
   have he := hi.exact_of_split hz path g t c s (w := 0)
     (by rw [h₀]; decide) (by rw [h₀]; decide) (by rw [h₀]; decide)
+  have := step.data
   omega
 
 def pair (a b : K) := (X-C a)^8*(X-C b)
@@ -63,14 +78,14 @@ theorem degree_pair (a b : K) : (pair a b).natDegree = 9 := by
     natDegree_X_sub_C,natDegree_X_sub_C]
 
 omit [IsAlgClosed K] [CharZero K] in
-theorem front_power {r : ℕ} (hp : Bound (inward 3 1) U (-((3:ℤ)*↑(r*9:ℕ))))
+theorem front_power {r : ℕ} (hp : Bound (inward q 1) U (-((q:ℤ)*↑(r*9:ℕ))))
     (hs : (border U).coeff (r*9) = u^r)
-    (he : ∃ c : K, c ≠ 0 ∧ border (focus 3 1 (r*9) U) = C c*(pair a b)^r) :
-    border (focus 3 1 (r*9) U) = (stem u a b)^r := by
+    (he : ∃ c : K, c ≠ 0 ∧ border (focus q 1 (r*9) U) = C c*(pair a b)^r) :
+    border (focus q 1 (r*9) U) = (stem u a b)^r := by
   obtain ⟨c,_,hc⟩ := he
   have hd : (pair a b^r).natDegree = r*9 := by rw [natDegree_pow,degree_pair]
   have ht := hp.initial_top (by decide)
-  change (border (focus 3 1 (r*9) U)).coeff (r*9) = _ at ht
+  change (border (focus q 1 (r*9) U)).coeff (r*9) = _ at ht
   rw [hc,hs,coeff_C_mul,← hd,((monic_pair a b).pow r).coeff_natDegree,mul_one] at ht
   rw [hc,ht,stem,mul_pow,map_pow]
 
@@ -84,17 +99,26 @@ structure Stage (P Q : Plane K) (J u a b : K) : Prop where
   chart : Chart (center a P) (center a Q) 2 3 3 2 8
 
 omit [IsAlgClosed K] in
-theorem stage (h : Face 2 3 30 5 18 P Q f J) (hz : f.rootMultiplicity z = 9)
-    (path : Shifts 2 3 5 9 (center z P) (center z Q) U V)
-    (hg : Chart U V 2 3 30 5 9) (t : Tie U V 2 3 9 3 1)
-    (hc : Cut 2 3 30 5 9 3 1 3 2) (s : Split U V H 2 3 9 3 1)
+theorem stage (h : Face 2 3 D E N P Q f J) (hz : f.rootMultiplicity z = 9)
+    (path : Shifts 2 3 E 9 (center z P) (center z Q) U V)
+    (hg : Chart U V 2 3 D E 9) (t : Tie U V 2 3 9 q 1)
+    (hc : Cut 2 3 D E 9 q 1 3 2) (s : Split U V H 2 3 9 q 1)
     (ha : (col H).rootMultiplicity a = 8) (hb : (col H).rootMultiplicity b = 1)
     (hne : a ≠ b) :
-    Stage (focus 3 1 18 U) (focus 3 1 27 V) J (amplitude f 9 z) a b := by
+    Stage (focus q 1 18 U) (focus q 1 27 V) J (amplitude f 9 z) a b := by
   obtain ⟨M,hM,hn⟩ := order_factor h.monic.ne_zero z
   rw [hz] at hM
   have hJ := inward_source t.first t.second (path.keep (h.centered z))
-  norm_num at hJ
+  have he := hc.weight
+  have hh := hc.source
+  have h₁ : (↑(2*D:ℕ):ℤ)-q*18 = 6 := by omega
+  have h₂ : (↑(3*D:ℕ):ℤ)-q*27 = 9 := by omega
+  have h₃ : (-((q:ℤ)*18) - q*27 + q + ↑((2+3)*D-E:ℕ)).toNat = 13 := by omega
+  norm_num only [Nat.cast_one,Int.cast_one,one_mul,← sub_eq_add_neg,Nat.cast_mul,
+    Nat.cast_ofNat] at hJ h₁ h₂
+  rw [h₁,h₂] at hJ
+  norm_num at h₃
+  rw [h₃] at hJ
   obtain ⟨hm,hd,hp,hq⟩ := s.normalized t
   have hs := s.col_ne t.bp
   have hf : GD.unitLeading (col H) = pair a b := by
