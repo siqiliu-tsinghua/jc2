@@ -125,6 +125,7 @@ theorem Side.jump {v : Weight} (h : Side P Q f z J) (hp : Level w P 54) (hf : Mo
 structure Split (P Q R : Plane K) (f : K[X]) (z J : K) : Prop extends Side P Q f z J where
   table : Residue.Table P Q R 54 81 2
   back : border (invert 2 54 P) = X^54
+  origin : Bound (inward 2 1) P (-28)
   levelP : Level (dir 2 3) P 54
   mass : ∃ a : K, 0 < (faceCol (dir 2 3) 162 P).rootMultiplicity a ∧
     (faceCol (dir 2 3) 162 P).rootMultiplicity a < 54
@@ -149,7 +150,12 @@ theorem Input.split (h : Input P Q f z J) (hp : Level (dir 1 2) P 54) :
   obtain ⟨R,t⟩ := table hm (by decide) (by decide : 0 < 2) hb hq
   have hh : Level (dir 2 3) U 54 := s.jump hb hf (by
     intro u t hu ht; simp only [blend,dir_zero,dir_one]; omega)
-  refine ⟨U,V,R,s,t,?_,hh,?_⟩
+  have ho : Bound (inward 2 1) P (-28) := by
+    intro d hd
+    have h' := h.hp.bound _ hd
+    rw [wt_inward] at h' ⊢
+    omega
+  refine ⟨U,V,R,s,t,?_,ho.subst (bound_x _ _) (bound_shiftY (by decide) _),hh,?_⟩
   · have hg := (hm.invert hb).border_monic
     obtain ⟨b,hb',he⟩ := hf
     have ht' : border (invert 2 54 U) = C b*X^54 := by
