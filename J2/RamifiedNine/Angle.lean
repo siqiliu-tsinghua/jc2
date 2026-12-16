@@ -56,15 +56,16 @@ theorem Pair.delay (h : Pair U V f a J) (hw : Piece U (G*V) T W 50 256) :
       (by decide +kernel) (by decide) rfl (by omega) (by decide) hv
   exact h.small hj.le hp e hv
 
-theorem Pair.signal (h : Pair U V f a J)
-    (hv : AtIndex U (y K^1*V) 50 256 5 0) : False := by
+theorem Pair.signal_weight (h : Pair U V f a J) (hg : (border G).eval a ≠ 0)
+    (hc : Cover.Character 5 2 20 (G*V))
+    (hv : AtIndex U (G*V) 50 256 5 0) : False := by
   obtain ⟨T,W,hw,hz⟩ := hv
   have hb := hw.border_of_degree (by decide) (h.monic.pow 2) (by rw [natDegree_pow,h.degree])
     one_ne_zero (by rw [map_one,one_mul,h.first])
   have hp := h.orbit a rfl
-  have hx : Vanishes (center a U) (center a (y K^1*V)) 18 256 5 := by
+  have hx : Vanishes (center a U) (center a (G*V)) 18 256 5 := by
     refine Cover.orbit_zero hw hb h.monic h.degree h.origin (by decide) h.firstChar
-      h.nextChar (by decide) (a := 1) (by decide) (by decide) (by decide) (by decide)
+      hc (by decide) (a := 1) (by decide) (by decide) (by decide) (by decide)
       h.nz hp h.orbit ?_ hz
     exact fun _ ht hn _ hh => h.small le_rfl ht hn hh
   have g := h.chart hp (by decide)
@@ -75,9 +76,13 @@ theorem Pair.signal (h : Pair U V f a J)
   have form := t.endForm g Shifts.refl h.first h.second
     (h.centered a) hF (d := 1) rfl (by decide) rfl
   rw [← pow_one V] at hx
-  obtain ⟨R,hd,hr,hdiv⟩ := hx.unit_leading (by simp [h.nz]) (by decide)
+  obtain ⟨R,hd,hr,hdiv⟩ := hx.unit_leading hg (by decide)
     t.ap t.bp t.first t.second rfl (by decide) form.da
   rw [pow_one] at hdiv
   exact TwoTen.Nine.fifth form (by norm_num [h.jn]) hd hdiv hr
+
+theorem Pair.signal (h : Pair U V f a J)
+    (hv : AtIndex U (y K^1*V) 50 256 5 0) : False :=
+  h.signal_weight (by simp [h.nz]) h.nextChar hv
 
 end J2.RamifiedNine
