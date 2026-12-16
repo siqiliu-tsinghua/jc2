@@ -53,7 +53,10 @@ structure Balance (G : Quart K) (z r s v w : K) : Prop where
   product : (Quart.mk (3*r) (3*s) v w).poly*(Quart.mk (2*r) s 0 (z*G.g₀)).poly = G.poly^2
 
 theorem Aligned.balance [CharZero K] (h : Aligned G A B l J) :
-    ∃ z r s v w, -B.t = 3*B.outer l*z ∧ Balance G z r s v w := by
+    ∃ z r s v w, -B.t = 3*B.outer l*z ∧
+      A.t*G.g₃-l*A.b = A.outer l*(3*r) ∧ A.t*G.g₂-l*A.c = A.outer l*(3*s) ∧
+      A.t*G.g₁-l*A.d = A.outer l*v ∧ B.t*G.g₃-l*B.b = (3*B.outer l)*r ∧
+      B.t*G.g₂-l*B.c = (3*B.outer l)*s ∧ Balance G z r s v w := by
   let z := -B.t/(3*B.outer l)
   let r := (B.t*G.g₃-l*B.b)/(3*B.outer l)
   let s := (B.t*G.g₂-l*B.c)/(3*B.outer l)
@@ -75,7 +78,7 @@ theorem Aligned.balance [CharZero K] (h : Aligned G A B l J) :
   have ha₂ : A.t*G.g₂-l*A.c = A.outer l*(3*s) := by
     apply mul_left_cancel₀ hb
     linear_combination G.g₂*hs-l*h.second+A.outer l*hb₂
-  refine ⟨z,r,s,v,w,hz,?_,?_⟩
+  refine ⟨z,r,s,v,w,hz,ha₁,ha₂,hv,hb₁,hb₂,?_,?_⟩
   · apply mul_left_cancel₀ (mul_ne_zero ha hn)
     linear_combination -A.outer l*w*hz - G.g₀*h.pair.scale + B.t*hw
   have h₀ := h.factor
