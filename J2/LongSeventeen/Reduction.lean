@@ -3,7 +3,7 @@ module
 public import J2.Seventeen.Physical
 public import J2.GD.Orders
 
-/-! # The degree seven tail and a fourth order cancellation of its clock -/
+/-! # The tail of a seventeenfold column and cancellation in degree seven -/
 
 @[expose] public section
 noncomputable section
@@ -14,13 +14,13 @@ variable {K : Type*} [Field K] {P Q R : Plane K} {H f g s : K[X]} {u J : K}
     {m γ d i j k : ℕ}
 variable {T U S V L : K[X]}
 
-structure Tail (H T : K[X]) : Prop where
+structure Tail (H T : K[X]) (n : ℕ := 7) : Prop where
   factor : H = X^17*T
   monic : T.Monic
-  degree : T.natDegree = 7
+  degree : T.natDegree = n
   unit : T.coeff 0 ≠ 0
 
-theorem tail (h : Marked 24 P Q H J) : ∃ T, Tail H T := by
+theorem tail (h : Marked m P Q H J) : ∃ T, Tail H T (m-17) := by
   obtain ⟨T,he,hn⟩ := order_factor h.monic.ne_zero 0
   rw [h.root,map_zero,sub_zero] at he
   have hm : T.Monic := (monic_X.pow 17).of_mul_monic_left (he ▸ h.monic)
@@ -29,13 +29,13 @@ theorem tail (h : Marked 24 P Q H J) : ∃ T, Tail H T := by
   rw [he,natDegree_mul (monic_X.pow 17).ne_zero hm.ne_zero,natDegree_X_pow] at hh
   omega
 
-theorem Tail.top (h : Tail H T) : T.coeff 7 = 1 := by
+theorem Tail.top (h : Tail H T d) : T.coeff d = 1 := by
   rw [← h.degree,coeff_natDegree,h.monic.leadingCoeff]
 
-theorem Tail.low (h : Tail H T) : H.coeff 17 = T.coeff 0 := by
+theorem Tail.low (h : Tail H T d) : H.coeff 17 = T.coeff 0 := by
   rw [h.factor,show 17 = 0+17 by rfl,coeff_X_pow_mul]
 
-theorem Tail.clock (h : Tail H T) (e : Clock 2 6 H S 1) :
+theorem Tail.clock (h : Tail H T d) (e : Clock 2 6 H S 1) :
     34*(T*S)+2*(GD.radial T*S)-6*(T*GD.radial S) = X*T := by
   have ht := e.eqn
   rw [h.factor,derivative_mul,derivative_pow,derivative_X] at ht
@@ -44,7 +44,7 @@ theorem Tail.clock (h : Tail H T) (e : Clock 2 6 H S 1) :
   unfold GD.radial
   linear_combination ht
 
-theorem Tail.order {z : K} (h : Tail H T) (hz : z ≠ 0) :
+theorem Tail.order {z : K} (h : Tail H T d) (hz : z ≠ 0) :
     H.rootMultiplicity z = T.rootMultiplicity z := by
   rw [h.factor,rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) h.monic.ne_zero),
       rootMultiplicity_eq_zero (p := X^17) (by simp [IsRoot,hz]),zero_add]

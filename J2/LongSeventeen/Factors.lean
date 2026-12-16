@@ -3,7 +3,7 @@ module
 public import J2.LongSeventeen.Correction
 public import J2.GD.Decompose
 
-/-! # The simple and double factors of the seven remaining degrees -/
+/-! # The simple and double factors beyond the seventeenfold root -/
 
 @[expose] public section
 noncomputable section
@@ -13,11 +13,11 @@ open Polynomial GD Seventeen
 variable {K : Type*} [Field K] {P Q R : Plane K} {J : K} {H T D B G S : K[X]}
 
 /-- With T = D² B the clock has the form X D B G.  The reduced
-equation has just three polynomial factors, of degrees at most three. -/
+equation has just three polynomial factors, with total degree m/3 - 1. -/
 def op (D B G : K[X]) :=
   28*(D*B*G)-2*(GD.radial D*B*G)-4*(D*GD.radial B*G)-6*(D*B*GD.radial G)
 
-theorem reduced_clock (h : Tail H T) (e : Clock 2 6 H S 1)
+theorem reduced_clock {d : ℕ} (h : Tail H T d) (e : Clock 2 6 H S 1)
     (ht : T = D^2*B) (hs : S = X*D*B*G) : op D B G = 1 := by
   have hu := h.clock e
   apply mul_left_cancel₀ (mul_ne_zero X_ne_zero h.monic.ne_zero)
@@ -42,9 +42,14 @@ structure Factors (D B G : K[X]) : Prop where
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem decompose (h : Marked 24 P Q H J) (t : Tail H T)
-    (hc : Constraint H) (ht : T.coeff 1 = 0) :
-    ∃ D B G : K[X], Factors D B G := by
+/-- Above the marked root the other points are simple or double.
+The clock divides by their radical; its degree fixes the length of G. -/
+theorem split_clock {m : ℕ} (h : Marked m P Q H J) (t : Tail H T (m-17)) :
+    ∃ D B G : K[X], D ≠ 0 ∧ B ≠ 0 ∧ D.coeff 0 ≠ 0 ∧ B.coeff 0 ≠ 0 ∧
+      2*D.natDegree+B.natDegree = m-17 ∧
+      2*m = 6*(1+D.natDegree+B.natDegree+G.natDegree) ∧
+      T = D^2*B ∧ op D B G = 1 ∧
+      ∀ z : K, z ≠ 0 → H.rootMultiplicity z = 2 → D.eval z = 0 := by
   obtain ⟨S,e⟩ := h.clock
   obtain ⟨D,B,hp⟩ := parts t.monic.ne_zero (by decide : 0 < 2)
   have hd := hp.int_ne
@@ -66,11 +71,6 @@ theorem decompose (h : Marked 24 P Q H J) (t : Tail H T)
     have := hp.small z
     have := ho z hz
     omega
-  have hl : 2 ≤ D.natDegree := by
-    by_contra! hl
-    have he := hc (X*D) (natDegree_mul_le.trans (by rw [natDegree_X]; omega))
-      (fun z h₁ h₂ => by rw [eval_mul,hw z h₁ h₂,mul_zero])
-    exact h₁ ((coeff_X_mul D 0).symm.trans he)
   have hs : X*D*B ∣ S := by
     apply dvd_of_orders hv
     intro z
@@ -97,9 +97,20 @@ theorem decompose (h : Marked 24 P Q H J) (t : Tail H T)
   have hdg : S.natDegree = 1+D.natDegree+B.natDegree+G.natDegree := by
     rw [hG,natDegree_mul hv hG',natDegree_mul (mul_ne_zero X_ne_zero hd) hb,
       natDegree_mul X_ne_zero hd,natDegree_X]
-  have heq := e.degree (by rw [h.degree]; decide) (by omega)
-  rw [h.degree] at heq
-  exact ⟨D,B,G,hd,hb,h₁,h₂,hh,hl,by omega,hp.split ▸ ht,
-    fun he => hc D he.le hw,reduced_clock t e hp.split hG⟩
+  have hm := h.multiple
+  have heq := e.degree (by rw [h.degree]; omega) (by omega)
+  rw [h.degree,hdg] at heq
+  exact ⟨D,B,G,hd,hb,h₁,h₂,hh,heq,hp.split,reduced_clock t e hp.split hG,hw⟩
+
+theorem decompose (h : Marked 24 P Q H J) (t : Tail H T)
+    (hc : Constraint H) (ht : T.coeff 1 = 0) :
+    ∃ D B G : K[X], Factors D B G := by
+  obtain ⟨D,B,G,hd,hb,h₁,h₂,hh,heq,hT,ho,hw⟩ := split_clock h t
+  have hl : 2 ≤ D.natDegree := by
+    by_contra! hl
+    have he := hc (X*D) (natDegree_mul_le.trans (by rw [natDegree_X]; omega))
+      (fun z h₁ h₂ => by rw [eval_mul,hw z h₁ h₂,mul_zero])
+    exact h₁ ((coeff_X_mul D 0).symm.trans he)
+  exact ⟨D,B,G,hd,hb,h₁,h₂,hh,hl,by omega,hT ▸ ht,fun he => hc D he.le hw,ho⟩
 
 end J2.LongSeventeen
