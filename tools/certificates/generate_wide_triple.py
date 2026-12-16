@@ -192,6 +192,9 @@ def output(k, part, imports, title, body, prime=None):
     label = NAMES[k]
     imp = "\n".join("public import J2."+mod for mod in imports.split())
     extra = "" if prime is None else f" [CharP K {prime}]"
+    if k == 8 and part in ("High", "Low"):
+        # Each large equation is checked before elaborating the next one.
+        body = "set_option Elab.async false\n\n" + body.strip()
     text = f"""module
 
 {imp}
@@ -205,7 +208,7 @@ The kernel verifies the equations and the polynomial identities. -/
 namespace J2.WideTriple.{label}
 open Check Direct IsLocalRing
 
-set_option maxRecDepth {64000 if k >= 7 and part in ("Power", "End") else 16384}
+set_option maxRecDepth {64000 if k >= 7 and part in ("Power", "End", "Blocks", "Bands", "Second") else 16384}
 set_option maxHeartbeats 10000000
 variable {{K : Type*}} [Field K]{extra} {{σ : ℕ → K}}
 
@@ -387,11 +390,136 @@ def codes(f, x, y, z=None):
     return sorted(data.items())
 
 
+def grouped(k, p, g, cs, power=None):
+    c, _, _, qs = run(k, p, g)
+    z, x, y = list(c.free)[:3]
+
+    if power:
+        qs = [(d, {m: a for m, a in f.items() if m % z}) for d, f in qs]
+
+    def tag(m):
+        weight = 0
+        for v, d in list(c.free.items())[3:]:
+            while m % v == 0:
+                m //= v
+                weight += d
+        assert m == 1
+        return weight
+
+    def split(f):
+        groups = {}
+        for m, a in codes(f, x, y, None if power else z):
+            groups.setdefault(tag(m), []).append((m, a))
+        return lean_list(sorted(groups.items()))
+
+    rows = """
+open Check.Lanes Tagged
+"""
+    names = []
+    for i, ((_, q), h) in enumerate(zip(qs, cs, strict=True), 1):
+        rows += f"""
+def lhs{i} : Tagged.Groups := {split(q)}
+
+def rhs{i} : Tagged.Groups := {split(h)}
+
+def pair{i} := Tagged.product (unpack lhs{i}) (unpack rhs{i})
+"""
+        names.append(f"pair{i}")
+    expr = names[-1]
+    for a in reversed(names[:-1]):
+        expr = a+" ++ ("+expr+")"
+    goal = f"Tagged.addPower {p} {x} {y} {x} {power}" if power else "Tagged.unit"
+    rows += f"""
+def proposed := {goal} ({expr})
+"""
+    if not power:
+        output(k, "Blocks", "WideTriple.Input Check.Lanes.Tagged",
+               "Products grouped by the weight of the sparse monomial", rows)
+    # Each interval is a separate kernel computation. In the middle,
+    # where most products land, keep at most two weights together.
+    edges = [0, 22, 28, 32, 35, 38, 40, 42, 44, 46, 48, 50, 52, 54,
+             56, 58, 60, 63]
+    tests = """
+open Check.Lanes Tagged
+set_option Elab.async false
+"""
+    chain = "Covered.start"
+    for i, (a, b) in enumerate(zip(edges, edges[1:])):
+        tests += f"""
+theorem band{i} : vanish {p} (band {a} {b} proposed) = true := by
+  decide +kernel
+"""
+        chain = f"(Covered.next {chain} (by decide) band{i})"
+    tests += f"""
+theorem complete : Covered {p} proposed {edges[-1]} :=
+  {chain}
+
+theorem ends : bounded {edges[-1]} proposed = true := by decide +kernel
+"""
+    if not power:
+        output(k, "Bands", "WideTriple.EightBlocks", "Verification of the grouped products", tests)
+    body = "" if power else """
+open Lanes Tagged
+set_option Elab.async false
+"""
+    row = f"remove {z}" if power else f"atOne {z} {4*k+1}"
+    proof = ""
+    for i in range(1, len(names)+1):
+        body += f"""
+theorem read{i} : Tagged.reads {p} {x} {y} ({row} eq{i}) lhs{i} = true := by
+  decide +kernel
+"""
+        mem = "(List.mem_cons_of_mem _ "* (i-1) + "List.mem_cons_self" + ")"*(i-1)
+        proof += f"""  have e{i} : Check.eval τ ({row} eq{i}) = 0 :=
+    ht _ (List.mem_map_of_mem {mem})
+  have r{i} := Tagged.equation e{i} (by decide) (by decide) read{i} rhs{i}
+"""
+    combined = f"r{len(names)}"
+    for i in reversed(range(1, len(names))):
+        combined = f"(r{i}.join {combined})"
+    if power:
+        body = "namespace Second\n"+rows+tests+body+f"""
+theorem zero (ht : Zeroes σ after1) : value σ {x} = 0 := by
+{proof.replace("τ", "σ")}  exact {combined}.power_zero (by decide) (by decide) complete ends
+
+end Second
+
+theorem kill1 (h : Zeroes σ after1) : value σ {x} = 0 := Second.zero h
+
+def after2 := after1.map (remove {x})
+
+theorem drop2 (h : Zeroes σ after1) : Zeroes σ after2 :=
+  h.erase (kill1 h)
+"""
+        output(k, "Second", "WideTriple.EightPower Check.Lanes.TaggedPower",
+               "The power of the second variable, grouped in six intervals", body, p)
+        return
+    body += f"""
+theorem kill0 (h : Zeroes σ conditions) : value σ {z} = 0 := by
+  by_contra hn
+  obtain ⟨τ,hτ,hz⟩ := h.normalize homogeneous (by decide) (by decide) hn
+  have ht := hτ.atOne hz {4*k+1}
+{proof}  exact {combined}.contradiction (by decide) complete ends
+
+def after1 := conditions.map (remove {z})
+
+theorem drop1 (h : Zeroes σ conditions) : Zeroes σ after1 :=
+  h.erase (kill0 h)
+"""
+    output(k, "Power", "WideTriple.EightLow WideTriple.EightBands Check.UnitChart",
+           "The chart of weight one has no solution", body, p)
+
+
 def elimination(k, p, g, certs):
     label = NAMES[k]
     free = Chart(k).free
     name = f"WideTriple.{label}"
     for i, (z, power, cs) in enumerate(certs):
+        if i < 2 and k == 8:
+            grouped(k, p, g, cs, power if i else None)
+            del free[z]
+            body = "open Lanes\nset_option Elab.async false\n"
+            continue
         if i == 0:
             x, y = list(free)[1:3]
             form = f"bezout {p} (pack {p} {x} {y} (conditions.map (atOne {z} {4*k+1})))"
@@ -455,7 +583,8 @@ theorem exclude [CharZero K] [IsAlgClosed K] {{P Q H : Plane K}} {{u : K}}
     (h : Branch P Q H u 16 {r} {s} 12 4 4 1 4 3 3) : False :=
   Direct.exclude family (by decide) impossible h
 """
-    output(k, "End", name+"Power", "All remaining positive weights vanish", body, p)
+    output(k, "End", name+("Second" if k == 8 else "Power"), "All remaining positive weights vanish", body, p)
+
 
 def generate(k, p, g, plan, solver=None):
     input_table(k, p, g)
@@ -466,6 +595,7 @@ def generate(k, p, g, plan, solver=None):
 PLANS = {
     6: (37, 27, [(1, 40), (2, 32), (4, 24), (5, 20), (7, 14), (3, 15)]),
     7: (43, 31, [(1, 50), (2, 42), (3, 33), (5, 25), (4, 28), (8, 16), (6, 18)]),
+    8: (37, 2, [(1, 62), (2, 52), (4, 44), (5, 35), (7, 28), (3, 36), (6, 24), (9, 18)]),
 }
 
 
