@@ -41,22 +41,35 @@ private theorem slope (hx : 0 < w 0) (hy : w 0 < w 1)
     have : k < 3 := lt_of_mul_lt_mul_left (by omega) hx.le
     omega
 
-namespace OuterOrders
-variable [CharZero K] [IsAlgClosed K] (h : OuterOrders P m E) (hm : m = 2*E)
-include h hm
+/-- Only faces touching the original vertical vertex and below slope four
+are needed to reach the diagonal and then the half slope. -/
+structure LevelOrders (P : Plane K) (m E : ℕ) : Prop where
+  ep : 0 < E
+  vertex : idx 0 m ∈ P.support
+  orders : ∀ ⦃w : Weight⦄, 0 < w 0 → 0 < w 1 → w 0*E < m*w 1 → w 1 < w 0*4 →
+    Level w P m → ∀ z : K, E ∣ (faceCol w (m*w 1) P).rootMultiplicity z
 
-theorem pure_of_gap (hx : 0 < w 0) (hy : 0 < w 1) (hd : w 0*E < m*w 1)
-    (hp : Level w P m) (hg : Gaps 3 (faceCol w (m*w 1) P)) : PureRow w P m 0 := by
-  have ht := top_of_mem hp h.vertex (by simp [wt_idx])
+private theorem pure_at [CharZero K] [IsAlgClosed K] (hm : m = 2*E) (_he : 0 < E)
+    (hv : idx 0 m ∈ P.support) (hx : 0 < w 0) (hy : 0 < w 1)
+    (hp : Level w P m) (hg : Gaps 3 (faceCol w (m*w 1) P))
+    (hts : ∀ z : K, E ∣ (faceCol w (m*w 1) P).rootMultiplicity z) : PureRow w P m 0 := by
+  have ht := top_of_mem hp hv (by simp [wt_idx])
   have hf := ht.faceCol_ne hx.ne'
-  have hdeg := hp.faceCol_degree h.vertex hx hy
+  have hdeg := hp.faceCol_degree hv hx hy
   apply full_multiplicity hf hdeg
   apply le_antisymm ((order_le_degree _ _).trans_eq hdeg)
   by_contra! hz
   obtain ⟨a,_,ha,ha'⟩ := hg.order_at_zero hf (hz.trans_eq hdeg.symm)
-  have := Nat.le_of_dvd ha (h.orders hy hx.ne' hd ht a)
-  have := h.ep
+  have := Nat.le_of_dvd ha (hts a)
   omega
+
+namespace LevelOrders
+variable [CharZero K] [IsAlgClosed K] (h : LevelOrders P m E) (hm : m = 2*E)
+include h hm
+
+theorem pure_of_gap (hx : 0 < w 0) (hy : 0 < w 1) (hd : w 0*E < m*w 1)
+    (hu : w 1 < w 0*4) (hp : Level w P m) (hg : Gaps 3 (faceCol w (m*w 1) P)) : PureRow w P m 0 := by
+  exact pure_at hm h.ep h.vertex hx hy hp hg (h.orders hx hy hd hu hp)
 
 theorem pure_four (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0)
     (hc : n+4 = E+F) (hx : 0 < w 0) (hy : w 0 < w 1) (hp : Level w P m) :
@@ -74,7 +87,7 @@ theorem pure_four (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0
   have hlt := lt_of_le_of_ne ((order_le_degree _ z).trans_eq hdeg)
     (fun hz => hh ⟨z,full_multiplicity hf hdeg hz⟩)
   have heq : (faceCol w (m*w 1) P).rootMultiplicity z = E := by
-    have hdv := h.orders (hx.trans hy) hx.ne' hd ht z
+    have hdv := h.orders hx (hx.trans hy) hd (by simpa using hu) hp z
     have := Nat.le_of_dvd hz hdv
     have := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt) (Nat.dvd_sub (hm ▸ dvd_mul_left E 2) hdv)
     omega
@@ -83,7 +96,7 @@ theorem pure_four (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0
     rw [heq,hm,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_ofNat] at hdiv
     convert hdiv using 1
     ring
-  exact hh ⟨0,h.pure_of_gap hm hx (hx.trans hy) hd hp
+  exact hh ⟨0,h.pure_of_gap hm hx (hx.trans hy) hd (by simpa using hu) hp
     (no_half_gap (slope hx hy (by simpa using hu) h₄))⟩
 
 theorem half (hp : Level (dir 1 1) P m) (hmono : MonoRow (dir 1 1) P m) :
@@ -104,12 +117,39 @@ theorem half (hp : Level (dir 1 1) P m) (hmono : MonoRow (dir 1 1) P m) :
     rw [hm,Nat.cast_mul,Nat.cast_ofNat]
     have hh' : v 0 < 2*v 1 := by omega
     linear_combination (E:ℤ)*hh'
-  have hpure := h.pure_of_gap hm (by omega) (by omega) hpos hb hgap
+  have hpure := h.pure_of_gap hm (by omega) (by omega) hpos (by omega) hb hgap
   have hc : PureCorner v P 0 m 0 := by simpa [PureCorner,PureRow,wt_idx] using hpure
   have hm' : MonoRow v P m := by
     simpa [MonoCorner,MonoRow,wt_idx] using pure_corner_zero (by omega) hc
   rw [hm'.eq hd,wt_idx,Nat.cast_zero,zero_mul,zero_add] at hlt
   exact lt_irrefl _ hlt
+
+end LevelOrders
+
+namespace OuterOrders
+variable [CharZero K] [IsAlgClosed K] (h : OuterOrders P m E) (hm : m = 2*E)
+include h hm
+
+omit hm [CharZero K] [IsAlgClosed K] in
+theorem level : LevelOrders P m E where
+  ep := h.ep
+  vertex := h.vertex
+  orders := fun _ hx hy hd _ hp => h.orders hy hx.ne' hd
+    (top_of_mem hp h.vertex (by simp [wt_idx]))
+
+theorem pure_of_gap (hx : 0 < w 0) (hy : 0 < w 1) (hd : w 0*E < m*w 1)
+    (hp : Level w P m) (hg : Gaps 3 (faceCol w (m*w 1) P)) : PureRow w P m 0 := by
+  exact pure_at hm h.ep h.vertex hx hy hp hg
+    (h.orders hy hx.ne' hd (top_of_mem hp h.vertex (by simp [wt_idx])))
+
+theorem pure_four (hj : localJac E F P Q = MvPolynomial.C J*x K^n) (hn : J ≠ 0)
+    (hc : n+4 = E+F) (hx : 0 < w 0) (hy : w 0 < w 1) (hp : Level w P m) :
+    ∃ z : K, PureRow w P m z :=
+  h.level.pure_four hm hj hn hc hx hy hp
+
+theorem half (hp : Level (dir 1 1) P m) (hmono : MonoRow (dir 1 1) P m) :
+    Level (dir 2 1) P m :=
+  h.level.half hm hp hmono
 
 end OuterOrders
 
