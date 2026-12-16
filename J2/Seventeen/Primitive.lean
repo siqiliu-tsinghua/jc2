@@ -24,11 +24,14 @@ theorem Site.deep (a : Site P Q f g s u J) : X^31 ∣ coeffX P 1 := by
   rw [wt_inward,idx_left,idx_right] at hs
   omega
 
-variable [CharZero K] [IsAlgClosed K] (h : Column 21 γ P Q R H J)
+variable [CharZero K] [IsAlgClosed K]
+
+section
+variable (h : Marked 21 P Q H J)
     (a : Site P Q f g s u J)
 include h a
 
-theorem Column.order : FirstOrder (X^12*H) (X^26*coeffX P 1) 2 := by
+theorem Marked.order : FirstOrder (X^12*H) (X^26*coeffX P 1) 2 := by
   intro z
   rw [rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) h.monic.ne_zero)]
   by_cases hz : z = 0
@@ -46,7 +49,7 @@ theorem Column.order : FirstOrder (X^12*H) (X^26*coeffX P 1) 2 := by
     (by rw [hr]; have := h.light z hz; omega : 2*(border P).rootMultiplicity z < 12)
     (F := 18) a.equation a.jn
 
-theorem Column.primitive :
+theorem Marked.primitive :
     ∃ U, X^26*coeffX P 1 = correction 2 6 (X^12*H) U :=
   padded_primitive (a := 1) h.monic.ne_zero (by decide : 0 < 2)
     (by decide : 1 < 12) rfl (by decide : 28+1 = 12+18-1) h.first (h.order a) a.jn a.equation
@@ -54,8 +57,8 @@ theorem Column.primitive :
 def firstOp (T U : K[X]) :=
   T*(6*(T*GD.radial U)-GD.radial T*U-29*(T*U))
 
-theorem Column.first_row (b : Tail H T) :
-    ∃ U, U.natDegree ≤ 2 ∧ coeffX P 1 = X^31*firstOp T U := by
+theorem Marked.first_row_le (b : Tail H T) (hl : (coeffX P 1).natDegree ≤ 39+d) :
+    ∃ U, U.natDegree ≤ d ∧ coeffX P 1 = X^31*firstOp T U := by
   obtain ⟨U,he⟩ := h.primitive a
   have hm : (X^12*H).Monic := (monic_X.pow _).mul h.monic
   have hd : (X^12*H).natDegree = 33 := by
@@ -73,13 +76,29 @@ theorem Column.first_row (b : Tail H T) :
     rw [natDegree_neg,natDegree_mul hm.ne_zero ht,ht',hd] at hv
     have hh := natDegree_mul_le (p := (X^27:K[X])) (q := coeffX P 1)
     rw [natDegree_X_pow] at hh
-    have hl : (coeffX P 1).natDegree ≤ 41 :=
-      Residue.upper_below h.table.monic (by decide) (by decide)
     omega
   rw [correction,b.factor,← mul_assoc,← pow_add,derivative_mul,derivative_pow,derivative_X] at he
   norm_num [map_ofNat] at he
   apply mul_left_cancel₀ (pow_ne_zero 26 (X_ne_zero (R := K)))
   unfold firstOp GD.radial
   linear_combination he
+
+end
+
+variable (h : Column 21 γ P Q R H J) (a : Site P Q f g s u J)
+include h a
+
+theorem Column.order :
+    FirstOrder (X^12*H) (X^26*coeffX P 1) 2 :=
+  h.marked.order a
+
+theorem Column.primitive :
+    ∃ U, X^26*coeffX P 1 = correction 2 6 (X^12*H) U :=
+  h.marked.primitive a
+
+theorem Column.first_row (b : Tail H T) :
+    ∃ U, U.natDegree ≤ 2 ∧ coeffX P 1 = X^31*firstOp T U :=
+  h.marked.first_row_le a b
+    (Residue.upper_below h.table.monic (by decide) (by decide))
 
 end J2.Seventeen
