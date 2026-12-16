@@ -76,9 +76,9 @@ theorem first_product (P Q : Plane K) :
     coeffX (P*Q) 1 = border P*coeffX Q 1+coeffX P 1*border Q := by
   simp [coeffX_mul,Finset.sum_range_succ]
 
-private theorem lower_degree {m : ℕ} (h : Bound (axis 1) P m)
-    (hz : entry P 1 m = 0) (hm : 0 < m) : (coeffX P 1).natDegree < m := by
-  have hl : (coeffX P 1).natDegree ≤ m-1 := by
+private theorem lower_degree {m i : ℕ} (h : Bound (axis 1) P m)
+    (hz : entry P i m = 0) (hm : 0 < m) : (coeffX P i).natDegree < m := by
+  have hl : (coeffX P i).natDegree ≤ m-1 := by
     apply natDegree_le_iff_coeff_eq_zero.mpr
     intro j hj
     by_cases he : j = m
@@ -86,11 +86,24 @@ private theorem lower_degree {m : ℕ} (h : Bound (axis 1) P m)
     exact coeff_eq_zero_of_natDegree_lt ((h.horizontal_degree _).trans_lt (by omega))
   omega
 
-/-- When the border has full degree, observing the first variation of
-the local residue suffices to test the ordinary fraction over the field. -/
-theorem AtIndex.differential (h : AtIndex P Q m N 1 0) (hn : 1 < N)
-    (hm : 2 ≤ m) (hd : (border P).natDegree = m) :
-    NoResidue (border P^2) (border P*coeffX Q 1-coeffX P 1*border Q) := by
+private theorem sparse_product {i : ℕ} (hi : 0 < i)
+    (hz : (∀ j, 0 < j → j < i → coeffX P j = 0) ∨
+      (∀ j, 0 < j → j < i → coeffX Q j = 0)) :
+    coeffX (P*Q) i = border P*coeffX Q i+coeffX P i*border Q := by
+  rw [coeffX_mul,Finset.sum_range_succ,tsub_self,coeffX_zero,
+    Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr hi),tsub_zero,coeffX_zero]
+  intro j hj hne
+  have := Finset.mem_range.mp hj
+  rcases hz with h|h
+  · rw [h j (by omega) this,zero_mul]
+  rw [h (i-j) (by omega) (by omega),mul_zero]
+
+/-- If the denominator is unchanged up to order i, the coefficient
+of order i tests the same linearized fraction as a first variation. -/
+theorem AtIndex.differential_of_gap {i : ℕ} (h : AtIndex P Q m N i 0) (hn : i < N)
+    (hm : 2 ≤ m) (hd : (border P).natDegree = m) (hi : 0 < i)
+    (hz : ∀ j, 0 < j → j < i → coeffX P j = 0) :
+    NoResidue (border P^2) (border P*coeffX Q i-coeffX P i*border Q) := by
   obtain ⟨B,R,h,hr⟩ := h
   obtain ⟨V,H,Z,T,_,hp,hq⟩ := h.data
   have hp₀ := border_of_pad hp (by omega)
@@ -99,8 +112,6 @@ theorem AtIndex.differential (h : AtIndex P Q m N 1 0) (hn : 1 < N)
   rw [map_add,map_mul,map_mul] at hq₀
   have hp₁ := coeffX_eq (show x K^N ∣ P-B*V from ⟨Z,by rw [hp]; ring⟩) hn
   have hq₁ := coeffX_eq (show x K^N ∣ Q-(R*V+H*B) from ⟨T,by rw [hq]; ring⟩) hn
-  rw [first_product] at hp₁
-  rw [coeffX_add,first_product,first_product] at hq₁
   have hp' : border P ≠ 0 := by rintro he; rw [he,natDegree_zero] at hd; omega
   have hv := right_ne_zero_of_mul (hp₀ ▸ hp')
   have hu : (border V).natDegree = 0 := by
@@ -112,24 +123,49 @@ theorem AtIndex.differential (h : AtIndex P Q m N 1 0) (hn : 1 < N)
     refine ⟨C ((border V).coeff 0)⁻¹,?_⟩
     rw [hp₀,mul_assoc,he,coeff_C_zero,
       ← map_mul,mul_inv_cancel₀ hc,map_one,mul_one]
-  refine ⟨border V^2*(border B*coeffX R 1-coeffX B 1*border R),?_,?_⟩
-  · have hB := lower_degree h.monic.bound
-      (by rw [← slice_coeff,h.monic.top,coeff_one]; simp) (by omega)
+  have vanish (j : ℕ) (hj : 0 < j) (hj' : j < i) :
+      coeffX B j = 0 ∧ coeffX V j = 0 := by
+    induction j using Nat.strong_induction_on with
+    | h j ih =>
+      have e := coeffX_eq (show x K^N ∣ P-B*V from ⟨Z,by rw [hp];ring⟩) (by omega : j < N)
+      rw [hz j hj hj',sparse_product hj (.inl fun l hl hl' => (ih l hl' hl (by omega)).1)] at e
+      have he := eq_neg_of_add_eq_zero_left e.symm
+      have hB := lower_degree (i := j) h.monic.bound
+        (by rw [← slice_coeff,h.monic.top,coeff_one];simp [hj.ne']) (by omega)
+      by_cases hV : coeffX V j = 0
+      · rw [hV,mul_zero,zero_add] at e
+        exact ⟨(mul_eq_zero.mp e.symm).resolve_right hv,hV⟩
+      have ht := natDegree_mul_le (p := coeffX B j) (q := border V)
+      rw [← natDegree_neg,← he,natDegree_mul h.monic.border_ne hV,h.monic.border_degree] at ht
+      omega
+  rw [sparse_product hi (.inl fun j hj hj' => (vanish j hj hj').1)] at hp₁
+  rw [coeffX_add,sparse_product hi (.inr fun j hj hj' => (vanish j hj hj').2),
+    sparse_product hi (.inr fun j hj hj' => (vanish j hj hj').1)] at hq₁
+  refine ⟨border V^2*(border B*coeffX R i-coeffX B i*border R),?_,?_⟩
+  · have hB := lower_degree (i := i) h.monic.bound
+      (by rw [← slice_coeff,h.monic.top,coeff_one]; simp [hi.ne']) (by omega)
     have low : Bound (axis 1) R (↑(m-1:ℕ)) := by rw [Nat.cast_sub (by omega),Nat.cast_one]; exact h.low
     have hR := lower_degree low hr (by omega)
     have hR' := low.horizontal_degree 0
     rw [coeffX_zero] at hR'
-    have h₁ := natDegree_mul_le (p := border B) (q := coeffX R 1)
+    have h₁ := natDegree_mul_le (p := border B) (q := coeffX R i)
     rw [h.monic.border_degree] at h₁
-    have h₂ := natDegree_mul_le (p := coeffX B 1) (q := border R)
-    have h₃ := natDegree_sub_le (border B*coeffX R 1) (coeffX B 1*border R)
+    have h₂ := natDegree_mul_le (p := coeffX B i) (q := border R)
+    have h₃ := natDegree_sub_le (border B*coeffX R i) (coeffX B i*border R)
     have h₄ := natDegree_mul_le (p := border V^2)
-      (q := border B*coeffX R 1-coeffX B 1*border R)
+      (q := border B*coeffX R i-coeffX B i*border R)
     rw [natDegree_pow,hu] at h₄
     rw [natDegree_pow,hd]
     omega
   rw [hp₀,hq₀,hp₁,hq₁]
   rw [hp₀] at hb
-  exact (pow_dvd_pow_of_dvd hb 2).trans ⟨border V*coeffX H 1-coeffX V 1*border H,by ring⟩
+  exact (pow_dvd_pow_of_dvd hb 2).trans ⟨border V*coeffX H i-coeffX V i*border H,by ring⟩
+
+/-- When the border has full degree, observing the first variation of
+the local residue suffices to test the ordinary fraction over the field. -/
+theorem AtIndex.differential (h : AtIndex P Q m N 1 0) (hn : 1 < N)
+    (hm : 2 ≤ m) (hd : (border P).natDegree = m) :
+    NoResidue (border P^2) (border P*coeffX Q 1-coeffX P 1*border Q) := by
+  exact h.differential_of_gap hn hm hd (by decide) (by intros; omega)
 
 end J2.Residue
