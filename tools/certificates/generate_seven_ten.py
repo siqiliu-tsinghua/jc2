@@ -260,5 +260,21 @@ def initial(solver):
     proof('Third',1,3,4,[0,23,32,39,44,50],membership(1,3,4,solver,49))
 
 
+def variation_rows():
+    s = expansions(1)
+    body = ''.join(seq(var,s[var]) for var in ['U','D','V'])
+    body += f"def L : Tagged.Groups := {pack(s['L'].to_dict())}\n"
+    output('VariationRows',['Field'],'Grouped coefficients for the two variations',body)
+
+
+def variation_powers(solver):
+    proof('Eighteen',1,18,4,[0,21,28,33,38,42,46,50,53,57],
+          membership(1,18,4,solver,56))
+    proof('ThirtySeven',1,37,4,[0,24,30,34,38,42,45,48,51,54,57,60,63,66,69,72,75],
+          membership(1,37,4,solver,74))
+
+
 if __name__ == '__main__':
     initial(sys.argv[1])
+    variation_rows()
+    variation_powers(sys.argv[1])
