@@ -46,6 +46,21 @@ theorem roots (h : Branch P Q T z d r s M B u w D c 2) (hd : D < c*2)
   exact hn.not_ge (of_decide_eq_true (List.all_eq_true.mp hl _
     ((Opposite.masses_mem L).mpr ⟨_,(GD.root_mem hh.ne).mpr (by omega),rfl⟩)))
 
+theorem Roots.exclude_depth (g : Roots f) (h : Face r s D c B P Q f J) (hr : s+1 = r*2)
+    (hc : c < D) (hd : D < c*2) (hB : 0 < B) (hL : B < 3*(l+1))
+    (hs : Sieve.children r s D c 2 (Sieve.survives r s 2) = false)
+    (hab : a.Coprime b) (hb : b = s ∨ r = 2 ∧ s = 3 ∧ b = 1)
+    (he : b*((r+s)*D-c) = a*((r+s)*2-1)) (hu : b*D = a*2+d) (hp : 0 < d)
+    (hi : b*i+a*(r*2-1) = a*(s*2)) (hn : a*(r*2)+(a*(s*2)+1) ≤ b*N)
+    (hl : i+2*(r*D) < N)
+    (hw : ((↑(r*D:ℕ):ℤ)+i-↑(s*D:ℕ))*r < ↑(r*D:ℕ))
+    (hx : ∀ j < l, Test P Q (r*B) N i j) : False := by
+  obtain ⟨S,hS⟩ := h.clock
+  obtain ⟨t,ht⟩ := g.pair
+  have hm := moments h hr g.small hc.le hd hB hs hab hb he hu hp hi hn hl hw hx
+  exact hm.no_doubles h.monic hS hc (h.degree.trans_lt hL) g.zero g.small
+    ⟨t,(mem_group (by decide : 0 < 2)).mpr ht⟩
+
 theorem Roots.exclude (g : Roots f) (h : Face r s D c B P Q f J) (hr : s+1 = r*2)
     (hc : c < D) (hd : D < c*2) (hB : 0 < B) (hL : B < 3*(l+1))
     (hs : Sieve.children r s D c 2 (Sieve.survives r s 2) = false)
@@ -54,11 +69,7 @@ theorem Roots.exclude (g : Roots f) (h : Face r s D c B P Q f J) (hr : s+1 = r*2
     (hi : b*i+a*(r*2-1) = a*(s*2)) (hn : a*(r*2)+(a*(s*2)+1) ≤ b*N)
     (hl : i+2*(r*D) < N)
     (hw : ((↑(r*D:ℕ):ℤ)+i-↑(s*D:ℕ))*r < ↑(r*D:ℕ))
-    (hx : ∀ j < l, Test P Q (r*B) N i j) : False := by
-  obtain ⟨S,hS⟩ := h.clock
-  obtain ⟨t,ht⟩ := g.pair
-  have hm := moments h hr g.small hc.le hd hB hs hab hb he hu hi hn hl hw hx
-  exact hm.no_doubles h.monic hS hc (h.degree.trans_lt hL) g.zero g.small
-    ⟨t,(mem_group (by decide : 0 < 2)).mpr ht⟩
+    (hx : ∀ j < l, Test P Q (r*B) N i j) : False :=
+  g.exclude_depth h hr hc hd hB hL hs hab hb he hu (by decide) hi hn hl hw hx
 
 end J2.DoubleTests
