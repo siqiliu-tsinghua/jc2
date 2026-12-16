@@ -62,17 +62,20 @@ theorem outside_jac (h : Face 2 3 10 4 20 P Q f J) (e : Expansion 2 3 F)
   norm_num at hh
   omega
 
-theorem outside (h : Face 2 3 10 4 20 P Q f J)
-    (hz : f.rootMultiplicity z = 6) (ht : f.rootMultiplicity 0 = 2) :
+theorem outside_of_index (h : Face 2 3 10 4 20 P Q f J)
+    (ht : f.rootMultiplicity 0 = 2) (hi : Index 2 3 10 46 P Q f i) (hlt : i < 46) :
     Guides P 20 Q 30 30 ∧ OuterOrders P 40 20 := by
-  obtain ⟨i,hi⟩ := CommonRow.index h (z := z) (by omega) (by omega)
-  obtain rfl := force h hz ht hi
+  have hcase : i = 5 ∨ i = 15 ∨ i = 25 ∨ i = 35 ∨ i = 45 := by
+    have hd := hi.dvd hlt 0
+    rw [ht] at hd
+    have := hi.primitive hlt
+    omega
   obtain ⟨F,g,e,u,_⟩ := hi.witness
   have hf := pow_ne_zero 2 h.monic.ne_zero
   have hu : Tall P 20 4 (f^2) := by
-    refine ⟨by decide,by decide,layer_border h.first hf _,not_full_of_order hf (z := z) ?_ ?_,?_⟩
-    · rw [order_pow h.monic.ne_zero,hz]; decide
-    · rw [order_pow h.monic.ne_zero,hz,natDegree_pow,h.degree]; decide
+    refine ⟨by decide,by decide,layer_border h.first hf _,not_full_of_order hf (z := 0) ?_ ?_,?_⟩
+    · rw [order_pow h.monic.ne_zero,ht]; decide
+    · rw [order_pow h.monic.ne_zero,ht,natDegree_pow,h.degree]; decide
     rw [natDegree_pow,h.degree]; decide
   have h₀ := hu.outer (layer_border h.second (pow_ne_zero _ h.monic.ne_zero) 30)
     h.jn (i := 46) (by decide) h.equation
@@ -94,6 +97,13 @@ theorem outside (h : Face 2 3 10 4 20 P Q f J)
   intro w a hw hx ha hp b
   have hi := (h₀.2 hw hx ha hp b).2
   have hj := hu.divides hg lk lj hd hw hx ha hp b
-  omega
+  rcases hcase with rfl|rfl|rfl|rfl|rfl <;> norm_num at hj <;> omega
+
+theorem outside (h : Face 2 3 10 4 20 P Q f J)
+    (hz : f.rootMultiplicity z = 6) (ht : f.rootMultiplicity 0 = 2) :
+    Guides P 20 Q 30 30 ∧ OuterOrders P 40 20 := by
+  obtain ⟨i,hi⟩ := CommonRow.index h (z := z) (by omega) (by omega)
+  obtain rfl := force h hz ht hi
+  exact outside_of_index h ht hi (by decide)
 
 end J2.ThreeSixes
