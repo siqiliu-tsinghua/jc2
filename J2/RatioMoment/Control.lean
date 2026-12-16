@@ -1,7 +1,7 @@
 module
 
 public import J2.RatioMoment.Balance
-public import J2.PowerTrace.Site
+public import J2.RatioMoment.Separate
 
 /-! # The test count for a nonmonic crossing with a single heavy horizontal centre -/
 
@@ -73,14 +73,10 @@ omit [CharZero K] [IsAlgClosed K] in
 theorem test (h : Control P Q m E L) (hi : i < N)
     (hq : ∀ j < i, Quiet P Q N j) (hf : F.natDegree ≤ d)
     (hh : L*m+(d+1)*E < i*m+E*m) : AtIndex P (vertical F*Q) m N i 0 := by
-  have hv : Probe P (vertical F*Q) (border P) m N i 0 := by
-    refine Probe.zero_poly (d := d+1) ?_ (by omega)
-    intro j hj
-    have := Nat.mul_le_mul_right E (show j+1 ≤ d+1 by omega)
-    obtain ⟨B,R,hw,he⟩ := h.vanish (d := j) hi hq (by omega)
-    exact ⟨_,_,hw,hw.border_of_degree (by omega) h.monic h.degree one_ne_zero (by simp),he⟩
-  obtain ⟨B,R,hw,_,he⟩ := hv
-  exact ⟨_,_,hw,he⟩
+  refine poly hi h.monic h.degree (w := d) ?_ F hf
+  intro j hj
+  have := Nat.mul_le_mul_right E (show j+1 ≤ d+1 by omega)
+  exact h.vanish hi hq (by omega)
 
 end Control
 
