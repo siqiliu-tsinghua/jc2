@@ -4,8 +4,10 @@ The coefficient table, every elimination, and the final obstruction are
 independently checked in J2.FiveRows by the Lean kernel.
 """
 from pathlib import Path
+from math import prod
+import itertools
 from linear import combine, prime_labels, product, lean_list, literal
-from modular import clean, echelon, lean_stage
+from modular import blocks, clean, echelon, ideal, lean_stage
 
 OUT = Path(__file__).resolve().parents[2] / "J2/FiveRows"
 P = 199
@@ -144,5 +146,195 @@ def layers():
     return db, weights, relations
 
 
+def add(*args):
+    out = {}
+    for k, f in args:
+        combine(out, k, f)
+    return clean(out, P)
+
+
+def substitute(q, sub):
+    out = {}
+    for m, c in q.items():
+        f = {1: c}
+        for x, g in sub.items():
+            while m % x == 0:
+                m //= x
+                f = product(f, g)
+        combine(out, 1, {y*m: b for y, b in f.items()})
+    return clean(out, P)
+
+
+def split_forms(db, t):
+    # Evaluate the third coefficient of F-A^2 at the reciprocal roots.
+    roots = [63, 106, 189]
+    c = SEED[5][3]
+
+    def remainder(k):
+        return add((1, slot(6, k, 3, db)),
+                   *[(-2, product(slot(5, l, 1, db), slot(5, k-l, 2, db)))
+                     for l in range(k+1)])
+
+    for r in roots:
+        ratio = c*r*pow(5*prod(r-x for x in roots if x != r), -1, P) % P
+        v = next(i for i in range(P) if i*i % P == ratio)
+        q = add(*[(pow(r, 8-k, P), remainder(k)) for k in range(8)])
+        yield add((1, q), (-v, {t: 1})), add((1, q), (v, {t: 1}))
+
+
+def certificate(span, target, sign=1):
+    left, combo = span.reduce(target)
+    assert not left, left
+    return [(i, m, c*sign % P) for (i, m), c in sorted(combo.items())]
+
+
+def groups(combo):
+    return lean_list(blocks(blocks(combo, 5), 5))
+
+
+def signs(db, wt, rel):
+    a, b, c, d, e, f, g, h, i, j = wt
+    t = key(6, 7, 3)
+    teq = add((1, db[t]), (-1, {t: 1}))
+    # Normalize the common amplitude by the seventh coefficient in row 3.
+    jj = {t*t: 73}
+    jeq = add((1, jj), (-1, {j: 1}))
+    pairs = list(split_forms(db, t))
+    span = ideal([(3, teq), *rel], {**wt, t: 3}, 6, P)
+    witness = certificate(span, jeq, -1)
+    out = header("Row9\npublic import J2.FiveRows.Substitute",
+                 "The four quadratic relations in row six")
+    out += f"""
+def low : List ℕ := {literal([a,b,c,d,e,f,g,j])}
+def inputs := link db9 {t} :: residual db9
+def amplitude : Check.Sum := form ({j},1,{literal(jj)})
+
+theorem amplitude_ok (h : Zeroes σ inputs) : Check.eval σ amplitude = 0 :=
+  h.modProof (p := 199) (f := ({j},1,{literal(jj)})) (c := {literal(witness)})
+    (by decide +kernel)
+"""
+    for ix, (left, right) in enumerate(pairs):
+        proof = certificate(span, product(left, right), -1)
+        out += f"""
+def left{ix} : Check.Sum := {literal(left)}
+def right{ix} : Check.Sum := {literal(right)}
+
+theorem split{ix} (h : Zeroes σ inputs) :
+    Check.eval σ left{ix} = 0 ∨ Check.eval σ right{ix} = 0 :=
+  two_signs (p := 199) (c := {literal(proof)}) h (by decide +kernel)
+"""
+    base, branches = None, []
+    for ix, bits in enumerate(itertools.product([0, 1], repeat=3)):
+        forms = [pairs[n][v] for n, v in enumerate(bits)]
+        sol, tail, free = echelon([teq, *forms, jeq], [b, c, d, e, j], P)
+        assert not tail and not free
+        sub = {k: q for k, (q, _) in sol.items()}
+        reduced = [(m, substitute(q, sub)) for m, q in rel]
+        assert not any(q for m, q in reduced if m == 6)
+        tp = certificate(ideal(reduced, {a: 1, t: 3, f: 4, g: 4, h: 5, i: 5}, 12, P),
+                         {t**4: 1})
+        common = [(m, substitute(q, {t: {}})) for m, q in reduced]
+        if base is None:
+            base = common
+        assert common == base
+        rules = [(v, 1, q) for v, q in sub.items()]
+        combos = [[(k, 1, z) for k, z in sorted(cs.items())] for _, cs in sol.values()]
+        hs = ",".join(("right" if v else "left")+str(n) for n, v in enumerate(bits))
+        part = header("Signs", "Sign pattern "+''.join("-" if v else "+" for v in bits))
+        part += f"""
+def rhs{ix} : Book := {lean_list(rules)}
+def ops{ix} : List Combo := {lean_list(combos)}
+def power{ix} : Groups := {groups(tp)}
+
+theorem test{ix} : branchTest 199 {t} 4 (residual db9)
+    [link db9 {t},{hs},amplitude] common rhs{ix} ops{ix} power{ix} = true := by
+  decide +kernel
+
+theorem finish{ix} (h : Zeroes σ (residual db9))
+    (hs : Zeroes σ [link db9 {t},{hs},amplitude]) :
+    ∀ v ∈ low, value σ v = 0 := by
+  obtain ⟨hd,ht,hc⟩ := branch_ok h hs test{ix}
+  exact covers_ok hd (common_zero hc ht) (by decide +kernel)
+"""
+        branches.append(part)
+    span = ideal(base, {a: 1, f: 4, g: 4, h: 5, i: 5}, 16, P)
+    out += f"""
+def common : List Check.Sum := {lean_list([q for _,q in base])}
+"""
+    for name, x, n in [('first', a, 16), ('fourthL', f, 4), ('fourthR', g, 4)]:
+        proof = certificate(span, {x**n: 1})
+        out += f"""
+def {name}Cert : Groups := {groups(proof)}
+
+theorem {name}Check : modPower 199 common {x} {n} {name}Cert = true := by
+  decide +kernel
+"""
+    out += f"""
+theorem common_zero (hz : Zeroes σ common) (ht : value σ {t} = 0) :
+    ∀ v ∈ {literal([a,f,g,t])}, value σ v = 0 := by
+  have ha := hz.modPower firstCheck
+  have hf := hz.modPower fourthLCheck
+  have hg := hz.modPower fourthRCheck
+  intro v hv
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hv
+  rcases hv with rfl|rfl|rfl|rfl <;> assumption
+"""
+    write("Signs", out)
+    for ix, part in enumerate(branches):
+        write(f"Signs{ix}", part)
+
+
+def end_chart(db, wt):
+    a, b, c, d, e, f, g, h, i, j = wt
+    t = key(6, 7, 3)
+    gone = {x: {} for x in [a, b, c, d, e, f, g, j]}
+    pair = []
+    for r in (92, 139):
+        q = add(*[(pow(r, k, P), slot(6, k, 5, db)) for k in range(8)])
+        pair.append((5, substitute(q, gone)))
+    span = ideal(pair, {h: 5, i: 5}, 5, P)
+    imports = "\npublic import J2.FiveRows.".join(f"Signs{k}" for k in range(8))
+    out = header(imports, "Clearing the surviving parameters in row five")
+    out += f"""
+theorem low_zero (h : Holds σ db9) : ∀ v ∈ low, value σ v = 0 := by
+  have he := known h {t}
+  have hv : Zeroes σ inputs := h.residual.cons he
+  have ha := amplitude_ok hv
+  rcases split0 hv with e|e <;> rcases split1 hv with f|f <;> rcases split2 hv with g|g
+"""
+    for k in range(8):
+        out += f"  · exact finish{k} h.residual (((((Check.empty σ).cons ha).cons g).cons f).cons e |>.cons he)\n"
+    out += f"""
+def high : List ℕ := [{h},{i}]
+def evaluations : Lines := [(92,0,1),(139,0,1)]
+def lastPair := discard low (lines extra db9 evaluations)
+
+theorem high_zero (h : Holds σ db9) (he : Solution σ extra) :
+    ∀ v ∈ high, value σ v = 0 := by
+  have hh : Zeroes σ lastPair := discard_ok (he.rows h (l := evaluations) rfl) (low_zero h)
+  have hx := hh.modPower (p := 199) (x := {h}) (k := 1)
+    (g := {groups(certificate(span, {h:1}))}) (by decide +kernel)
+  have hy := hh.modPower (p := 199) (x := {i}) (k := 1)
+    (g := {groups(certificate(span, {i:1}))}) (by decide +kernel)
+  intro v hv
+  simp only [high,List.mem_cons,List.not_mem_nil,or_false] at hv
+  rcases hv with rfl|rfl <;> assumption
+
+theorem low_check : sweep 6 4 db9 low = true := by decide +kernel
+
+theorem full_check : cleared db9 (low++high) = true := by decide +kernel
+
+theorem contradiction {{T : Board K}} (g : Complete T) : False := by
+  have hd := holds9 g.solution
+  have hl := low_zero hd
+  have hh := high_zero hd (g.extra_solution (g.flat hd hl low_check))
+  exact g.impossible hd (fun v hv =>
+    (List.mem_append.mp hv).elim (hl v) (hh v)) full_check
+"""
+    write("Eliminate", out)
+
+
 if __name__ == "__main__":
-    layers()
+    db, wt, rel = layers()
+    signs(db, wt, rel)
+    end_chart(db, wt)
