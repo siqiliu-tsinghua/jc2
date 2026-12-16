@@ -39,7 +39,8 @@ theorem connect (h : Branch P Q H z g 2 3 M m 3 1 6 2 17)
     (hl : c*l ≤ D) (hw : d*l < D) (hn : d*(2*m)+(d*(3*m)+100) ≤ 400)
     (ht : D+d+2*(2*D) < 400) :
     ∃ U V P' Q' : Plane K, ∃ f J, Gap b d m D c U V P' Q' ∧
-      Seventeen.Marked m P' Q' f J ∧ ∃ w : K, w ≠ 0 ∧ f.rootMultiplicity w = 2 := by
+      Seventeen.Marked m P' Q' f J ∧ (∃ w : K, w ≠ 0 ∧ f.rootMultiplicity w = 2) ∧
+      ∀ t : K, (border U).rootMultiplicity t = 2*(col L).rootMultiplicity t := by
   obtain ⟨T,hT⟩ := t.toNormal.horizontal_data
   have hp : Top (axis 1) P (↑(2*b:ℕ)) := hT.minimal.horizontal hT.left
   have hq : Top (axis 1) Q (↑(3*b:ℕ)) := hT.minimal.horizontal_right hT.right
@@ -68,7 +69,7 @@ theorem connect (h : Branch P Q H z g 2 3 M m 3 1 6 2 17)
   have hd' := mul_ne_zero (C_ne_zero.mpr ha) hn₀
   have hr' : 6+d*m = d*b := he.symm.trans hb'
   refine ⟨_,_,_,_,_,_,⟨limits h₃ (n := 12) ?_ ?_,limits h₄ (n := 18) ?_ ?_,
-    ?_,?_,?_,?_,h₃,h₄⟩,hg,-(z^3),neg_ne_zero.mpr (pow_ne_zero 3 h.root_ne),?_⟩
+    ?_,?_,?_,?_,h₃,h₄⟩,hg,⟨-(z^3),neg_ne_zero.mpr (pow_ne_zero 3 h.root_ne),?_⟩,?_⟩
   · rw [translateY,map_mul,subst_C]
     exact (h₁.C_mul a).subst (bound_x _ _) (bound_center (by decide) _)
   · rw [mul_left_comm,mul_left_comm d 2 b]; omega
@@ -89,12 +90,15 @@ theorem connect (h : Branch P Q H z g 2 3 M m 3 1 6 2 17)
       omega
     rw [translateY,localJac_subst_y,localJac_scale,column_source hU hV hj,hh]
     simp [along_dy,y,mul_assoc]
-  rw [order_comp hf.monic.ne_zero (by rw [derivative_add,derivative_C]; simp),
-    eval_add,eval_X,eval_C,neg_add_cancel]
-  obtain ⟨S,hS⟩ := hf.clock
-  have hj := hS.no_resonance 0
-  have hZ := h.col_zero
-  rw [GD.unit_order h.col_ne] at hj ⊢
-  omega
+  · rw [order_comp hf.monic.ne_zero (by rw [derivative_add,derivative_C]; simp),
+      eval_add,eval_X,eval_C,neg_add_cancel]
+    obtain ⟨S,hS⟩ := hf.clock
+    have hj := hS.no_resonance 0
+    have hZ := h.col_zero
+    rw [GD.unit_order h.col_ne] at hj ⊢
+    omega
+  intro w
+  rw [translateY_border hp',map_mul,border_C,rootMultiplicity_mul hd',rootMultiplicity_C,zero_add]
+  exact (hU.column_base s.col_ne s.col_degree (z := w) rfl hα hf').2.2
 
 end J2.SeventeenLink

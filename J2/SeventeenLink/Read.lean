@@ -18,12 +18,12 @@ namespace Gap
 variable (h : Gap b d m D c U V P Q)
 include h
 
-/-- The same outer coefficient can be tested on each side. Here the
-individual light weights are bounded by the entire mass outside zero. -/
-theorem read (hm : 0 < m) (hb : m < b) (hd : 0 < d)
-    (hc : c*(2*b-2*m) ≤ 2*D)
+/-- Test each secondary root against an individual bound. -/
+theorem read_bounded (hu : ∀ t : K, t ≠ 0 → (border U).rootMultiplicity t ≤ l)
+    (hm : 0 < m) (hb : m < b) (hd : 0 < d)
+    (hc : c*l ≤ 2*D)
     (hl : (j+3*b)*d < k+(2*b-1)*d)
-    (hk : k+2*(2*D) < 400) (hw : (↑(2*D:ℕ)+k-↑(3*D:ℕ):ℤ) * ↑(2*b-2*m:ℕ) < ↑(2*D:ℕ))
+    (hk : k+2*(2*D) < 400) (hw : (↑(2*D:ℕ)+k-↑(3*D:ℕ):ℤ) * ↑l < ↑(2*D:ℕ))
     (he : i+d*(j+3*m) = 1*k+d*(2*m-1)) (hn : d*(2*m)+(d*(j+3*m)+100) ≤ 400) :
     AtIndex P (y K^j*Q) (2*m) 100 i 0 := by
   have hv : Level (dir 1 d) (y K^j*V) (j+3*b) :=
@@ -32,9 +32,8 @@ theorem read (hm : 0 < m) (hb : m < b) (hd : 0 < d)
   have hz := (hw'.full_order (by decide) h.nonzero h.degree 0).trans h.order
   have ht := hw'.select_power hz (by omega) (by omega) hk (h.source.multiple (y K^j)) (by
     intro w hw'₀ hp
-    have hh := Cover.two_orders hw'.monic.border_ne hw'₀
-    rw [hw'.monic.border_degree,hz] at hh
-    have ht : (border B).rootMultiplicity w ≤ 2*b-2*m := by omega
+    have ht := hu w hw'₀
+    rw [← hw'.full_order (by decide) h.nonzero h.degree w] at ht
     exact ⟨by exact_mod_cast (Nat.mul_le_mul_left c ht).trans hc,shrink_weight hw hp ht⟩)
   have hw₀ : Value U (y K^j*V) (2*m) 400 k 0 := by
     simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply,hr] using ht
@@ -42,6 +41,20 @@ theorem read (hm : 0 < m) (hb : m < b) (hd : 0 < d)
   obtain ⟨hw,hq⟩ := read_at (product h.second j)
   have ha := hw₀.next (by omega) hd (by decide : 0 < 1) hu hw he (M := 100) (by omega)
   rwa [hp,hq] at ha
+
+/-- The same outer coefficient can be tested on each side. Here the
+individual light weights are bounded by the entire mass outside zero. -/
+theorem read (hm : 0 < m) (hb : m < b) (hd : 0 < d)
+    (hc : c*(2*b-2*m) ≤ 2*D)
+    (hl : (j+3*b)*d < k+(2*b-1)*d)
+    (hk : k+2*(2*D) < 400) (hw : (↑(2*D:ℕ)+k-↑(3*D:ℕ):ℤ) * ↑(2*b-2*m:ℕ) < ↑(2*D:ℕ))
+    (he : i+d*(j+3*m) = 1*k+d*(2*m-1)) (hn : d*(2*m)+(d*(j+3*m)+100) ≤ 400) :
+    AtIndex P (y K^j*Q) (2*m) 100 i 0 := by
+  refine h.read_bounded ?_ hm hb hd hc hl hk hw he hn
+  intro w hw'
+  have hh := Cover.two_orders h.nonzero hw'
+  rw [h.degree,h.order] at hh
+  omega
 
 end Gap
 

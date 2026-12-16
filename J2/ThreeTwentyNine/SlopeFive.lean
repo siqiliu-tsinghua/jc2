@@ -19,7 +19,7 @@ theorem slopeFive (g : Routed P Q H z 2 3 81 27 66 24 3 1 6 2 17
   have hh : 27 = 24+1*l := s.rise
   obtain rfl : l = 3 := by omega
   change PositiveSide P Q L 2 3 108 81 27 66 24 5 1 3 54 4 at s
-  obtain ⟨U,V,P',Q',f,J,h,t,h₂⟩ := connect (d := 2) g.toBranch s g.centered rfl
+  obtain ⟨U,V,P',Q',f,J,h,t,h₂,_⟩ := connect (d := 2) g.toBranch s g.centered rfl
     (by decide) (by decide) (by unfold TwoFiftyTwo.seventeenCorners; decide +kernel)
     (by decide) rfl rfl rfl (by decide) (by decide) (by decide) (by decide)
   obtain ⟨M,ht⟩ := Marked.table t
