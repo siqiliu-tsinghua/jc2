@@ -23,7 +23,7 @@ def Contact (P W : Plane K) (H : Polynomial K) :=
 
 variable [CharZero K]
 
-theorem Shift.contact (h : Shift P Q W A M N U V E z J)
+theorem Shift.contact (h : Shift P Q W A M (x K^6*N) U V E z J)
     (hj : J ≠ 0) (hl : Expansion P Q W A B N J)
     (ht : Bound (axis 0) A 2) (hw : Agree 3 W (A^2*M))
     (he : Agree 3 (4*C J*y K^6*M) (4*A*N-3*B^2)) : Contact U E (border A) := by

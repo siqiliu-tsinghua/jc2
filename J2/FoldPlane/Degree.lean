@@ -145,7 +145,7 @@ theorem sub (h : Width P n) (g : Width Q n) : Width (P-Q) n :=
 
 end Width
 
-theorem Shift.width (h : Shift P Q W A M N U V E z J)
+theorem Shift.width (h : Shift P Q W A M (x K^6*N) U V E z J)
     (hl : Expansion P Q W A B N J) (ha : Width A 3) (hp : Width P 8) (hq : Width Q 12) :
     Width U 8 ∧ Width V 12 := by
   have hs : Width (step z) 4 := width_iff.mpr ((diag_width K 4).C_mul z)
@@ -168,7 +168,7 @@ theorem Shift.width (h : Shift P Q W A M N U V E z J)
   have hr : Width (A+step z) 4 := (ha.mono (by decide)).add hs
   have hd := hu.sub (hr.pow 2)
   have hj : Width (C u*diag K 8) 8 := width_iff.mpr ((diag_width K 8).C_mul u)
-  exact ((((hr.pow 3).number 2).add ((hr.mul hd).number 3)).add hn.drop).add
+  exact ((((hr.pow 3).number 2).add ((hr.mul hd).number 3)).add hn).add
     (((hj.mul ha).number 2).mono (by decide))
 
 end J2.FoldPlane
