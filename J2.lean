@@ -1,6 +1,6 @@
 module
 
-public import J2.Degree314
+public import J2.Degree319
 public import J2.Path.Later
 public import J2.GD.Local
 public import J2.ThreeFives.Binomial
