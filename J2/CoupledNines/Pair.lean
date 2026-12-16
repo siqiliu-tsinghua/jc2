@@ -90,8 +90,8 @@ theorem exclude (h : Face 2 3 12 3 24 P Q f J) (s : Orders f b p q 9 3)
   obtain ⟨y,hy,qy,ey⟩ := TwinNine.response approach h s.other hi e t l hw'
   have hd := l.degree
   rw [h.degree] at hd
-  obtain ⟨u,hu,hu₀,hu₁⟩ := s.amplitudes (by decide) (by decide) h.monic.ne_zero h.degree
-  obtain ⟨v,hv,hv₀,hv₁⟩ := (s.companion l).amplitudes (by decide) (by decide) t.ne (by omega)
+  obtain ⟨u,hu,hu₀,hu₁⟩ := s.amplitudes rfl h.monic.ne_zero h.degree
+  obtain ⟨v,hv,hv₀,hv₁⟩ := (s.companion (n := 5) l (by decide) rfl).amplitudes rfl t.ne (by omega)
   rw [hu₀] at qx ex
   rw [hu₁] at qy ey
   rw [hv₀] at ex

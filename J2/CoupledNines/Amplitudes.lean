@@ -70,7 +70,7 @@ theorem approach : TwinNine.Approach 12 3 1 52 13 :=
   ⟨by decide,by decide,by decide +kernel,by decide +kernel⟩
 
 omit [CharZero K] in
-theorem Orders.amplitudes (h : Orders f b p q m n) (hm : Odd m) (hn : Odd n)
+theorem Orders.amplitudes (h : Orders f b p q m n) (hm : m = 3*n)
     (hf : f ≠ 0) (hd : f.natDegree = m+m+n+n) :
     ∃ k : K, k ≠ 0 ∧ amplitude f m 0 = k*(-(p*q))^n ∧
       amplitude f m b = k*((b-p)*(b-q))^n := by
@@ -87,23 +87,27 @@ theorem Orders.amplitudes (h : Orders f b p q m n) (hm : Odd m) (hn : Odd n)
     he.trans (by rw [mul_pow]; ring)
   refine ⟨b^m*f.leadingCoeff,mul_ne_zero (pow_ne_zero m h.base) hg,?_⟩
   simp only [amplitude_factor h₀,amplitude_factor h₁,eval_mul,eval_pow,eval_X,eval_sub,eval_C,
-    zero_sub,hm.neg_pow,hn.neg_pow]
-  constructor <;> ring
+    zero_sub,neg_mul_neg]
+  constructor
+  · rw [hm,pow_mul,pow_mul]
+    ring
+  ring
 
 omit [CharZero K] in
 theorem Orders.companion (h : Orders f b p q 9 3)
-    (hl : Law 12 (2*3*12) 57 f 52 g) : Orders g b p q 15 5 := by
+    (hl : Law 12 (2*3*12) 57 f i g) (hi : i < 57) (hn : i+4*n = 72) :
+    Orders g b p q (3*n) n := by
   refine ⟨h.toPoints,?_,?_,?_,?_⟩
-  · have h₀ := hl.orders (by decide) 0
+  · have h₀ := hl.orders hi 0
     rw [h.zero] at h₀
     omega
-  · have h₁ := hl.orders (by decide) b
+  · have h₁ := hl.orders hi b
     rw [h.other] at h₁
     omega
-  · have h₁ := hl.orders (by decide) p
+  · have h₁ := hl.orders hi p
     rw [h.first] at h₁
     omega
-  · have h₁ := hl.orders (by decide) q
+  · have h₁ := hl.orders hi q
     rw [h.second] at h₁
     omega
 
