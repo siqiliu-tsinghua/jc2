@@ -101,19 +101,18 @@ theorem nine_pole {d : ℕ} (h : Branch P Q H z d 2 3 36 12 4 1 12 3 9)
 
 open Sieve
 
-/-- The weights 3/43 per root cover a primitive pole of order two at
-36 and of order three at 44. The total is strictly below six. -/
-theorem mixed_row {m : ℕ} (hc : Centered P Q 2 3 84 12 m) (h₀ : m = 36 ∨ m = 44) : False := by
-  obtain ⟨T,h⟩ := hc.toNormal.horizontal_data
-  have hs : (rowSites (afterNine 288 293) 2 3 84 12 m).all (fun w =>
+/-- The weights 3/43 cover both the primitive pole at 36 and the one at 44.
+The window may vary as long as the sum of the bounds is below the required order. -/
+theorem mixed_sites {m A a lo hi : ℕ} (hc : Centered P Q 2 3 A 12 m) (hm : 0 < m)
+    (hl : lo ≤ 3*(A+12)) (hh : 3*(A+12) ≤ hi) (ha : a*12 ≤ A) (hb : 43+3*A < 43*a)
+    (hs : (rowSites (afterNine lo hi) 2 3 A 12 m).all (fun w =>
       decide ((w.1 = Sieve.Edge.mk 36 12 4 1 12 3 9 ∧ w.2.endpoint = 36) ∨
-        (w.1 = Sieve.Edge.mk 44 12 4 1 4 3 7 ∧ w.2.endpoint = 44))) = true := by
-    rw [to293]
-    rcases h₀ with rfl|rfl <;> decide +kernel
-  apply h.weighted_poles (by decide : 7*12 ≤ 84) (by decide : 43+3*84 < 43*7)
+        (w.1 = Sieve.Edge.mk 44 12 4 1 4 3 7 ∧ w.2.endpoint = 44))) = true) : False := by
+  obtain ⟨T,h⟩ := hc.toNormal.horizontal_data
+  apply h.weighted_poles ha hb
   intro t ht R W hp hr hd
   obtain ⟨H,z,M,B,u,v,D,c,k,path,q,he,hm⟩ :=
-    h.row_site hc (by omega) ht (lo := 288) (hi := 293) (by decide) (by decide)
+    h.row_site hc hm ht hl hh
   have hv := of_decide_eq_true (List.all_eq_true.mp hs _ hm)
   simp only [Sieve.Edge.mk.injEq,he] at hv
   change slice R 23 ≠ 0 ∧ 43*(W*slice _ 24).rootMultiplicity 0 ≤
@@ -124,5 +123,13 @@ theorem mixed_row {m : ℕ} (hc : Centered P Q 2 3 84 12 m) (h₀ : m = 36 ∨ m
   obtain ⟨hz,hl⟩ := q.toBranch.single_orbit (l := 1) (by decide) (by decide +kernel)
   obtain ⟨hn,hx⟩ := Seven.four q.toBranch (by decide) hz hl hp hr hd
   exact ⟨hn,by norm_num at hx; omega⟩
+
+/-- The weights 3/43 per root cover a primitive pole of order two at
+36 and of order three at 44. The total is strictly below six. -/
+theorem mixed_row {m : ℕ} (hc : Centered P Q 2 3 84 12 m) (h₀ : m = 36 ∨ m = 44) : False := by
+  apply mixed_sites hc (by omega) (lo := 288) (hi := 293) (by decide) (by decide)
+    (a := 7) (by decide) (by decide)
+  rw [to293]
+  rcases h₀ with rfl|rfl <;> decide +kernel
 
 end J2.TwoEightyEight
