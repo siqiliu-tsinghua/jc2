@@ -16,10 +16,10 @@ def cutoff (m : ℕ) : ℤ := if m = 21 then 10 else 11
 
 namespace Column
 variable [CharZero K] [IsAlgClosed K] (h : Column m γ P Q R H J)
-variable (hm : m = 21 ∨ m = 24)
-include h hm
+variable (hs : ∀ a b, Possible m a b → a ≤ b)
+include h hs
 
-theorem upper (hx : 0 < w 0) (hy : w 0 < w 1) (hp : Level w P (2*m)) :
+theorem upper_of (hx : 0 < w 0) (hy : w 0 < w 1) (hp : Level w P (2*m)) :
     ∃ z : K, PureRow w P (2*m) z := by
   obtain ⟨a,b,c,ha,hb,hc,hco,h₁,h₂,hl,he⟩ := reduce_level hx (hx.trans hy) hp
   have hab : b < a := by
@@ -32,47 +32,50 @@ theorem upper (hx : 0 < w 0) (hy : w 0 < w 1) (hp : Level w P (2*m)) :
     refine ⟨z,full_multiplicity ((top_of_mem hp h.vertex (by simp [wt_idx])).faceCol_ne hx.ne')
       (hp.faceCol_degree h.vertex hx (hx.trans hy)) ?_⟩
     rw [he,hz]
-  have hh := (h.slopes hm r (by nlinarith) (not_exists.mp hh)).1
-  unfold Allowed at hh
-  omega
+  exact (hab.not_ge (hs a b (h.possible r (by nlinarith) (not_exists.mp hh)).1)).elim
 
-omit hm [CharZero K] [IsAlgClosed K] in
+omit hs [CharZero K] [IsAlgClosed K] in
 theorem shift (hi : 0 < i) (hu : i ≤ γ) (z : K) :
     Column m γ (subst (x K) (shiftY i z) P) (subst (x K) (shiftY i z) Q)
       (subst (x K) (shiftY i z) R) H J := ⟨h.shear hi hu z,h.root,h.light,h.multiple⟩
 
-theorem lower (hi : 1 ≤ i) (hu : i ≤ γ) (hp : Level (dir 1 i) P (2*m)) :
+theorem lower_of (hi : 1 ≤ i) (hu : i ≤ γ) (hp : Level (dir 1 i) P (2*m)) :
     ∃ U V W, Column m γ U V W H J ∧ Level (dir 1 1) U (2*m) := by
   induction i,hi using Nat.le_induction generalizing P Q R with
   | base => exact ⟨P,Q,R,h,by simpa using hp⟩
   | succ i hi ih =>
-    obtain ⟨z,hz⟩ := h.upper hm (by simp) (by simp; omega) hp
+    obtain ⟨z,hz⟩ := h.upper_of hs (by simp) (by simp; omega) hp
     obtain ⟨hl,hmono⟩ := hz.translate hp (by simp) (n := i+1) (by simp)
     have g := h.shift (by omega) hu z
     apply ih g (by omega)
     apply advance (v := dir 1 i) hl hmono (by have := h.multiple; omega) (by simp) rfl (by simp)
     intro u t hu' ht hh
-    apply g.upper hm _ _ hh
+    apply g.upper_of hs _ _ hh
     · simp [blend]; omega
     simp only [blend,dir_zero,dir_one,Nat.cast_add,Nat.cast_one]
     have : (1:ℤ) ≤ i := by omega
     nlinarith
 
-theorem lesser (hp : Level (dir 1 1) P (2*m)) (hf : MonoRow (dir 1 1) P (2*m)) :
-    Level (dir (cutoff m) 3) P (2*m) ∨ ∃ a b, Frame m P a b ∧ a < b ∧ Allowed m a b ∧
+omit hs in
+theorem lesser_of {v : ℤ} (hv : 3 < v) (hw : 12*v ≤ (↑(2*m:ℕ):ℤ)*3)
+    (hp : Level (dir 1 1) P (2*m)) (hf : MonoRow (dir 1 1) P (2*m)) :
+    Level (dir v 3) P (2*m) ∨ ∃ a b, Frame m P a b ∧ a < b ∧ Possible m a b ∧
       (edge m P a b).rootMultiplicity 0 < (2*m) := by
-  by_cases hb : Level (dir (cutoff m) 3) P (2*m)
+  by_cases hb : Level (dir v 3) P (2*m)
   · exact Or.inl hb
   right
-  have hh := (hf.top (dir (cutoff m) 3)).bound
+  have hh := (hf.top (dir v 3)).bound
   rw [wt_idx,Nat.cast_zero,zero_mul,zero_add] at hh
   obtain ⟨u,t,hu,ht,hb',d,hd,hlt⟩ := hp.next hh hb
-  let y := blend (dir 1 1) (dir (cutoff m) 3) u t
-  have hx : 0 < y 0 := by rcases hm with rfl|rfl <;> norm_num [y,blend,cutoff] <;> omega
-  have hy : 0 < y 1 := by rcases hm with rfl|rfl <;> norm_num [y,blend,cutoff] <;> omega
-  have he : y 1 < y 0 := by rcases hm with rfl|rfl <;> norm_num [y,blend,cutoff] <;> omega
-  have he' : 12*y 0 < (↑(2*m:ℕ):ℤ)*y 1 := by rcases hm with rfl|rfl <;> norm_num [y,blend,cutoff] <;> omega
-  rw [show u*(↑(2*m:ℕ)*dir 1 1 1)+t*(↑(2*m:ℕ)*dir (cutoff m) 3 1) =
+  let y := blend (dir 1 1) (dir v 3) u t
+  have hx : 0 < y 0 := by simp [y,blend]; nlinarith
+  have hy : 0 < y 1 := by simp [y,blend]; omega
+  have he : y 1 < y 0 := by simp [y,blend]; nlinarith
+  have he' : 12*y 0 < (↑(2*m:ℕ):ℤ)*y 1 := by
+    have hm' : 12 < (↑(2*m:ℕ):ℤ) := by have := h.multiple; omega
+    simp only [y,blend,dir_zero,dir_one,mul_one]
+    nlinarith [mul_le_mul_of_nonneg_right hw ht.le,mul_lt_mul_of_pos_right hm' hu]
+  rw [show u*(↑(2*m:ℕ)*dir 1 1 1)+t*(↑(2*m:ℕ)*dir v 3 1) =
     ↑(2*m:ℕ)*y 1 by simp [y,blend]; ring] at hb' hd
   have hn : (faceCol y (↑(2*m:ℕ)*y 1) P).rootMultiplicity 0 ≠ (2*m) := by
     intro hz
@@ -87,14 +90,43 @@ theorem lesser (hp : Level (dir 1 1) P (2*m)) (hf : MonoRow (dir 1 1) P (2*m)) :
     rw [mul_left_comm 12,mul_left_comm (↑(2*m:ℕ):ℤ)] at he'
     exact_mod_cast lt_of_mul_lt_mul_left he' hc.le
   have r := h.frame ha hb hco hw hl
-  refine ⟨a,b,r,hab,(h.slopes hm r hw ?_).1,lt_of_le_of_ne
+  refine ⟨a,b,r,hab,(h.possible r hw ?_).1,lt_of_le_of_ne
     ((order_le_degree _ 0).trans_eq r.degree) hn⟩
   intro z hz
   by_cases ht : z = 0
   · exact hn (ht ▸ hz)
   have hmass := ((primitive_gaps (m := m) (P := P) hco).order_bound ht).trans_eq r.degree
   rw [hz] at hmass
-  rcases hm with rfl|rfl <;> norm_num at hmass <;> omega
+  have := Nat.mul_le_mul_right (2*m) (show 2 ≤ b by omega)
+  have := h.multiple
+  omega
+
+omit hs
+variable (hm : m = 21 ∨ m = 24)
+include hm
+
+omit h [CharZero K] [IsAlgClosed K] in
+theorem small_possible (a b : ℕ) (p : Possible m a b) : a ≤ b := by
+  have := p.allowed hm
+  unfold Allowed at this
+  omega
+
+theorem upper (hx : 0 < w 0) (hy : w 0 < w 1) (hp : Level w P (2*m)) :
+    ∃ z : K, PureRow w P (2*m) z := by
+  exact h.upper_of (small_possible hm) hx hy hp
+
+theorem lower (hi : 1 ≤ i) (hu : i ≤ γ) (hp : Level (dir 1 i) P (2*m)) :
+    ∃ U V W, Column m γ U V W H J ∧ Level (dir 1 1) U (2*m) := by
+  exact h.lower_of (small_possible hm) hi hu hp
+
+theorem lesser (hp : Level (dir 1 1) P (2*m)) (hf : MonoRow (dir 1 1) P (2*m)) :
+    Level (dir (cutoff m) 3) P (2*m) ∨ ∃ a b, Frame m P a b ∧ a < b ∧ Allowed m a b ∧
+      (edge m P a b).rootMultiplicity 0 < (2*m) := by
+  rcases h.lesser_of (v := cutoff m)
+    (by rcases hm with rfl|rfl <;> decide) (by rcases hm with rfl|rfl <;> decide)
+    hp hf with hl|⟨a,b,r,hab,hp,ho⟩
+  · exact .inl hl
+  exact .inr ⟨a,b,r,hab,hp.allowed hm,ho⟩
 
 end Column
 

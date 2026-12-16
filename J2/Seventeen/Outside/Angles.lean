@@ -132,10 +132,21 @@ theorem guide (ha : 0 < a) (hl : 12*b < 2*m*a) (hp : Level (dir b a) P (2*m)) :
 
 end Column
 
-theorem Column.slopes [CharZero K] [IsAlgClosed K] (h : Column m γ P Q R H J)
-    (hm : m = 21 ∨ m = 24) (r : Frame m P a b) (hl : 12*b < 2*m*a)
+/-- A proper outer face has a pole of this mass at a root in an orbit
+of length b, or at the fixed point with a further orbit present. -/
+def Possible (m a b : ℕ) : Prop :=
+  ∃ k, 0 < a ∧ 0 < b ∧ a.Coprime b ∧ 12*b < 2*m*a ∧ a < 2*b ∧
+    0 < k ∧ 6*k < 2*m ∧ (6*(b+k) ≤ 2*m ∨ 6*(b*k) ≤ 2*m) ∧
+    2*m*a-12*b ∣ (2*b-a)*(6*k)
+
+theorem Possible.allowed (hs : Possible m a b) (hm : m = 21 ∨ m = 24) : Allowed m a b := by
+  obtain ⟨_,ha,hb,hc,hl,hu,hk,hlk,he,hd⟩ := hs
+  exact Seventeen.allowed hm ha hb hc hl hu hk hlk he hd
+
+theorem Column.possible [CharZero K] [IsAlgClosed K] (h : Column m γ P Q R H J)
+    (r : Frame m P a b) (hl : 12*b < 2*m*a)
     (hs : ∀ z, (edge m P a b).rootMultiplicity z ≠ (2*m)) :
-    Allowed m a b ∧ ∃ z, 0 < (edge m P a b).rootMultiplicity z ∧
+    Possible m a b ∧ ∃ z, 0 < (edge m P a b).rootMultiplicity z ∧
       2*m*a-12*b ∣ (2*b-a)*(edge m P a b).rootMultiplicity z := by
   have hx : 0 < dir b a 0 := by simpa using r.bp
   have hy : 0 < dir b a 1 := by simpa using r.ap
@@ -160,7 +171,7 @@ theorem Column.slopes [CharZero K] [IsAlgClosed K] (h : Column m γ P Q R H J)
   obtain ⟨k,hk⟩ := r.step z
   have hlt : (edge m P a b).rootMultiplicity z < (2*m) :=
     lt_of_le_of_ne ((order_le_degree _ z).trans_eq r.degree) (hs z)
-  apply allowed (k := k) hm r.ap r.bp r.cop hl (by omega) (by omega) (by omega)
+  refine ⟨k,r.ap,r.bp,r.cop,hl,by omega,by omega,by omega,?_,?_⟩
   · have hg := primitive_gaps (m := m) (P := P) r.cop
     have hb := r.bp
     by_cases ht : z = 0
@@ -173,5 +184,13 @@ theorem Column.slopes [CharZero K] [IsAlgClosed K] (h : Column m γ P Q R H J)
     rw [hk,mul_left_comm] at hh
     right; omega
   rwa [hk] at hd
+
+theorem Column.slopes [CharZero K] [IsAlgClosed K] (h : Column m γ P Q R H J)
+    (hm : m = 21 ∨ m = 24) (r : Frame m P a b) (hl : 12*b < 2*m*a)
+    (hs : ∀ z, (edge m P a b).rootMultiplicity z ≠ (2*m)) :
+    Allowed m a b ∧ ∃ z, 0 < (edge m P a b).rootMultiplicity z ∧
+      2*m*a-12*b ∣ (2*b-a)*(edge m P a b).rootMultiplicity z := by
+  obtain ⟨hp,hz⟩ := h.possible r hl hs
+  exact ⟨hp.allowed hm,hz⟩
 
 end J2.Seventeen
