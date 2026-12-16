@@ -26,13 +26,15 @@ structure Mark (B : ℕ) (f : Polynomial K) (a : K) : Prop where
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem earlier (h : Face 2 3 3 2 B P Q f J) (hs : Mark B f a)
+/-- Vanishing below order three only uses the list of allowed multiplicities. -/
+theorem earlier_of_orders (h : Face 2 3 3 2 B P Q f J) (hb : 0 < B)
+    (ho : ∀ z : K, f.rootMultiplicity z ≤ 1 ∨ f.rootMultiplicity z = 8)
     (hw : Piece P Q T R (2*B) 30) (hi : i < 3) : entry R i (2*B-1) = 0 := by
-  have hm : 0 < 2*B := by have := hs.size; omega
+  have hm : 0 < 2*B := by omega
   by_contra hn
   obtain ⟨z,k,U,V,hk,_,hz,hv,hu,he⟩ := hw.pole hm (by omega : i < 30) hn
   rw [h.first,order_pow h.monic.ne_zero] at hz
-  rcases hs.orders z with hl|hl
+  rcases ho z with hl|hl
   · have ht := hv.weight hk hu (by omega : i+2*6 < 30) he (h.source.centered z) (by omega)
     norm_num at ht
     have := mul_nonpos_of_nonpos_of_nonneg (show (6:ℤ)+i-9 ≤ 0 by omega) (Int.natCast_nonneg k)
@@ -48,6 +50,10 @@ theorem earlier (h : Face 2 3 3 2 B P Q f J) (hs : Mark B f a)
   obtain ⟨S,_,hS⟩ := Piece.unpad (n := 24) (N := 6) hh
   apply he
   rw [← entry_zoom 1 (by decide : 0 < 3),hS,entry_x_pow_mul (by omega)]
+
+theorem earlier (h : Face 2 3 3 2 B P Q f J) (hs : Mark B f a)
+    (hw : Piece P Q T R (2*B) 30) (hi : i < 3) : entry R i (2*B-1) = 0 :=
+  earlier_of_orders h (by have := hs.size; omega) hs.orders hw hi
 
 theorem third (h : Face 2 3 3 2 B P Q f J) (hs : Mark B f a)
     (hw : Piece P Q T R (2*B) 30) (ht : border T = border P) :
