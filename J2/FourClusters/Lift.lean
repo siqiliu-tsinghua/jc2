@@ -36,20 +36,20 @@ theorem at_add (f g : K[X]) (P : Plane K) :
     · rw [show MvPolynomial.X 0 = x K from rfl]; simp [translateY]
     rw [show MvPolynomial.X 1 = y K from rfl]; simp [translateY]
 
-theorem lift_curve (h : X^7 ∣ atCurve f U) (hn : (atCurve f (pderiv 1 U)).eval 0 ≠ 0)
-    (hm : 7 ≤ m) : ∃ g, Agree 7 g f ∧ X^m ∣ atCurve g U := by
+theorem lift_at (hk : 0 < k) (h : X^k ∣ atCurve f U) (hn : (atCurve f (pderiv 1 U)).eval 0 ≠ 0)
+    (hm : k ≤ m) : ∃ g, Agree k g f ∧ X^m ∣ atCurve g U := by
   induction m,hm using Nat.le_induction with
   | base => exact ⟨f,.refl _,h⟩
   | succ n hl ih =>
     obtain ⟨g,hg,L,hL⟩ := ih
     let D := atCurve g (pderiv 1 U)
     have hd : D.eval 0 ≠ 0 :=
-      (at_zero (congr_curve hg (pderiv 1 U)) (by decide)).trans_ne hn
+      (at_zero (congr_curve hg (pderiv 1 U)) hk).trans_ne hn
     let c := -L.eval 0 / D.eval 0
     have he : X ∣ L+C c*D := by
       rw [X_dvd_iff,coeff_zero_eq_eval_zero,eval_add,eval_mul,eval_C,show c = _ from rfl,
         div_mul_cancel₀ _ hd,add_neg_cancel]
-    have hv : Agree 7 (g+X^n*C c) g := by
+    have hv : Agree k (g+X^n*C c) g := by
       unfold Agree
       rw [add_sub_cancel_left]
       exact (pow_dvd_pow _ hl).trans (dvd_mul_right _ _)
@@ -64,6 +64,10 @@ theorem lift_curve (h : X^7 ∣ atCurve f U) (hn : (atCurve f (pderiv 1 U)).eval
     rw [mul_pow,← pow_mul]
     exact (pow_dvd_pow X (by omega : n+1 ≤ n*2)).trans
       (dvd_mul_of_dvd_left (dvd_mul_right ..) _)
+
+theorem lift_curve (h : X^7 ∣ atCurve f U) (hn : (atCurve f (pderiv 1 U)).eval 0 ≠ 0)
+    (hm : 7 ≤ m) : ∃ g, Agree 7 g f ∧ X^m ∣ atCurve g U :=
+  lift_at (by decide) h hn hm
 
 structure Lifted (U : Plane K) (ζ η : Fin 4 → K[X]) : Prop where
   close : ∀ i, Agree 7 (η i) (ζ i)
@@ -86,15 +90,18 @@ theorem four_roots (hs : Function.Injective ξ) (hf : f.natDegree ≤ 3)
   eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ hs he (by rw [Fintype.card_fin]; omega)
 
 /-- Interpolation is used one row at a time, over the ground field. -/
-theorem interpolate (hs : Function.Injective (fun i => (η i).eval 0))
-    (hl : Low R 4) (h : ∀ i, X^n ∣ atCurve (η i) R) : x K^n ∣ R := by
+theorem interpolate_at {η : Fin (k+1) → K[X]} (hs : Function.Injective (fun i => (η i).eval 0))
+    (hl : Low R (k+1)) (h : ∀ i, X^n ∣ atCurve (η i) R) : x K^n ∣ R := by
   induction n generalizing R with
   | zero => simp
   | succ n ih =>
     have hb : border R = 0 := by
-      apply four_roots hs
-      · have ht := (show Bound (axis 1) R (↑(3:ℕ)) from hl).horizontal_degree 0
-        rwa [coeffX_zero] at ht
+      refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ hs ?_ ?_
+      swap
+      · have ht := (show Bound (axis 1) R k from hl.mono (by omega)).horizontal_degree 0
+        rw [coeffX_zero] at ht
+        rw [Fintype.card_fin]
+        omega
       intro i
       rw [← atCurve_border,← coeff_zero_eq_eval_zero]
       exact X_pow_dvd_iff.mp (h i) 0 (by omega)
@@ -105,5 +112,9 @@ theorem interpolate (hs : Function.Injective (fun i => (η i).eval 0))
     intro i
     have ht := h i
     rwa [pow_succ',map_mul,atCurve_x,mul_dvd_mul_iff_left X_ne_zero] at ht
+
+theorem interpolate (hs : Function.Injective (fun i => (η i).eval 0))
+    (hl : Low R 4) (h : ∀ i, X^n ∣ atCurve (η i) R) : x K^n ∣ R :=
+  interpolate_at (k := 3) hs hl h
 
 end J2.FourClusters
