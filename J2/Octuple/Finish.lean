@@ -56,10 +56,15 @@ theorem exclude_three (h : Poles.Data 2 3 3 2 27 4 P Q D f J) (s : Trio f z w u)
   obtain ⟨U,V,R,g,hu,hv⟩ := bounds h s
   exact exclude_box g.toFace s hu hv
 
-theorem classify {L : K[X]} (h : Poles.Data 2 3 3 2 27 4 P Q D f J)
+omit [IsAlgClosed K] in
+/-- Both horizontal configurations use the same two possibilities on this face. -/
+theorem classify_by {L : K[X]} (hf : f ≠ 0)
     (ho : Orbits f L 1 k) (hz : f.rootMultiplicity 0 = 1)
     (hc : Opposite.masses L = [8,8,1,1,1,1,1,1,1,1,1,1] ∨
-      Opposite.masses L = [8,8,8,1,1]) : False := by
+      Opposite.masses L = [8,8,8,1,1])
+    (two : ∀ {z w}, z ≠ w → f.rootMultiplicity z = 8 → f.rootMultiplicity w = 8 →
+      (∀ t, t ≠ z → t ≠ w → f.rootMultiplicity t ≤ 1) → False)
+    (three : ∀ {z w u}, Trio f z w u → False) : False := by
   classical
   let S := L.roots.toFinset.filter fun t => L.rootMultiplicity t = 8
   have hm : S.card = 2 ∨ S.card = 3 := by
@@ -85,17 +90,23 @@ theorem classify {L : K[X]} (h : Poles.Data 2 3 3 2 27 4 P Q D f J)
     rcases hc with hc|hc <;> simp [hc] at hm <;> omega
   rcases hm with ht|ht
   · obtain ⟨a,b,hab,he⟩ := Finset.card_eq_two.mp ht
-    exact exclude h hab (hd a (by simp [he])).2 (hd b (by simp [he])).2
+    exact two hab (hd a (by simp [he])).2 (hd b (by simp [he])).2
       (fun t ha hb => hl t (by simp [he,ha,hb]))
   obtain ⟨a,b,c,hab,hac,hbc,he⟩ := Finset.card_eq_three.mp ht
   have ha := (hd a (by simp [he])).1
   have hb := (hd b (by simp [he])).1
   have hc := (hd c (by simp [he])).1
-  refine exclude_three h (z := a) (w := b) (u := c) ⟨?_,?_,?_,?_⟩
-  · exact (rootMultiplicity_pos h.monic.ne_zero).mp (by omega)
+  refine three (z := a) (w := b) (u := c) ⟨?_,?_,?_,?_⟩
+  · exact (rootMultiplicity_pos hf).mp (by omega)
   · simp [hab,hac,hbc,Ne.symm ha,Ne.symm hb,Ne.symm hc]
   · exact fun t ht => (hd t (by simpa [he] using ht)).2
   exact fun t ht => hl t (by simpa [he] using ht)
+
+theorem classify {L : K[X]} (h : Poles.Data 2 3 3 2 27 4 P Q D f J)
+    (ho : Orbits f L 1 k) (hz : f.rootMultiplicity 0 = 1)
+    (hc : Opposite.masses L = [8,8,1,1,1,1,1,1,1,1,1,1] ∨
+      Opposite.masses L = [8,8,8,1,1]) : False := by
+  exact classify_by h.monic.ne_zero ho hz hc (exclude h) (exclude_three h)
 
 variable {H : Plane K}
 
