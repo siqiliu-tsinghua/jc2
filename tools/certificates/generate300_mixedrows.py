@@ -146,6 +146,7 @@ def stage(m, facts, prev, name):
     remap = {i: j for j, i in enumerate(ids)}
     certs = [[(remap[i], 1, v) for i, v in sorted(c.items())] for c in cs]
     fresh = [(v, 1, f) for v, (f, _) in solved.items()] + [(0, 1, f) for f, _ in tail]
+    checker = "indexedStage" if m >= 5 else "modStage"
     out = f"""
 def lines{name} : Lines := {literal(lines)}
 
@@ -155,11 +156,11 @@ def certs{name} : List Combo := {lean_list(certs)}
 
 def db{name} := fresh{name} ++ db{prev}
 
-theorem step{name} : modStage 103 system db{prev} lines{name} fresh{name} certs{name} = true := by
+theorem step{name} : {checker} 103 system db{prev} lines{name} fresh{name} certs{name} = true := by
   decide +kernel
 
 theorem row{name} (h : Solution σ system) (g : Holds σ db{prev}) : Holds σ db{name} :=
-  (h.modStage g step{name}).append g
+  (h.{checker} g step{name}).append g
 """
     print(name, "row", m, "slots", len(solved), "free", free, "residual", len(tail),
           "size", sum(len(f) for _, _, f in fresh), flush=True)
@@ -218,12 +219,12 @@ def book(facts):
     return lean_list([(v, 1, q) for _, v, q in facts])
 
 
-def derive(facts, weights, rules, prev, name):
+def derive(facts, weights, rules, prev, name, level=None):
     out, uses = "", []
     for i, (x, rhs, n) in enumerate(rules):
         to = f"{name}Sub{i}"
         target = add((1, rhs), (-1, {x: 1}))
-        cert = proof(facts, weights, target, weights[x], n)
+        cert = proof(facts, weights, target, level or weights[x], n)
         print(to, "power", n, "terms", len(cert), flush=True)
         out += witness(to, prev, f"(form ({x},1,{literal(rhs)}))", n, cert)
         out += f"""
@@ -288,5 +289,116 @@ theorem factors (h : Solution σ system) :
     return facts
 
 
+a = key(8, 1, 1)
+b, c = [key(8, k, 2) for k in (2, 1)]
+d, e, f, g = [key(8, k, 3) for k in (5, 4, 3, 1)]
+h, i, k = [key(8, u, 4) for u in (5, 4, 1)]
+l, m = [key(8, u, 5) for u in (5, 1)]
+j = key(0, 0, 6)
+WT = {a: 1, b: 2, c: 2, d: 3, e: 3, f: 3, g: 3, h: 4, i: 4, k: 4, l: 5, m: 5, j: 6}
+
+
+def reexpress(facts, rules, prev, name, level=None):
+    active_vars = {v: w for v, w in WT.items() if not any(v == u for _, u, _ in facts)}
+    if level is not None:
+        active_vars[1] = 1  # Homogenizing slot after fixing the common scale.
+    facts, out, uses = derive(facts, active_vars, rules, prev, name, level)
+    out += f"""
+theorem use{name} (g : Holds σ db{prev}) : Holds σ db{name} :=
+  {chain(uses, 'g')}.same expand{name}
+"""
+    return facts, out
+
+
+def signs(facts, x, q, r, prev, name, ls, rs):
+    target = product(add((1, q), (-1, {x: 1})), add((1, r), (-1, {x: 1})))
+    cert = proof(facts, {1: 1, **WT}, target, 6)
+    expr = f"(mul (form ({x},1,{literal(q)})) (form ({x},1,{literal(r)})))"
+    return witness(name, prev, expr, 1, cert) + f"""
+def db{ls} := rewriteBook 103 {x} {literal(q)} db{prev}
+def db{rs} := rewriteBook 103 {x} {literal(r)} db{prev}
+
+theorem split{name} (g : Holds σ db{prev}) : Holds σ db{ls} ∨ Holds σ db{rs} :=
+  g.splitAt check{name}
+"""
+
+
+def right_branch(facts):
+    # Scale b - 5a² to 35. The other factor then prescribes c.
+    qb, qc = {a*a: 5, 1: 35}, {a*a: 52, 1: 64}
+    facts = rewrite(rewrite(facts, 2, b, qb), 2, c, qc)
+    out = f"""
+def normB : Check.Sum := {literal(qb)}
+def normC : Check.Sum := {literal(qc)}
+
+def dbRight := rewriteBook 103 {c} normC (rewriteBook 103 {b} normB dbSecond)
+
+theorem onRight (h : Solution σ system) (hb : value σ {b} = Check.eval σ normB)
+    (hc : value σ {c} = Check.eval σ normC) : Holds σ dbRight :=
+  ((common h).rewrite hb).rewrite hc
+"""
+    facts, body = stage(5, facts, "Right", "R5")
+    facts, sub = reexpress(facts, [
+        (d, {a**3: 58, a: 91, g: 64, f: 61}, 1),
+        (e, {a**3: 35, a: 8, f: 12, g: 47}, 1)], "R5", "Pair", 5)
+    write("Right5", "MixedRows.Row4 Check.Index", "The scaled second factor through row five", out+body+sub)
+    facts, out = stage(6, facts, "Pair", "R6")
+    facts, sub = reexpress(facts, [(j, {1: 24}, 1)], "R6", "Jac", 6)
+    write("Right6", "MixedRows.Right5", "The Jacobian has normalized value 24", out+sub)
+    base = {a**3: (10+79*46) % P, a: (76+79*40) % P, g: 24}
+    pos, neg = {**base, 1: 12}, {**base, 1: 91}
+    out = signs(facts, f, pos, neg, "Jac", "One", "Pos", "Neg")
+    # Negating the order parameter exchanges the first two signs.
+    # It suffices to test the two branches on the positive half.
+    state = rewrite(facts, 3, f, pos)
+    y, z = ({a**3: 46, a: 40, 1: t} for t in (78, 40))
+    out += signs(state, g, y, z, "Pos", "Pos", "PosA", "PosB")
+    write("RightSigns", "MixedRows.Right6", "Two quadratic equations for the signed amplitudes", out)
+    return [(rewrite(state, 3, g, y), "PosA"), (rewrite(state, 3, g, z), "PosB")]
+
+
+def linear_rules(facts, variables):
+    solved, _, free = echelon([q for _, q in residual(facts)], variables, P)
+    assert not free
+    return [(v, solved[v][0], 1) for v in variables]
+
+
+def signed_end(facts, side):
+    # On each signed branch, only the first coefficient remains free
+    # once the seventh equations have been used.
+    facts, out = reexpress(facts, linear_rules(facts, [i, k]), side, side+"Scale", 6)
+    facts, row = stage(7, facts, side+"Scale", side+"7")
+    facts, rest = reexpress(facts, linear_rules(facts, [l, m, h]), side+"7", side+"Next", 7)
+    write(side+"7", "MixedRows.RightSigns", "The seventh equations for sign "+side, out+row+rest)
+    facts, out = stage(8, facts, side+"Next", side+"8")
+    cert = proof(facts, {1: 1, a: 1}, {1: 1}, 10)
+    out += witness(side+"End", side+"8", "[(1,1)]", 1, cert)
+    out += f"""
+theorem exclude{side} (h : Solution σ system) (g : Holds σ db{side}) : False := by
+  have ht := use{side}Next (row{side}7 h (use{side}Scale g))
+  exact (row{side}8 h ht).contradiction check{side}End
+"""
+    write(side+"8", "MixedRows."+side+"7", "The eighth equations exclude sign "+side, out)
+
+
+def end_right():
+    negative = {a**3: (10+79*46) % P, a: (76+79*40) % P, g: 24, 1: 91}
+    write("RightEnd", "MixedRows.PosA8 MixedRows.PosB8", "The first amplitude must be negative", f"""
+theorem negative (h : Solution σ system) (hb : value σ {b} = Check.eval σ normB)
+    (hc : value σ {c} = Check.eval σ normC) : value σ {f} = Check.eval σ {literal(negative)} := by
+  have ht := usePair (rowR5 h (onRight h hb hc))
+  rcases splitOne (useJac (rowR6 h ht)) with hp|hn
+  · exact ((splitPos hp).elim (excludePosA h) (excludePosB h)).elim
+  exact solved_iff.mp (hn _ List.mem_cons_self)
+""")
+
+
+def main():
+    facts = first()
+    for state, side in right_branch(facts):
+        signed_end(state, side)
+    end_right()
+
+
 if __name__ == "__main__":
-    first()
+    main()
