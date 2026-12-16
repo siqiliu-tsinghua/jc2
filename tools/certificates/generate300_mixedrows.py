@@ -179,5 +179,114 @@ def initial():
     return facts
 
 
+def residual(facts):
+    return [(m, q) for m, x, q in facts if not x]
+
+
+def power(q, n):
+    f = {1: 1}
+    for _ in range(n):
+        f = clean(product(f, q), P)
+    return f
+
+
+def proof(facts, weights, target, degree, exponent=1):
+    # The reduction routine returns a combination to add to the target.
+    space = ideal(residual(facts), weights, degree*exponent, P)
+    rest, c = space.reduce(power(target, exponent))
+    assert not rest, (target, rest)
+    return [(i, m, v) for (i, m), v in sorted(c.items())]
+
+
+def witness(name, prev, expr, exponent, cert):
+    groups = lean_list(blocks(blocks(cert, 5), 5))
+    return f"""
+def proof{name} : Groups := {groups}
+
+theorem check{name} : modConsequence 103 (residual db{prev})
+    {expr} {exponent} proof{name} = true := by decide +kernel
+"""
+
+
+def rewrite(facts, degree, x, rhs):
+    assert x and not any(v == x for _, v, _ in facts)
+    new = [(m, v, substitute(q, {x: rhs})) for m, v, q in facts]
+    return [(degree, x, rhs)] + new
+
+
+def book(facts):
+    return lean_list([(v, 1, q) for _, v, q in facts])
+
+
+def derive(facts, weights, rules, prev, name):
+    out, uses = "", []
+    for i, (x, rhs, n) in enumerate(rules):
+        to = f"{name}Sub{i}"
+        target = add((1, rhs), (-1, {x: 1}))
+        cert = proof(facts, weights, target, weights[x], n)
+        print(to, "power", n, "terms", len(cert), flush=True)
+        out += witness(to, prev, f"(form ({x},1,{literal(rhs)}))", n, cert)
+        out += f"""
+def db{to} := rewriteBook 103 {x} {literal(rhs)} db{prev}
+
+theorem use{to} (h : Holds σ db{prev}) : Holds σ db{to} :=
+  h.propagate check{to}
+"""
+        facts = rewrite(facts, weights[x], x, rhs)
+        uses.append(to)
+        prev = to
+    # Record the expanded table once. Subsequent rows never have to
+    # normalize the preceding chain of substitutions in the kernel.
+    out += f"""
+def db{name} : Book := {book(facts)}
+
+theorem expand{name} : (db{prev} == db{name}) = true := by decide +kernel
+"""
+    return facts, out, uses
+
+
+def chain(uses, start):
+    return f"(use{uses[-1]} {chain(uses[:-1], start)})" if uses else start
+
+
+def first():
+    facts = initial()
+    w, x, y, a = [key(8, k, 1) for k in (4, 3, 2, 1)]
+    z, b, c = [key(8, k, 2) for k in (3, 2, 1)]
+    wt = {w: 1, x: 1, y: 1, a: 1, z: 2, b: 2, c: 2}
+    facts, out, uses = derive(facts, wt,
+        [(w, {a: 98}, 5), (x, {a: 59}, 2), (y, {a: 4}, 2)], 3, "First")
+    out += f"""
+theorem first (h : Solution σ system) : Holds σ dbFirst := by
+  have g := row3 h (row2 h (row1 h (Check.start σ)))
+  exact {chain(uses, 'g')}.same expandFirst
+"""
+    write("FirstRatio", "MixedRows.Row3", "Fixing the first-row ratios by the first three rows", out)
+    facts, out = stage(4, facts, "First", 4)
+    facts, sub, uses = derive(facts, wt,
+        [(z, {c: 61, b: 42, a*a: 33}, 2)], 4, "Second")
+    out += sub
+    left = {a*a: 95, b: 12}
+    right = {a*a: 87, b: 96}
+    target = product(add((1, left), (-1, {c: 1})), add((1, right), (-1, {c: 1})))
+    cert = proof(facts, wt, target, 4)
+    expr = f"(mul (form ({c},1,{literal(left)})) (form ({c},1,{literal(right)})))"
+    out += witness("Split", "Second", expr, 1, cert)
+    out += f"""
+def left : Check.Sum := {literal(left)}
+def right : Check.Sum := {literal(right)}
+
+theorem common (h : Solution σ system) : Holds σ dbSecond := by
+  have g := row4 h (first h)
+  exact {chain(uses, 'g')}.same expandSecond
+
+theorem factors (h : Solution σ system) :
+    value σ {c} = Check.eval σ left ∨ value σ {c} = Check.eval σ right := by
+  exact ((common h).split checkSplit).imp solved_iff.mp solved_iff.mp
+"""
+    write("Row4", "MixedRows.FirstRatio", "The two second-row possibilities", out)
+    return facts
+
+
 if __name__ == "__main__":
-    initial()
+    first()
