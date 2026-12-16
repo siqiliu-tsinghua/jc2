@@ -79,8 +79,9 @@ theorem next_coefficient (h : border P = (X^3*(X-C z)^13)^2) (hz : z ≠ 0)
   rw [he,coeff_zero] at ht
   exact mul_ne_zero (by norm_num) (pow_ne_zero _ hz) ht.symm
 
-theorem exclude (h : Data 2 5 8 2 16 4 P Q R A J) (hn : z ≠ 0)
-    (hz : A.rootMultiplicity z = 13) (h₀ : A.rootMultiplicity 0 = 3) : False := by
+theorem exclude_face (h : Face 2 5 8 2 16 P Q A J) (hn : z ≠ 0)
+    (hz : A.rootMultiplicity z = 13) (h₀ : A.rootMultiplicity 0 = 3)
+    (hr : Value ((center z P)^2) (center z Q) 52 256 9 0) : False := by
   have ch := h.chart hz (by decide)
   obtain ⟨U,V,path,h',T⟩ := ch.forced (a := 3) (b := 5) (by decide +kernel) (by decide) rfl
   obtain ⟨rfl,rfl⟩ := path.trivial ch (by decide)
@@ -89,7 +90,7 @@ theorem exclude (h : Data 2 5 8 2 16 4 P Q R A J) (hn : z ≠ 0)
   have hq : Bound (inward ↑(3:ℕ) ↑(5:ℕ)) (center z Q) (-((↑(3:ℕ):ℤ)*↑(65:ℕ))) := T.second
   have g := T.endForm h' path h.first h.second (h.centered z)
     (hf.trans (mul_comm ..)) (d := 1) rfl (by decide) rfl
-  have hv := (residue h hz).next (by decide) T.ap T.bp (hp.inward_power 2) hq
+  have hv := hr.next (by decide) T.ap T.bp (hp.inward_power 2) hq
     (j := 3) rfl (M := 16) (by decide)
   have hj : localJac 2 5 (side 26 (center z P)) (side 65 (center z Q)) =
       x K^0*vertical (C (5*J)) := by
@@ -117,5 +118,9 @@ theorem exclude (h : Data 2 5 8 2 16 4 P Q R A J) (hn : z ≠ 0)
     interval_cases i <;> rw [read_row hp,ite_eq_left (by decide),ite_eq_right (by decide)]
   · exact degree hp 3
   · rw [read_row hq,ite_eq_left (by decide),ite_eq_right (by decide)]
+
+theorem exclude (h : Data 2 5 8 2 16 4 P Q R A J) (hn : z ≠ 0)
+    (hz : A.rootMultiplicity z = 13) (h₀ : A.rootMultiplicity 0 = 3) : False :=
+  exclude_face h.toFace hn hz h₀ (residue h hz)
 
 end J2.Thirteen
