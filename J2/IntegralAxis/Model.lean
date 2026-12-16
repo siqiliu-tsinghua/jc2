@@ -28,10 +28,10 @@ structure Model (p k : ℕ) (P Q : Plane K) (R : Polynomial K) (J : K) : Prop wh
   second : Shape 4 k Q
   centered : Centered P k
 
-theorem Bend.shape (h : Bend p a t b R) (ha : a ≠ 0) (hp : 0 < p)
+theorem shape_of_bound (hp : 0 < p)
     (hm : 2 ≤ m) (hl : Level (dir 1 1) P (e*m)) (hs : Side m p (e*m) P)
     (he : m = p*k+1) (hn : 0 < e*k)
-    (ht : Bound (inward p 1) (near a t b P) (-((p:ℤ)*(e*k:ℕ))))
+    (hb : Bound (axis 0) (fold R (chart p (e*m) P)) e)
     (hf : border P = f^e) (hu : f ≠ 0) (ho : f.rootMultiplicity 0 = 1) :
     Shape e k (fold R (chart p (e*m) P)) := by
   have hi : e*m = p*(e*k)+e := by rw [he]; ring
@@ -43,7 +43,7 @@ theorem Bend.shape (h : Bend p a t b R) (ha : a ≠ 0) (hp : 0 < p)
     have he' := h₁ _ (mem_support_iff.mpr hx)
     rw [wt_axis,idx_right] at he'
     omega
-  refine ⟨h.bound ha hp hl hs.grid hi ht,?_,?_⟩
+  refine ⟨hb,?_,?_⟩
   · apply le_antisymm (Polynomial.natDegree_le_iff_coeff_eq_zero.mpr ?_)
       (Polynomial.le_natDegree_of_ne_zero (by rw [coeffX_coeff]; exact h₂))
     intro j hj
@@ -60,29 +60,39 @@ theorem Bend.shape (h : Bend p a t b R) (ha : a ≠ 0) (hp : 0 < p)
 
 variable [CharZero K]
 
-theorem UnitFace.model (h : UnitFace 3 4 m c p P Q f J)
-    (ha : a ≠ 0) (hr : Bend p a t b R) (ht : Tie (near a t b P) (near a t b Q) 3 4 k p 1)
+theorem UnitFace.model_of_bounds (h : UnitFace 3 4 m c p P Q f J)
+    (hp : 0 < p) (hd : R.natDegree = p)
+    (hP : Bound (axis 0) (fold R (chart p (3*m) P)) 3)
+    (hQ : Bound (axis 0) (fold R (chart p (4*m) Q)) 4)
     (ho : f.rootMultiplicity 0 = 1) (he : m = p*k+1) (hk : 2 ≤ k)
     (hc : c = 2+(p*(k-2)+(p-1))) :
     ∃ F G L, Model p k F G R L := by
-  have hp := ht.ap
   have hm : 2 ≤ m := by have := Nat.mul_pos hp (show 0 < k by omega); omega
   have h₁ := h.low
   have h₂ := h.high
   simp only [Level,dir_one,mul_one] at h₁ h₂
   have hj := chart_source hp h₁ h₂ h.a.grid h.b.grid h.equation
     (k := k-2) (by rw [add_assoc,← hc,Nat.sub_add_cancel h.bound,add_mul])
-  refine ⟨_,_,_,hr.degree,neg_ne_zero.mpr (div_ne_zero h.jn (Nat.cast_ne_zero.mpr hp.ne')),
+  refine ⟨_,_,_,hd,neg_ne_zero.mpr (div_ne_zero h.jn (Nat.cast_ne_zero.mpr hp.ne')),
     fold_source R hj,?_,?_,?_⟩
-  · exact hr.shape ha hp hm h.low h.a he (by omega) (by simpa using ht.first)
+  · exact shape_of_bound hp hm h.low h.a he (by omega) hP
       h.first h.monic.ne_zero ho
-  · exact hr.shape ha hp hm h.high h.b he (by omega) (by simpa using ht.second)
+  · exact shape_of_bound hp hm h.high h.b he (by omega) hQ
       h.second h.monic.ne_zero ho
   obtain ⟨T,hT⟩ := h.a.arc
   have hw := read_chart_zero h₁ h.a.grid hp he R hT
-  have hb := hr.bound ha hp h.low h.a.grid (e := 3) (n := 3*k)
-    (by rw [he]; ring) (by simpa using ht.first)
-  exact hw.centered (l := p*k) hp (by simp [x,y,along_dy]) rfl hb
+  exact hw.centered (l := p*k) hp (by simp [x,y,along_dy]) rfl hP
+
+theorem UnitFace.model (h : UnitFace 3 4 m c p P Q f J)
+    (ha : a ≠ 0) (hr : Bend p a t b R) (ht : Tie (near a t b P) (near a t b Q) 3 4 k p 1)
+    (ho : f.rootMultiplicity 0 = 1) (he : m = p*k+1) (hk : 2 ≤ k)
+    (hc : c = 2+(p*(k-2)+(p-1))) :
+    ∃ F G L, Model p k F G R L := by
+  refine h.model_of_bounds ht.ap hr.degree ?_ ?_ ho he hk hc
+  · exact hr.bound ha ht.ap h.low h.a.grid (n := 3*k) (by rw [he]; ring)
+      (by simpa using ht.first)
+  · exact hr.bound ha ht.ap h.high h.b.grid (n := 4*k) (by rw [he]; ring)
+      (by simpa using ht.second)
 
 variable [IsAlgClosed K]
 
