@@ -48,7 +48,7 @@ theorem one_or_half (r : Frame 27 P 1 b) (hb : b = 1 ∨ b = 2)
 omit [CharZero K] [IsAlgClosed K] in
 /-- Separation in the remaining thirty-sixfold cluster can occur at
 half depth. Even at that endpoint the mass strictly decreases. -/
-theorem early_bound {u v : ℕ} (e : Early 72 4 36 u v) : v ≤ 2*u := by
+theorem early_bound {u v : ℕ} (e : Early 72 4 36 u v 6) : v ≤ 2*u := by
   by_contra! hx
   have := (e.check hx (flag := false) (by decide +kernel)).1
   contradiction
