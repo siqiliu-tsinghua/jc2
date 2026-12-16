@@ -1,7 +1,6 @@
 module
 
-public import J2.Good.Specialize
-public import J2.Good.Contract
+public import J2.PrimeCorner.Reduction
 
 /-! # The two logarithmic derivatives at the prime 23 -/
 
@@ -22,81 +21,28 @@ structure Pure (f g : Polynomial K) (J : K) : Prop where
   jn : J ≠ 0
   eqn : GD.theta 3 2 f g = C J*X^23
 
-structure Special [CharP E 23] (f g l : Polynomial E) : Prop extends
-    Good.Balance 3 2 23 f g l where
-  df : f.natDegree ≤ 9
-  dg : g.natDegree ≤ 14
-  dl : l.natDegree ≤ 5
-  active : f ≠ 1 ∨ g ≠ 1 ∨ l ≠ 1
-  test : ∀ t, l*(Good.linear t)^23 = g^2 →
-    contract 23 (f^2*g^20)*((Good.linear t).map (frobenius E 23))^2 = g.map (frobenius E 23)
+abbrev Special [CharP E 23] (f g l : Polynomial E) :=
+  PrimeCorner.Reduction 3 2 23 9 14 5 20 f g l
 
 theorem Pure.reduce [CharZero K] [IsAlgClosed K] [CharP E 23]
     (h : Pure f g J) {A : ValuationSubring K} (φ : A →+* E) :
     ∃ (a : K) (F G : Polynomial A) (l : Polynomial E),
       a ≠ 0 ∧ F.map A.subtype = Good.dilate a f ∧ G.map A.subtype = Good.dilate a g ∧
       Special (F.map φ) (G.map φ) l := by
-  obtain ⟨l,hl,hd⟩ := Good.balance (by decide : 0 < 3) (by decide : 0 < 2)
-    (by decide : 0 < 23) h.f0 h.g0 h.jn h.eqn
-  have df : f.natDegree ≤ 9 := h.df
-  have dg : g.natDegree ≤ 14 := h.dg
-  have hs := GD.theta_le 3 2 f g
-  rw [h.eqn,natDegree_C_mul h.jn,natDegree_X_pow] at hs
-  have dl : l.natDegree ≤ 5 := by omega
-  let b : Fin 3 → Polynomial K := ![f,g,l]
-  have hb (i : Fin 3) : (b i).natDegree ≤ 14 := by
-    fin_cases i
-    · exact df.trans (by decide)
-    · exact dg
-    · exact dl.trans (by decide)
-  have hb₀ (i : Fin 3) : (b i).coeff 0 = 1 := by
-    fin_cases i
-    · exact h.f0
-    · exact h.g0
-    · exact hl.l0
-  obtain ⟨a,w,ha,hw,i,j,hj,hx⟩ := Good.integral_family A b hb hb₀
-    ⟨0,show f.natDegree ≠ 0 by omega⟩
-  have hs : Good.Balance 3 2 23 (w 0) (w 1) (w 2) := by
-    apply Good.Balance.of_map A.subtype A.subtype_injective
-    rw [hw,hw,hw]
-    exact hl.dilation a
-  refine ⟨a,w 0,w 1,(w 2).map φ,ha,hw 0,hw 1,hs.map φ,
-    (Good.degree_reduce φ (hw 0)).trans df,(Good.degree_reduce φ (hw 1)).trans dg,
-    (Good.degree_reduce φ (hw 2)).trans dl,?_,?_⟩
-  · by_contra! he
-    have hh : (w i).map φ = 1 := by
-      fin_cases i
-      · exact he.1
-      · exact he.2.1
-      · exact he.2.2
-    have ht := congrArg (fun u => coeff u j) hh
-    simp [hx,coeff_one,hj] at ht
-  · intro t ht
-    exact hs.linear_contract φ (by decide : 23 = 2+(20+1)) t ht
+  exact PrimeCorner.reduce (m := 3) (n := 2) (p := 23) (d := 9) (e := 14) (w := 5) (v := 20)
+    (by decide) (by decide) rfl (by decide)
+    h.f0 h.g0 h.df h.dg (by decide) h.jn h.eqn φ
 
 variable [CharP K 23]
 
 theorem Special.vanish (h : Special f g l) :
     Good.bracket 3 2 f g = 0 ∧ Good.bracket 2 1 g l = 0 := by
-  have hp := CharP.cast_eq_zero (Polynomial K) 23
-  have he := h.first
-  have hh := h.second
-  rw [hp,zero_mul,eq_comm,mul_eq_zero] at he
-  rw [hp,zero_mul,zero_mul,zero_sub,neg_eq_zero] at hh
-  exact ⟨he.resolve_right (Good.ne_zero h.l0),hh⟩
+  exact PrimeCorner.Reduction.vanish h
 
 theorem Special.orders (h : Special f g l) (z : K) :
     3*f.rootMultiplicity z % 23 = 2*g.rootMultiplicity z % 23 ∧
     2*g.rootMultiplicity z % 23 = l.rootMultiplicity z := by
-  obtain ⟨h₁,h₂⟩ := h.vanish
-  rw [Good.bracket_eq,GD.theta_eq,mul_eq_zero] at h₁ h₂
-  have hfg := Good.orders 23 3 2 (Good.ne_zero h.f0) (Good.ne_zero h.g0)
-    (by linear_combination sub_eq_zero.mp (h₁.resolve_left X_ne_zero)) z
-  have hgl := Good.orders 23 2 1 (Good.ne_zero h.g0) (Good.ne_zero h.l0)
-    (by linear_combination sub_eq_zero.mp (h₂.resolve_left X_ne_zero)) z
-  have hl := (order_le_degree l z).trans h.dl
-  rw [one_mul,Nat.mod_eq_of_lt (show l.rootMultiplicity z < 23 by omega)] at hgl
-  exact ⟨hfg,hgl⟩
+  exact PrimeCorner.Reduction.orders h (by decide) z
 
 def Kind (i j k : ℕ) : Prop :=
   (i = 1 ∧ j = 13 ∧ k = 3) ∨ (i = 8 ∧ j = 12 ∧ k = 1) ∨ (i = 9 ∧ j = 2 ∧ k = 4)
