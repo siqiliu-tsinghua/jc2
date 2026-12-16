@@ -26,7 +26,7 @@ theorem weight (a : K) : MomentLead 4 7 1 (y K+MvPolynomial.C a*y K^2) := by
   rw [initialCol,hy.border_reindex] at he
   exact he
 
-theorem read (h : Twins P Q R f J) (hz : f.rootMultiplicity z = 5)
+theorem read (h : Twins P Q f J) (hz : f.rootMultiplicity z = 5)
     (hf : f = (X-C z)^5*F) (hg : MomentLead 4 7 1 G)
     (hv : Value (center z P^2) (G*center z Q) 30 200 4 v) :
     ∃ x : K, angle x = 0 ∧ 7*(F.eval z)^3*v^7*x = -J := by
@@ -39,7 +39,7 @@ theorem read (h : Twins P Q R f J) (hz : f.rootMultiplicity z = 5)
   exact angular (by simpa only [Nat.cast_ofNat,Nat.cast_one,div_one] using hh)
     h.jn hT ht (by simpa only [pow_one] using hd)
 
-theorem Twins.exclude (h : Twins P Q R f J) : False := by
+theorem Twins.exclude (h : Twins P Q f J) : False := by
   obtain ⟨M,hm⟩ := pair_factor h.toFace h.root h.secondRoot (d := 2) rfl
   obtain ⟨z,hz,hpos⟩ := h.position_ratio hm
   obtain ⟨v,h₀,h₁⟩ := h.opposite
@@ -71,7 +71,7 @@ theorem tenth (g : Routed P Q H z 3 7 33 12 33 12 3 1 3 2 5 ⟨33,3,[]⟩) : Fal
     (by decide) (by decide) (by decide +kernel)
   by_cases hc : (group f 5).card ≤ 1
   · exact ThreeNineteen.quintic_single h hc
-  obtain ⟨_,_,_,_,_,hh⟩ := normalize h (by omega)
+  obtain ⟨_,_,_,_,hh⟩ := normalize h (by omega)
   exact hh.exclude
 
 end J2.TwoQuintics

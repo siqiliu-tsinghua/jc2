@@ -66,7 +66,7 @@ theorem clock_position (ht : T.natDegree = 4) (he : clockRow a b T = 1) :
 
 variable [IsAlgClosed K]
 
-theorem Twins.position_ratio (h : Twins P Q R f J) (hm : PairFactor f M 5 2) :
+theorem Twins.position_ratio (h : Twins P Q f J) (hm : PairFactor f M 5 2) :
     ∃ z : K, M.eval 1 = z*M.eval 0 ∧ position z = 0 := by
   obtain ⟨T,ht,h₀⟩ := hm.reduce h.toFace (by decide) h.simple
   have hd : T.natDegree = 4 := by omega
