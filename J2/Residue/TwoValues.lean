@@ -2,7 +2,7 @@ module
 
 public import J2.Residue.Select
 
-/-! # Opposite residues with a simple residual factor -/
+/-! # Opposite residues with a residual factor of bounded multiplicities -/
 
 @[expose] public section
 noncomputable section
@@ -14,12 +14,13 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 /-- Once all other roots fail the weight test, a zero entry forces
 opposite values at the two marked points. -/
-theorem Piece.opposing (h : Piece P Q B R (r*m) N) (hb : border B = f^r)
+theorem Piece.opposing_of_bounds (h : Piece P Q B R (r*m) N) (hb : border B = f^r)
     (hf : f.Monic) (hd : f.natDegree = m) (hz : f.rootMultiplicity z = k)
     (hw : f.rootMultiplicity w = k) (hne : z ≠ w)
-    (hs : ∀ t, t ≠ z → t ≠ w → f.rootMultiplicity t ≤ 1)
+    (hs : ∀ t, t ≠ z → t ≠ w → 0 < f.rootMultiplicity t →
+      c*↑(r*f.rootMultiplicity t:ℕ) ≤ E ∧ ((E:ℤ)+i-F)*↑(r*f.rootMultiplicity t:ℕ) < E)
     (hr : 0 < r) (hk : 0 < k) (hm : k+k < m) (hi : i+2*E < N)
-    (hj : Source P Q E F c) (hc : c*r ≤ E) (ht : ((E:ℤ)+i-F)*r < E)
+    (hj : Source P Q E F c)
     (he : entry R i (r*m-1) = 0) :
     ∃ v : K, Value (center z P) (center z Q) (r*k) N i v ∧
       Value (center w P) (center w Q) (r*k) N i (-v) := by
@@ -36,11 +37,24 @@ theorem Piece.opposing (h : Piece P Q B R (r*m) N) (hb : border B = f^r)
       rw [h₁,order_pow hg.ne_zero] at hpos ⊢
       have h₃ := Nat.pos_of_mul_pos_left hpos
       have hh : t ≠ w := by rintro rfl; rw [rootMultiplicity_eq_zero hn] at h₃; omega
-      have hl := hs t ht' hh
-      rw [ho t hh] at hl
-      rw [show g.rootMultiplicity t = 1 by omega,mul_one]
-      exact ⟨hc,ht⟩)
+      rw [← ho t hh] at h₃ ⊢
+      exact hs t ht' hh h₃)
   rw [eq_neg_of_add_eq_zero_left (h₂.symm.trans he)] at hv
   exact ⟨_,hv',hv⟩
+
+theorem Piece.opposing (h : Piece P Q B R (r*m) N) (hb : border B = f^r)
+    (hf : f.Monic) (hd : f.natDegree = m) (hz : f.rootMultiplicity z = k)
+    (hw : f.rootMultiplicity w = k) (hne : z ≠ w)
+    (hs : ∀ t, t ≠ z → t ≠ w → f.rootMultiplicity t ≤ 1)
+    (hr : 0 < r) (hk : 0 < k) (hm : k+k < m) (hi : i+2*E < N)
+    (hj : Source P Q E F c) (hc : c*r ≤ E) (ht : ((E:ℤ)+i-F)*r < E)
+    (he : entry R i (r*m-1) = 0) :
+    ∃ v : K, Value (center z P) (center z Q) (r*k) N i v ∧
+      Value (center w P) (center w Q) (r*k) N i (-v) := by
+  refine h.opposing_of_bounds hb hf hd hz hw hne ?_ hr hk hm hi hj he
+  intro t ht' hw' hp
+  have := hs t ht' hw'
+  rw [show f.rootMultiplicity t = 1 by omega,mul_one]
+  exact ⟨hc,ht⟩
 
 end J2.Residue
