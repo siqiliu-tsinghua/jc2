@@ -5,11 +5,17 @@ system is solved modulo p. In the remaining equations all slots have
 positive weight. For each slot we exhibit an ideal membership for a
 pure power, then set the slot to zero before processing the next one.
 
-Run with python-flint. Neither Python nor FLINT is needed to build Lean.
+Run with python-flint. For k >= 7 the large systems also need a C++17
+compiler and OpenBLAS. Set OPENBLAS_NUM_THREADS to control parallelism.
+The Lean build only needs the generated Lean files.
 """
+import argparse
 from functools import cache
+from io import StringIO
 from math import prod
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 
 import flint
 
@@ -110,14 +116,66 @@ def certify(w, qs, n, p, x):
     return res
 
 
-def sequence(k, p, g, plan):
+def large(w, qs, n, p, x, solver):
+    """Encode exponents in six bits per label. Since the weighted degree
+    is at most 62, addition of keys is carry free for every product."""
+    assert n < 64 and len(w) <= 10
+    wt = tuple(w.items())
+    target = x**(n//w[x])
+
+    def key(t):
+        code = 0
+        for i, v in enumerate(w):
+            while t % v == 0:
+                t //= v
+                code += 1 << (6*i)
+        assert t == 1
+        return code
+
+    idx = {a: i for i, a in enumerate(powers(wt, n))}
+    sources = [(i, t, key(t)) for i, (d, _) in enumerate(qs) for t in powers(wt, n-d)]
+    # Eliminate the largest powers of the first variable first to keep
+    # the number of rows touched by each panel small.
+    sources.sort(key=lambda a: -(a[2] % 64))
+    f = StringIO()
+    print(p, len(idx), len(sources), len(qs), idx[target], file=f)
+    for z in idx:
+        print(key(z), file=f)
+    for _, q in qs:
+        print(len(q), file=f)
+        for m, b in q.items():
+            print(key(m), b, file=f)
+    for i, _, s in sources:
+        print(i, s, file=f)
+    print("matrix", p, len(idx), len(sources), len(qs), idx[target], flush=True)
+    ans = subprocess.run([solver], input=f.getvalue(), stdout=subprocess.PIPE,
+                         text=True, check=True)
+    res = [{} for _ in qs]
+    for (i, m, _), v in zip(sources, map(int, ans.stdout.split()), strict=True):
+        if v:
+            res[i][m] = v
+    # Recheck using the original prime-product encoding of monomials.
+    check = {target: 1}
+    for (_, q), h in zip(qs, res):
+        for z, v in h.items():
+            for m, b in q.items():
+                r = z*m
+                check[r] = check.get(r, 0) + v*b
+    assert not clean(check, p)
+    return res
+
+
+def sequence(k, p, g, plan, solver=None):
     c, _, _, qs = run(k, p, g)
     w = dict(c.free)
     certs = []
     for weight, n in plan:
         x = next(x for x in w if w[x] == weight)
         assert n % weight == 0
-        cs = certify(w, qs, n, p, x)
+        if solver and n >= 39:
+            cs = large(w, qs, n, p, x, solver)
+        else:
+            cs = certify(w, qs, n, p, x)
         certs.append((x, n//weight, cs))
         del w[x]
         qs = [(d, {m: a for m, a in f.items() if m % x}) for d, f in qs]
@@ -147,7 +205,7 @@ The kernel verifies the equations and the polynomial identities. -/
 namespace J2.WideTriple.{label}
 open Check Direct IsLocalRing
 
-set_option maxRecDepth 16384
+set_option maxRecDepth {64000 if k >= 7 and part in ("Power", "End") else 16384}
 set_option maxHeartbeats 10000000
 variable {{K : Type*}} [Field K]{extra} {{σ : ℕ → K}}
 
@@ -237,7 +295,9 @@ theorem known (h : Solution σ equations) (hg : value σ {c.G} = {g}) : Holds σ
   {call}
 """
             output(k, "High", f"WideTriple.{n}Input Check.Rewrite", "Solving the leading rows in descending order", body, p)
-            body = f"""
+            imports = f"WideTriple.{n}High Check.ProjectiveScale"
+            if k == 6:
+                body = f"""
 def conditions : List Check.Sum := {lean_list([q for _,q in qs])}
 
 def limits : Book := conditions.map fun f => (0,1,f)
@@ -254,7 +314,31 @@ theorem residuals (h : Solution σ equations) (hg : value σ {c.G} = {g}) :
   have ht := h.modStage (known h hg) low
   intro f hf
   exact ht (0,1,f) (List.mem_map_of_mem hf)
+"""
+            else:
+                imports += " Check.LaneRows"
+                x,y = list(c.free)[:2]
+                names = []
+                body = ""
+                proofs = ""
+                for j,((a,b),(_,q)) in enumerate(zip(keys, qs), 1):
+                    names.append(f"eq{j}")
+                    body += f"""
+def eq{j} : Check.Sum := {literal(q)}
 
+theorem low{j} : Lanes.residual {p} {x} {y} db{i} (equations {a} {b}) eq{j} = true := by
+  decide +kernel
+"""
+                    proofs += f"  refine Zeroes.cons ?_ (Lanes.residual_zero h hd (by decide) (by decide) low{j})\n"
+                body += f"""
+def conditions : List Check.Sum := [{','.join(names)}]
+
+theorem residuals (h : Solution σ equations) (hg : value σ {c.G} = {g}) :
+    Zeroes σ conditions := by
+  have hd := known h hg
+{proofs}  exact Check.empty σ
+"""
+            body += f"""
 def free : List ℕ := {literal(list(c.free))}
 
 def degrees (x : ℕ) : ℕ := ({literal(list(c.free.items()))} : List (ℕ × ℕ)).lookup x |>.getD 0
@@ -267,7 +351,7 @@ theorem empty (h : Solution σ equations) (hg : value σ {c.G} = {g})
     (hz : ∀ x ∈ free, value σ x = 0) : ∀ x ∈ data.slots, value σ x = 0 :=
   fun x hx => (known h hg).clears hz (List.all_eq_true.mp eliminated x hx)
 """
-            output(k, "Low", f"WideTriple.{n}High Check.ProjectiveScale", "The remaining homogeneous equations and the source", body, p)
+            output(k, "Low", imports, "The remaining homogeneous equations and the source", body, p)
             return
         j = i+1
         body += f"""
@@ -373,12 +457,31 @@ theorem exclude [CharZero K] [IsAlgClosed K] {{P Q H : Plane K}} {{u : K}}
 """
     output(k, "End", name+"Power", "All remaining positive weights vanish", body, p)
 
-
-def generate(k, p, g, plan):
+def generate(k, p, g, plan, solver=None):
     input_table(k, p, g)
     high(k, p, g)
-    elimination(k, p, g, sequence(k, p, g, plan))
+    elimination(k, p, g, sequence(k, p, g, plan, solver))
+
+
+PLANS = {
+    6: (37, 27, [(1, 40), (2, 32), (4, 24), (5, 20), (7, 14), (3, 15)]),
+    7: (43, 31, [(1, 50), (2, 42), (3, 33), (5, 25), (4, 28), (8, 16), (6, 18)]),
+}
 
 
 if __name__ == "__main__":
-    generate(6, 37, 27, [(1, 40), (2, 32), (4, 24), (5, 20), (7, 14), (3, 15)])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("k", nargs="?", type=int, choices=PLANS, default=6)
+    parser.add_argument("--solver", type=Path, help="use a prebuilt panel executable")
+    args = parser.parse_args()
+    if args.k == 6:
+        generate(6, *PLANS[6])
+    elif args.solver:
+        generate(args.k, *PLANS[args.k], args.solver.resolve())
+    else:
+        with TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "panel"
+            source = Path(__file__).with_name("panel.cpp")
+            subprocess.run(["c++", "-std=c++17", "-O3", "-march=native",
+                            source, "-lopenblas", "-o", binary], check=True)
+            generate(args.k, *PLANS[args.k], binary)
