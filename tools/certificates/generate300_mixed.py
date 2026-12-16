@@ -1,116 +1,183 @@
-"""Two ten-step recurrences for the simple and double fivefold orbits.
+"""Certificate proposals for the mixed fivefold orbit in degree 300.
 
-Work backwards from the last linear test. The generated linear combinations
-are integral identities, including both homogeneous Bézout identities.
+The labels, convolutions, source terms, linear eliminations, and nonlinear
+substitutions are all checked independently by J2.MixedRows in Lean.
 """
+from math import prod
 from pathlib import Path
 
-import sympy as s
-
-a, b = s.symbols("a b")
-folder = Path(__file__).resolve().parents[2] / "J2" / "FiveMixed"
+from linear import combine, lean_list, literal, prime_labels, product
+from modular import blocks, clean, echelon, ideal
 
 
-def recurrence(d, p, q, u, v):
-    # At step i the remaining functional is u*t[i] + v*t[i-1].
-    factors = {}
-    for i in range(10, 0, -1):
-        f = s.expand(u / s.Integer(d * i))
-        factors[i] = f
-        u = s.expand(v - ((p - d*(i-1))*a + (q - d*(i-1))*b)*f)
-        v = s.expand((p + q - d*(i-2))*a*b*f)
-    g = s.ilcm(*[s.denom(x) for h in [u, *factors.values()]
-                 for x in s.Poly(h, a, b).coeffs()])
-    return g, {i: s.expand(-g*f) for i, f in factors.items()}, s.expand(g*u)
+OUT = Path(__file__).resolve().parents[2] / "J2/MixedRows"
+P = 103
+LABEL = prime_labels()
+SEED = {
+    1: [1, 41],
+    2: [1, 82, 26],
+    3: [1, 20, 37, 12],
+    4: [1, 61, 81, 63, 0],
+    5: [1, 102, 55, 75, 57],
+    6: [1, 40, 62, 62, 8, 61],
+    7: [1, 81, 102, 38, 0, 66, 56],
+    8: [1, 19, 72, 17, 33, 9, 55],
+    9: [1, 80, 76, 37, 65, 4, 22, 86, 78, 66],
+    10: [55, 8, 44, 73, 96, 90, 37, 23, 47, 17, 1, 15, 4, 88, 20],
+}
 
 
-def lean(f):
-    return str(s.expand(f)).replace("**", "^").replace(" ", "")
+def key(r, k, m):
+    assert 0 <= m <= 11
+    assert 0 <= k <= (16 if r == 10 else 12 if r == 9 else 8)
+    return LABEL[((103 if r == 10 else 10*r)+k)*12+m]
 
 
-def telescope(name, params, test, target):
-    d, p, q, u, v = params
-    den, terms, _ = recurrence(d, p, q, u, v)
-    rows = "\n".join(f"  have h{i} := h.step {i-2} (by decide)" for i in range(2, 11))
-    mult = " +\n    ".join(f"({lean(f)})*h{i}" for i, f in terms.items())
-    return f"""
-set_option maxHeartbeats 2000000 in
-omit [CharZero K] in
-private theorem {name} (h : Rows {d} {p} {q} a b t) (hz : {test} = 0) :
-    {target}*t 0 = 0 := by
-  have h1 := h.first
-{rows}
-  norm_num at h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
-  unfold {name}Form
-  linear_combination {den}*hz +
-    {mult}
-"""
+def active(r, k, m):
+    if r == 0:
+        return k == 0 and m == 6
+    if 1 <= r <= 7:
+        return k <= r and m <= 6*k < (24*r+29)//5+m
+    if r == 8:
+        return k <= 8 and m <= 6*k and 5*k <= 32+m
+    if r == 9:
+        return k <= 12 and m <= 6*k and 5*k <= 48+m
+    if r == 10:
+        return 5*k <= 72+m and (k, m) not in ((2, 2), (6, 6), (10, 10))
+    raise ValueError(r)
 
 
-def bezout(f, g, name, result):
-    x, y, one = s.gcdex(f.subs(b, 1), g.subs(b, 1), a)
-    assert one == 1
-    degree = int(max(s.degree(x, a)+s.degree(f, a), s.degree(y, a)+s.degree(g, a)))
-    x = s.cancel(b**(degree-s.degree(f, a))*x.subs(a, a/b))
-    y = s.cancel(b**(degree-s.degree(g, a))*y.subs(a, a/b))
-    den = s.ilcm(*[s.denom(c) for r in [x, y] for c in s.Poly(r, a, b).coeffs()])
-    assert s.expand(x*f+y*g-b**degree) == 0
-    return f"""
-theorem {name} (hn : b ≠ 0) (hp : positionForm a b = 0) :
-    {result} := by
-  intro hg
-  apply mul_ne_zero (by norm_num : ({den}:K) ≠ 0) (pow_ne_zero {degree} hn)
-  unfold positionForm at hp
-""" + ("  unfold responseForm at hg\n" if name == "response_ne" else "") + f"""  linear_combination ({lean(den*x)})*hp +
-    ({lean(den*y)})*hg
-"""
+def slot(r, k, m, db):
+    if m == 0:
+        return {1: SEED[r][k]} if k < len(SEED.get(r, [])) else {}
+    if not active(r, k, m):
+        return {}
+    v = key(r, k, m)
+    return db.get(v, {v: 1})
 
 
-def generate():
-    pos = 2, 5, 12, 1, 0
-    corr = 4, 13, 26, 9*a+4*b, a*b
-    pf = s.cancel(-recurrence(*pos)[2]/a**4).as_poly(a, b).primitive()[1].as_expr()
-    cf = recurrence(*corr)[2].as_poly(a, b).primitive()[1].as_expr()
-    pc = s.cancel(recurrence(*pos)[2]/(pf*a**4))
-    cc = s.cancel(recurrence(*corr)[2]/cf)
+def line(r, k, m, db):
+    out = {}
+
+    def add(i, j, a, b, c, d, w):
+        if w:
+            combine(out, w, product(slot(i, a, b, db), slot(j, c, d, db)))
+
+    for a in range(k+1):
+        for b in range(m+1):
+            c, d = k-a, m-b
+            if r in (8, 9, 10):
+                i, j = {8: (8, 9), 9: (8, 10), 10: (9, 10)}[r]
+                u, v = (8 if i == 8 else 12), (18 if j == 10 else 12)
+                add(i, j, a, b, c, d, (u-b)*(v-c)+(d-v)*(u-a))
+                if r == 10 and c >= 11:
+                    add(8, 8, a, b, c-11, d, -3)
+            else:
+                add(r, 8, a, b, c, d, 8*a-r*c)
+    if r == 8 and (k, m) == (17, 6):
+        combine(out, -1, slot(0, 0, 6, db))
+    if r == 9 and k >= 11:
+        combine(out, -2, slot(9, k-11, m, db))
+    return clean(out, P)
+
+
+def equations(m, db):
+    bounds = [(8, 20), (9, 26), (10, 30)]
+    bounds.extend((r, ((24*r+29)//5+m-1)//6) for r in range(1, 8))
+    for r, high in bounds:
+        for k in range(high+1):
+            q = line(r, k, m, db)
+            if q:
+                yield (k, 11*m+r, 1), q
+
+
+def write(name, source, title, body):
+    imports = "\n".join(f"public import J2.{s}" for s in source.split())
     text = f"""module
 
-public import J2.FiveMixed.Rows
+{imports}
 
-/-! # Exact elimination for the two fivefold orbits
-
-Generated by `tools/certificates/generate300_mixed.py`.
--/
+/-! # {title}
+Generated by tools/certificates/generate300_mixed.py. -/
 
 @[expose] public section
-noncomputable section
-namespace J2.FiveMixed
+namespace J2.MixedRows.Eliminate
+open Check
 
-variable {{K : Type*}} [Field K] [CharZero K] {{a b : K}} {{t : ℕ → K}}
+variable {{K : Type*}} [Field K] [CharP K 103] {{σ : ℕ → K}}
+set_option maxRecDepth 16384
+set_option maxHeartbeats 12000000
 
-def positionForm (a b : K) := {lean(pf)}
+{body.strip()}
 
-def responseForm (a b : K) := {lean(cf)}
+end J2.MixedRows.Eliminate
 """
-    text += telescope("position", pos, "t 10", f"{pc}*a^4*positionForm a b")
-    text += telescope("response", corr, "(9*a+4*b)*t 10+a*b*t 9", f"{cc}*responseForm a b")
-    text += bezout(pf, cf, "response_ne", "responseForm a b ≠ 0")
-    text += bezout(pf, 5*(a-b)**6+b**6, "trace_ne", "5*(a-b)^6+b^6 ≠ 0")
-    text += f"""
-theorem position_zero (hn : a ≠ 0) (h : Rows 2 5 12 a b t) (h₀ : t 0 = 1) (hz : t 10 = 0) :
-    positionForm a b = 0 := by
-  have he := position h hz
-  rw [h₀,mul_one] at he
-  exact (mul_eq_zero.mp he).resolve_left (by simp [hn])
+    (OUT / (name+".lean")).write_text(text)
 
-theorem response_zero (hn : b ≠ 0) (hp : positionForm a b = 0) (h : Rows 4 13 26 a b t)
-    (hz : (9*a+4*b)*t 10+a*b*t 9 = 0) : t 0 = 0 :=
-  (mul_eq_zero.mp (response h hz)).resolve_left (mul_ne_zero (by norm_num) (response_ne hn hp))
 
-end J2.FiveMixed
+def add(*args):
+    out = {}
+    for k, f in args:
+        combine(out, k, f)
+    return clean(out, P)
+
+
+def substitute(q, sub):
+    out = {}
+    for m, c in q.items():
+        f = {1: c}
+        for x, g in sub.items():
+            while m % x == 0:
+                m //= x
+                f = product(f, g)
+        combine(out, 1, {y*m: b for y, b in f.items()})
+    return clean(out, P)
+
+
+def stage(m, facts, prev, name):
+    db = {v: f for _, v, f in facts if v}
+    rows = dict(equations(m, db))
+    variables = [key(r, k, m) for r in [*range(1, 8), 10, 9, 8]
+                 for k in range(16, -1, -1) if active(r, k, m)]
+    solved, tail, free = echelon(rows.values(), variables, P)
+    cs = [c for _, c in list(solved.values()) + tail]
+    ids = sorted(set().union(*cs))
+    lines = [list(rows)[i] for i in ids]
+    remap = {i: j for j, i in enumerate(ids)}
+    certs = [[(remap[i], 1, v) for i, v in sorted(c.items())] for c in cs]
+    fresh = [(v, 1, f) for v, (f, _) in solved.items()] + [(0, 1, f) for f, _ in tail]
+    out = f"""
+def lines{name} : Lines := {literal(lines)}
+
+def fresh{name} : Book := {lean_list(fresh)}
+
+def certs{name} : List Combo := {lean_list(certs)}
+
+def db{name} := fresh{name} ++ db{prev}
+
+theorem step{name} : modStage 103 system db{prev} lines{name} fresh{name} certs{name} = true := by
+  decide +kernel
+
+theorem row{name} (h : Solution σ system) (g : Holds σ db{prev}) : Holds σ db{name} :=
+  (h.modStage g step{name}).append g
 """
-    return text
+    print(name, "row", m, "slots", len(solved), "free", free, "residual", len(tail),
+          "size", sum(len(f) for _, _, f in fresh), flush=True)
+    return [(m, v, f) for v, _, f in fresh] + facts, out
+
+
+def initial():
+    facts = []
+    for m in range(1, 4):
+        facts, out = stage(m, facts, m-1, m)
+        if m == 1:
+            out = "def db0 : Book := []\n" + out
+            source = "MixedRows.System Check.Rewrite"
+        else:
+            source = f"MixedRows.Row{m-1}"
+        write(f"Row{m}", source, f"Mixed linear elimination in row {m}", out)
+    return facts
 
 
 if __name__ == "__main__":
-    (folder / "Eliminate.lean").write_text(generate(), encoding="utf-8", newline="\n")
+    initial()
