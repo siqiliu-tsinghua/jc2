@@ -2,6 +2,7 @@
 
 Run from the project root. Examples:
     python3 tools/lean_memory.py lake build J2.ThreeSeventyNine.Table
+    python3 tools/lean_memory.py --top 10 lake build
     python3 tools/lean_memory.py --limit-mib 4096 lean Checks/Degree344.lean
 
 The cgroup covers the entire build, including charged file pages. A separate
@@ -79,7 +80,7 @@ def stop_group(proc):
     proc.wait()
 
 
-def run(command, limit_mib, reserve_mib, threads):
+def run(command, limit_mib, reserve_mib, threads, top=0):
     import fcntl
 
     # Lock the project directory, without leaving a lock file after an OOM.
@@ -97,18 +98,26 @@ def run(command, limit_mib, reserve_mib, threads):
         peak = 0
         detail = ""
         warned_pid = None
+        files = {}
+        last_owner = None
+        label = ""
         proc = subprocess.Popen(
             command, start_new_session=True, env=dict(os.environ, LEAN_NUM_THREADS=str(threads))
         )
         try:
             while proc.poll() is None:
                 used, largest, owner = memory_kib(proc.pid)
+                if owner != last_owner or not label.endswith(".lean"):
+                    label = process_label(owner)
+                    last_owner = owner
+                if top and label.endswith(".lean"):
+                    files[label] = max(files.get(label, 0), largest)
                 if used > peak:
                     peak = used
-                    detail = f", largest process {process_label(owner)} ({largest / 1024:.1f} MiB)"
+                    detail = f", largest process {label} ({largest / 1024:.1f} MiB)"
                 if owner != warned_pid and used >= limit_mib * 1024 * 0.75:
                     # The cgroup may be killed before the final sample is printed.
-                    print(f"High memory usage: {used / 1024:.1f} MiB near {process_label(owner)}",
+                    print(f"High memory usage: {used / 1024:.1f} MiB near {label}",
                           file=sys.stderr, flush=True)
                     warned_pid = owner
                 if used > limit_mib * 1024:
@@ -123,6 +132,8 @@ def run(command, limit_mib, reserve_mib, threads):
             if proc.poll() is None:
                 stop_group(proc)
             elapsed = time.monotonic() - start
+            for name in sorted(files, key=files.get, reverse=True)[:top]:
+                print(f"Sampled Lean process {files[name] / 1024:.1f} MiB {name}", file=sys.stderr)
             print(f"Sampled peak (anonymous + swap) {peak / 1024:.1f} MiB "
                   f"in {elapsed:.1f}s{detail}", file=sys.stderr)
     finally:
@@ -145,6 +156,8 @@ def main():
                         help="stop below this system MemAvailable (default 6144)")
     parser.add_argument("--threads", type=int, default=1,
                         help="set LEAN_NUM_THREADS and the service CPU quota (default 1)")
+    parser.add_argument("--top", type=int, default=0, metavar="N",
+                        help="list N files with the largest sampled Lean processes")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sample-only", action="store_true",
                       help="only sample /proc, without cgroup isolation or swap control")
@@ -154,6 +167,8 @@ def main():
     args = parser.parse_args()
     if min(args.threads, args.limit_mib, args.reserve_mib) <= 0:
         parser.error("threads and memory budgets must be positive")
+    if args.top < 0:
+        parser.error("--top must be nonnegative")
     if not Path("/proc/thread-self/children").exists() or not available_kib():
         parser.error("requires Linux /proc with thread children and MemAvailable")
     signal.signal(signal.SIGTERM, stop_requested)
@@ -171,7 +186,15 @@ def main():
             print(f"Build isolation failed: {exc}", file=sys.stderr)
             return 125
     command = ["lake"] if args.program == "lake" else ["lake", "env", "lean", f"-j{args.threads}"]
-    return run(command + args.args, args.limit_mib, args.reserve_mib, args.threads)
+    result = run(command + args.args, args.limit_mib, args.reserve_mib, args.threads, args.top)
+    if args.program == "lean":
+        # Each CLI invocation has a fresh worker. Linux reports KiB for the
+        # largest child, including file-backed pages, useful for import tests.
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+        if rss:
+            print(f"Peak RSS of largest child {rss / 1024:.1f} MiB", file=sys.stderr)
+    return result
 
 
 if __name__ == "__main__":

@@ -84,10 +84,47 @@ class IsolationTests(unittest.TestCase):
     @patch("signal.signal")
     def test_direct_check_uses_single_thread(self, _signal):
         argv = ["lean_memory.py", "--sample-only", "lean", "Checks/Degree344.lean"]
-        with patch.object(sys, "argv", argv), patch.object(lean_memory, "run") as run:
-            lean_memory.main()
+        with (patch.object(sys, "argv", argv), patch.object(lean_memory, "run", return_value=3) as run,
+              patch("resource.getrusage") as usage, redirect_stderr(io.StringIO()) as log):
+            usage.return_value.ru_maxrss = 800 * 1024
+            self.assertEqual(lean_memory.main(), 3)
             run.assert_called_once_with(
-                ["lake", "env", "lean", "-j1", "Checks/Degree344.lean"], 6144, 6144, 1)
+                ["lake", "env", "lean", "-j1", "Checks/Degree344.lean"], 6144, 6144, 1, 0)
+            self.assertIn("Peak RSS of largest child 800.0 MiB", log.getvalue())
+
+    def test_top_reports_a_single_peak_per_source(self):
+        # The process-tree peak need not occur when a single Lean job is largest.
+        samples = [(120, 100, 10), (230, 180, 10), (300, 140, 11),
+                   (260, 200, 12), (120, 110, 13)]
+        names = {10: "X.lean", 11: "Y.lean", 12: "Z.lean", 13: "lake"}
+        with (patch("fcntl.flock"), patch("time.sleep"),
+              patch.object(lean_memory, "available_kib", return_value=8192 * 1024),
+              patch.object(lean_memory, "memory_kib",
+                           side_effect=[(a * 1024, b * 1024, c) for a, b, c in samples]),
+              patch.object(lean_memory, "process_label", side_effect=names.get),
+              patch.object(lean_memory.subprocess, "Popen") as proc,
+              redirect_stderr(io.StringIO()) as log):
+            proc.return_value.poll.side_effect = [None] * len(samples) + [0, 0]
+            proc.return_value.returncode = 0
+            self.assertEqual(lean_memory.run(["lake", "build"], 6144, 6144, 1, top=2), 0)
+        lines = log.getvalue().splitlines()
+        self.assertEqual(lines[:2], ["Sampled Lean process 200.0 MiB Z.lean",
+                                     "Sampled Lean process 180.0 MiB X.lean"])
+        self.assertEqual(len(lines), 3)
+        self.assertIn("300.0 MiB", lines[-1])
+        self.assertIn("Y.lean (140.0 MiB)", lines[-1])
+
+    def test_skip_before_launch(self):
+        with (patch.object(lean_memory.subprocess, "Popen") as proc,
+              patch.object(lean_memory, "available_kib", return_value=2048 * 1024),
+              redirect_stderr(io.StringIO()) as log):
+            with patch("fcntl.flock", side_effect=BlockingIOError):
+                self.assertEqual(lean_memory.run(["lake", "build"], 6144, 6144, 1), 1)
+                self.assertIn("Another guarded build", log.getvalue())
+            with patch("fcntl.flock"):
+                self.assertEqual(lean_memory.run(["lake", "build"], 6144, 6144, 1), 1)
+                self.assertIn("build skipped", log.getvalue())
+            proc.assert_not_called()
 
     def test_interrupt_stops_this_unit(self):
         with (patch.object(cg, "ROOT", self.root), patch.object(cg.subprocess, "Popen") as client,
