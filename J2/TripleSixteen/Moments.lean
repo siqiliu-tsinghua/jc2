@@ -19,7 +19,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 def SimpleOrTriple (f : K[X]) : Prop := ∀ z : K, f.rootMultiplicity z ≠ 3 → f.rootMultiplicity z ≤ 1
 
-theorem simple (h : Face 3 4 4 3 16 P Q f J) (hi : i ≤ 5)
+theorem simple {B : ℕ} (h : Face 3 4 4 3 B P Q f J) (hi : i ≤ 5)
     (hv : Value (center z P) (center z (G*Q)) (3*1) 40 i v) : v = 0 := by
   obtain ⟨_,_,hp,hq,hr⟩ := hv
   by_contra hn
@@ -27,10 +27,10 @@ theorem simple (h : Face 3 4 4 3 16 P Q f J) (hi : i ≤ 5)
     (hr.trans_ne hn) ((h.source.multiple G).centered z) (by decide)
   omega
 
-theorem early (h : Face 3 4 4 3 16 P Q f J) (hs : SimpleOrTriple f)
-    (hi : i < 5) (hw : AtIndex P (G*Q) (3*16) 40 i v) : v = 0 := by
+theorem early {B : ℕ} (h : Face 3 4 4 3 B P Q f J) (hs : SimpleOrTriple f) (hB : 0 < B)
+    (hi : i < 5) (hw : AtIndex P (G*Q) (3*B) 40 i v) : v = 0 := by
   obtain ⟨w,he,hr⟩ := hw.root_sum (c := 1) (by rw [map_one,one_mul,h.first])
-    one_ne_zero h.monic h.degree (by decide) (by decide) (by omega)
+    one_ne_zero h.monic h.degree (by decide) hB (by omega)
   rw [← he]
   refine Finset.sum_eq_zero fun t hm => ?_
   have hp := (GD.root_mem h.monic.ne_zero).mp hm
@@ -51,7 +51,7 @@ theorem tests (h : Data 3 4 4 3 16 5 P Q R f J) (hs : SimpleOrTriple f)
     (E' := 228) rfl (F' := 304) rfl (by decide) (natDegree_X_pow _) (monic_X.pow _)
     (by omega) ?_
   intro p hp i hi
-  exact ⟨X^p,monic_X.pow _,natDegree_X_pow _,fun _ => early h.toFace hs (by omega)⟩
+  exact ⟨X^p,monic_X.pow _,natDegree_X_pow _,fun _ => early h.toFace hs (by decide) (by omega)⟩
 
 theorem zero_moments (h : Face 3 4 4 3 16 P Q f J) (hs : SimpleOrTriple f)
     (ht : ∀ j < 3, Test P Q (3*16) 40 5 j) :

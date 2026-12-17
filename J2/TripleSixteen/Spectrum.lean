@@ -29,7 +29,7 @@ structure Model (n : ℕ) (A H L T : K[X]) (c J : K) : Prop extends Mother n A H
   jn : J ≠ 0
   angle : A ∣ equation J (color A H T)
 
-theorem weights (h : Face 3 4 4 3 16 P Q f J) (hz : f.rootMultiplicity z = 3)
+theorem weights {B : ℕ} (h : Face 3 4 4 3 B P Q f J) (hz : f.rootMultiplicity z = 3)
     (hw : Value (center z P) (center z Q) 9 40 5 v) :
     TripleLaw J (amplitude f 3 z) v := by
   obtain ⟨G,hG,hn⟩ := order_factor h.monic.ne_zero z
