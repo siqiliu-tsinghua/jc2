@@ -1,10 +1,12 @@
-import J2.GD.Sieve
+module
+
+meta import J2.GD.Sieve
 
 /-! Exploratory statistics. Only theorems checked by the kernel enter the main proof. -/
 
 open J2 Sieve
 
-def positiveStats (lo hi : ℕ) := Id.run do
+meta def positiveStats (lo hi : ℕ) := Id.run do
   let cases := gdCases lo hi
   let supports := cases.flatMap Candidate.positive
   let filtered := cases.filter (fun w => !w.positive.isEmpty)

@@ -1,10 +1,12 @@
-import J2.Opposite.Sieve
+module
+
+meta import J2.Opposite.Sieve
 
 /-! Exploratory counts only. No result of this file is imported by a proof. -/
 
 open J2 Sieve
 
-def reverseStats (lo hi : ℕ) := Id.run do
+meta def reverseStats (lo hi : ℕ) := Id.run do
   let cases := rigidCases lo hi
   let rects := cases.flatMap Candidate.heights
   let before := cases.flatMap Candidate.reverseBefore

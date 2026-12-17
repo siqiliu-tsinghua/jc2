@@ -1,10 +1,12 @@
-import J2.Path.Registration
+module
+
+meta import J2.Path.Registration
 
 /-! Exploratory counts. The actual coverage proof is independent of these numbers. -/
 
 open J2 Sieve
 
-def pathStats (lo hi : ℕ) := Id.run do
+meta def pathStats (lo hi : ℕ) := Id.run do
   let cases := cornerCases lo hi
   let table := cases.flatMap Candidate.tracks
   let closed := table.filter (fun x => x.closed table)

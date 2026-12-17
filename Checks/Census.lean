@@ -1,5 +1,7 @@
-import J2.Path.Sieve
-import J2.Path.Axis
+module
+
+meta import J2.Path.Sieve
+meta import J2.Path.Axis
 
 /-! Diagnostic counts with the 16 entries used in the manuscript. A second
 choice of heavy point or a different chain with the same final step does
@@ -8,7 +10,7 @@ not introduce another reverse mark. Actual inclusion is proved by
 
 open J2 Sieve
 
-def census (lo hi : ℕ) := Id.run do
+meta def census (lo hi : ℕ) := Id.run do
   let mut profiles : Std.HashSet (List ℕ × List ℕ × List ℕ) := ∅
   let mut marks : Std.HashSet ((List ℕ × List ℕ × List ℕ) × List ℕ) := ∅
   let mut axisProfiles := profiles

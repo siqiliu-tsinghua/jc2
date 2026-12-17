@@ -1,4 +1,8 @@
+module
+
 import J2.Path.Sieve
+-- The interpreter needs the imported code when invoked with lean --run.
+meta import J2.Path.Sieve
 
 /-! Emit one line per possible pair of integer profiles. This is a diagnostic, not proof input. -/
 
@@ -18,7 +22,7 @@ def exportPaths (lo hi : ℕ) : IO Unit := do
       let rev := marks.map fun m => ([m.p,m.k,m.e],m.orders.reverse)
       IO.println s!"{data}|{l.reverse}|{row}|{t.horizontal.reverse}|{t.route.step}|{side}|{rev}|{e.k}"
 
-def main : IO Unit := do
+public def main : IO Unit := do
   exportPaths 1 200
   exportPaths 201 250
   exportPaths 251 300

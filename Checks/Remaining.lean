@@ -1,4 +1,8 @@
+module
+
 import J2.Eightfold.Screen
+-- The interpreter needs the imported code when invoked with lean --run.
+meta import J2.Eightfold.Screen
 
 /-! Diagnostic counts above degree 299 after the filters proved in
 Sieve.afterNine_complete. -/
@@ -28,7 +32,7 @@ def countRemaining (table : List Track) := Id.run do
         marks := marks.insert (key,t.route.step::m.p::m.k::m.e::m.orders)
   return [degrees.size,pairs.size,branches.size,table.eraseDups.length,profiles.size,marks.size]
 
-def main : IO Unit := do
+public def main : IO Unit := do
   IO.println "range  (degrees, pairs, branches, tracks, profiles, marks)"
   for (lo,hi) in [(300,300),(301,350),(351,400),(401,404)] do
     IO.println s!"{lo}–{hi}  {countRemaining (afterNine lo hi)}"
