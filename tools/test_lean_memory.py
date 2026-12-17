@@ -5,10 +5,11 @@ import io
 import json
 import os
 from pathlib import Path
+import signal
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 import lean_cgroup as cg
 import lean_memory
@@ -125,6 +126,50 @@ class IsolationTests(unittest.TestCase):
                 self.assertEqual(lean_memory.run(["lake", "build"], 6144, 6144, 1), 1)
                 self.assertIn("build skipped", log.getvalue())
             proc.assert_not_called()
+
+    def test_counts_workers_from_all_threads_once(self):
+        # The second worker exits halfway through sampling. File mappings are
+        # excluded from the anonymous estimate, swapped pages are included.
+        for pid, anon, swap in [(10, 20, 0), (11, 40, 30), (13, 60, 0), (15, 10, 0)]:
+            path = self.root / str(pid)
+            path.mkdir()
+            (path / "status").write_text(
+                f"RssAnon: {anon} kB\nRssFile: 4096 kB\nVmSwap: {swap} kB\n")
+        for pid, tid, children in [(10, 10, "11 12"), (10, 14, "13 11"), (11, 11, "15")]:
+            task = self.root / str(pid) / "task" / str(tid)
+            task.mkdir(parents=True)
+            (task / "children").write_text(children)
+        with patch.object(lean_memory, "Path", return_value=self.root):
+            self.assertEqual(lean_memory.memory_kib(10), (160, 70, 11))
+
+    def test_watchdog_stops_only_the_started_group(self):
+        for used, available, message in [
+            (4097, 8192, "Build exceeded 4096 MiB"),
+            (300, 6143, "Less than 6144 MiB available"),
+        ]:
+            with (self.subTest(used=used), patch("fcntl.flock"), patch("time.sleep"),
+                  patch.object(lean_memory, "available_kib",
+                               side_effect=[8192 * 1024, available * 1024]),
+                  patch.object(lean_memory, "memory_kib",
+                               return_value=(used * 1024, used * 1024, 47)),
+                  patch.object(lean_memory, "process_label", return_value="Test.lean"),
+                  patch.object(lean_memory.subprocess, "Popen") as start,
+                  patch("os.killpg") as kill, redirect_stderr(io.StringIO()) as log):
+                worker = start.return_value
+                worker.pid = 46
+                worker.poll.return_value = None
+                self.assertEqual(lean_memory.run(["lake", "build"], 4096, 6144, 1), 1)
+                self.assertIn(message, log.getvalue())
+                self.assertTrue(start.call_args.kwargs["start_new_session"])
+                self.assertEqual(kill.call_args_list,
+                                 [call(46, signal.SIGTERM), call(46, signal.SIGKILL)])
+                worker.wait.assert_called_once_with()
+
+    def test_stop_reaps_an_already_exited_group(self):
+        worker = Mock(pid=46)
+        with patch("os.killpg", side_effect=ProcessLookupError):
+            lean_memory.stop_group(worker)
+        worker.wait.assert_called_once_with()
 
     def test_interrupt_stops_this_unit(self):
         with (patch.object(cg, "ROOT", self.root), patch.object(cg.subprocess, "Popen") as client,
