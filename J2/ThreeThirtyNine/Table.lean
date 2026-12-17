@@ -2,6 +2,7 @@ module
 
 public import J2.Eightfold.Screen
 public import J2.ThreeThirtyNine.Cases
+import J2.Sieve.Endpoints
 
 /-! # Remaining tracks for degrees 336 through 339 -/
 
@@ -50,8 +51,8 @@ theorem to339 : afterNine 336 339 = [
     track 2 3 88 24 88 24 4 1 8 3 15 ⟨88,8,[]⟩ [88],
     track 2 3 88 24 88 24 4 1 8 3 16 ⟨88,8,[]⟩ [88],
     track 2 3 91 21 91 21 5 1 14 4 9 ⟨91,7,[]⟩ [91]] := by
-  unfold afterNine remaining closedTracks tracks
-  rw [corners339]
+  unfold afterNine remaining
+  rw [Endpoints.closedTracks_eq,corners339]
   decide +kernel
 
 end J2.Sieve

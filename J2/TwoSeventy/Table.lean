@@ -2,6 +2,7 @@ module
 
 public import J2.Eightfold.Screen
 public import J2.TwoSeventy.Cases
+import J2.Sieve.Endpoints
 
 /-! # Remaining tracks for degrees 270 through 272 -/
 
@@ -20,8 +21,8 @@ theorem to272 : afterNine 270 272 = [
     track 2 3 75 15 70 15 5 1 5 4 2 ⟨70,5,[]⟩ [70, 5],
     track 2 3 75 15 70 15 5 1 5 4 3 ⟨70,5,[]⟩ [70, 5],
     track 2 3 72 18 72 18 9 2 18 7 6 ⟨72,18,[]⟩ [72]] := by
-  unfold afterNine remaining closedTracks tracks
-  rw [corners272]
+  unfold afterNine remaining
+  rw [Endpoints.closedTracks_eq,corners272]
   decide +kernel
 
 end J2.Sieve

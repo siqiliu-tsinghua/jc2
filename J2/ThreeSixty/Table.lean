@@ -2,13 +2,24 @@ module
 
 public import J2.Eightfold.Screen
 public import J2.ThreeSixty.Cases
+import J2.Sieve.Endpoints
 
 /-! # Remaining tracks for degree 360 -/
 
 @[expose] public section
 namespace J2.Sieve
 
-set_option maxHeartbeats 12000000 in
+set_option Elab.async false
+
+/-- Here all closed tracks survive the final tests. Check those tests in a
+separate kernel invocation so that the partition search can be released. -/
+private theorem after_closure {l : List Track} (hc : closedTracks 360 360 = l)
+    (hf : (let rs := l.filter fun t => !t.known && !t.axisMarks.isEmpty
+           rs.filter fun t => !t.nine rs 360 360) = l) : afterNine 360 360 = l := by
+  unfold afterNine remaining
+  rw [hc]
+  exact hf
+
 theorem to360 : afterNine 360 360 = [
     track 2 3 105 15 20 5 5 1 5 4 2 ⟨105,15,[(⟨105,15,17,2,15⟩,[5])]⟩ [105],
     track 2 3 100 20 20 5 5 1 5 4 2 ⟨100,20,[(⟨100,20,16,3,20⟩,[5])]⟩ [100],
@@ -130,8 +141,10 @@ theorem to360 : afterNine 360 360 = [
     track 2 3 100 20 95 20 5 1 5 4 2 ⟨95,5,[]⟩ [95, 5],
     track 2 3 100 20 95 20 5 1 5 4 3 ⟨95,5,[]⟩ [95, 5],
     track 2 3 100 20 100 20 7 1 40 6 10 ⟨100,20,[]⟩ [100]] := by
-  unfold afterNine remaining closedTracks tracks
-  rw [corners360]
-  decide +kernel
+  apply after_closure
+  · as_aux_lemma =>
+      rw [Endpoints.closedTracks_eq,corners360]
+      decide +kernel
+  · as_aux_lemma => decide +kernel
 
 end J2.Sieve
