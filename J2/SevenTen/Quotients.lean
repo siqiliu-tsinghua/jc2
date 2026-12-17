@@ -32,9 +32,22 @@ structure Rows (P Q A B : Plane K) : Prop where
   divA : x K^6 ∣ y K^7*Q^3-P^4*A
   divB : x K^9 ∣ y K^8*Q-P*B
 
-namespace Frame
+/-- The vertical degree bounds suffice here even if the leading
+coefficients have nonconstant factors outside the crossing. -/
+structure AtTen (P Q : Plane K) (f : K[X]) (J : K) : Prop
+    extends Poles.Face 5 7 3 2 12 P Q f J where
+  origin : f.rootMultiplicity 0 = 10
+  simple : ∀ t, t ≠ 0 → f.rootMultiplicity t ≤ 1
+  hp : Bound (axis 1) P 60
+  hq : Bound (axis 1) Q 84
 
-variable [CharZero K] [IsAlgClosed K] (h : Frame P Q R f J γ)
+theorem Frame.atTen (h : Frame P Q R f J γ) (hγ : 0 < γ) : AtTen P Q f J :=
+  ⟨h.toFace,h.origin,h.simple,h.table.monic.bound,
+    h.table.second.axis_of_level (by exact_mod_cast hγ)⟩
+
+namespace AtTen
+
+variable [CharZero K] [IsAlgClosed K] (h : AtTen P Q f J)
 include h
 
 theorem tie : Tie P Q 5 7 10 2 7 := by
@@ -80,16 +93,29 @@ theorem second_quiet (t : Model P U W 60 1200) :
   rw [show k = 5 by omega]
   exact .inr ⟨by decide,fun i hi => by omega⟩
 
-theorem rows (hγ : 0 < γ) : ∃ A B, Rows P Q A B ∧ entry B 6 7 = entry R 6 59 := by
-  have hm : MonicY P 60 := h.table.monic
-  have hq : Bound (axis 1) Q 84 := h.table.second.axis_of_level (by exact_mod_cast hγ)
+omit [CharZero K] [IsAlgClosed K] in
+theorem pmonic : (border P).Monic := by rw [h.first]; exact h.toFace.monic.pow _
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem unit : (slice P 60).eval 0 = 1 := by
+  rw [slice_border,← show (border P).natDegree = 60 by
+    rw [h.first,natDegree_pow,h.degree],coeff_natDegree,h.pmonic.leadingCoeff]
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem unit_pow : (slice (P^4) 240).eval 0 = 1 := by
+  rw [slice_border,map_pow,← show ((border P)^4).natDegree = 240 by
+    rw [h.first,natDegree_pow,natDegree_pow,h.degree],coeff_natDegree,(h.pmonic.pow _).leadingCoeff]
+
+theorem rows : ∃ A B, Rows P Q A B ∧ ∀ i v, i < 9 →
+    AtIndex P Q 60 1200 i v → entry B i 7 = v := by
+  have hq := h.hq
   have hp' : (border P).rootMultiplicity 0 = 50 := by
     rw [h.first,order_pow h.monic.ne_zero,h.origin]
   have hp₄ : (border (P^4)).rootMultiplicity 0 = 200 := by
-    rw [map_pow,order_pow hm.border_monic.ne_zero,hp']
-  have hp : MonicY (P^4) 240 := hm.pow 4
-  obtain ⟨U,u,t⟩ := model hp.bound (by rw [hp.top]; simp) 1200
-  obtain ⟨V,v,s⟩ := model hm.bound (by rw [hm.top]; simp) 1200
+    rw [map_pow,order_pow h.pmonic.ne_zero,hp']
+  have hp : Bound (axis 1) (P^4) 240 := h.hp.pow 4
+  obtain ⟨U,u,t⟩ := model hp h.unit_pow 1200
+  obtain ⟨V,v,s⟩ := model h.hp h.unit 1200
   have h₁ : Bound (inward 2 7) (y K^7*Q^3) (-434) :=
     (((bound_y _ _).pow _).mul (h.tie.second.pow _)).mono (by decide)
   have h₂ : Bound (inward 2 7) (y K^8*Q) (-156) :=
@@ -101,15 +127,24 @@ theorem rows (hγ : 0 < γ) : ∃ A B, Rows P Q A B ∧ entry B 6 7 = entry R 6 
   have ha := Moment.bound (h.tie.first.pow 4) h₁ (k := 200)
     (by rw [wt_inward,idx_left,idx_right]; decide) (by
       rw [row_order_zero] at hp₄
-      rw [← hp₄]; exact coeff_natTrailingDegree_ne_zero.mpr hp.border_monic.ne_zero) hAx hA
+      rw [← hp₄]; exact coeff_natTrailingDegree_ne_zero.mpr (by rw [map_pow]; exact (h.pmonic.pow 4).ne_zero)) hAx hA
   have hb := Moment.bound h.tie.first h₂ (k := 50)
     (by rw [wt_inward,idx_left,idx_right]; decide) (by
       rw [row_order_zero] at hp'
-      rw [← hp']; exact coeff_natTrailingDegree_ne_zero.mpr hm.border_monic.ne_zero) hBx hB
+      rw [← hp']; exact coeff_natTrailingDegree_ne_zero.mpr h.pmonic.ne_zero) hBx hB
   refine ⟨A,B,⟨⟨hAx,hAy⟩,⟨hBx,hBy⟩,ha,hb,hA,hB⟩,?_⟩
-  rw [← slice_coeff R]
-  exact s.compare (k := 7) h.table.poly (by decide) (by decide) (h.second_quiet s) hB (by decide)
+  intro i v hi hv
+  exact (s.prepared (by decide)).compare (k := 7) (by decide) (by decide)
+    (h.second_quiet s) hB hi hv
 
-end Frame
+end AtTen
+
+theorem Frame.rows [CharZero K] [IsAlgClosed K] (h : Frame P Q R f J γ) (hγ : 0 < γ) :
+    ∃ A B, Rows P Q A B ∧ entry B 6 7 = entry R 6 59 := by
+  obtain ⟨A,B,s,read⟩ := (h.atTen hγ).rows
+  obtain ⟨U,V,hv,_,he⟩ := h.table.poly.jet (by decide) (by decide : 0 < 1200)
+  refine ⟨_,_,s,read _ _ (by decide) ⟨U,V,hv,?_⟩⟩
+  rw [← slice_coeff R]
+  exact he _ (by decide)
 
 end J2.SevenTen

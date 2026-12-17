@@ -163,7 +163,7 @@ theorem angle [CharZero K] (h : Fits P 50) (g : Fits Q 70)
   rw [coeff_C_mul,h.read (i := 0) (j := 51) rfl rfl]
   exact mul_ne_zero (pow_ne_zero _ hn) hd
 
-theorem normalize [CharZero K] [IsAlgClosed K] {γ : ℕ} (h : Frame P Q R f J γ)
+theorem normalize [CharZero K] [IsAlgClosed K] (h : AtTen P Q f J)
     (s : Rows P Q A B) (r : Required A B) :
     ∃ (p q e b d w a₀ a₁ a₂ b₀ b₁ b₂ : K[X]) (j : K), Angle p q e b d w j ∧
       Ratios p q e b d w a₀ a₁ a₂ b₀ b₁ b₂ ∧ Either a₀ a₁ a₂ b₀ b₁ b₂ := by

@@ -31,7 +31,7 @@ theorem exclude {f g e b d w a₀ a₁ a₂ b₀ b₁ b₂ : K[X]} {J : K}
 
 theorem eleventh (g : Routed P Q H z 5 7 33 12 33 12 3 1 3 2 10 ⟨33,3,[]⟩) : False := by
   obtain ⟨_,_,_,_,_,_,_,h,s,r⟩ := input g.toBranch
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,a,b,c⟩ := Grid.normalize h s r
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,a,b,c⟩ := Grid.normalize (h.atTen (by decide)) s r
   exact exclude a b c
 
 end J2.SevenTen

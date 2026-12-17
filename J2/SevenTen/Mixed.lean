@@ -84,6 +84,28 @@ theorem determinant {c d : K[X]} (hp : (slice P 15).eval 0 = 1)
   change d.coeff 31+G.coeff 3*c.coeff 28 = 0 at h₄
   linear_combination f.coeff 16*h₄-c.coeff 28*h₃
 
+theorem AtTen.mixed (h : AtTen P Q f J) (hs : Rows P Q A B)
+    (hp : Box P 15 60) (hq : Box Q 21 84) :
+    entry A 4 4 = 0 ∧ entry A 4 3*entry B 8 1 = entry A 5 0*entry B 7 4 := by
+  have hj : Moment.Order (Moment.turn 15 60 P) (Moment.turn 21 84 Q) 60 84 1 := by
+    exact ⟨MvPolynomial.C (-J)*y K,by
+      rw [hp.turn_eqn hq h.equation (j := 1) (by decide),pow_one]; ring⟩
+  have ht := read_padded (hp.pow 4) (hq.pow 3) hs.first (by decide) rfl rfl hs.divA
+  rw [hp.turn_pow,hq.turn_pow] at ht
+  obtain ⟨hc,hd⟩ := read_padded hp hq hs.second (by decide) rfl rfl hs.divB
+  have ht₀ : (slice (Moment.turn 15 60 P^4) 60).eval 0 = 1 := by
+    rw [← hp.turn_pow]
+    exact (hp.pow 4).turn_top h.unit_pow
+  have he := determinant (hp.turn_top h.unit) ht₀ hj ht.1 ht.2 hc hd
+    (fun j hj => top_gap hs.first (r := 34) hs.wa (by omega))
+    (fun j hj => top_gap hs.second (r := 56) hs.wb (by omega))
+  simp only [slice_coeff,hs.first.read (show 4+1=5 from rfl) (show 4+15=19 from rfl),
+    hs.first.read (show 4+1=5 from rfl) (show 3+16=19 from rfl),
+    hs.first.read (show 5+0=5 from rfl) (show 0+19=19 from rfl),
+    hs.second.read (show 7+1=8 from rfl) (show 4+28=32 from rfl),
+    hs.second.read (show 8+0=8 from rfl) (show 1+31=32 from rfl)] at he
+  exact he
+
 theorem Frame.mixed (h : Frame P Q R f J γ) (hs : Rows P Q A B)
     (hγ : 0 < γ) (hu : Bound (axis 0) P 15) :
     entry A 4 4 = 0 ∧ entry A 4 3*entry B 8 1 = entry A 5 0*entry B 7 4 := by
@@ -93,23 +115,6 @@ theorem Frame.mixed (h : Frame P Q R f J γ) (hs : Rows P Q A B)
     (z := 0) (by omega) (by omega)
   have hq : Box Q 21 84 := ⟨guide.right (by decide) (by decide) o.vertex
     (by decide) hu hp.right,h.table.second.axis_of_level (by exact_mod_cast hγ)⟩
-  have hj : Moment.Order (Moment.turn 15 60 P) (Moment.turn 21 84 Q) 60 84 1 := by
-    exact ⟨MvPolynomial.C (-J)*y K,by
-      rw [hp.turn_eqn hq h.equation (j := 1) (by decide),pow_one]; ring⟩
-  have ht := read_padded (hp.pow 4) (hq.pow 3) hs.first (by decide) rfl rfl hs.divA
-  rw [hp.turn_pow,hq.turn_pow] at ht
-  obtain ⟨hc,hd⟩ := read_padded hp hq hs.second (by decide) rfl rfl hs.divB
-  have ht₀ : (slice (Moment.turn 15 60 P^4) 60).eval 0 = 1 := by
-    rw [← hp.turn_pow]
-    exact (hp.pow 4).turn_top (by rw [(h.table.monic.pow 4).top]; simp)
-  have he := determinant (hp.turn_top (by rw [h.table.monic.top]; simp)) ht₀ hj ht.1 ht.2 hc hd
-    (fun j hj => top_gap hs.first (r := 34) hs.wa (by omega))
-    (fun j hj => top_gap hs.second (r := 56) hs.wb (by omega))
-  simp only [slice_coeff,hs.first.read (show 4+1=5 from rfl) (show 4+15=19 from rfl),
-    hs.first.read (show 4+1=5 from rfl) (show 3+16=19 from rfl),
-    hs.first.read (show 5+0=5 from rfl) (show 0+19=19 from rfl),
-    hs.second.read (show 7+1=8 from rfl) (show 4+28=32 from rfl),
-    hs.second.read (show 8+0=8 from rfl) (show 1+31=32 from rfl)] at he
-  exact he
+  exact (h.atTen hγ).mixed hs hp hq
 
 end J2.SevenTen

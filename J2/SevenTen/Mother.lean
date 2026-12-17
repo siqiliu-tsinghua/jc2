@@ -79,7 +79,7 @@ theorem slope (h : Clock 2 3 f S c) (hm : f.Monic)
   · rw [coeff_eq_zero_of_natDegree_lt (by omega)]
     split_ifs <;> first | omega | ring
 
-theorem mother {P Q R : Plane K} {J : K} {γ : ℕ} (h : Frame P Q R f J γ) :
+theorem mother {P Q : Plane K} {J : K} (h : AtTen P Q f J) :
     ∃ q : K, q ≠ 0 ∧ entry P 0 50 = q^5 ∧ entry Q 0 70 = q^7 ∧ entry P 0 51 ≠ 0 := by
   obtain ⟨T,ht⟩ := h.clock
   obtain ⟨g,hg,hn,hd⟩ := slope ht h.monic h.degree (by decide) h.origin
