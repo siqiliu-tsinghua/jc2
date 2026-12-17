@@ -1,0 +1,181 @@
+"""Run Lean or Lake in a systemd user service with a hard memory limit and no swap.
+
+Run from the project root. Examples:
+    python3 tools/lean_memory.py lake build J2.ThreeSeventyNine.Table
+    python3 tools/lean_memory.py --limit-mib 4096 lean Checks/Degree344.lean
+
+The cgroup covers the entire build, including charged file pages. A separate
+watchdog samples anonymous pages and swap for diagnostics. Use --sample-only
+explicitly on systems without the required cgroup v2 controllers or user bus.
+"""
+
+import argparse
+from contextlib import suppress
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+
+
+def read_kib(path, fields):
+    with path.open() as source:
+        return sum(int(line.split()[1]) for line in source if line.startswith(fields))
+
+
+def available_kib():
+    return read_kib(Path("/proc/meminfo"), ("MemAvailable:",))
+
+
+def memory_kib(pid):
+    """Return total, largest usage and its PID, including Lake worker children."""
+    todo = [pid]
+    seen = set()
+    total = 0
+    largest, owner = 0, pid
+    while todo:
+        current = todo.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        root = Path("/proc") / str(current)
+        try:
+            used = read_kib(root / "status", ("RssAnon:", "VmSwap:"))
+            total += used
+            if used > largest:
+                largest, owner = used, current
+            for path in (root / "task").glob("*/children"):
+                try:
+                    todo.extend(map(int, path.read_text().split()))
+                except (FileNotFoundError, ProcessLookupError):
+                    pass  # worker finished during sampling
+        except (FileNotFoundError, ProcessLookupError):
+            pass
+    return total, largest, owner
+
+
+def process_label(pid):
+    """Keep the source name for diagnostics even if the compiler later exits."""
+    root = Path("/proc") / str(pid)
+    with suppress(OSError):
+        name = (root / "comm").read_text().strip()
+        if name == "lean":
+            for arg in (root / "cmdline").read_bytes().split(b"\0"):
+                if arg.endswith(b".lean"):
+                    return os.fsdecode(arg)
+        return name
+    return f"PID {pid}"
+
+
+def stop_group(proc):
+    """Stop only the new session created for this build."""
+    # Keep the session leader unreaped until the last signal. A Lake parent
+    # may exit promptly on SIGTERM while a compiler is still alive.
+    with suppress(ProcessLookupError):
+        os.killpg(proc.pid, signal.SIGTERM)
+        time.sleep(0.5)
+        os.killpg(proc.pid, signal.SIGKILL)
+    proc.wait()
+
+
+def run(command, limit_mib, reserve_mib, threads):
+    import fcntl
+
+    # Lock the project directory, without leaving a lock file after an OOM.
+    fd = os.open(".", os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("Another guarded build is running in this directory.", file=sys.stderr)
+            return 1
+        if available_kib() < reserve_mib * 1024:
+            print(f"Less than {reserve_mib} MiB available, build skipped.", file=sys.stderr)
+            return 1
+        start = time.monotonic()
+        peak = 0
+        detail = ""
+        warned_pid = None
+        proc = subprocess.Popen(
+            command, start_new_session=True, env=dict(os.environ, LEAN_NUM_THREADS=str(threads))
+        )
+        try:
+            while proc.poll() is None:
+                used, largest, owner = memory_kib(proc.pid)
+                if used > peak:
+                    peak = used
+                    detail = f", largest process {process_label(owner)} ({largest / 1024:.1f} MiB)"
+                if owner != warned_pid and used >= limit_mib * 1024 * 0.75:
+                    # The cgroup may be killed before the final sample is printed.
+                    print(f"High memory usage: {used / 1024:.1f} MiB near {process_label(owner)}",
+                          file=sys.stderr, flush=True)
+                    warned_pid = owner
+                if used > limit_mib * 1024:
+                    print(f"Build exceeded {limit_mib} MiB anonymous + swap.", file=sys.stderr)
+                    return 1
+                if available_kib() < reserve_mib * 1024:
+                    print(f"Less than {reserve_mib} MiB available, stopping build.", file=sys.stderr)
+                    return 1
+                time.sleep(0.1)
+            return proc.returncode if proc.returncode >= 0 else 128 - proc.returncode
+        finally:
+            if proc.poll() is None:
+                stop_group(proc)
+            elapsed = time.monotonic() - start
+            print(f"Sampled peak (anonymous + swap) {peak / 1024:.1f} MiB "
+                  f"in {elapsed:.1f}s{detail}", file=sys.stderr)
+    finally:
+        os.close(fd)
+
+
+def stop_requested(signum, _frame):
+    # Exit through the same cleanup as Ctrl-C, including the detached build.
+    raise SystemExit(128 + signum)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
+    parser.add_argument("--limit-mib", type=int, default=6144,
+                        help="stop above this process-tree budget (default 6144)")
+    parser.add_argument("--reserve-mib", type=int, default=6144,
+                        help="stop below this system MemAvailable (default 6144)")
+    parser.add_argument("--threads", type=int, default=1,
+                        help="set LEAN_NUM_THREADS and the service CPU quota (default 1)")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sample-only", action="store_true",
+                      help="only sample /proc, without cgroup isolation or swap control")
+    mode.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("program", choices=("lake", "lean"))
+    parser.add_argument("args", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    if min(args.threads, args.limit_mib, args.reserve_mib) <= 0:
+        parser.error("threads and memory budgets must be positive")
+    if not Path("/proc/thread-self/children").exists() or not available_kib():
+        parser.error("requires Linux /proc with thread children and MemAvailable")
+    signal.signal(signal.SIGTERM, stop_requested)
+    signal.signal(signal.SIGHUP, stop_requested)
+    if not args.sample_only:
+        import lean_cgroup
+        try:
+            if not args.worker:
+                return lean_cgroup.launch(args.limit_mib, args.threads, sys.argv[1:])
+            group = lean_cgroup.group_path()
+            lean_cgroup.check_controls(group, args.limit_mib, args.threads)
+            print(f"Verified {group.name}: {args.limit_mib} MiB, swap=0, "
+                  f"CPU={args.threads * 100}%, tasks={lean_cgroup.TASKS}", file=sys.stderr)
+        except (KeyError, OSError, ValueError, subprocess.SubprocessError) as exc:
+            print(f"Build isolation failed: {exc}", file=sys.stderr)
+            return 125
+    command = ["lake"] if args.program == "lake" else ["lake", "env", "lean", f"-j{args.threads}"]
+    return run(command + args.args, args.limit_mib, args.reserve_mib, args.threads)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)
