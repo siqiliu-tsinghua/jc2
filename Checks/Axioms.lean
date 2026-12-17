@@ -1077,3 +1077,12 @@ import J2
 #print axioms J2.NinePair.exclude
 #print axioms J2.MinBad.three_hundred_forty_le
 #print axioms J2.jc2_le_339
+#print axioms J2.Sieve.to344
+#print axioms J2.ThreeFortyFour.four
+#print axioms J2.ThreeFortyFour.seven
+#print axioms J2.ThreeFortyFour.nine
+#print axioms J2.ThreeFortyFour.seventeen
+#print axioms J2.ThreeFortyFour.twentyFour
+#print axioms J2.ThreeFortyFour.twentySix
+#print axioms J2.MinBad.three_hundred_forty_five_le
+#print axioms J2.jc2_le_344
