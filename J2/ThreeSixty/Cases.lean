@@ -1,6 +1,7 @@
 module
 
 public import J2.Sieve.Blocks
+import J2.Sieve.CornerOrder
 
 /-! # Surviving corners for degree 360 -/
 
@@ -14,6 +15,7 @@ private theorem at0 : block 360 360 0 20 = [
     ⟨36,⟨7,10,⟨12,4,4,1,4,3,3⟩⟩⟩,
     ⟨24,⟨4,15,⟨15,6,3,1,3,2,4⟩⟩⟩,
     ⟨30,⟨5,12,⟨15,6,3,1,3,2,5⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at20 : block 360 360 20 6 = [
@@ -21,16 +23,19 @@ private theorem at20 : block 360 360 20 6 = [
     ⟨120,⟨2,3,⟨20,5,5,1,5,4,3⟩⟩⟩,
     ⟨72,⟨3,5,⟨24,9,3,1,3,2,7⟩⟩⟩,
     ⟨120,⟨2,3,⟨24,9,3,1,3,2,8⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at26 : block 360 360 26 4 = [
     ⟨36,⟨7,10,⟨28,8,4,1,4,3,3⟩⟩⟩,
     ⟨72,⟨4,5,⟨28,8,4,1,4,3,5⟩⟩⟩,
     ⟨120,⟨2,3,⟨28,8,4,1,4,3,7⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at30 : block 360 360 30 3 = [
     ⟨72,⟨3,5,⟨30,12,3,1,6,2,10⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at33 : block 360 360 33 3 = [
@@ -39,6 +44,7 @@ private theorem at33 : block 360 360 33 3 = [
     ⟨90,⟨3,4,⟨33,12,3,1,3,2,11⟩⟩⟩,
     ⟨60,⟨5,6,⟨35,15,5,2,5,3,6⟩⟩⟩,
     ⟨90,⟨3,4,⟨35,15,5,2,5,3,7⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at36 : block 360 360 36 3 = [
@@ -46,6 +52,7 @@ private theorem at36 : block 360 360 36 3 = [
     ⟨45,⟨3,8,⟨36,9,9,2,9,7,3⟩⟩⟩,
     ⟨120,⟨2,3,⟨36,12,4,1,12,3,9⟩⟩⟩,
     ⟨72,⟨3,5,⟨36,12,4,1,12,3,9⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at39 : block 360 360 39 3 = [
@@ -53,6 +60,7 @@ private theorem at39 : block 360 360 39 3 = [
     ⟨90,⟨3,4,⟨40,10,5,1,10,4,6⟩⟩⟩,
     ⟨72,⟨2,5,⟨40,16,3,1,8,2,13⟩⟩⟩,
     ⟨120,⟨2,3,⟨40,16,8,3,8,5,3⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at42 : block 360 360 42 2 = [
@@ -60,6 +68,7 @@ private theorem at42 : block 360 360 42 2 = [
     ⟨120,⟨2,3,⟨42,15,3,1,3,2,8⟩⟩⟩,
     ⟨90,⟨3,4,⟨42,15,3,1,3,2,11⟩⟩⟩,
     ⟨72,⟨4,5,⟨42,15,3,1,3,2,14⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at44 : block 360 360 44 2 = [
@@ -71,11 +80,13 @@ private theorem at44 : block 360 360 44 2 = [
     ⟨90,⟨3,4,⟨45,10,5,1,5,4,9⟩⟩⟩,
     ⟨120,⟨2,3,⟨45,15,4,1,15,3,11⟩⟩⟩,
     ⟨72,⟨3,5,⟨45,18,3,1,9,2,12⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at46 : block 360 360 46 3 = [
     ⟨72,⟨3,5,⟨48,18,3,1,6,2,10⟩⟩⟩,
     ⟨72,⟨2,5,⟨48,18,3,1,6,2,14⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at49 : block 360 360 49 3 = [
@@ -83,14 +94,17 @@ private theorem at49 : block 360 360 49 3 = [
     ⟨120,⟨2,3,⟨51,18,3,1,3,2,8⟩⟩⟩,
     ⟨90,⟨3,4,⟨51,18,3,1,3,2,11⟩⟩⟩,
     ⟨72,⟨4,5,⟨51,18,3,1,3,2,14⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at52 : block 360 360 52 2 = [
     ⟨72,⟨2,5,⟨52,20,3,1,8,2,13⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at54 : block 360 360 54 2 = [
     ⟨120,⟨2,3,⟨55,25,5,2,15,3,11⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at56 : block 360 360 56 2 = [
@@ -99,9 +113,11 @@ private theorem at56 : block 360 360 56 2 = [
     ⟨72,⟨2,5,⟨56,16,4,1,8,3,14⟩⟩⟩,
     ⟨72,⟨3,5,⟨56,16,4,1,8,3,14⟩⟩⟩,
     ⟨120,⟨2,3,⟨57,21,3,1,6,2,17⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at58 : block 360 360 58 2 = [] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at60 : block 360 360 60 1 = [
@@ -113,23 +129,28 @@ private theorem at60 : block 360 360 60 1 = [
     ⟨120,⟨2,3,⟨60,21,3,1,3,2,8⟩⟩⟩,
     ⟨120,⟨2,3,⟨60,24,3,1,12,2,20⟩⟩⟩,
     ⟨120,⟨2,3,⟨60,25,5,2,5,3,9⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at61 : block 360 360 61 2 = [] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at63 : block 360 360 63 2 = [
     ⟨72,⟨4,5,⟨63,9,9,1,18,8,4⟩⟩⟩,
     ⟨72,⟨4,5,⟨63,9,9,1,18,8,5⟩⟩⟩,
     ⟨90,⟨3,4,⟨63,27,3,1,18,2,21⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at65 : block 360 360 65 2 = [
     ⟨120,⟨2,3,⟨65,20,4,1,15,3,11⟩⟩⟩,
     ⟨120,⟨2,3,⟨66,24,3,1,6,2,17⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at67 : block 360 360 67 2 = [] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at69 : block 360 360 69 2 = [
@@ -139,6 +160,7 @@ private theorem at69 : block 360 360 69 2 = [
     ⟨90,⟨3,4,⟨70,15,5,1,5,4,9⟩⟩⟩,
     ⟨120,⟨2,3,⟨70,30,5,2,10,3,6⟩⟩⟩,
     ⟨120,⟨2,3,⟨70,30,5,2,10,3,10⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at71 : block 360 360 71 2 = [
@@ -147,37 +169,55 @@ private theorem at71 : block 360 360 71 2 = [
     ⟨90,⟨3,4,⟨72,18,9,2,18,7,6⟩⟩⟩,
     ⟨90,⟨3,4,⟨72,18,9,2,18,7,8⟩⟩⟩,
     ⟨120,⟨2,3,⟨72,24,4,1,24,3,18⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at73 : block 360 360 73 2 = [] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
-private theorem at75 : block 360 360 75 3 = [
+private theorem at75 : block 360 360 75 1 = [
     ⟨120,⟨2,3,⟨75,27,3,1,6,2,17⟩⟩⟩,
-    ⟨120,⟨2,3,⟨75,30,3,1,15,2,25⟩⟩⟩,
+    ⟨120,⟨2,3,⟨75,30,3,1,15,2,25⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
+  decide +kernel
+
+private theorem at76 : block 360 360 76 2 = [
     ⟨120,⟨2,3,⟨76,20,4,1,4,3,7⟩⟩⟩,
     ⟨120,⟨2,3,⟨76,28,3,1,8,2,23⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
-private theorem at78 : block 360 360 78 3 = [
-    ⟨120,⟨2,3,⟨78,27,3,1,3,2,8⟩⟩⟩,
+private theorem at78 : block 360 360 78 1 = [
+    ⟨120,⟨2,3,⟨78,27,3,1,3,2,8⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
+  decide +kernel
+
+private theorem at79 : block 360 360 79 2 = [
     ⟨120,⟨2,3,⟨80,20,5,1,20,4,10⟩⟩⟩,
     ⟨120,⟨2,3,⟨80,20,5,1,20,4,12⟩⟩⟩,
     ⟨120,⟨2,3,⟨80,20,5,1,20,4,13⟩⟩⟩,
     ⟨120,⟨2,3,⟨80,20,5,1,20,4,14⟩⟩⟩,
     ⟨120,⟨2,3,⟨80,20,5,1,20,4,16⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at81 : block 360 360 81 3 = [] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
-private theorem at84 : block 360 360 84 3 = [
+private theorem at84 : block 360 360 84 1 = [
     ⟨120,⟨2,3,⟨84,24,4,1,12,3,9⟩⟩⟩,
     ⟨120,⟨2,3,⟨84,24,4,1,12,3,12⟩⟩⟩,
     ⟨120,⟨2,3,⟨84,30,3,1,6,2,17⟩⟩⟩,
     ⟨120,⟨2,3,⟨84,30,3,1,6,2,24⟩⟩⟩,
-    ⟨120,⟨2,3,⟨84,30,3,1,6,2,26⟩⟩⟩,
+    ⟨120,⟨2,3,⟨84,30,3,1,6,2,26⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
+  decide +kernel
+
+private theorem at85 : block 360 360 85 2 = [
     ⟨120,⟨2,3,⟨85,35,5,2,5,3,9⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at87 : block 360 360 87 3 = [
@@ -186,29 +226,39 @@ private theorem at87 : block 360 360 87 3 = [
     ⟨120,⟨2,3,⟨88,24,4,1,8,3,15⟩⟩⟩,
     ⟨120,⟨2,3,⟨88,24,4,1,8,3,16⟩⟩⟩,
     ⟨120,⟨2,3,⟨88,32,3,1,8,2,23⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
-private theorem at90 : block 360 360 90 4 = [
+private theorem at90 : block 360 360 90 1 = [
     ⟨120,⟨2,3,⟨90,20,5,1,10,4,6⟩⟩⟩,
     ⟨120,⟨2,3,⟨90,20,5,1,10,4,14⟩⟩⟩,
     ⟨120,⟨2,3,⟨90,30,10,3,30,7,6⟩⟩⟩,
-    ⟨120,⟨2,3,⟨90,30,10,3,30,7,8⟩⟩⟩,
+    ⟨120,⟨2,3,⟨90,30,10,3,30,7,8⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
+  decide +kernel
+
+private theorem at91 : block 360 360 91 3 = [
     ⟨120,⟨2,3,⟨92,24,4,1,4,3,7⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at94 : block 360 360 94 4 = [
     ⟨120,⟨2,3,⟨95,20,5,1,5,4,2⟩⟩⟩,
     ⟨120,⟨2,3,⟨95,20,5,1,5,4,3⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at98 : block 360 360 98 5 = [
     ⟨120,⟨2,3,⟨100,20,7,1,40,6,10⟩⟩⟩] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at103 : block 360 360 103 6 = [] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 private theorem at109 : block 360 360 109 9 = [] := by
+  rw [CornerOrder.block_eq]
   decide +kernel
 
 theorem corners360 : cornerCases 360 360 = [
@@ -361,18 +411,26 @@ theorem corners360 : cornerCases 360 360 = [
     at71,
     block_add 360 360 73 2 43,
     at73,
-    block_add 360 360 75 3 40,
+    block_add 360 360 75 1 42,
     at75,
-    block_add 360 360 78 3 37,
+    block_add 360 360 76 2 40,
+    at76,
+    block_add 360 360 78 1 39,
     at78,
+    block_add 360 360 79 2 37,
+    at79,
     block_add 360 360 81 3 34,
     at81,
-    block_add 360 360 84 3 31,
+    block_add 360 360 84 1 33,
     at84,
+    block_add 360 360 85 2 31,
+    at85,
     block_add 360 360 87 3 28,
     at87,
-    block_add 360 360 90 4 24,
+    block_add 360 360 90 1 27,
     at90,
+    block_add 360 360 91 3 24,
+    at91,
     block_add 360 360 94 4 20,
     at94,
     block_add 360 360 98 5 15,
