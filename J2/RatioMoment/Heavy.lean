@@ -1,6 +1,6 @@
 module
 
-public import J2.RatioMoment.Control
+public import J2.RatioMoment.Translation
 
 /-! # Isolating a group of terminal roots even when the horizontal top is not a monomial -/
 
@@ -61,8 +61,42 @@ theorem input (g : Branch P Q H z (A+B) r s M B u v D c k)
 
 variable {q : ℕ}
 
+/-- The tests for every heavy root pass through integral shifts, because the
+earlier indices have vanished separately at each root. -/
+theorem quiet_group (h : Face r s D c B P Q f J)
+    (hw : Control (P^p) (Q^q) (p*(r*B)) (p*(r*D)) (s*D*q))
+    (hmass : ∀ t, f.rootMultiplicity t ≤ l ∨ f.rootMultiplicity t = k)
+    (hp : 0 < p) (hk : 0 < k) (hd : D < c*k)
+    (hs : Sieve.children r s D c k (Sieve.survives r s k) = false)
+    (hab : a.Coprime b) (ht : b*((r+s)*D-c) = a*((r+s)*k-1))
+    (hcard : (group f k).card ≤ L) (hN : i+2*(p*(r*D)) < N)
+    (hl : (c:ℤ)*↑(p*r*l:ℕ) ≤ ↑(p*(r*D):ℕ))
+    (hi : (↑(p*(r*D):ℕ)+i-↑(s*D*q:ℕ):ℤ)*↑(p*r*l:ℕ) < ↑(p*(r*D):ℕ))
+    (hb : budget r s D B k p q a b L i N = true) :
+    ∀ j ≤ i, Quiet (P^p) (Q^q) N j := by
+  have hr := Nat.zero_lt_of_lt h.left
+  intro n hn
+  refine hw.quiet (by omega) ?_
+  intro j hj prev
+  obtain ⟨w,_,hh⟩ := List.any_eq_true.mp (List.all_eq_true.mp hb j (List.mem_range.mpr (by omega)))
+  obtain ⟨hw',h₁,h₂⟩ := of_decide_eq_true hh
+  have hv : border (P^p) = f^(p*r) := by rw [map_pow,h.first,← pow_mul,mul_comm]
+  refine sparse_ratio hv h.monic.ne_zero (Nat.mul_pos hp hr)
+    ((h.source.power q).denominator hp) hcard hmass hw' (by omega) hl
+    (lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)) hi) ?_
+  intro t hz d v hwd hy
+  have u := h.chart hz hd
+  obtain ⟨_,_,path,_,t'⟩ := u.forced hs hab ht
+  have hm := Nat.mul_pos hp (Nat.mul_pos hr hk)
+  have ho : (border (P^p)).rootMultiplicity t = p*(r*k) := by
+    rw [map_pow,h.first,order_pow (pow_ne_zero _ h.monic.ne_zero),order_pow h.monic.ne_zero,hz]
+  have hh := before prev hw.pos hw.monic hw.degree (by omega) hm ho
+  rw [map_pow,map_pow] at hh
+  rw [map_pow,map_pow,mul_assoc] at hy
+  exact delayed t' hm hwd h₁ h₂ (hh.through hm path hy rfl)
+
 theorem Heavy.quiet (h : Heavy r s D c B k l p q P Q f J z)
-    (hp : 0 < p) (hk : 0 < k) (hu : D ≤ k) (hd : D < c*k)
+    (hp : 0 < p) (hk : 0 < k) (_hu : D ≤ k) (hd : D < c*k)
     (hs : Sieve.children r s D c k (Sieve.survives r s k) = false)
     (hab : a.Coprime b) (ht : b*((r+s)*D-c) = a*((r+s)*k-1))
     (hcard : (group f k).card ≤ L) (hN : i+2*(p*(r*D)) < N)
@@ -70,21 +104,7 @@ theorem Heavy.quiet (h : Heavy r s D c B k l p q P Q f J z)
     (hi : (↑(p*(r*D):ℕ)+i-↑(s*D*q:ℕ):ℤ)*↑(p*r*l:ℕ) < ↑(p*(r*D):ℕ))
     (hb : budget r s D B k p q a b L i N = true) :
     Quiet (P^p) (Q^q) N i := by
-  have hr := Nat.zero_lt_of_lt h.left
-  refine h.window.quiet (by omega) ?_
-  intro j hj _
-  obtain ⟨w,_,hh⟩ := List.any_eq_true.mp (List.all_eq_true.mp hb j (List.mem_range.mpr (by omega)))
-  obtain ⟨hw,h₁,h₂⟩ := of_decide_eq_true hh
-  have hv : border (P^p) = f^(p*r) := by rw [map_pow,h.first,← pow_mul,mul_comm]
-  refine sparse_ratio hv h.monic.ne_zero (Nat.mul_pos hp hr)
-    ((h.source.power q).denominator hp) hcard h.masses hw (by omega) hl
-    (lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)) hi) ?_
-  intro t hz d v hwd hy
-  have u := h.chart hz hd
-  obtain ⟨_,_,path,_,t'⟩ := u.forced hs hab ht
-  obtain ⟨rfl,rfl⟩ := path.trivial u hu
-  rw [map_pow,map_pow,mul_assoc] at hy
-  exact delayed t' (Nat.mul_pos hp (Nat.mul_pos hr hk)) hwd h₁ h₂ hy
+  exact quiet_group h.toFace h.window h.masses hp hk hd hs hab ht hcard hN hl hi hb i le_rfl
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem Heavy.value (h : Heavy r s D c B k l p q P Q f J z)

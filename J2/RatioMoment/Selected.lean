@@ -133,7 +133,6 @@ theorem quiet_light {l : ℕ} (hp : 0 < p) (hk : l < k)
     (hi : (↑(p*(r*D):ℕ)+i-↑(s*D*q:ℕ):ℤ)*↑(p*r*l:ℕ) < ↑(p*(r*D):ℕ))
     (hb : budget r s D B k p q a b 1 i N = true) :
     ∀ j ≤ i, Quiet (P^p) (Q^q) N j := by
-  obtain ⟨U,V,path,_,t⟩ := (h.chart h.root hd).forced hs hab ht
   have hz (x : K) (hx : f.rootMultiplicity x = k) : x = z := by
     by_contra hn
     have := hten x hn
@@ -146,21 +145,7 @@ theorem quiet_light {l : ℕ} (hp : 0 < p) (hk : l < k)
     by_cases he : x = z
     · exact Or.inr (he ▸ h.root)
     exact Or.inl (hten x he)
-  intro j hj
-  refine h.window.quiet (by omega) ?_
-  intro n hn prev
-  obtain ⟨w,_,hh⟩ := List.any_eq_true.mp (List.all_eq_true.mp hb n (List.mem_range.mpr (by omega)))
-  obtain ⟨hw,h₁,h₂⟩ := of_decide_eq_true hh
-  have hv : border (P^p) = f^(p*r) := by rw [map_pow,h.first,← pow_mul,mul_comm]
-  have hr := Nat.zero_lt_of_lt h.left
-  refine sparse_ratio hv h.monic.ne_zero (Nat.mul_pos hp hr)
-    ((h.source.power q).denominator hp) hc hm hw (by omega) hl
-    (lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)) hi) ?_
-  intro x hx d v hwd hy
-  obtain rfl := hz x hx
-  rw [mul_assoc] at hy
-  exact delayed t (Nat.mul_pos hp (Nat.mul_pos hr (by omega))) hwd h₁ h₂
-    (h.move hp (by omega) (by omega) prev path hy)
+  exact quiet_group h.toFace h.window hm hp (by omega) hd hs hab ht hc hN hl hi hb
 
 end Selected
 
