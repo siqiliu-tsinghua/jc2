@@ -1,6 +1,7 @@
 module
 
 public import J2.Sieve.Blocks
+import J2.Sieve.CornerCheck
 
 /-! # Surviving corners for degrees 240 through 242 -/
 
@@ -8,71 +9,7 @@ public import J2.Sieve.Blocks
 namespace J2.Sieve
 
 set_option Elab.async false
-
-private theorem at0 : block 240 242 0 18 = [
-    ⟨60,⟨3,4,⟨12,4,4,1,4,3,3⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at18 : block 240 242 18 8 = [
-    ⟨80,⟨2,3,⟨20,5,5,1,5,4,2⟩⟩⟩,
-    ⟨80,⟨2,3,⟨20,5,5,1,5,4,3⟩⟩⟩,
-    ⟨48,⟨3,5,⟨24,9,3,1,3,2,7⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at26 : block 240 242 26 6 = [
-    ⟨60,⟨3,4,⟨28,8,4,1,4,3,3⟩⟩⟩,
-    ⟨48,⟨4,5,⟨28,8,4,1,4,3,5⟩⟩⟩,
-    ⟨80,⟨2,3,⟨28,8,4,1,4,3,7⟩⟩⟩,
-    ⟨48,⟨3,5,⟨30,12,3,1,6,2,10⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at32 : block 240 242 32 4 = [
-    ⟨48,⟨3,5,⟨33,12,3,1,3,2,7⟩⟩⟩,
-    ⟨60,⟨3,4,⟨33,12,3,1,3,2,11⟩⟩⟩,
-    ⟨60,⟨3,4,⟨35,15,5,2,5,3,7⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at36 : block 240 242 36 4 = [
-    ⟨80,⟨2,3,⟨36,12,4,1,12,3,9⟩⟩⟩,
-    ⟨48,⟨3,5,⟨36,12,4,1,12,3,9⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at40 : block 240 242 40 4 = [
-    ⟨80,⟨2,3,⟨40,10,5,1,10,4,6⟩⟩⟩,
-    ⟨60,⟨3,4,⟨40,10,5,1,10,4,6⟩⟩⟩,
-    ⟨80,⟨2,3,⟨40,16,8,3,8,5,3⟩⟩⟩,
-    ⟨60,⟨3,4,⟨42,15,3,1,3,2,11⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at44 : block 240 242 44 4 = [
-    ⟨60,⟨3,4,⟨44,12,4,1,4,3,3⟩⟩⟩,
-    ⟨80,⟨2,3,⟨44,12,4,1,4,3,7⟩⟩⟩,
-    ⟨80,⟨2,3,⟨45,10,5,1,5,4,2⟩⟩⟩,
-    ⟨80,⟨2,3,⟨45,10,5,1,5,4,3⟩⟩⟩,
-    ⟨60,⟨3,4,⟨45,10,5,1,5,4,9⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at48 : block 240 242 48 4 = [] := by
-  decide +kernel
-
-private theorem at52 : block 240 242 52 4 = [
-    ⟨80,⟨2,3,⟨55,25,5,2,15,3,11⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at56 : block 240 242 56 4 = [
-    ⟨80,⟨2,3,⟨56,16,4,1,8,3,8⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at60 : block 240 242 60 5 = [
-    ⟨80,⟨2,3,⟨60,16,4,1,4,3,7⟩⟩⟩,
-    ⟨80,⟨2,3,⟨60,20,4,1,20,3,15⟩⟩⟩] := by
-  decide +kernel
-
-private theorem at65 : block 240 242 65 6 = [] := by
-  decide +kernel
-
-private theorem at71 : block 240 242 71 7 = [] := by
-  decide +kernel
+set_option maxHeartbeats 1800000
 
 theorem corners242 : cornerCases 240 242 = [
     ⟨60,⟨3,4,⟨12,4,4,1,4,3,3⟩⟩⟩,
@@ -101,32 +38,6 @@ theorem corners242 : cornerCases 240 242 = [
     ⟨80,⟨2,3,⟨56,16,4,1,8,3,8⟩⟩⟩,
     ⟨80,⟨2,3,⟨60,16,4,1,4,3,7⟩⟩⟩,
     ⟨80,⟨2,3,⟨60,20,4,1,20,3,15⟩⟩⟩] := by
-  rw [corner_blocks,
-    block_add 240 242 0 18 60,
-    at0,
-    block_add 240 242 18 8 52,
-    at18,
-    block_add 240 242 26 6 46,
-    at26,
-    block_add 240 242 32 4 42,
-    at32,
-    block_add 240 242 36 4 38,
-    at36,
-    block_add 240 242 40 4 34,
-    at40,
-    block_add 240 242 44 4 30,
-    at44,
-    block_add 240 242 48 4 26,
-    at48,
-    block_add 240 242 52 4 22,
-    at52,
-    block_add 240 242 56 4 18,
-    at56,
-    block_add 240 242 60 5 13,
-    at60,
-    block_add 240 242 65 6 7,
-    at65,
-    at71]
-  rfl
+  verify_corners
 
 end J2.Sieve

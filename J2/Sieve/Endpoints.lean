@@ -34,9 +34,13 @@ def parts (ok : ℕ → Bool) (d : ℕ) : ℕ → ℕ → ℕ → List (List ℕ
           (parts ok d fuel i (n-i)).map (i :: ·)
         else []
 
+/-- The pointwise part of `rowTest`, applied before extending a partition. -/
+def pointOK (b i : ℕ) : Bool := decide (b < i) || (decide (i < b) && lowerOK i b)
+
 def rows (es : Index) (A b t d : ℕ) : List (List ℕ) :=
-  if b < t ∧ t ≤ A ∧ d ∣ t ∧ (t = A ∨ b ∣ A) ∧ allowed es b t then
-    ((parts (allowed es b) d (A/b-1) (A-t) (A-t)).map (insertOrder t)).filter (rowTest A b)
+  if b < t ∧ t ≤ A ∧ d ∣ t ∧ (t = A ∨ b ∣ A) ∧ (allowed es b t && pointOK b t) then
+    let ok := fun i => allowed es b i && pointOK b i
+    ((parts ok d (A/b-1) (A-t) (A-t)).map (insertOrder t)).filter (rowTest A b)
   else []
 
 def generate (es : Index) (w : Candidate) : List Track :=
@@ -81,17 +85,37 @@ private theorem all_insert (ok : ℕ → Bool) (i : ℕ) (l : List ℕ) :
 
 private theorem rows_eq (es : Index) (A b t d : ℕ) :
     rows es A b t d = (centredRows A b t d).filter (·.all (allowed es b)) := by
+  let ok := fun i => allowed es b i && pointOK b i
+  have same : (centredRows A b t d).filter (·.all ok) =
+      (centredRows A b t d).filter (·.all (allowed es b)) := by
+    apply List.filter_congr
+    intro l hl
+    have h : rowTest A b l := by
+      unfold centredRows at hl
+      split at hl
+      · exact (List.mem_filter.mp hl).2
+      contradiction
+    have hh : l.all (pointOK b) = true := (Bool.and_eq_true_iff.mp h).2
+    have hall := List.all_eq_true.mp hh
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.all_eq_true,ok,Bool.and_eq_true]
+    exact ⟨fun h i hi => (h i hi).1,fun h i hi => ⟨h i hi,hall i hi⟩⟩
+  rw [← same]
   unfold rows centredRows
   by_cases h : b < t ∧ t ≤ A ∧ d ∣ t ∧ (t = A ∨ b ∣ A)
   · rw [ite_eq_left h]
     have hf (l : List (List ℕ)) :
-        (l.filter (rowTest A b)).filter (·.all (allowed es b)) =
-          (l.filter (·.all (allowed es b))).filter (rowTest A b) := by
+        (l.filter (rowTest A b)).filter (·.all ok) =
+          (l.filter (·.all ok)).filter (rowTest A b) := by
       simp only [List.filter_filter,Bool.and_comm]
     conv_rhs => rw [hf,List.filter_map]
-    by_cases ht : allowed es b t = true
-    · simp [h.1,h.2.1,h.2.2.1,h.2.2.2,ht,parts_eq,Function.comp_def,all_insert]
-    simp [ht,Function.comp_def,all_insert]
+    dsimp only [ok]
+    by_cases ht : (allowed es b t && pointOK b t) = true
+    · rw [ite_eq_left ⟨h.1,h.2.1,h.2.2.1,h.2.2.2,ht⟩]
+      simp only [parts_eq,Function.comp_def,all_insert,ht,Bool.true_and]
+    rw [ite_eq_right (fun he => ht he.2.2.2.2)]
+    simp only [Function.comp_def,all_insert,Bool.eq_false_iff.mpr ht,Bool.false_and]
+    simp
   rw [ite_eq_right h]
   split
   · rename_i ht

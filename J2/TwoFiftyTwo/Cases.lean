@@ -2,11 +2,15 @@ module
 
 public import J2.Path.Crossing
 public import J2.Sieve.Interval
+import J2.Sieve.CornerCheck
 
 /-! # Surviving corners in the interval from 252 to 254 -/
 
 @[expose] public section
 namespace J2.Sieve
+
+set_option Elab.async false
+set_option maxHeartbeats 1800000
 
 theorem corners254 : cornerCases 252 254 = [
     ⟨36,⟨5,7,⟨12,4,4,1,4,3,3⟩⟩⟩,
@@ -36,8 +40,6 @@ theorem corners254 : cornerCases 252 254 = [
     ⟨84,⟨2,3,⟨70,14,7,1,28,6,6⟩⟩⟩,
     ⟨84,⟨2,3,⟨70,14,7,1,28,6,8⟩⟩⟩,
     ⟨84,⟨2,3,⟨70,14,7,1,28,6,10⟩⟩⟩] := by
-  unfold cornerCases gdCases rigidCases gridCases
-  rw [interval_eq]
-  decide +kernel
+  verify_corners
 
 end J2.Sieve

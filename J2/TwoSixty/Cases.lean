@@ -2,11 +2,15 @@ module
 
 public import J2.Path.Crossing
 public import J2.Sieve.Interval
+import J2.Sieve.CornerCheck
 
 /-! # Surviving corners for degrees 260 through 269 -/
 
 @[expose] public section
 namespace J2.Sieve
+
+set_option Elab.async false
+set_option maxHeartbeats 1800000
 
 theorem corners263 : cornerCases 260 263 = [
     ⟨87,⟨2,3,⟨24,9,3,1,3,2,8⟩⟩⟩,
@@ -15,9 +19,7 @@ theorem corners263 : cornerCases 260 263 = [
     ⟨87,⟨2,3,⟨42,15,3,1,3,2,8⟩⟩⟩,
     ⟨87,⟨2,3,⟨51,18,3,1,3,2,8⟩⟩⟩,
     ⟨65,⟨3,4,⟨52,13,13,3,13,10,4⟩⟩⟩] := by
-  unfold cornerCases gdCases rigidCases gridCases
-  rw [interval_eq]
-  decide +kernel
+  verify_corners
 
 theorem corners269 : cornerCases 264 269 = [
     ⟨24,⟨3,11,⟨15,6,3,1,3,2,4⟩⟩⟩,
@@ -28,8 +30,6 @@ theorem corners269 : cornerCases 264 269 = [
     ⟨88,⟨2,3,⟨44,12,4,1,4,3,7⟩⟩⟩,
     ⟨66,⟨3,4,⟨55,11,11,2,11,9,5⟩⟩⟩,
     ⟨88,⟨2,3,⟨56,32,2,1,8,1,28⟩⟩⟩] := by
-  unfold cornerCases gdCases rigidCases gridCases
-  rw [interval_eq]
-  decide +kernel
+  verify_corners
 
 end J2.Sieve
