@@ -32,6 +32,28 @@ theorem pair_six {f L : Polynomial K} {n : ℕ} (hf : f ≠ 0)
   exact ⟨z,w,hne,he z hz,he w hw⟩
 
 
+omit [IsAlgClosed K] in
+theorem only_seven {f L : Polynomial K} (hf : f ≠ 0)
+    (ho : Orbits (GD.unitLeading f) L 1 (f.rootMultiplicity 0))
+    (hd : f.natDegree = 12) (hz : f.rootMultiplicity z = 7)
+    (h₀ : f.rootMultiplicity 0 ≤ 1 ∨ f.rootMultiplicity 0 = 7)
+    (hm : ∀ m ∈ masses L, m = 1 ∨ m = 7) :
+    ∀ y ≠ z, f.rootMultiplicity y ≤ 1 := by
+  intro y hy
+  have h := Cover.two_orders hf hy
+  rw [hd,hz] at h
+  by_cases he : y = 0
+  · subst y
+    omega
+  have he' : f.rootMultiplicity y = L.rootMultiplicity y := by
+    rw [← GD.unit_order hf,ho.order he,pow_one]
+  by_cases hr : L.IsRoot y
+  · have hh := hm _ ((masses_mem L).mpr
+      ⟨y,Multiset.mem_toFinset.mpr ((Polynomial.mem_roots ho.ne).mpr hr),rfl⟩)
+    omega
+  rw [he',rootMultiplicity_eq_zero hr]
+  decide
+
 structure Halves (P Q H : Plane K) (z w : K) : Prop where
   tie : Tie P Q 2 3 12 1 1
   cut : Cut 2 3 28 5 12 1 1 16 4
@@ -43,7 +65,8 @@ structure Halves (P Q H : Plane K) (z w : K) : Prop where
 def Later (P Q : Plane K) (m n d e k : ℕ) : Prop :=
   ∃ U V H : Plane K, ∃ z, (n ≠ 1 → z = 0) ∧ Shifts 2 3 5 12 P Q U V ∧
     Chart U V 2 3 28 5 12 ∧ Tie U V 2 3 12 m n ∧ Cut 2 3 28 5 12 m n d e ∧
-    Split U V H 2 3 12 m n ∧ (col H).rootMultiplicity z = k
+    Split U V H 2 3 12 m n ∧ (col H).rootMultiplicity z = k ∧
+    (n = 1 → ∀ y ≠ z, (col H).rootMultiplicity y ≤ 1)
 
 def Cases (P Q : Plane K) : Prop :=
   (∃ H z w, Halves P Q H z w) ∨ Later P Q 2 1 4 3 7 ∨
@@ -67,7 +90,7 @@ theorem Frame.cases (h : Frame P Q f a b J) : Cases (center a P) (center a Q) :=
   have hv := h.vanish.shifts (by decide) path
   rcases hl with ⟨rfl,rfl,rfl,rfl,h₀,hl⟩|⟨rfl,rfl,rfl,rfl,h₀,hl⟩|
       ⟨rfl,rfl,rfl,rfl,h₀,hl⟩|⟨rfl,rfl,rfl,rfl,_,hl⟩|⟨rfl,rfl,rfl,rfl,_,hl⟩|
-      ⟨rfl,rfl,rfl,rfl,h₀,_⟩|⟨rfl,rfl,rfl,rfl,_,hl⟩|⟨rfl,rfl,rfl,rfl,_,hl⟩|
+      ⟨rfl,rfl,rfl,rfl,h₀,hl⟩|⟨rfl,rfl,rfl,rfl,h₀,hl⟩|⟨rfl,rfl,rfl,rfl,h₀,hl⟩|
       ⟨rfl,rfl,rfl,rfl,h₀,_⟩|⟨rfl,rfl,rfl,rfl,h₀,_⟩
   · obtain ⟨w,_,hw⟩ := alt (l := 2) (by simp [hl])
     exact (large c t u g h₀ ⟨w,hw⟩ hv).elim
@@ -82,12 +105,15 @@ theorem Frame.cases (h : Frame P Q f a b J) : Cases (center a P) (center a Q) :=
   · obtain ⟨z,_,hz⟩ := alt (l := 8) (by simp [hl])
     obtain ⟨w,_,hw⟩ := alt (l := 2) (by simp [hl])
     exact (large c t u g hz ⟨w,hw⟩ hv).elim
-  · exact .inr (.inl ⟨U,V,H,0,fun _ => rfl,path,c,t,u,g,h₀⟩)
+  · exact .inr (.inl ⟨U,V,H,0,fun _ => rfl,path,c,t,u,g,h₀,
+      fun _ => only_seven hn' ho (g.degree t.bp) h₀ (.inr h₀) (by simp [hl])⟩)
   · obtain ⟨z,_,hz⟩ := alt (l := 7) (by simp [hl])
-    exact .inr (.inl ⟨U,V,H,z,fun he => absurd rfl he,path,c,t,u,g,hz⟩)
+    exact .inr (.inl ⟨U,V,H,z,fun he => absurd rfl he,path,c,t,u,g,hz,
+      fun _ => only_seven hn' ho (g.degree t.bp) hz (.inl (by omega)) (by simp [hl])⟩)
   · obtain ⟨z,_,hz⟩ := alt (l := 7) (by simp [hl])
-    exact .inr (.inl ⟨U,V,H,z,fun he => absurd rfl he,path,c,t,u,g,hz⟩)
-  · exact .inr (.inr (.inl ⟨U,V,H,0,fun _ => rfl,path,c,t,u,g,h₀⟩))
-  exact .inr (.inr (.inr ⟨U,V,H,0,fun _ => rfl,path,c,t,u,g,h₀⟩))
+    exact .inr (.inl ⟨U,V,H,z,fun he => absurd rfl he,path,c,t,u,g,hz,
+      fun _ => only_seven hn' ho (g.degree t.bp) hz (.inl (by omega)) (by simp [hl])⟩)
+  · exact .inr (.inr (.inl ⟨U,V,H,0,fun _ => rfl,path,c,t,u,g,h₀,by simp⟩))
+  exact .inr (.inr (.inr ⟨U,V,H,0,fun _ => rfl,path,c,t,u,g,h₀,by simp⟩))
 
 end J2.TwinTwelve
