@@ -38,14 +38,15 @@ theorem ten_ramified (h : Chart P Q 2 3 28 6 10) (t : Tie P Q 2 3 10 8 3)
   obtain ⟨J,hJ,hj⟩ := Cluster.source h t u
   obtain ⟨S,hS,_⟩ := h.clock t u s
   obtain ⟨a,ha',rfl⟩ := positions (GD.unit_clock hS) ho hm hl
-  have hx : Decade (focus 8 3 20 P) (focus 8 3 30 Q) (GD.unitLeading (col H)) (6*α^3)
+  have hx : Decade 2 120 5 2 0 (focus 8 3 20 P) (focus 8 3 30 Q) (GD.unitLeading (col H)) (6*α^3)
       (J/↑(3:ℕ)*β) := by
     refine ⟨hm,hd,⟨α,ha,hp⟩,t.first.focus_character_of_dvd t.bp (by decide) (by decide),
-      t.second.focus_character_of_dvd t.bp (by decide) (by decide),by simp [hJ,hb],?_⟩
+      t.second.focus_character_of_dvd t.bp (by decide) (by decide),
+      by decide,by decide,by decide,by simp [hJ,hb],?_⟩
     intro w hz v hv
     have hz' := (GD.unit_order (s.col_ne t.bp) w).symm.trans hz
-    exact (h.child t u s w hz' (by decide)).simple_square hp hq hj hz
-      (by decide +kernel) (by decide) rfl rfl (by decide) (by decide) hv
+    exact .inr ((h.child t u s w hz' (by decide)).simple_square hp hq hj hz
+      (by decide +kernel) (by decide) rfl rfl (by decide) (by decide) hv)
   exact hx.impossible ho ha' hl hh
 
 theorem ten (g : Chart P Q 2 3 28 6 10) (hv : Vanishes P Q 20 512 31) : False := by

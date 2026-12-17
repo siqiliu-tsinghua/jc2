@@ -2,6 +2,7 @@ module
 
 public import J2.TwoFiftyTwo.LevelTwo.Positions
 public import J2.ThreeCycle.Collect
+public import J2.TwoFiftyTwo.LevelTwo.Optional
 
 /-! # Reading the three orbit sums relative to the residue at zero -/
 
@@ -13,27 +14,34 @@ open Polynomial ThreeCycle Residue
 variable {K : Type*} [Field K] [CharZero K] {P Q : Plane K} {f L : Polynomial K}
     {u a b c α A B : K} {xs ys zs : List K}
 
-structure Decade (P Q : Plane K) (f : K[X]) (A B : K) : Prop where
+variable {r N i E F : ℕ}
+
+structure Decade (r N i E F : ℕ) (P Q : Plane K) (f : K[X]) (A B : K) : Prop where
   monic : f.Monic
   degree : f.natDegree = 10
-  border_p : ∃ α : K, α ≠ 0 ∧ border P = C α*f^2
-  first : Cover.Character 1 3 2 P
-  second : Cover.Character 1 3 0 Q
+  border_p : ∃ α : K, α ≠ 0 ∧ border P = C α*f^r
+  first : Cover.Character 1 3 E P
+  second : Cover.Character 1 3 F Q
+  pos : 0 < r
+  prec : i < N
+  match_phase : E+i ≡ F+1 [MOD 3]
   bn : B ≠ 0
   law : ∀ z, f.rootMultiplicity z = 1 → ∀ v,
-    Value (center z P) (center z Q) 2 120 5 v → A*v^2*(eval z (derivative f))^3 = B
+    Value (center z P) (center z Q) r N i v → (v = 0 ∧ z ≠ 0) ∨ A*v^2*(eval z (derivative f))^3 = B
 
-theorem cycle_sum (h : Decade P Q f A B) (ho : Orbits f (cubic a) 3 1)
+theorem cycle_sum (h : Decade r N i E F P Q f A B) (ho : Orbits f (cubic a) 3 1)
     (ha : a ≠ 0) (hu : (cubic a).IsRoot u) (e : Cycle u xs)
-    (v : K → K) (hv : ∀ z ∈ xs, Value (center z P) (center z Q) 2 120 5 (v z))
+    (v : K → K) (hv : ∀ z ∈ xs, Value (center z P) (center z Q) r N i (v z))
     (hr : ∀ z ∈ xs, f.rootMultiplicity z = 1)
     (h₀ : A*(v 0)^2*(eval 0 (derivative f))^3 = B) :
-    ((xs.map v).sum/v 0)^2*slope (u/a)^3 = 9 := by
+    (xs.map v).sum/v 0 = 0 ∨ ((xs.map v).sum/v 0)^2*slope (u/a)^3 = 9 := by
   obtain ⟨z,hz⟩ := List.exists_mem_of_length_pos (show 0 < xs.length by rw [e.length]; decide)
-  have hh := h.law z (hr _ hz) _ (hv _ hz)
+  rw [e.total_at h.first h.second (b := 1) (by decide) h.match_phase h.pos h.prec v hv hz]
+  rcases h.law z (hr _ hz) _ (hv _ hz) with ⟨hh,_⟩|hh
+  · exact .inl (by rw [hh,mul_zero,zero_div])
+  right
   rw [derivative_ratio ho ha hu (e.roots z hz)] at hh
-  rw [e.total_at h.first h.second (b := 1) (by decide) (by decide)
-    (by decide) (by decide) v hv hz,div_pow,div_mul_eq_mul_div,
+  rw [div_pow,div_mul_eq_mul_div,
     div_eq_iff (by intro he; exact h.bn (by rw [← h₀,he]; ring))]
   have hn : A*(eval 0 (derivative f))^3 ≠ 0 := by
     intro he
@@ -78,8 +86,8 @@ theorem representatives (hl : Opposite.masses L = [1,1,1]) :
     simpa using hv
   exact ⟨u,v,w,ht.1.1,ht.1.2,ht.2.1,hy u (by simp),hy v (by simp),hy w (by simp)⟩
 
-theorem Decade.impossible [IsAlgClosed K] (h : Decade P Q f A B) (ho : Orbits f (cubic a) 3 1)
-    (ha : a ≠ 0) (hl : Opposite.masses (cubic a) = [1,1,1]) (hv : AtIndex P Q 20 120 5 0) :
+theorem Decade.impossible [IsAlgClosed K] (h : Decade r N i E F P Q f A B) (ho : Orbits f (cubic a) 3 1)
+    (ha : a ≠ 0) (hl : Opposite.masses (cubic a) = [1,1,1]) (hv : AtIndex P Q (r*10) N i 0) :
     False := by
   obtain ⟨u,t,w,hut,huw,htw,hu,ht,hw⟩ := representatives hl
   have hr {z : K} (he : (cubic a).rootMultiplicity z = 1) : (cubic a).IsRoot z :=
@@ -102,16 +110,16 @@ theorem Decade.impossible [IsAlgClosed K] (h : Decade P Q f A B) (ho : Orbits f 
     · exact ho' hm ht _ hz
     exact ho' hn hw _ hz
   obtain ⟨α,hα,hp⟩ := h.border_p
-  obtain ⟨v,he,hv'⟩ := hv.all_roots (r := 2) (m := 10) hp hα h.monic h.degree
-    (by decide) (by decide) (by decide) (together hl hm hn hut huw htw)
+  obtain ⟨v,he,hv'⟩ := hv.all_roots (r := r) (m := 10) hp hα h.monic h.degree
+    h.pos (by decide) h.prec (together hl hm hn hut huw htw)
     (by intro z hz; rw [hd _ hz]; decide) (by
       rw [List.map_congr_left hd,List.map_const',List.length_cons,List.length_append,
         List.length_append,hl.length,hm.length,hn.length]
       decide)
   have hh (z : K) (hz : z ∈ 0::(l++m++n)) :
-      Value (center z P) (center z Q) 2 120 5 (v z) := by
-    simpa only [hd z hz] using hv' _ hz
-  have h₀ := h.law 0 ho.order_zero _ (hh 0 (by simp))
+      Value (center z P) (center z Q) r N i (v z) := by
+    simpa only [hd z hz,mul_one] using hv' _ hz
+  have h₀ := (h.law 0 ho.order_zero _ (hh 0 (by simp))).resolve_left (fun e => e.2 rfl)
   have hv₀ : v 0 ≠ 0 := fun e => h.bn (by rw [← h₀,e]; ring)
   have hx := cycle_sum h ho ha (hr hu) hl v (fun z hz => hh z (by simp [hz])) (ho' hl hu) h₀
   have hy := cycle_sum h ho ha (hr ht) hm v (fun z hz => hh z (by simp [hz])) (ho' hm ht) h₀
@@ -119,7 +127,7 @@ theorem Decade.impossible [IsAlgClosed K] (h : Decade P Q f A B) (ho : Orbits f 
   have sep {x y : K} (hxy : x ≠ y) : x/a ≠ y/a := by
     intro e
     exact hxy (by rw [← div_mul_cancel₀ x ha,e,div_mul_cancel₀ _ ha])
-  apply signed (cubic_root ha (hr hu)) (cubic_root ha (hr ht)) (cubic_root ha (hr hw))
+  apply optional (cubic_root ha (hr hu)) (cubic_root ha (hr ht)) (cubic_root ha (hr hw))
     (sep hut) (sep huw) (sep htw) hx hy hz
   simp only [List.map_cons,List.map_append,List.sum_cons,List.sum_append] at he
   field_simp
