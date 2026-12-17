@@ -139,3 +139,16 @@ def split_extension(name, rows, count, row_width, proof_width):
 {split_check('lines_split', len(rows), row_width, branch=True)}
 {split_check('batch_split', count, proof_width, branch=True)}"""
     return witness, proof
+
+
+def grouped_cuts(sizes, groups, budget):
+    """Estimate the work of each group by counting all input terms used."""
+    cuts = []
+    used = 0
+    for i, group in enumerate(groups):
+        cost = sum(sizes[j] for combo in group for j, _, _ in combo)
+        if used and used + cost > budget:
+            cuts.append(i)
+            used = 0
+        used += cost
+    return cuts

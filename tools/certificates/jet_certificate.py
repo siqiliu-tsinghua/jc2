@@ -1,9 +1,8 @@
 """Generate kernel checks for a coefficient of a fractional power at a terminal face."""
 from pathlib import Path
-from generate200 import chunks
-from linear import combine, literal, lean_list
+from linear import combine, literal
 from reduction import PRIMES, shift
-from saturate import search
+from saturate import lean_cancellations, search
 
 
 def power(p, r, m, e, d):
@@ -21,10 +20,14 @@ def jet_certificate(namespace, title, p, r, s, m, n, e, d, cap, name, shared=Non
     """Rule out the m-1 prescribed gaps of f^(s/r) together with [x^d] f^(e/r)=0."""
     main = power(p, r, m, s, m+n-1)
     unit = power(p, r, m, e, d)
-    steps = search(main[n+1:] + [unit[d]], PRIMES[:m], p, cap)
+    inputs = main[n+1:] + [unit[d]]
+    steps = search(inputs, PRIMES[:m], p, cap)
     last = PRIMES[m-1]
     assert all(x == last for x, _, _ in steps)
     extra = f"public import J2.{shared}\n" if shared else ""
+    imports, body = lean_cancellations(inputs, steps, p, 'J2.Check.Saturate',
+                                        'constraints', 'exclude')
+    extra += imports
     opening = f" {shared.rsplit('.', 1)[0]}.Cert" if shared else ""
     out = f"""module
 
@@ -62,29 +65,6 @@ theorem {key}_test : jetTest {p} {exponent} {r} {len(series)} label {key} = true
 """
     rows = [f'{name} {i}' for i in range(n+1, m+n)] + [f'unit {d}']
     out += 'def constraints : List Check.Sum :=\n  ['+','.join(rows)+']\n\n'
-    prev, proof = 'constraints', 'h'
-    for i, (_, row, sol) in enumerate(steps, 1):
-        j = i-1
-        terms = [(j+t if t < m else j+m-1-t, mono, a) for t, mono, a in sol]
-        cert = chunks(chunks(terms, 7), 7)
-        out += f"""def row{i} : Check.Sum := {literal(row)}
-
-def db{i} := row{i}::{prev}
-
-def terms{i} : Groups := {lean_list(cert)}
-
-theorem check{i} : modCancel {p} {last} {prev} row{i} terms{i} = true := by
-  decide +kernel
-
-theorem step{i} (hx : value σ {last} ≠ 0) (h : Zeroes σ constraints) : Zeroes σ db{i} :=
-  Zeroes.cancel {proof} hx check{i}
-
-"""
-        prev, proof = f'db{i}', f'(step{i} hx h)'
-    out += f"""theorem exclude (hx : value σ {last} ≠ 0) (h : Zeroes σ constraints) : False :=
-  Zeroes.impossible {proof}
-
-end J2.{namespace}
-"""
+    out += body + f'end J2.{namespace}\n'
     Path('J2', *namespace.split('.')).with_suffix('.lean').write_text(out)
     print(f'{len(steps)} cancellations, {sum(len(sol) for _, _, sol in steps)} multipliers')

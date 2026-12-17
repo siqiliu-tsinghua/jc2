@@ -8,7 +8,7 @@ these steps in the output and replay each identity before emitting it.
 
 from collections import deque
 from math import prod
-from linear import combine
+from linear import combine, grouped_cuts, lean_list, literal
 from macaulay import monomials
 
 
@@ -135,3 +135,47 @@ def search(inputs, variables, prime, cap):
         steps.append((k, full[t], proof))
     assert full[-1] == {1: 1}
     return steps
+
+
+def chunks(xs, n):
+    return [xs[i:i+n] for i in range(0, len(xs), n)]
+
+
+def lean_cancellations(inputs, steps, prime, module, source='system', conclusion='invalid'):
+    """Emit the same cancellation statements, splitting only large grouped sums."""
+    sizes = list(map(len, inputs))
+    m = len(inputs)
+    x = steps[0][0]
+    assert all(k == x for k, _, _ in steps)
+    prev, proof = source, 'h'
+    imports, out = '', ''
+    for i, (_, row, sol) in enumerate(steps, 1):
+        # The Lean database prepends each new row, while search appends it.
+        j = i-1
+        terms = [(j+t if t < m else j+m-1-t, mono, a) for t, mono, a in sol]
+        cert = chunks(chunks(terms, 7), 7)
+        cuts = grouped_cuts(sizes, cert, 14000)
+        check = '  decide +kernel'
+        if cuts:
+            imports = f'meta import {module}\nimport J2.Check.GroupedCheck\n'
+            check = f'  unfold modCancel\n  verify_grouped {prev} terms{i} {literal(cuts)}'
+        out += f"""def row{i} : Check.Sum := {literal(row)}
+
+def db{i} := row{i}::{prev}
+
+def terms{i} : Groups := {lean_list(cert)}
+
+theorem check{i} : modCancel {prime} {x} {prev} row{i} terms{i} = true := by
+{check}
+
+theorem step{i} (hx : value σ {x} ≠ 0) (h : Zeroes σ {source}) : Zeroes σ db{i} :=
+  Zeroes.cancel {proof} hx check{i}
+
+"""
+        sizes.insert(0, len(row))
+        prev, proof = f'db{i}', f'(step{i} hx h)'
+    out += f"""theorem {conclusion} (hx : value σ {x} ≠ 0) (h : Zeroes σ {source}) : False :=
+  Zeroes.impossible {proof}
+
+"""
+    return imports, out

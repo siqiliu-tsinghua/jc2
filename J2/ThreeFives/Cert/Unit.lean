@@ -1,6 +1,8 @@
 module
 
 public import J2.ThreeFives.Cert.Equations
+meta import J2.ThreeFives.Cert.Equations
+import J2.Check.GroupedCheck
 
 /-! # Modular unit certificate, with a single cancellation in each step
 
@@ -30,7 +32,8 @@ def terms1 : Groups := [
   [[(4,208,40),(4,210,62),(4,220,47),(4,225,13),(4,243,5),(4,250,34),(4,252,51)],[(4,264,22),(4,270,39),(4,280,40),(4,300,62),(4,324,64),(4,336,54),(4,352,33)],[(4,360,34),(4,400,61),(4,432,50),(4,448,48),(4,480,30),(5,51,4),(5,65,66)],[(5,68,49),(5,77,64),(5,78,45),(5,98,31),(5,99,45),(5,104,66),(5,105,58)],[(5,110,27),(5,125,48),(5,126,44),(5,132,38),(5,135,36),(5,140,53),(5,150,18)],[(5,162,31),(5,168,53),(5,176,44),(5,180,59),(5,200,51),(5,216,62),(5,224,51)],[(5,240,23)]]]
 
 theorem check1 : modCancel 71 17 system row1 terms1 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped system terms1 [4]
 
 theorem step1 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db1 :=
   Zeroes.cancel h hx check1
@@ -46,7 +49,8 @@ def terms2 : Groups := [
   [[(6,39,69),(6,49,58),(6,52,13),(6,55,50),(6,63,45),(6,66,18),(6,70,21)],[(6,75,50),(6,81,33),(6,84,54),(6,88,16),(6,90,58),(6,100,17),(6,108,13)],[(6,112,49),(6,120,52),(6,144,43),(6,160,34),(0,13,60)]]]
 
 theorem check2 : modCancel 71 17 db1 row2 terms2 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db1 terms2 [3]
 
 theorem step2 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db2 :=
   Zeroes.cancel (step1 hx h) hx check2
@@ -149,7 +153,8 @@ def terms9 : Groups := [
   [[(3,63,63),(3,66,55),(3,70,55),(3,75,63),(3,81,9),(3,84,37),(3,88,36)],[(3,90,37),(3,100,54),(3,108,23),(3,112,47),(3,120,46),(3,144,44),(3,160,46)],[(3,192,51),(3,256,24),(2,51,64),(2,68,65),(1,5,4),(0,11,28)]]]
 
 theorem check9 : modCancel 71 17 db8 row9 terms9 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db8 terms9 [3]
 
 theorem step9 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db9 :=
   Zeroes.cancel (step8 hx h) hx check9
@@ -168,7 +173,8 @@ def terms10 : Groups := [
   [[(3,91,10),(3,102,42),(3,117,44),(3,121,5),(3,130,1),(3,136,26),(3,147,44)],[(3,154,1),(3,156,32),(3,165,17),(3,175,44),(3,189,15),(3,196,16),(3,198,3)],[(3,208,37),(3,210,6),(3,220,32),(3,225,58),(3,243,69),(3,250,1),(3,252,10)],[(3,264,30),(3,270,7),(3,280,30),(3,300,10),(3,324,58),(3,336,6),(3,352,47)],[(3,360,51),(3,400,3),(3,432,6),(3,448,32),(3,480,57),(3,576,36),(3,640,46)],[(3,768,42),(1,13,24),(0,34,17)]]]
 
 theorem check10 : modCancel 71 17 db9 row10 terms10 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db9 terms10 [3,5]
 
 theorem step10 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db10 :=
   Zeroes.cancel (step9 hx h) hx check10
@@ -203,7 +209,8 @@ def terms12 : Groups := [
   [[(5,242,33),(5,245,17),(5,260,16),(5,272,34),(5,275,17),(5,294,3),(5,297,1)],[(5,308,16),(5,312,60),(5,315,32),(5,330,6),(5,350,32),(5,375,44),(5,378,40)],[(5,392,18),(5,396,11),(5,405,4),(5,416,22),(5,420,21),(5,440,36),(5,450,24)],[(5,486,68),(5,500,27),(5,504,56),(5,540,33),(5,560,16),(5,600,17),(5,648,4)],[(5,672,22),(5,704,50),(5,720,28),(5,800,43),(5,864,8),(5,896,60),(5,960,12)],[(5,1152,7),(5,1280,64),(3,17,3),(2,51,52),(0,13,40)]]]
 
 theorem check12 : modCancel 71 17 db11 row12 terms12 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db11 terms12 [4,6,8]
 
 theorem step12 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db12 :=
   Zeroes.cancel (step11 hx h) hx check12
@@ -223,7 +230,8 @@ def terms13 : Groups := [
   [[(10,51,13),(10,68,1),(9,119,47),(9,153,68),(9,170,17),(9,204,46),(9,272,61)],[(8,85,69),(8,102,35),(8,136,62),(7,187,58),(7,238,8),(7,255,68),(7,306,59)],[(7,340,48),(7,408,19),(7,544,40),(6,221,58),(6,357,62),(6,374,45),(6,425,69)],[(6,459,70),(6,476,58),(6,510,34),(6,612,23),(6,680,31),(6,816,27),(6,1088,60)],[(5,17,52),(4,51,43),(4,68,44),(3,153,55),(3,170,50),(3,204,19),(3,272,25)],[(2,85,61),(2,102,67),(2,136,63),(1,34,62),(0,51,67),(0,68,64)]]]
 
 theorem check13 : modCancel 71 17 db12 row13 terms13 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db12 terms13 [4,6]
 
 theorem step13 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db13 :=
   Zeroes.cancel (step12 hx h) hx check13
@@ -247,7 +255,8 @@ def terms14 : Groups := [
   [[(7,1408,28),(7,1440,39),(7,1600,3),(7,1792,35),(7,1920,43),(6,13,59),(5,34,34)],[(5,39,32),(5,52,30),(4,85,3),(4,102,68),(4,117,67),(4,130,48),(4,136,5)],[(4,156,58),(4,208,24),(3,51,49),(3,65,33),(3,68,38),(3,78,70),(3,104,69)],[(2,17,14),(2,26,33),(1,34,10),(1,39,70),(1,52,16),(0,13,53)]]]
 
 theorem check14 : modCancel 71 17 db13 row14 terms14 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db13 terms14 [4,6,7,8,10]
 
 theorem step14 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db14 :=
   Zeroes.cancel (step13 hx h) hx check14
@@ -266,7 +275,8 @@ def terms15 : Groups := [
   [[(8,117,62),(8,121,55),(8,130,54),(8,136,65),(8,147,14),(8,154,62),(8,156,12)],[(8,165,25),(8,175,13),(8,189,49),(8,196,5),(8,198,48),(8,208,12),(8,210,25)],[(8,220,24),(8,243,14),(8,250,69),(8,252,27),(8,264,60),(8,270,57),(8,280,65)],[(8,300,18),(8,324,21),(8,336,51),(8,352,29),(8,360,42),(8,400,51),(8,432,26)],[(8,448,56),(8,480,27),(8,576,3),(8,640,70),(8,768,1),(7,10,9),(6,22,46)],[(5,34,40),(5,52,29),(5,55,57),(5,66,6),(5,88,57),(4,17,12),(4,26,15)],[(4,33,30),(4,44,56),(1,7,43),(0,11,52)]]]
 
 theorem check15 : modCancel 71 17 db14 row15 terms15 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db14 terms15 [3,5]
 
 theorem step15 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db15 :=
   Zeroes.cancel (step14 hx h) hx check15
@@ -288,7 +298,8 @@ def terms16 : Groups := [
   [[(6,68,44),(6,78,63),(6,99,44),(6,104,54),(6,110,13),(6,132,30),(6,176,58)],[(5,34,34),(5,39,70),(5,52,23),(5,55,40),(5,66,62),(5,88,6),(4,13,45)],[(3,17,69),(3,26,45),(2,11,4),(1,13,28),(0,34,6)]]]
 
 theorem check16 : modCancel 71 17 db15 row16 terms16 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db15 terms16 [4,6,8]
 
 theorem step16 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db16 :=
   Zeroes.cancel (step15 hx h) hx check16
@@ -306,7 +317,8 @@ def terms17 : Groups := [
   [[(9,5,25),(9,6,12),(8,11,69),(8,15,31),(8,20,7),(7,17,42),(7,26,20)],[(7,33,60),(7,44,18),(7,45,38),(7,50,41),(7,60,17),(7,80,56),(6,13,4)],[(6,22,55),(6,25,6),(6,30,45),(6,40,19),(5,10,6),(4,11,24),(4,15,45)],[(4,20,61),(3,5,29),(2,7,48),(1,13,35),(1,22,35),(0,11,6)]]]
 
 theorem check17 : modCancel 71 17 db16 row17 terms17 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db16 terms17 [3]
 
 theorem step17 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db17 :=
   Zeroes.cancel (step16 hx h) hx check17
@@ -323,7 +335,8 @@ def terms18 : Groups := [
   [[(7,20,42),(7,24,19),(6,5,46),(6,6,48),(5,7,7),(5,9,45),(5,10,46)],[(5,12,61),(4,3,29),(3,5,16),(2,11,55),(2,14,25),(1,7,55),(0,13,15)]]]
 
 theorem check18 : modCancel 71 17 db17 row18 terms18 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db17 terms18 [3]
 
 theorem step18 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db18 :=
   Zeroes.cancel (step17 hx h) hx check18
@@ -346,7 +359,8 @@ def terms19 : Groups := [
   [[(7,30,54),(7,40,42),(6,17,32),(6,26,68),(6,33,51),(6,35,58),(6,42,1)],[(6,44,32),(6,45,60),(6,50,15),(6,60,34),(5,11,66),(5,14,9),(5,15,15)],[(4,13,36),(4,21,14),(4,22,64),(4,25,33),(3,34,56),(3,39,44),(3,49,42)],[(3,55,38),(3,66,44),(3,70,23),(2,17,46),(2,33,40),(2,35,8),(1,65,62)],[(1,77,24),(0,85,6),(0,91,36)]]]
 
 theorem check19 : modCancel 71 17 db18 row19 terms19 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db18 terms19 [4,6,8]
 
 theorem step19 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db19 :=
   Zeroes.cancel (step18 hx h) hx check19
@@ -366,7 +380,8 @@ def terms20 : Groups := [
   [[(10,84,38),(10,88,42),(10,90,20),(10,100,44),(10,112,4),(10,120,65),(10,160,22)],[(9,17,61),(9,26,61),(9,33,65),(9,35,67),(9,42,63),(9,44,51),(9,50,48)],[(9,56,7),(9,60,5),(9,80,10),(8,11,67),(8,14,49),(8,15,9),(8,20,57)],[(7,13,42),(7,21,55),(7,22,13),(7,28,10),(7,30,5),(7,40,62),(6,7,5)],[(6,10,19),(5,11,33),(4,17,22),(4,26,62),(4,35,56),(4,42,20),(4,44,67)],[(3,13,15),(3,21,44),(3,22,48),(2,34,30),(2,39,30),(2,49,69),(1,51,30)],[(1,65,3),(1,77,49),(0,13,31)]]]
 
 theorem check20 : modCancel 71 17 db19 row20 terms20 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db19 terms20 [3,5]
 
 theorem step20 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db20 :=
   Zeroes.cancel (step19 hx h) hx check20
@@ -384,7 +399,8 @@ def terms21 : Groups := [
   [[(13,5,2),(12,11,11),(12,14,47),(11,17,15),(11,26,63),(11,33,63),(11,35,29)],[(11,42,32),(11,44,40),(11,56,49),(10,13,18),(10,21,3),(10,22,33),(10,28,32)],[(9,7,6),(8,11,26),(8,14,20),(6,7,17),(5,13,70),(5,21,35),(5,22,60)],[(5,28,47),(4,11,33),(4,14,4),(3,26,28),(3,33,66),(3,35,37),(2,39,52)],[(2,49,65),(2,55,35),(1,11,54),(0,13,3)]]]
 
 theorem check21 : modCancel 71 17 db20 row21 terms21 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db20 terms21 [3,5]
 
 theorem step21 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db21 :=
   Zeroes.cancel (step20 hx h) hx check21
@@ -400,7 +416,8 @@ def terms22 : Groups := [
   [[(16,60,62),(16,72,24),(16,80,59),(16,96,51),(16,128,28),(15,34,33),(15,39,15)],[(15,49,2),(15,52,27),(15,55,65),(15,63,38),(15,66,47),(15,70,48),(15,75,37)],[(15,81,50),(15,84,55),(15,88,67),(15,90,65),(15,100,16),(15,108,38),(15,112,23)],[(15,120,16),(15,144,19),(15,160,2),(15,192,14),(15,256,20),(12,13,26),(12,22,59)],[(11,11,45),(6,11,2),(4,22,15),(3,33,38),(2,7,49),(1,11,65),(0,13,48)]]]
 
 theorem check22 : modCancel 71 17 db21 row22 terms22 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db21 terms22 [3]
 
 theorem step22 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db22 :=
   Zeroes.cancel (step21 hx h) hx check22
@@ -435,7 +452,8 @@ def terms24 : Groups := [
   [[(5,112,4),(5,120,35),(5,144,50),(4,11,51),(4,14,17),(4,18,5),(4,20,67)],[(4,24,25),(3,21,33),(3,22,63),(3,25,9),(3,27,47),(3,28,9),(3,30,3)],[(2,17,26),(1,34,5)]]]
 
 theorem check24 : modCancel 71 17 db23 row24 terms24 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db23 terms24 [3,5]
 
 theorem step24 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db24 :=
   Zeroes.cancel (step23 hx h) hx check24
@@ -458,7 +476,8 @@ def terms25 : Groups := [
   [[(2,51,70),(0,34,21)]]]
 
 theorem check25 : modCancel 71 17 db24 row25 terms25 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db24 terms25 [3,5,8]
 
 theorem step25 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db25 :=
   Zeroes.cancel (step24 hx h) hx check25
@@ -482,7 +501,8 @@ def terms26 : Groups := [
   [[(1,120,56),(1,144,7),(1,160,64),(0,17,16),(0,45,7),(0,50,41),(0,54,70)],[(0,60,65),(0,80,37)]]]
 
 theorem check26 : modCancel 71 17 db25 row26 terms26 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db25 terms26 [3,5,8,10]
 
 theorem step26 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db26 :=
   Zeroes.cancel (step25 hx h) hx check26
@@ -502,7 +522,8 @@ def terms27 : Groups := [
   [[(8,84,60),(8,88,55),(8,90,9),(8,100,17),(8,108,2),(8,112,31),(8,120,3)],[(8,144,47),(7,11,37),(7,14,63),(7,15,52),(7,18,14),(7,20,57),(7,24,12)],[(6,21,29),(6,22,70),(6,25,7),(6,28,27),(6,30,67),(5,17,12),(5,33,57)],[(4,34,42),(2,17,16),(0,13,25)]]]
 
 theorem check27 : modCancel 71 17 db26 row27 terms27 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db26 terms27 [3,5]
 
 theorem step27 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db27 :=
   Zeroes.cancel (step26 hx h) hx check27
@@ -527,7 +548,8 @@ def terms28 : Groups := [
   [[(9,130,12),(9,136,19),(9,156,19),(9,208,58),(8,17,37),(7,34,32),(6,51,47)],[(6,68,69),(5,85,9),(5,102,46),(3,51,44),(3,68,70),(2,34,17),(1,34,7)]]]
 
 theorem check28 : modCancel 71 17 db27 row28 terms28 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db27 terms28 [4,6,8,11]
 
 theorem step28 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db28 :=
   Zeroes.cancel (step27 hx h) hx check28
@@ -551,7 +573,8 @@ def terms29 : Groups := [
   [[(2,17,44),(2,45,14),(2,50,56),(2,54,34),(2,60,1),(1,39,35),(1,75,5)],[(1,90,59),(1,100,8),(0,25,70),(0,27,47),(0,30,7),(0,36,23),(0,40,32)]]]
 
 theorem check29 : modCancel 71 17 db28 row29 terms29 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db28 terms29 [3,5,8,10]
 
 theorem step29 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db29 :=
   Zeroes.cancel (step28 hx h) hx check29
@@ -572,7 +595,8 @@ def terms30 : Groups := [
   [[(5,17,21),(5,33,18),(5,44,42),(5,45,41),(5,50,45),(5,54,12),(5,60,57)],[(5,72,12),(5,80,13),(5,96,60),(4,22,25),(4,25,17),(4,27,10),(4,30,16)],[(4,36,9),(4,40,54),(4,48,34),(3,22,17),(3,25,43),(3,27,13),(3,30,68)],[(3,36,10),(2,17,29),(2,45,33),(2,50,43),(2,60,9),(1,11,32),(1,15,16)],[(1,18,2),(1,20,30),(1,24,36),(0,13,66),(0,22,50)]]]
 
 theorem check30 : modCancel 71 17 db29 row30 terms30 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db29 terms30 [3,5,8]
 
 theorem step30 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db30 :=
   Zeroes.cancel (step29 hx h) hx check30
@@ -593,7 +617,8 @@ def terms31 : Groups := [
   [[(8,120,23),(8,144,25),(7,51,2),(6,17,45),(6,26,6),(6,35,15),(6,42,32)],[(6,45,18),(6,50,14),(6,54,25),(6,56,55),(6,60,65),(6,72,63),(6,80,28)],[(6,96,1),(5,13,63),(5,25,21),(5,27,3),(5,28,32),(5,30,56),(5,36,8)],[(5,40,61),(5,48,45),(4,13,8),(4,21,47),(4,25,57),(4,27,4),(4,28,59)],[(4,30,48),(4,36,9),(3,17,65),(3,35,53),(3,45,32),(3,50,70),(3,60,1)],[(2,14,31),(2,15,55),(2,18,11),(2,20,67),(2,24,4),(1,13,57),(1,28,19)],[(0,17,14),(0,26,48)]]]
 
 theorem check31 : modCancel 71 17 db30 row31 terms31 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db30 terms31 [3,5,8]
 
 theorem step31 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db31 :=
   Zeroes.cancel (step30 hx h) hx check31
@@ -617,7 +642,8 @@ def terms32 : Groups := [
   [[(7,52,4),(7,75,53),(7,81,7),(7,90,67),(7,100,3),(7,108,29),(7,120,55)],[(7,144,60),(7,160,62),(6,17,42),(6,26,70),(6,45,65),(6,50,29),(6,54,7)],[(6,60,49),(6,72,33),(6,80,10),(5,17,15),(5,26,5),(5,45,51),(5,60,8)],[(4,39,44),(4,75,1),(4,100,64),(3,13,47),(3,25,33),(3,27,35),(3,30,42)],[(3,40,43),(2,17,48),(2,26,69),(1,34,37),(0,34,57)]]]
 
 theorem check32 : modCancel 71 17 db31 row32 terms32 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db31 terms32 [3,5,8,10]
 
 theorem step32 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db32 :=
   Zeroes.cancel (step31 hx h) hx check32
@@ -636,7 +662,8 @@ def terms33 : Groups := [
   [[(8,30,57),(8,36,14),(8,40,22),(8,48,22),(8,64,9),(7,11,46),(7,14,34)],[(7,15,52),(7,18,26),(7,20,68),(7,24,13),(7,32,51),(6,11,17),(6,14,43)],[(6,15,40),(6,18,37),(6,20,70),(6,24,60),(5,13,60),(5,25,34),(5,30,12)],[(5,40,54),(4,7,35),(4,9,63),(4,10,51),(4,12,49),(4,16,3),(3,11,34)],[(3,14,68),(2,13,22),(2,22,53),(1,22,26),(0,11,12)]]]
 
 theorem check33 : modCancel 71 17 db32 row33 terms33 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db32 terms33 [3,6]
 
 theorem step33 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db33 :=
   Zeroes.cancel (step32 hx h) hx check33
@@ -655,7 +682,8 @@ def terms34 : Groups := [
   [[(9,36,3),(9,40,63),(9,48,51),(9,64,58),(8,11,50),(8,14,52),(8,15,43)],[(8,18,27),(8,20,43),(8,24,5),(8,32,21),(7,11,21),(7,14,34),(7,15,36)],[(7,18,30),(7,20,33),(7,24,8),(6,13,5),(6,25,18),(6,30,27),(6,40,64)],[(5,7,19),(5,9,29),(5,10,37),(5,12,4),(5,16,43),(4,11,32),(4,14,42)],[(3,13,9),(3,22,55),(3,28,5),(2,28,48),(1,14,44),(0,17,52)]]]
 
 theorem check34 : modCancel 71 17 db33 row34 terms34 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db33 terms34 [3,6]
 
 theorem step34 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db34 :=
   Zeroes.cancel (step33 hx h) hx check34
@@ -675,7 +703,8 @@ def terms35 : Groups := [
   [[(4,22,47),(4,25,56),(4,27,66),(4,28,44),(4,30,18),(4,36,30),(4,40,32)],[(4,48,66),(4,64,4),(3,13,6),(3,21,14),(3,22,26),(3,25,22),(3,27,68)],[(3,28,20),(3,30,5),(3,36,51),(3,40,35),(3,48,27),(3,64,59),(2,11,52)],[(2,14,56),(2,15,48),(2,18,1),(2,20,54),(2,24,1),(2,32,65),(1,17,57)],[(1,26,21),(1,33,55),(1,35,28),(1,42,58),(1,44,17),(1,45,43),(1,50,58)],[(1,54,16),(1,56,26),(1,60,47),(1,72,13),(1,80,67),(1,96,15),(1,128,29)],[(0,17,25),(0,26,26),(0,33,15)]]]
 
 theorem check35 : modCancel 71 17 db34 row35 terms35 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db34 terms35 [3,6]
 
 theorem step35 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db35 :=
   Zeroes.cancel (step34 hx h) hx check35
@@ -695,7 +724,8 @@ def terms36 : Groups := [
   [[(5,28,2),(5,30,47),(5,36,46),(5,40,10),(5,48,57),(5,64,4),(4,13,54)],[(4,21,37),(4,22,48),(4,25,11),(4,27,59),(4,28,66),(4,30,11),(4,36,46)],[(4,40,16),(4,48,51),(4,64,35),(3,11,23),(3,15,1),(3,18,2),(3,20,69)],[(3,24,39),(3,32,69),(2,17,69),(2,26,2),(2,33,33),(2,35,2),(2,42,49)],[(2,44,51),(2,45,65),(2,50,15),(2,54,60),(2,56,32),(2,60,34),(2,72,12)],[(2,80,5),(2,96,16),(2,128,23),(1,17,23),(1,26,59),(1,33,41),(1,44,7)],[(0,17,48)]]]
 
 theorem check36 : modCancel 71 17 db35 row36 terms36 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db35 terms36 [3,6]
 
 theorem step36 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db36 :=
   Zeroes.cancel (step35 hx h) hx check36
@@ -713,7 +743,8 @@ def terms37 : Groups := [
   [[(5,24,26),(5,32,6),(4,7,69),(4,9,1),(4,10,35),(4,12,37),(4,16,24)],[(3,13,15),(3,21,36),(3,22,49),(3,25,67),(3,27,35),(3,28,28),(3,30,23)],[(3,36,28),(3,40,8),(3,48,37),(3,64,51),(2,13,34),(2,21,23),(2,22,44)],[(2,25,24),(2,27,5),(2,28,27),(2,30,3),(2,36,10),(2,40,33),(2,48,47)],[(2,64,32),(1,13,44),(1,21,54),(1,22,31),(1,25,32),(1,27,63),(1,28,2)],[(1,30,32),(1,36,13),(1,40,17),(1,48,70),(1,64,11),(0,21,65),(0,22,65)],[(0,25,12),(0,27,43),(0,28,68),(0,30,40),(0,40,49)]]]
 
 theorem check37 : modCancel 71 17 db36 row37 terms37 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db36 terms37 [3,5]
 
 theorem step37 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db37 :=
   Zeroes.cancel (step36 hx h) hx check37
@@ -731,7 +762,8 @@ def terms38 : Groups := [
   [[(6,32,17),(5,7,9),(5,9,16),(5,10,35),(5,12,20),(5,16,17),(4,13,12)],[(4,21,12),(4,22,49),(4,25,3),(4,27,18),(4,28,48),(4,30,12),(4,36,37)],[(4,40,50),(4,48,23),(4,64,17),(3,13,62),(3,21,9),(3,22,52),(3,25,13)],[(3,27,6),(3,28,16),(3,30,63),(3,36,39),(3,40,51),(3,48,16),(3,64,39)],[(2,13,40),(2,21,38),(2,22,23),(2,25,14),(2,27,8),(2,28,34),(2,30,68)],[(2,36,64),(2,40,68),(2,48,16),(2,64,54),(1,13,28),(1,21,9),(1,22,23)],[(1,25,51),(1,27,45),(1,28,6),(1,30,16),(1,36,40),(1,40,56),(0,17,35)]]]
 
 theorem check38 : modCancel 71 17 db37 row38 terms38 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db37 terms38 [3,5]
 
 theorem step38 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db38 :=
   Zeroes.cancel (step37 hx h) hx check38
@@ -748,7 +780,8 @@ def terms39 : Groups := [
   [[(2,20,48),(2,24,50),(2,32,69),(1,13,37),(1,21,62),(1,22,25),(1,25,58)],[(1,27,10),(1,28,23),(1,30,27),(1,36,29),(1,40,9),(1,48,14),(1,64,44)],[(0,13,12),(0,21,14),(0,22,56),(0,25,21),(0,27,23),(0,28,19),(0,30,2)],[(0,36,39),(0,40,43)]]]
 
 theorem check39 : modCancel 71 17 db38 row39 terms39 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db38 terms39 [3]
 
 theorem step39 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db39 :=
   Zeroes.cancel (step38 hx h) hx check39
@@ -765,7 +798,8 @@ def terms40 : Groups := [
   [[(3,18,27),(3,20,39),(3,24,2),(3,32,24),(2,13,18),(2,21,47),(2,22,26)],[(2,25,2),(2,27,20),(2,28,21),(2,30,8),(2,36,21),(2,40,13),(2,48,36)],[(2,64,3),(1,13,27),(1,21,59),(1,22,21),(1,25,26),(1,27,38),(1,28,42)],[(1,30,38),(1,36,44),(1,40,26),(1,48,22),(0,17,48)]]]
 
 theorem check40 : modCancel 71 17 db39 row40 terms40 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db39 terms40 [3]
 
 theorem step40 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db40 :=
   Zeroes.cancel (step39 hx h) hx check40
@@ -781,7 +815,8 @@ def terms41 : Groups := [
   [[(2,15,62),(2,18,49),(2,20,67),(2,24,55),(2,32,3),(1,13,47),(1,21,42)],[(1,22,60),(1,25,38),(1,27,48),(1,28,70),(1,30,34),(1,36,53),(1,40,26)],[(1,48,51),(1,64,12),(0,13,8),(0,21,54),(0,22,21),(0,25,41),(0,27,57)],[(0,28,46),(0,30,60),(0,36,34),(0,40,33)]]]
 
 theorem check41 : modCancel 71 17 db40 row41 terms41 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db40 terms41 [3]
 
 theorem step41 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db41 :=
   Zeroes.cancel (step40 hx h) hx check41
@@ -797,7 +832,8 @@ def terms42 : Groups := [
   [[(4,32,20),(3,11,61),(3,14,4),(3,15,15),(3,18,9),(3,20,18),(3,24,22)],[(3,32,17),(2,13,3),(2,21,57),(2,22,41),(2,25,31),(2,27,25),(2,28,48)],[(2,30,53),(2,36,61),(2,40,62),(2,48,69),(2,64,21),(1,13,45),(1,21,10)],[(1,22,36),(1,25,17),(1,27,38),(1,28,5),(1,30,50),(1,36,46),(1,40,53)],[(1,48,54),(0,17,58)]]]
 
 theorem check42 : modCancel 71 17 db41 row42 terms42 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db41 terms42 [3]
 
 theorem step42 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db42 :=
   Zeroes.cancel (step41 hx h) hx check42
@@ -829,7 +865,8 @@ def terms44 : Groups := [
   [[(7,14,32),(7,15,51),(7,18,23),(7,20,24),(7,24,33),(7,32,58),(6,13,23)],[(6,21,44),(6,22,19),(6,25,9),(6,27,21),(6,28,12),(6,30,5),(6,36,10)],[(6,40,54),(6,48,6),(6,64,59),(5,13,15),(5,21,19),(5,22,66),(5,25,9)],[(5,27,44),(5,28,26),(5,30,7),(5,36,11),(5,40,17),(5,48,23),(5,64,5)],[(4,17,52),(3,17,45),(2,34,31),(1,34,18),(0,51,19),(0,68,15)]]]
 
 theorem check44 : modCancel 71 17 db43 row44 terms44 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db43 terms44 [3]
 
 theorem step44 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db44 :=
   Zeroes.cancel (step43 hx h) hx check44
@@ -846,7 +883,8 @@ def terms45 : Groups := [
   [[(8,20,39),(8,24,29),(8,32,68),(7,13,26),(7,21,43),(7,22,8),(7,25,12)],[(7,27,49),(7,28,12),(7,30,7),(7,36,65),(7,40,58),(7,48,51),(7,64,42)],[(6,13,40),(6,21,46),(6,22,39),(6,25,29),(6,27,44),(6,28,25),(6,30,70)],[(6,40,55),(5,17,26),(5,26,65),(4,17,43),(3,34,10),(2,34,57),(1,51,53)],[(1,68,26),(0,17,54)]]]
 
 theorem check45 : modCancel 71 17 db44 row45 terms45 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db44 terms45 [3]
 
 theorem step45 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db45 :=
   Zeroes.cancel (step44 hx h) hx check45
@@ -873,7 +911,8 @@ def terms46 : Groups := [
   [[(9,136,9),(8,119,68),(8,153,39),(8,170,66),(8,204,51),(8,272,16),(7,119,49)],[(7,153,59),(7,170,45),(7,204,57),(7,272,63),(6,187,22),(6,238,18),(6,255,65)],[(6,306,20),(6,340,26),(6,408,34),(6,544,15),(5,187,8),(5,238,6),(5,255,48)],[(5,306,3),(5,340,17),(5,408,51),(5,544,35),(4,221,31),(4,357,41),(4,374,67)],[(4,425,28),(4,459,37),(4,476,16),(4,510,47),(4,612,2),(4,680,5),(4,816,48)],[(4,1088,60),(2,289,34)]]]
 
 theorem check46 : modCancel 71 17 db45 row46 terms46 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db45 terms46 [4,5,6,8,11,13]
 
 theorem step46 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db46 :=
   Zeroes.cancel (step45 hx h) hx check46
@@ -903,7 +942,8 @@ def terms47 : Groups := [
   [[(5,306,66),(5,340,20),(5,408,43),(5,544,50),(4,187,28),(4,238,39),(4,255,33)],[(4,306,2),(4,340,14),(4,408,6),(4,544,2),(3,221,68),(3,357,45),(3,374,3)],[(3,425,46),(3,476,32),(3,510,65),(3,680,52),(2,119,28),(2,170,48),(1,119,61)],[(1,170,45),(0,13,19),(0,21,54),(0,22,1),(0,25,7),(0,28,10)]]]
 
 theorem check47 : modCancel 71 17 db46 row47 terms47 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db46 terms47 [3,5,8,10,13,16]
 
 theorem step47 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db47 :=
   Zeroes.cancel (step46 hx h) hx check47
@@ -932,7 +972,8 @@ def terms48 : Groups := [
   [[(3,136,34),(2,85,66),(2,102,37),(1,11,70),(1,14,6),(1,15,48),(1,18,3)],[(1,20,52),(1,24,63),(1,32,57),(0,13,57),(0,21,5),(0,22,30),(0,28,65)]]]
 
 theorem check48 : modCancel 71 17 db47 row48 terms48 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db47 terms48 [3,5,8,10,12,16]
 
 theorem step48 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db48 :=
   Zeroes.cancel (step47 hx h) hx check48
@@ -957,7 +998,8 @@ def terms49 : Groups := [
   [[(6,252,36),(6,264,28),(6,280,33),(6,336,28),(6,352,35),(6,448,35),(5,119,25)],[(5,143,10),(5,153,52),(5,170,44),(5,182,10),(5,204,6),(5,231,47),(5,242,5)],[(5,272,65),(5,294,47),(5,308,5),(4,51,52),(4,68,27),(3,51,31),(2,7,63)],[(2,10,7),(2,12,12),(2,16,37),(1,11,56),(1,14,7),(1,15,63),(1,18,64)],[(1,20,34),(1,24,11),(0,13,25),(0,21,41),(0,22,51),(0,25,41),(0,28,51)]]]
 
 theorem check49 : modCancel 71 17 db48 row49 terms49 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db48 terms49 [3,6,8,12]
 
 theorem step49 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db49 :=
   Zeroes.cancel (step48 hx h) hx check49
@@ -980,7 +1022,8 @@ def terms50 : Groups := [
   [[(0,48,42)]]]
 
 theorem check50 : modCancel 71 17 db49 row50 terms50 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db49 terms50 [3,5,9]
 
 theorem step50 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db50 :=
   Zeroes.cancel (step49 hx h) hx check50
@@ -1003,7 +1046,8 @@ def terms51 : Groups := [
   [[(1,28,45),(1,30,8),(1,36,66),(1,40,37),(1,48,15),(1,64,1),(0,17,67)]]]
 
 theorem check51 : modCancel 71 17 db50 row51 terms51 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db50 terms51 [3,5,9]
 
 theorem step51 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db51 :=
   Zeroes.cancel (step50 hx h) hx check51
@@ -1023,7 +1067,8 @@ def terms52 : Groups := [
   [[(4,5,67),(4,6,25),(4,8,34),(3,7,35),(3,9,7),(3,10,16),(3,12,2)],[(3,16,63),(2,11,27),(2,14,52),(2,15,70),(2,18,44),(2,20,41),(2,24,6)],[(2,32,21),(1,13,14),(1,21,42),(1,22,66),(1,25,13),(1,27,8),(1,28,32)],[(1,30,18),(1,36,68),(1,40,57),(1,48,62),(1,64,15),(0,13,12),(0,21,49)],[(0,22,19),(0,25,70),(0,28,50)]]]
 
 theorem check52 : modCancel 71 17 db51 row52 terms52 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db51 terms52 [3,7]
 
 theorem step52 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db52 :=
   Zeroes.cancel (step51 hx h) hx check52
@@ -1043,7 +1088,8 @@ def terms53 : Groups := [
   [[(4,9,28),(4,10,1),(4,12,58),(4,16,12),(3,11,43),(3,14,41),(3,15,5)],[(3,18,5),(3,20,46),(3,24,51),(3,32,51),(2,13,23),(2,21,25),(2,22,32)],[(2,25,45),(2,27,21),(2,28,61),(2,30,7),(2,36,12),(2,40,1),(2,48,48)],[(2,64,57),(1,13,21),(1,21,22),(1,22,47),(1,28,10),(1,30,14),(0,17,39)]]]
 
 theorem check53 : modCancel 71 17 db52 row53 terms53 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db52 terms53 [3,7]
 
 theorem step53 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db53 :=
   Zeroes.cancel (step52 hx h) hx check53
@@ -1061,7 +1107,8 @@ def terms54 : Groups := [
   [[(4,12,33),(4,16,58),(3,11,59),(3,14,54),(3,15,40),(3,18,39),(3,20,25)],[(3,24,60),(3,32,64),(2,11,14),(2,14,56),(2,15,18),(2,18,17),(2,20,42)],[(2,24,19),(2,32,55),(1,13,39),(1,21,21),(1,22,5),(1,25,40),(1,27,46)],[(1,28,6),(1,30,6),(1,36,31),(1,40,57),(1,48,61),(1,64,38),(0,13,19)],[(0,21,11),(0,22,26),(0,25,38),(0,28,60),(0,30,61)]]]
 
 theorem check54 : modCancel 71 17 db53 row54 terms54 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db53 terms54 [3]
 
 theorem step54 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db54 :=
   Zeroes.cancel (step53 hx h) hx check54
@@ -1079,7 +1126,8 @@ def terms55 : Groups := [
   [[(5,9,70),(5,10,68),(5,12,67),(5,16,52),(4,11,30),(4,14,36),(4,15,13)],[(4,18,70),(4,20,30),(4,24,6),(4,32,57),(3,11,22),(3,14,45),(3,15,56)],[(3,18,12),(3,20,53),(3,24,14),(3,32,58),(2,13,41),(2,21,45),(2,22,32)],[(2,25,10),(2,27,58),(2,28,63),(2,30,35),(2,36,2),(2,40,63),(2,48,25)],[(2,64,65),(1,13,6),(1,21,25),(1,22,32),(1,25,39),(1,28,54),(1,30,10)],[(1,40,70),(0,17,40)]]]
 
 theorem check55 : modCancel 71 17 db54 row55 terms55 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db54 terms55 [3]
 
 theorem step55 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db55 :=
   Zeroes.cancel (step54 hx h) hx check55
@@ -1113,7 +1161,8 @@ def terms57 : Groups := [
   [[(2,25,14),(2,27,45),(2,28,62),(2,30,53),(2,36,65),(2,40,4),(2,48,39)],[(2,64,39),(1,13,31),(1,21,27),(1,22,27),(1,25,11),(1,28,8),(1,30,59)],[(1,40,45),(0,17,29)]]]
 
 theorem check57 : modCancel 71 17 db56 row57 terms57 = true := by
-  decide +kernel
+  unfold modCancel
+  verify_grouped db56 terms57 [4]
 
 theorem step57 (hx : value σ 17 ≠ 0) (h : Zeroes σ system) : Zeroes σ db57 :=
   Zeroes.cancel (step56 hx h) hx check57
