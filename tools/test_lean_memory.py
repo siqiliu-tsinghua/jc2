@@ -116,13 +116,22 @@ class IsolationTests(unittest.TestCase):
     @patch("signal.signal")
     def test_direct_check_uses_single_thread(self, _signal):
         argv = ["lean_memory.py", "--sample-only", "lean", "Checks/Degree344.lean"]
-        with (patch.object(sys, "argv", argv), patch.object(lean_memory, "run", return_value=3) as run,
+        with (patch.object(sys, "argv", argv), patch.object(lean_memory, "run", return_value=0) as run,
               patch("resource.getrusage") as usage, redirect_stderr(io.StringIO()) as log):
             usage.return_value.ru_maxrss = 800 * 1024
-            self.assertEqual(lean_memory.main(), 3)
+            self.assertEqual(lean_memory.main(), 0)
             run.assert_called_once_with(
                 ["lake", "env", "lean", "-j1", "Checks/Degree344.lean"], 6144, 6144, 1, 0)
             self.assertIn("Peak RSS of largest child 800.0 MiB", log.getvalue())
+
+    @patch("signal.signal")
+    def test_failed_check_does_not_report_incomplete_child_rss(self, _signal):
+        argv = ["lean_memory.py", "--sample-only", "lean", "Checks/Degree344.lean"]
+        with (patch.object(sys, "argv", argv), patch.object(lean_memory, "run", return_value=1),
+              patch("resource.getrusage") as usage, redirect_stderr(io.StringIO()) as log):
+            self.assertEqual(lean_memory.main(), 1)
+            usage.assert_not_called()
+            self.assertNotIn("Peak RSS", log.getvalue())
 
     def test_top_reports_a_single_peak_per_source(self):
         # The process-tree peak need not occur when a single Lean job is largest.

@@ -200,9 +200,9 @@ def main():
             return 125
     command = ["lake"] if args.program == "lake" else ["lake", "env", "lean", f"-j{args.threads}"]
     result = run(command + args.args, args.stop_mib, args.reserve_mib, args.threads, args.top)
-    if args.program == "lean":
-        # Each CLI invocation has a fresh worker. Linux reports KiB for the
-        # largest child, including file-backed pages, useful for import tests.
+    if args.program == "lean" and result == 0:
+        # Linux reports KiB for reaped children, including file-backed pages.
+        # If Lake was stopped before reaping Lean this could be Lake's RSS alone.
         import resource
         rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
         if rss:
