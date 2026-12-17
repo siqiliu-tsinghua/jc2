@@ -45,14 +45,16 @@ class IsolationTests(unittest.TestCase):
             cg.check_controls(self.root, 4096, 2)
 
     def test_report_after_group_kill(self):
-        (self.root / "memory.events").write_text("oom 1\noom_kill 3\n")
+        (self.root / "memory.events").write_text("oom 1\noom_kill 3\noom_group_kill 1\n")
         (self.root / "memory.swap.peak").write_text("0")
         env = {cg.JOB_DIR: str(self.root), "SERVICE_RESULT": "oom-kill"}
         with patch.dict(os.environ, env), patch.object(cg, "group_path", return_value=self.root):
             cg.report()
         result = json.loads((self.root / "result.json").read_text())
         self.assertEqual((result["oom_kill"], result["peak"], result["swap_peak"]), (3, 4096, 0))
+        self.assertEqual(result["oom_group_kill"], 1)
         self.assertEqual(cg.outcome(result, 1), 137)
+        self.assertEqual(cg.outcome(dict(result, oom_kill=0, result="signal"), 1), 137)
 
     def test_outcomes(self):
         for result, kind, status, runner, expected in [
@@ -81,6 +83,35 @@ class IsolationTests(unittest.TestCase):
               redirect_stderr(io.StringIO())):
             self.assertEqual(lean_memory.main(), 125)
             run.assert_not_called()
+
+    @patch("signal.signal")
+    def test_watchdog_leaves_room_for_other_cgroup_charges(self, _signal):
+        for flags, limit, stop in [
+            ([], 6144, 5120),
+            (["--limit-mib", "4096"], 4096, 3413),
+            (["--limit-mib", "4096", "--stop-mib", "3072"], 4096, 3072),
+        ]:
+            argv = ["lean_memory.py", "--worker", *flags, "lake", "build"]
+            with (self.subTest(flags=flags), patch.object(sys, "argv", argv),
+                  patch.object(cg, "group_path", return_value=self.root),
+                  patch.object(cg, "check_controls") as check,
+                  patch.object(lean_memory, "run", return_value=0) as run,
+                  redirect_stderr(io.StringIO()) as log):
+                self.assertEqual(lean_memory.main(), 0)
+                check.assert_called_once_with(self.root, limit, 1)
+                run.assert_called_once_with(["lake", "build"], stop, 6144, 1, 0)
+                self.assertIn(f"watchdog={stop} MiB", log.getvalue())
+
+    def test_invalid_watchdog_threshold_rejected_before_service(self):
+        for threshold in ("0", "-1", "4097"):
+            argv = ["lean_memory.py", "--limit-mib", "4096", "--stop-mib", threshold, "lake"]
+            with (self.subTest(threshold=threshold), patch.object(sys, "argv", argv),
+                  patch.object(cg, "launch") as launch, redirect_stderr(io.StringIO()) as log,
+                  self.assertRaises(SystemExit) as error):
+                lean_memory.main()
+            self.assertEqual(error.exception.code, 2)
+            self.assertIn("--stop-mib must be positive", log.getvalue())
+            launch.assert_not_called()
 
     @patch("signal.signal")
     def test_direct_check_uses_single_thread(self, _signal):
@@ -144,7 +175,8 @@ class IsolationTests(unittest.TestCase):
 
     def test_watchdog_stops_only_the_started_group(self):
         for used, available, message in [
-            (4097, 8192, "Build exceeded 4096 MiB"),
+            (4096, 8192, "watchdog threshold 4096 MiB) near Test.lean"),
+            (4220, 8192, "watchdog threshold 4096 MiB) near Test.lean"),
             (300, 6143, "Less than 6144 MiB available"),
         ]:
             with (self.subTest(used=used), patch("fcntl.flock"), patch("time.sleep"),

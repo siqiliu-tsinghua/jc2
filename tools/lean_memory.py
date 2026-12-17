@@ -6,8 +6,9 @@ Run from the project root. Examples:
     python3 tools/lean_memory.py --limit-mib 4096 lean Checks/Degree344.lean
 
 The cgroup covers the entire build, including charged file pages. A separate
-watchdog samples anonymous pages and swap for diagnostics. Use --sample-only
-explicitly on systems without the required cgroup v2 controllers or user bus.
+watchdog stops at a lower anonymous + swap threshold to leave headroom for
+other charges and sampling delay. Use --sample-only explicitly on systems
+without the required cgroup v2 controllers or user bus.
 """
 
 import argparse
@@ -80,7 +81,7 @@ def stop_group(proc):
     proc.wait()
 
 
-def run(command, limit_mib, reserve_mib, threads, top=0):
+def run(command, stop_mib, reserve_mib, threads, top=0):
     import fcntl
 
     # Lock the project directory, without leaving a lock file after an OOM.
@@ -115,13 +116,15 @@ def run(command, limit_mib, reserve_mib, threads, top=0):
                 if used > peak:
                     peak = used
                     detail = f", largest process {label} ({largest / 1024:.1f} MiB)"
-                if owner != warned_pid and used >= limit_mib * 1024 * 0.75:
+                if owner != warned_pid and used >= stop_mib * 1024 * 0.9:
                     # The cgroup may be killed before the final sample is printed.
                     print(f"High memory usage: {used / 1024:.1f} MiB near {label}",
                           file=sys.stderr, flush=True)
                     warned_pid = owner
-                if used > limit_mib * 1024:
-                    print(f"Build exceeded {limit_mib} MiB anonymous + swap.", file=sys.stderr)
+                if used >= stop_mib * 1024:
+                    print(f"Stopping build at {used / 1024:.1f} MiB anonymous + swap "
+                          f"(watchdog threshold {stop_mib} MiB) near {label}.",
+                          file=sys.stderr, flush=True)
                     return 1
                 if available_kib() < reserve_mib * 1024:
                     print(f"Less than {reserve_mib} MiB available, stopping build.", file=sys.stderr)
@@ -151,7 +154,10 @@ def main():
         allow_abbrev=False,
     )
     parser.add_argument("--limit-mib", type=int, default=6144,
-                        help="stop above this process-tree budget (default 6144)")
+                        help="hard cgroup memory budget in MiB (default 6144)")
+    parser.add_argument("--stop-mib", type=int,
+                        help="stop at this much anonymous + swap in MiB "
+                             "(default 5/6 of --limit-mib, or all of it with --sample-only)")
     parser.add_argument("--reserve-mib", type=int, default=6144,
                         help="stop below this system MemAvailable (default 6144)")
     parser.add_argument("--threads", type=int, default=1,
@@ -167,6 +173,12 @@ def main():
     args = parser.parse_args()
     if min(args.threads, args.limit_mib, args.reserve_mib) <= 0:
         parser.error("threads and memory budgets must be positive")
+    if args.stop_mib is None:
+        # At the hard limit even a single Lean process can still have less
+        # anonymous RSS than the budget. Page tables and file pages count too.
+        args.stop_mib = args.limit_mib if args.sample_only else max(1, args.limit_mib * 5 // 6)
+    if not 0 < args.stop_mib <= args.limit_mib:
+        parser.error("--stop-mib must be positive and at most --limit-mib")
     if args.top < 0:
         parser.error("--top must be nonnegative")
     if not Path("/proc/thread-self/children").exists() or not available_kib():
@@ -181,12 +193,13 @@ def main():
             group = lean_cgroup.group_path()
             lean_cgroup.check_controls(group, args.limit_mib, args.threads)
             print(f"Verified {group.name}: {args.limit_mib} MiB, swap=0, "
-                  f"CPU={args.threads * 100}%, tasks={lean_cgroup.TASKS}", file=sys.stderr)
+                  f"CPU={args.threads * 100}%, tasks={lean_cgroup.TASKS}, "
+                  f"watchdog={args.stop_mib} MiB", file=sys.stderr)
         except (KeyError, OSError, ValueError, subprocess.SubprocessError) as exc:
             print(f"Build isolation failed: {exc}", file=sys.stderr)
             return 125
     command = ["lake"] if args.program == "lake" else ["lake", "env", "lean", f"-j{args.threads}"]
-    result = run(command + args.args, args.limit_mib, args.reserve_mib, args.threads, args.top)
+    result = run(command + args.args, args.stop_mib, args.reserve_mib, args.threads, args.top)
     if args.program == "lean":
         # Each CLI invocation has a fresh worker. Linux reports KiB for the
         # largest child, including file-backed pages, useful for import tests.

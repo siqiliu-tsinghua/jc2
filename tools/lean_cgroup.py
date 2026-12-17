@@ -31,6 +31,8 @@ def counters(group):
         "peak": int((group / "memory.peak").read_text()),
         "oom_kill": int(events["oom_kill"]),
     }
+    if "oom_group_kill" in events:
+        data["oom_group_kill"] = int(events["oom_group_kill"])
     swap_peak = group / "memory.swap.peak"
     if swap_peak.is_file():
         data["swap_peak"] = int(swap_peak.read_text())
@@ -59,7 +61,7 @@ def report():
 
 
 def outcome(data, runner_code):
-    if data["oom_kill"] or data["result"] == "oom-kill":
+    if data["oom_kill"] or data.get("oom_group_kill") or data["result"] == "oom-kill":
         return 137
     if data["result"] == "timeout":
         return 124
@@ -111,8 +113,9 @@ def launch(limit_mib, threads, args):
             raise ValueError("no cgroup report received, check the user systemd service")
         data = json.loads(path.read_text())
         swap = f"memory.swap.peak={data['swap_peak']} B, " if "swap_peak" in data else ""
+        groups = f"oom_group_kill={data['oom_group_kill']}, " if "oom_group_kill" in data else ""
         print(f"Cgroup memory.peak={data['peak'] / 2**20:.1f} MiB, {swap}"
-              f"oom_kill={data['oom_kill']}, result={data['result']}", file=sys.stderr)
+              f"oom_kill={data['oom_kill']}, {groups}result={data['result']}", file=sys.stderr)
         return outcome(data, code)
 
 
