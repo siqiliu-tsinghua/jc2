@@ -13,7 +13,7 @@ open Polynomial TwinTwelve Residue CommonRow
 variable {K : Type*} [Field K] {P Q S T V U R W : Plane K} {J L N a b c d t : K}
     {m n e k i j : ℕ} {f g : Polynomial K}
 
-theorem start (hp : border P = lead K^2) : Starts P (2*3) := by
+theorem start_six (hp : border P = lead K^2) : Starts P (2*3) := by
   constructor
   · rw [hp]; exact pow_ne_zero _ lead_monic.ne_zero
   rw [hp,← row_order_zero,order_pow lead_monic.ne_zero,lead_zero]
@@ -60,7 +60,7 @@ theorem reach_twenty (hp : border P = lead K^2) (hq : border Q = lead K^3)
   have h₁ := rootMultiplicity_le_rootMultiplicity_of_dvd (pow_ne_zero 2 hu) hd 1
   rw [lead_one,order_pow hu] at h₁
   have hw : PowerRow 2 P i (border U) := ⟨hn,hu,T,U,hr,rfl⟩
-  have h₂ := hw.initial_order (by decide) (by decide) (start hp)
+  have h₂ := hw.initial_order (by decide) (by decide) (start_six hp)
     (a := 5) (b := 1) hs (by decide)
   have h₀ := Cover.two_orders hu (zero_ne_one : (0:K) ≠ 1)
   rw [row_order_zero] at h₀

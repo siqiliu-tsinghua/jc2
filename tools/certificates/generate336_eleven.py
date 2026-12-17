@@ -7,14 +7,12 @@ power of G only after the top four source rows have forced 2 K = 33 G^2.
 Run with python-flint. Lean independently verifies every polynomial identity.
 """
 from itertools import product
-from math import lcm, prod
 from pathlib import Path
 
-from flint import fmpq, fmpq_mpoly_ctx
-from linear import literal, prime_labels
+from flint import fmpq_mpoly_ctx
+from power_pivots import Replay
 
 OUT = Path(__file__).resolve().parents[2] / "J2" / "ElevenReturn"
-PRIMES = prime_labels()
 TAGS = {"J": 6, "L": 7, "K": 0, "a": 1, "b": 2, "c": 3, "G": 4}
 
 
@@ -34,7 +32,6 @@ for e in (2, 3):
 R = fmpq_mpoly_ctx.get(tuple(TAGS))
 GEN = R.gens()
 VAR = dict(zip(TAGS, GEN))
-KEYS = [PRIMES[k] for k in TAGS.values()]
 ONE, ZERO = R.constant(1), R.constant(0)
 J, L, K, a, b, c, G = GEN[:7]
 
@@ -54,20 +51,6 @@ def equations():
 def gap_row():
     return (G-VAR["p1_4"] + (VAR["p1_5"]*VAR["p0_7"] + VAR["p0_6"]*VAR["p1_6"])/2
             - 3*VAR["p1_6"]*VAR["p0_7"]**2/8)
-
-
-def denom(f):
-    return lcm(*(int(c.denominator) for c in f.coeffs()))
-
-
-def packed(f):
-    d = denom(f)
-    terms = {prod(k**e for k, e in zip(KEYS, m) if e): int(c*d) for m, c in f.terms()}
-    return d, terms
-
-
-def signed(n):
-    return str(n) if n >= 0 else f"({n})"
 
 
 # Each step gives a coefficient, one input row, the power of the
@@ -172,64 +155,14 @@ variable {{K : Type*}} [Field K] [CharZero K] {{σ : ℕ → K}}
 """
     (OUT / (name+".lean")).write_text(header+"\n\n".join(lines)+"\n\nend J2.ElevenReturn\n")
 
-
-class Replay:
-    """Re-evaluate a solved coefficient lazily when a later pivot changes its expression."""
+class Eleven(Replay):
     def __init__(self):
-        self.db = {"p2_5": -2*ONE, "p3_1": gap_row()}
-        self.proofs = {"p2_5": "h.base", "p3_1": "h.gap_eq"}
-        self.count = 0
-        self.lines = []
-
-    def inputs(self, f):
-        return [v for v, e in zip(TAGS, f.degrees()) if e > 0 and v in self.db]
-
-    def substitute(self, f, needed):
-        for v in needed:
-            old = self.db[v]
-            deps = self.inputs(old)
-            if deps:
-                val, scale = self.substitute(old, deps)
-                self.record(v, val, deps, self.proofs[v], scale, fmpq(-denom(old), denom(val)))
-        ds = [denom(self.db[v]) if v in needed else 1 for v in TAGS]
-        scale = lcm(*(prod(d**e for d, e in zip(ds, m) if e) for m in f.monoms()))
-        return f.compose(*(self.db[v] if v in needed else x for v, x in VAR.items())), scale
-
-    def record(self, v, val, deps, row, scale, ratio, power=1, gap=0):
-        self.count += 1
-        tag = f"{self.count:03d}"
-        fact = f"r{tag}"
-        data = literal((PRIMES[TAGS[v]], *packed(val)))
-        hs = "(start σ)"
-        for q in deps:
-            hs = f"({hs}.cons {self.proofs[q]})"
-        if gap:
-            test = f"factorRow ({row}) (h.gap_power {gap}) 16 {scale} {power}"
-        elif power == 1:
-            test = f"simpleRow ({row}) {scale}"
-        else:
-            test = f"powerRow ({row}) {scale} {power}"
-        test += f" {ratio.denominator} {signed(ratio.numerator)} {fact}"
-        self.lines.append(f"""def {fact} : Fact := {data}
-
-theorem Ready.ok{tag} (h : Ready σ) : eval σ (form {fact}) = 0 :=
-  {hs}.{test} (by decide +kernel)""")
-        self.proofs[v] = f"h.ok{tag}"
-        self.db[v] = val
+        super().__init__(TAGS, VAR, "Ready", {"p2_5": -2*ONE, "p3_1": gap_row()},
+                         {"p2_5": "h.base", "p3_1": "h.gap_eq"})
 
     def pivot(self, rows, v, i, j, power, gap):
-        assert v not in self.db
-        raw = rows[i, j]
-        deps = self.inputs(raw)
-        f, scale = self.substitute(raw, deps)
-        k = list(TAGS).index(v)
-        df = f.derivative(k)
-        lc = df if power == 1 else df.derivative(k)/2
-        lam = lc.coefficient(0)
-        assert lc == lam*G**gap
-        val = VAR[v] - (f/lc if power == 1 else df/(2*lc))
-        assert f == lc*(VAR[v]-val)**power
-        self.record(v, val, deps, f"h.rows {i} {j}", scale, lam/((-denom(val))**power), power, gap)
+        val = self.step(v, rows[i, j], f"h.rows {i} {j}", power,
+                        G**gap if gap else None, f"h.gap_power {gap}" if gap else None)
         if v == "K":
             assert val == 33*G**2/2
             self.lines.append(f"""theorem Ready.gap_power (h : Ready σ) (n : ℕ) : value σ ((label 4)^n) ≠ 0 := by
@@ -266,4 +199,4 @@ theorem Ready.ok{tag} (h : Ready σ) : eval σ (form {fact}) = 0 :=
 
 
 if __name__ == "__main__":
-    Replay().run()
+    Eleven().run()

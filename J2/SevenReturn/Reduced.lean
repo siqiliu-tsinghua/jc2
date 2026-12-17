@@ -56,7 +56,7 @@ theorem Reduced.root (h : Reduced P Q) :
   refine ⟨V,hm,h₀,ht,hl,he.symm ▸ hd,?_⟩
   have hV : Starts (rev 16 V) 3 := by
     exact ⟨by rw [ht]; exact lead_monic.ne_zero,by rw [ht,← row_order_zero,lead_zero]⟩
-  have hB := hV.square_bound (start h.pp) (by decide)
+  have hB := hV.square_bound (start_six h.pp) (by decide)
     (a := 5) (b := 1) hw hd (by decide) (by decide)
   have hR := h₀.invert_level.reverse_slope hB
   rw [h₀.invert_twice] at hR
