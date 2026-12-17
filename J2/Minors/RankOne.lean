@@ -113,7 +113,7 @@ theorem principal_degree [CharZero K] [IsAlgClosed K]
     (hm : 0 < m) (hw : k+(m-1)*γ = n*γ)
     (hs : Ratio (invert γ m P) (invert γ n Q) E F c) (hc : c*m ≤ E)
     (he : h*k+((∑ r : Fin h, r.val)+(∑ s : Fin h, s.val))*γ = N)
-    (hh : ((h:ℤ)*E+N-d-h*F)*m ≤ (h:ℤ)*h*E) :
+    (hh : ((h:ℤ)*E+N-d-1-h*F)*m < (h:ℤ)*h*E) :
     (principal (forward T m) h).natDegree ≤ d := by
   have hd : (principal (forward T m) h).natDegree ≤ N := by
     rw [principal,det_apply']
@@ -133,10 +133,10 @@ theorem principal_degree [CharZero K] [IsAlgClosed K]
   by_cases hn : i ≤ N
   · refine ceiling t u hm hw hs hc (d := h) (fun r => r.isLt.le) (fun s => s.isLt.le)
       (j := N-i) (by rw [he]; omega) ?_
-    have ht := mul_lt_mul_of_pos_right
-      (show (h:ℤ)*E+↑(N-i:ℕ)-h*F < (h:ℤ)*E+N-d-h*F by omega)
-      (show (0:ℤ) < m by omega)
-    exact ht.trans_le hh
+    have ht := mul_le_mul_of_nonneg_right
+      (show (h:ℤ)*E+↑(N-i:ℕ)-h*F ≤ (h:ℤ)*E+N-d-1-h*F by omega)
+      (show (0:ℤ) ≤ m by omega)
+    exact ht.trans_lt hh
   exact coeff_eq_zero_of_natDegree_lt (hd.trans_lt (by omega))
 
 end J2.Minors
