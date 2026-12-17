@@ -1,7 +1,7 @@
 module
 
 public import J2.TwinTwelve.Seven
-public import J2.CommonRow.Select
+public import J2.CommonRow.Short
 public import J2.Light.Reflect
 public import J2.Transfer.Arc
 
@@ -88,5 +88,13 @@ theorem mirror_normalized (hp : Sevens 2 P f) (hq : Sevens 3 Q f) (hf : Quintic 
     Normalized 2 3 4 17 (mirror 2 P) (mirror 3 Q) f :=
   ⟨by decide,by decide,by decide,hf.monic.ne_zero,hp.border_mirror,hq.border_mirror,
     mirror_source hp hq ha hn hj⟩
+
+theorem no_seven [CharZero K] [IsAlgClosed K]
+    (h : Frame P Q f a b J)
+    (hg : Later (center a P) (center a Q) 2 1 4 3 7) : False := by
+  obtain ⟨F,G,f,t,u,d,N,hn,hf,hp,hq,hj⟩ := h.seven hg
+  have hm := mirror_normalized hp hq hf h.ne hn hj
+  exact hm.short hf.monic hf.degree hf.simple (mirror_cap 2 F) (mirror_cap 3 G)
+    hp.mirror_level (by decide) (by decide) (by decide)
 
 end J2.TwinTwelve
