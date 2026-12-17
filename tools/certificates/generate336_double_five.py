@@ -262,8 +262,177 @@ def rational(rows):
     module("Rational", ["Normalize"], "Elimination in the three rational cases", "\n".join(lines))
 
 
+# The normalized parameter B is constrained by H. All inverses below
+# give ordinary polynomial combinations over the rationals modulo H.
+H = 3000*B**6+700*B**4-1260*B**2-63
+CVAL = (-300*B**4+50*B**2+87)/285
+DVAL = B*(fmpq(2, 5)-CVAL)
+CURVE = {"G": ONE, "C": CVAL, "D": DVAL}
+
+
+def univariate(f):
+    assert max(f.degrees()[1:]) <= 0
+    coeffs = [fmpq(0)]*7
+    for m, k in f.terms():
+        coeffs[m[0]] = k
+    return fmpq_poly(coeffs)
+
+
+def inverse(f):
+    g, u, _ = univariate(f % H).xgcd(univariate(H))
+    assert g == 1
+    return sum((u[i]*B**i for i in range(len(u))), ZERO)
+
+
+def cert(goal, inputs):
+    """Represent a multiple of the goal by polynomial multiples of inputs."""
+    assert not (goal-sum((w*f for w, f in inputs), ZERO)) % H
+    scale = lcm(*(denom(w) for w, f in inputs))
+    terms = [(i, m, k) for i, (w, f) in enumerate(inputs)
+             for m, k in sorted(packed(scale*w).items())]
+    return literal((scale, terms))
+
+
+def solve_linear(group, inputs):
+    """Eliminate a block over Q[B]/(H), keeping the inverse matrix."""
+    n = len(group)
+    fs = [f % H for f in inputs]
+    matrix = [[ONE if k == j else ZERO for j in range(n)] for k in range(n)]
+    for k, (u, _) in enumerate(group):
+        col = list(labels).index(u)
+        w = inverse(fs[k].derivative(col))
+        fs[k] = (fs[k]*w) % H
+        matrix[k] = [(v*w) % H for v in matrix[k]]
+        for j in range(n):
+            if k == j:
+                continue
+            t = fs[j].derivative(col)
+            assert max(t.degrees()[1:]) <= 0
+            fs[j] = (fs[j]-t*fs[k]) % H
+            matrix[j] = [(v-t*z) % H for v, z in zip(matrix[j], matrix[k])]
+    return [(u, VAR[u]-f, m) for (u, _), f, m in zip(group, fs, matrix)]
+
+
+def block_name(k):
+    return f"solved{k}" if k else "curve"
+
+
+def blocks(rows):
+    db = CURVE.copy()
+    lines = []
+    for k, (i, j) in enumerate([(0, 4), (4, 8), (8, 11), (11, 14), (14, 15)], 1):
+        group = MAIN[i:j]
+        scales, inputs = zip(*(subst(rows[co], db) for u, co in group))
+        facts = []
+        certs = []
+        for u, v, m in solve_linear(group, inputs):
+            facts.append(fact(u, v))
+            terms = [(-denom(v)*w/s, s*f) for w, s, f in zip(m, scales, inputs)]
+            certs.append(cert(denom(v)*(v-VAR[u]), terms))
+            db[u] = v
+        zs = "(empty σ)"
+        for u, co in reversed(group):
+            zs = f"({zs}.cons h.{row_name(co)}_ok)"
+        prev = "hd" if k == 1 else f"(h.{block_name(k-1)}_ok hd he)"
+        book = block_name(k)
+        lines.append(f"""def block{k} : Book := [
+  {(","+chr(10)+"  ").join(map(literal, facts))}]
+
+def {book} : Book := block{k} ++ {block_name(k-1)}
+
+theorem Exact.{book}_ok (h : Exact σ) (hd : Holds σ curve) (he : eval σ sextic = 0) :
+    Holds σ {book} :=
+  solveBlock he {prev}
+    {zs}
+    {literal(list(scales))} block{k} [
+      {(","+chr(10)+"      ").join(certs)}]
+    (by decide +kernel)""")
+    module("Blocks", ["Curve"], "Five linear systems modulo the sextic", "\n\n".join(lines))
+    return db
+
+
+def quad_division(f, z):
+    """Divide by the monic quadratic L^2-z(B) in (Q[B]/H)[L,...]."""
+    q = ZERO
+    r = f % H
+    while r.degrees()[1] >= 2:
+        t = R.from_dict({(m[0], m[1]-2)+m[2:]: k for m, k in r.terms() if m[1] >= 2})
+        q += t
+        r = (r-t*(L**2-z)) % H
+    return q, r
+
+
+def inverse_quad(f, z):
+    r = quad_division(f, z)[1]
+    conj = r.compose(B, -L, *GEN[2:])
+    return conj*inverse(quad_division(r*conj, z)[1]) % H
+
+
+def finish(rows, db):
+    """First b=0, then L^2=z, then solve for d and produce a unit."""
+    lines = []
+    vals = []
+    for i, co in enumerate(TAIL, 1):
+        scale, f = subst(rows[co], db)
+        t = f % H
+        v = t*denom(t)
+        vals.append(v)
+        witness = cert(v, [(ONE*denom(t)/scale, f*scale)])
+        lines.append(f"""def last{i} : Check.Sum := {literal(packed(v))}
+
+theorem Exact.last{i}_ok (h : Exact σ) (hd : Holds σ solved5) (he : eval σ sextic = 0) :
+    eval σ last{i} = 0 :=
+  onCurve he hd h.{row_name(co)}_ok
+    {scale} (0,1,last{i}) {witness} (by decide +kernel)""")
+    p, q, r, s, t = vals
+    m, n = p.derivative(7), q.derivative(7)
+    v, w = m.derivative(1), n.derivative(1)
+    inv = inverse(m*w-n*v)
+    wb = cert(-b, [(-w*inv % H, p), (v*inv % H, q)])
+    sv = s.subs({7: 0})
+    zc = r.derivative(1).derivative(1).leading_coefficient()/2
+    z = L**2-r/zc
+    assert max(z.degrees()[1:]) <= 0
+    k = sv.derivative(8)
+    inv = inverse_quad(k, z)
+    dv = quad_division((d*k-sv)*inv, z)[1]
+    target = denom(dv)*(dv-d)
+    w = -denom(dv)*inv
+    m, rem = quad_division(target-w*sv, z)
+    assert not rem
+    wd = cert(target, [(w, sv), (m/zc, r)])
+    scale, tv = subst(t, {"b": ZERO, "d": dv})
+    tv = tv*scale
+    tv0 = tv % H
+    mult = denom(tv0)
+    wt = cert(tv0*mult, [(ONE*mult, tv)])
+    tv0 *= mult
+    w = inverse_quad(tv0, z)
+    m, rem = quad_division(ONE-w*tv0, z)
+    assert not rem
+    win = cert(ONE, [(w, tv0), (m/zc, r)])
+    lines.append(f"""theorem generic (h : Exact σ) (hd : Holds σ curve) (he : eval σ sextic = 0) : False := by
+  have hs := h.solved5_ok hd he
+  have hb := fromPair he (h.last1_ok hs he) (h.last2_ok hs he)
+    ({key('b')},1,[]) {wb} (by decide +kernel)
+  have hr := h.last3_ok hs he
+  have hv := onCurve he ((start σ).cons hb) (h.last4_ok hs he) 1
+    (0,1,{literal(packed(sv))}) (1,[(0,1,1)]) (by decide +kernel)
+  have hw := fromPair he hv hr
+    {literal(fact('d', dv))} {wd} (by decide +kernel)
+  have ht := onCurve he (((start σ).cons hb).cons hw) (h.last5_ok hs he)
+    {scale} (0,1,{literal(packed(tv0))}) {wt} (by decide +kernel)
+  have hf := fromPair he ht hr (0,1,[(1,1)])
+    {win} (by decide +kernel)
+  change eval σ [(1,1)] = 0 at hf
+  simp [eval,value_one] at hf""")
+    module("Sextic", ["Blocks"], "The last five equations on the sextic", "\n\n".join(lines))
+
+
 if __name__ == "__main__":
     raw = equations()
     db = triangular(raw)
     reduced_rows = reduced(raw, db)
     rational(reduced_rows)
+    solved = blocks(reduced_rows)
+    finish(reduced_rows, solved)
