@@ -71,7 +71,9 @@ theorem Pair.input (h : Pair P Q f J) (d : Linear f a)
   have e₁ : EndPoint (1:K) 1 := .inr ⟨rfl,rfl⟩
   obtain ⟨v,σ,s⟩ := g.site h d e₀
   obtain ⟨w,τ,t⟩ := g.site h d e₁
+  simp only [Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_C] at s
   change Site _ _ _ _ (leadUnit a 0 (-1)) v J σ at s
+  simp only [Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_C] at t
   change Site _ _ _ _ (leadUnit a 1 1) w J τ at t
   refine ⟨_,_,_,Angle.root s.leading,Angle.root t.leading,
     same_source s.head d.ratio_ne t.nz d.lead_ratio s.source_eq t.source_eq,?_⟩
@@ -89,10 +91,10 @@ theorem Pair.input (h : Pair P Q f J) (d : Linear f a)
   refine compare_cubic (div_ne_zero s.head (pow_ne_zero _ s.nz)) (d.scale s.nz t.nz)
     d.ratio_ne ?_ ?_ hc'
   · have hs := s.second d h e₀
-    rw [(g.interpolate hr).1,s.amp_eq,t.amp_eq,d.jet_left] at hs
+    rw [(Cleared.interpolate g hr).1,s.amp_eq,t.amp_eq,d.jet_left] at hs
     exact hs
   have hs := t.second d h e₁
-  rw [(g.interpolate hr).2,s.amp_eq,t.amp_eq,d.jet_right] at hs
+  rw [(Cleared.interpolate g hr).2,s.amp_eq,t.amp_eq,d.jet_right] at hs
   exact hs
 
 end J2.SevenPair

@@ -36,7 +36,7 @@ theorem Site.read (t : Site P Q A B a v J σ) (ht : Tie P Q 3 5 7 2 5)
   apply mul_left_cancel₀ (pow_ne_zero 5 ha)
   linear_combination 3*v^3*he
 
-theorem odd_reduction (r : Frame σ) :
+theorem odd_reduction (r : LeadingFrame σ) :
     9*value σ 443+18*value σ 433*value σ 347-
       15*value σ 163-60*value σ 151*value σ 73 = value σ 151*Angle.drift (value σ 83) := by
   have he : value σ 73 = 1 := r.unit
@@ -52,7 +52,7 @@ theorem Site.shared [IsAlgClosed K]
     (hc : coeffX (Q^3-P^5) 3 = C c*f^14) :
     leadUnit a z ε*(value σ 151*Angle.drift (value σ 83)) = 3*c*v^3 := by
   obtain ⟨M,hp,hq,hd,hm⟩ := d.common h e hc
-  rw [← odd_reduction (t.frame d h e)]
+  rw [← odd_reduction t.leading]
   exact t.read (h.tie e) hp hq hd hm
 
 theorem Site.source_eq (t : Site P Q A B a v J σ) :
@@ -81,7 +81,7 @@ theorem Site.second [IsAlgClosed K]
     (d : Linear f a) (h : Pair P Q f J) (e : EndPoint z ε) :
     2*entry A 4 4 = leadUnit a z ε/v^4*(2*value σ 151^2*Angle.variation (value σ 83)-
       (jet a z ε/leadUnit a z ε)*Angle.amp (value σ 83)) := by
-  have ht := Angle.variation_eq (t.frame d h e)
+  have ht := Angle.variation_eq t.leading
   have hh : value σ 877 = _ := t.rows.a.read 4 4 (by decide) (by decide)
   rw [t.next d h e,hh] at ht
   have ha := t.head

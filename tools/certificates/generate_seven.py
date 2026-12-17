@@ -133,6 +133,7 @@ def layer(T,db,l):
     dbname='mainDB' if l==1 else '(linearDB ++ mainDB)'
     system='system' if l==1 else 'Seven.extra'
     pre='linear' if l==1 else 'final'
+    frame='LeadingFrame' if l==1 else 'Frame'
     data=list(rows(l))
     if l==2:
         data.extend([((100,0),[(A(4,2),1,1)]),
@@ -145,7 +146,7 @@ def layer(T,db,l):
     ctx='' if l==1 else ' (he : Solution σ Seven.extra)'
     s=f"""def {pre}Rows : List Check.Sum := {lean_list(polys)}
 
-theorem Frame.{pre}Rows (h : Frame σ){ctx} :
+theorem {frame}.{pre}Rows (h : {frame} σ){ctx} :
     Zeroes σ (Seven.{pre}Rows ++ cornerBasis) :=
   ({'h.solution' if l==1 else 'he'}.rows (l := {literal(coords)}) {'h.leading' if l==1 else '(h.linear.append h.leading)'}
     (show lines {system} {dbname} {literal(coords)} = _ from by decide +kernel)).append h.reduced
@@ -161,7 +162,7 @@ theorem Frame.{pre}Rows (h : Frame σ){ctx} :
         s+=f"""
 def cert{x} : Groups := {groups(cmb)}
 
-theorem Frame.solve{x} (h : Frame σ){ctx} :
+theorem {frame}.solve{x} (h : {frame} σ){ctx} :
     eval σ (form {literal(f)}) = 0 :=
   {tail}.block (a := {D}) (g := cert{x}) (by decide +kernel)
 """
@@ -169,7 +170,7 @@ theorem Frame.solve{x} (h : Frame σ){ctx} :
         s+=f"""
 def linearDB : Book := {lean_list(fresh)}
 
-theorem Frame.linear (h : Frame σ) : Holds σ linearDB := by
+theorem LeadingFrame.linear (h : LeadingFrame σ) : Holds σ linearDB := by
   have hz := start σ
 """
         for x in reversed(solve_for):

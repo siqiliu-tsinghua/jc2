@@ -76,23 +76,22 @@ structure Site (P Q A B : Plane K) (a v J : K) (σ : ℕ → K) : Prop where
   leading : LeadingFrame σ
   law : value σ (tag 0 42 8 1)*value σ (tag 48 70 14 0) = -(a⁻¹)^8*v^22*J
 
-theorem Cleared.site [CharZero K] [IsAlgClosed K] (c : Cleared P Q A B)
-    (h : Pair P Q f J) (d : Linear f a) (e : EndPoint z ε) :
-    ∃ v σ, Site (center z P) (center z Q) (atPoint z ε A) (atPoint z ε B) (ε*(z+a)) v J σ := by
-  have hn : ε*(z+a) ≠ 0 := by
+theorem Clearance.site [CharZero K] [IsAlgClosed K] (c : Clearance n P Q A B)
+    (h : TwoEnds n P Q f J) (d : PairFactor f M 7 l) (e : EndPoint z ε) :
+    ∃ v σ, Site (center z P) (center z Q) (atPoint z ε A) (atPoint z ε B) (ε*M.eval z) v J σ := by
+  have hn : ε*M.eval z ≠ 0 := by
     rcases e with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
     · simpa using d.left
     simpa using d.right
   have hh (k : ℕ) (R : Plane K) (hr : border R = f^k) :
-      entry (center z R) 0 (7*k) = (ε*(z+a))^k := by
-    have hf : coeffX R 0 = TwoTwentyEight.span K^(7*k)*(Polynomial.X+Polynomial.C a)^k := by
+      entry (center z R) 0 (7*k) = (ε*M.eval z)^k := by
+    have hf : coeffX R 0 = TwoTwentyEight.span K^(7*k)*M^k := by
       rw [show coeffX R 0 = border R from by ext; rw [coeffX_coeff,border_coeff]; rfl,hr,
         d.factor,mul_pow,pow_mul]
-    rw [e.value hf,Polynomial.eval_pow,Polynomial.eval_add,Polynomial.eval_X,
-      Polynomial.eval_C,pow_mul,e.seven,mul_pow]
+    rw [e.value hf,Polynomial.eval_pow,pow_mul,e.seven,mul_pow]
   have t := h.tie e
   have ht := c.local_bounds h e
-  let l := ε*(z+a)
+  let l := ε*M.eval z
   obtain ⟨v,hv,he⟩ := normalize l⁻¹ (entry (center z P) 2 16)
   have r := record t (at_bound (k := 26) ht.1 ε) (at_bound (k := 40) ht.2 ε) l⁻¹ v
   have h₁ (i j : ℕ) (hi : i < 6) (hj : 6 ≤ j) (hu : 5*i+2*j ≤ 98) :
@@ -105,9 +104,9 @@ theorem Cleared.site [CharZero K] [IsAlgClosed K] (c : Cleared P Q A B)
   refine ⟨v,_,hn,hv,r,⟨solution r.p r.q r.a r.b h₁ h₂ (h.centered z),?_,?_,?_,
     last r.p r.q (h.centered z) h.jn (inv_ne_zero hn) hv⟩,source r.p r.q (h.centered z)⟩
   · rw [r.p.read 0 21 (by decide) (by decide),hh 3 P h.first,pow_zero,mul_one,← mul_pow,
-      show l⁻¹*(ε*(z+a)) = 1 from inv_mul_cancel₀ hn,one_pow]
+      show l⁻¹*(ε*M.eval z) = 1 from inv_mul_cancel₀ hn,one_pow]
   · rw [r.q.read 0 35 (by decide) (by decide),hh 5 Q h.second,pow_zero,mul_one,← mul_pow,
-      show l⁻¹*(ε*(z+a)) = 1 from inv_mul_cancel₀ hn,one_pow]
+      show l⁻¹*(ε*M.eval z) = 1 from inv_mul_cancel₀ hn,one_pow]
   · rw [r.p.read 2 16 (by decide) (by decide)]
     exact he
 

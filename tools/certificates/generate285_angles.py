@@ -119,10 +119,10 @@ def uni(p, n=9):
 
 def curves():
     g=Curves()
-    return [g.leading(A(4)),g.leading(B(6)),g.leading(V(14),d),g.drift(),g.correction()],g.minimal()
+    return [g.leading(A(4)),g.leading(B(6)),g.leading(V(14),d),g.drift(),g.correction(),g.leading(B(8))],g.minimal()
 
 folder = Path("J2/SevenPair")
-labels = ["amp", "six", "source", "drift", "variation"]
+labels = ["amp", "six", "source", "drift", "variation", "eight"]
 
 
 def emit(file, imports, title, body):
@@ -170,9 +170,10 @@ theorem root (h : LeadingFrame σ) : val (value σ 83) phi = 0 := by
 def {label} (x : K) := val x {label}Coeffs / {D}
 
 """
-    for j, (D, ps, (a, G)) in enumerate(C[:3]):
+    for j in [0,1,2,5]:
+        D, ps, (a, G) = C[j]
         label = labels[j]
-        key = [A(4), B(6), '(103*419)'][j]
+        key = B(8) if j == 5 else [A(4), B(6), '(103*419)'][j]
         body += f"""def {label}Proof : Groups := {gs.groups(G)}
 
 theorem {label}_eq (h : LeadingFrame σ) :
@@ -188,7 +189,7 @@ theorem {label}_eq (h : LeadingFrame σ) :
 
 """
     emit("Leading", "OneSixtyFive.Corner.Residue Check.Horner",
-         "One degree-nine parameter for the three leading coefficients", body)
+         "One degree-nine parameter for the leading coefficients", body)
 
 
 def variations(C):
@@ -200,7 +201,7 @@ def variations(C):
 
 def odd (σ : ℕ → K) := 9*value σ 443-15*value σ 163-10*value σ 151
 
-theorem drift_eq (h : Frame σ) :
+theorem drift_eq (h : LeadingFrame σ) :
     odd σ = value σ 151*drift (value σ 83) := by
   have hh := (h.reduced.append h.linear.zeros).identity
     (q := add (times (151,1) (encode 83 driftCoeffs))
@@ -213,14 +214,14 @@ theorem drift_eq (h : Frame σ) :
 
 def secondRows : List Check.Sum := {lean_list(eqs)}
 
-theorem rows (h : Frame σ) : Zeroes σ (secondRows ++ cornerBasis) :=
+theorem rows (h : LeadingFrame σ) : Zeroes σ (secondRows ++ cornerBasis) :=
   (h.solution.rows (l := {literal(coords)}) (h.linear.append h.leading)
     (show lines system (linearDB ++ mainDB) {literal(coords)} = _
       from by decide +kernel)).append h.reduced
 
 def variationProof : Groups := {gs.groups(g0)}
 
-theorem variation_eq (h : Frame σ) :
+theorem variation_eq (h : LeadingFrame σ) :
     value σ 877+value σ 233*amp (value σ 83)/6 =
       value σ 151^2*variation (value σ 83) := by
   have hh := (rows h).identity

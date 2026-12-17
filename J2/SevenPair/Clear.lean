@@ -34,13 +34,17 @@ theorem both_bound (e : EndPoint z ε) :
     ((bound_y K _).mono (by decide)).add (bound_C _ _)
   exact (((bound_y K _).pow 6).mul (hl.pow 6)).mono (by decide)
 
-structure Cleared (P Q A B : Plane K) : Prop where
-  boxA : Box A 5 27
-  boxB : Box B 8 42
+abbrev precision (n : ℕ) := 200 + 10*n
+
+structure Clearance (n : ℕ) (P Q A B : Plane K) : Prop where
+  boxA : Box A 5 (n+12)
+  boxB : Box B 8 (2*n+12)
   divA : x K^6 ∣ both K*P^2-Q*A
   divB : x K^9 ∣ both K*Q-P*B
 
-theorem Pair.flip (h : Pair P Q f J) : Source Q P 15 9 2 := by
+abbrev Cleared (P Q A B : Plane K) := Clearance 15 P Q A B
+
+theorem TwoEnds.flip (h : TwoEnds n P Q f J) : Source Q P 15 9 2 := by
   refine ⟨-J,?_⟩
   change localJac 15 9 _ _ = MvPolynomial.C (-J)*x K^22
   have hh : localJac 9 15 P Q = MvPolynomial.C J*x K^22 := h.equation
@@ -50,9 +54,10 @@ theorem Pair.flip (h : Pair P Q f J) : Source Q P 15 9 2 := by
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Pair.quietA (h : Pair P Q f J) (m : Model Q R W 75 300) :
-    Quiet R (along W*(both K*P^2)) 75 6 := by
-  apply m.charts (r := 96) (by decide) (by decide) (by decide : 0 < 2)
+theorem TwoEnds.quietA (h : TwoEnds n P Q f J) (m : Model Q R W (5*n) (precision n)) :
+    Quiet R (along W*(both K*P^2)) (5*n) 6 := by
+  have hn := h.pos
+  apply m.charts (r := 96) (by unfold precision; omega) (by omega) (by decide : 0 < 2)
     (by decide : 0 < 5) (show PowerSource Q (both K*P^2) 15 18 2 from
       ⟨P,9,2,dvd_mul_left _ _,rfl,h.flip⟩)
   intro z k hk ht
@@ -69,9 +74,10 @@ theorem Pair.quietA (h : Pair P Q f J) (m : Model Q R W 75 300) :
   rw [show k = 5 by omega]
   exact .inr ⟨by decide,fun i hi => by omega⟩
 
-theorem Pair.quietB (h : Pair P Q f J) (m : Model P R W 45 300) :
-    Quiet R (along W*(both K*Q)) 45 9 := by
-  apply m.charts (r := 82) (by decide) (by decide) (by decide : 0 < 2)
+theorem TwoEnds.quietB (h : TwoEnds n P Q f J) (m : Model P R W (3*n) (precision n)) :
+    Quiet R (along W*(both K*Q)) (3*n) 9 := by
+  have hn := h.pos
+  apply m.charts (r := 82) (by unfold precision; omega) (by omega) (by decide : 0 < 2)
     (by decide : 0 < 5) (h.source.multiple _)
   intro z k hk ht
   rw [h.first,order_pow h.monic.ne_zero] at ht
@@ -87,16 +93,17 @@ theorem Pair.quietB (h : Pair P Q f J) (m : Model P R W 45 300) :
   rw [show k = 3 by omega]
   exact .inr ⟨by decide,fun i hi => by omega⟩
 
-theorem Pair.clear (h : Pair P Q f J) : ∃ A B, Cleared P Q A B := by
-  obtain ⟨R,W,m⟩ := model h.hq h.other 300
-  obtain ⟨A,hy,hx,hA⟩ := m.clear (by decide) (by decide : 6 ≤ 300)
+theorem TwoEnds.clear (h : TwoEnds n P Q f J) : ∃ A B, Clearance n P Q A B := by
+  have hn := h.pos
+  obtain ⟨R,W,m⟩ := model h.hq h.other (precision n)
+  obtain ⟨A,hy,hx,hA⟩ := m.clear (by omega) (by unfold precision; omega : 6 ≤ precision n)
     (both_monic.bound.mul (h.hp.pow 2)) (h.quietA m)
-  obtain ⟨S,V,t⟩ := model h.hp h.top 300
-  obtain ⟨B,hy',hx',hB⟩ := t.clear (by decide) (by decide : 9 ≤ 300)
+  obtain ⟨S,V,t⟩ := model h.hp h.top (precision n)
+  obtain ⟨B,hy',hx',hB⟩ := t.clear (by omega) (by unfold precision; omega : 9 ≤ precision n)
     (both_monic.bound.mul h.hq) (h.quietB t)
-  exact ⟨A,B,⟨hx,hy⟩,⟨hx',hy'⟩,hA,hB⟩
+  exact ⟨A,B,⟨hx,hy.mono (by push_cast; omega)⟩,⟨hx',hy'.mono (by push_cast; omega)⟩,hA,hB⟩
 
-theorem Cleared.local_bounds (c : Cleared P Q A B) (h : Pair P Q f J) (e : EndPoint z ε) :
+theorem Clearance.local_bounds (c : Clearance n P Q A B) (h : TwoEnds n P Q f J) (e : EndPoint z ε) :
     Bound (inward 2 5) (center z A) (-26) ∧ Bound (inward 2 5) (center z B) (-40) := by
   have hp : (border (center z P)).coeff 21 ≠ 0 := by
     apply OneSixtyFive.Seven.first_coeff _ (by

@@ -73,8 +73,8 @@ theorem Cleared.interpolate [CharZero K] [IsAlgClosed K] (c : Cleared P Q A B)
   have hv : coeffX A 4 = span K^3*(F+span K^3*L) := by rw [he]; ring
   have e₀ : EndPoint (0:K) (-1) := .inl ⟨rfl,rfl⟩
   have e₁ : EndPoint (1:K) 1 := .inr ⟨rfl,rfl⟩
-  have h₀ := (c.local_bounds h.toPair e₀).1
-  have h₁ := (c.local_bounds h.toPair e₁).1
+  have h₀ := (c.local_bounds h.toTwoEnds e₀).1
+  have h₁ := (c.local_bounds h.toTwoEnds e₁).1
   rw [at_first (k := 26) (j := 2) h₀ (-1) (i := 4) (by decide),
     at_first (k := 26) (j := 2) h₁ 1 (i := 4) (by decide),
     at_entry 4 3,at_entry 4 3,e₀.next hv,e₁.next hv,e₀.value hv,e₁.value hv,low_terms hd]

@@ -13,7 +13,7 @@ open Polynomial Residue Poles TwoTwentyEight
 variable {K : Type*} [Field K] {P Q R H A B Z : Plane K} {f M T W : Polynomial K}
     {J a b z ε u v w : K} {i j k l n : ℕ}
 
-theorem Pair.defect (h : Pair P Q f J) : x K^22 ∣ localJac 9 45 P (Q^3-P^5) := by
+theorem TwoEnds.defect (h : TwoEnds n P Q f J) : x K^22 ∣ localJac 9 45 P (Q^3-P^5) := by
   rw [localJac_sub,show localJac 9 45 P (Q^3) =
       ↑(3:ℕ)*Q^(3-1)*localJac 9 15 P Q from localJac_pow 9 15 P Q 3,
     show localJac 9 45 P (P^5) =
@@ -23,7 +23,7 @@ theorem Pair.defect (h : Pair P Q f J) : x K^22 ∣ localJac 9 45 P (Q^3-P^5) :=
   exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _
 
 /-- The same constant controls the first odd variation at every centre. -/
-theorem Pair.common [CharZero K] (h : Pair P Q f J) :
+theorem TwoEnds.common [CharZero K] (h : TwoEnds n P Q f J) :
     ∃ c : K, coeffX (Q^3-P^5) 3 = C c*f^14 := by
   have h₁ : x K^1 ∣ Q^3-P^5 := by
     rw [pow_one]
@@ -35,7 +35,7 @@ theorem Pair.common [CharZero K] (h : Pair P Q f J) :
     have hr := localJac_relation hd h.defect (by omega)
     rw [h.first] at hr
     have ht := hr.orders (by decide) (pow_ne_zero _ h.monic.ne_zero) hn
-      (by rw [natDegree_pow,h.degree]; decide) 0
+      (by rw [natDegree_pow,h.degree]; have := h.pos; omega) 0
     rw [order_pow h.monic.ne_zero,h.leftRoot] at ht
     omega
   have ht := localJac_relation h₃ h.defect (by decide)

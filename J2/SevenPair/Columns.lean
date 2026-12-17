@@ -21,7 +21,7 @@ variable [CharZero K] [IsAlgClosed K]
 theorem paired (h : Data 3 5 3 2 15 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 7)
     (h₁ : f.rootMultiplicity 1 = 7) : False := by
   have pair {U V T : Plane K} (g : Data 3 5 3 2 15 4 U V T f J) : Pair U V f J :=
-    ⟨g.toFace,h₀,h₁,g.table.monic.bound,g.table.second.axis_of_level (by decide)⟩
+    SevenPair.pair g.toFace h₀ h₁ g.table.monic.bound (g.table.second.axis_of_level (by decide))
   have hn : entry R 6 44 ≠ 0 := by
     intro hz
     exact Reduction.no_pair (pair h) (.inl ⟨_,h.table.poly,by rw [slice_coeff]; exact hz⟩)
@@ -32,8 +32,8 @@ theorem paired (h : Data 3 5 3 2 15 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 
 theorem paired_extra (h : Principal 3 5 3 2 15 7 9 P Q f W J)
     (hp : CornerBound (dir 1 4) P 9 45) (h₁ : f.rootMultiplicity 1 = 7) : False := by
   have pair {U V : Plane K} (g : Principal 3 5 3 2 15 7 9 U V f W J) : Pair U V f J :=
-    ⟨⟨by decide,by decide,by decide,by decide,g.bound,g.monic,g.deg,g.clock,g.first,g.second,
-      g.jn,g.equation⟩,g.root,h₁,g.poly.height,g.secondHeight⟩
+    SevenPair.pair ⟨by decide,by decide,by decide,by decide,g.bound,g.monic,g.deg,g.clock,g.first,g.second,
+      g.jn,g.equation⟩ g.root h₁ g.poly.height g.secondHeight
   have hn : W.coeff 6 ≠ 0 := fun hz => Reduction.no_pair (pair h) (.inl ⟨_,h.poly,hz⟩)
   obtain ⟨U,V,g,hU⟩ := h.lower hn (by decide) (l := 4) hp
   have hV := g.right (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hU

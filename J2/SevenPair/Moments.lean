@@ -46,11 +46,13 @@ theorem fifth_slope (hd : (span K^5*f).natDegree ≤ 11) :
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Cleared.pole (c : Cleared P Q A B) (h : Pair P Q f J) (ht : Poly P Q 45 W) :
+theorem Clearance.pole (c : Clearance n P Q A B) (h : TwoEnds n P Q f J)
+    (ht : Poly P Q (3*n) W) :
     W.coeff 6 = entry (center 1 B) 6 5+entry (center 0 B) 6 5 := by
-  obtain ⟨S,U,m⟩ := model h.hp h.top 300
-  obtain ⟨V,L,hv,ha,hb⟩ := m.proper (k := 11) (by decide) both_monic (h.quietB m)
-    c.divB ht (i := 6) (by decide) (by decide)
+  have hn := h.pos
+  obtain ⟨S,U,m⟩ := model h.hp h.top (precision n)
+  obtain ⟨V,L,hv,ha,hb⟩ := m.proper (k := 11) (by omega) both_monic (h.quietB m)
+    c.divB ht (i := 6) (by decide) (by unfold precision; omega)
   obtain ⟨F,hF⟩ := both_dvd (k := 40) (fun _ _ e => (c.local_bounds h e).2)
     (i := 6) (l := 5) (by decide)
   have e₀ : EndPoint (0:K) (-1) := .inl ⟨rfl,rfl⟩
@@ -74,19 +76,21 @@ theorem Regular.low (h : Regular P Q f J) (hj : j ≤ 3) :
     (j := j) (by omega) (by omega) hb
   exact ⟨_,m.poly_unit h.other,coeff_eq_zero_of_natDegree_lt (by omega)⟩
 
-theorem Cleared.proper (c : Cleared P Q A B) (h : Regular P Q f J) (hj : j ≤ 3) :
+theorem Clearance.proper (c : Clearance n P Q A B) (h : TwoEnds n P Q f J)
+    (hl : ∃ W, Poly Q (y K^j*P^2) (5*n) W ∧ W.coeff 4 = 0) :
     ∃ L : Polynomial K, (X^j*coeffX A 4-span K^6*L).natDegree ≤ 10 := by
-  obtain ⟨S,U,m⟩ := model h.hq h.other 300
-  obtain ⟨W,hw,hz⟩ := h.low hj
-  have hq : Quiet S (along U*(both K*(y K^j*P^2))) 75 6 := by
+  have hn := h.pos
+  obtain ⟨S,U,m⟩ := model h.hq h.other (precision n)
+  obtain ⟨W,hw,hz⟩ := hl
+  have hq : Quiet S (along U*(both K*(y K^j*P^2))) (5*n) 6 := by
     intro L T ht i hi
     rw [show L*(along U*(both K*(y K^j*P^2))) = L*y K^j*(along U*(both K*P^2)) by ring] at ht ⊢
     exact h.quietA m (L*y K^j) T ht i hi
   have hd : x K^6 ∣ both K*(y K^j*P^2)-Q*(y K^j*A) := by
     rw [show both K*(y K^j*P^2)-Q*(y K^j*A) = y K^j*(both K*P^2-Q*A) by ring]
     exact dvd_mul_of_dvd_right c.divA _
-  obtain ⟨V,L,hv,ha,hb⟩ := m.proper (k := 11) (by decide) both_monic hq hd hw
-    (i := 4) (by decide) (by decide)
+  obtain ⟨V,L,hv,ha,hb⟩ := m.proper (k := 11) (by omega) both_monic hq hd hw
+    (i := 4) (by decide) (by unfold precision; omega)
   rw [hz] at ha
   rw [coeffX_sub,both,coeffX_vertical_mul,← vertical_X,← map_pow,coeffX_vertical_mul] at hb
   refine ⟨coeffX L 4,?_⟩
@@ -123,10 +127,10 @@ theorem lower_degree {L : Polynomial K}
 
 theorem Cleared.affine (c : Cleared P Q A B) (h : Regular P Q f J) :
     ∃ F L : Polynomial K, F.natDegree ≤ 1 ∧ coeffX A 4 = span K^3*F + span K^6*L := by
-  obtain ⟨L,hl⟩ := c.proper (j := 0) h (by decide)
+  obtain ⟨L,hl⟩ := c.proper (j := 0) h.toTwoEnds (h.low (by decide))
   rw [pow_zero,one_mul] at hl
-  have hd := lower_degree hl (fun _ hj => c.proper h hj)
-  obtain ⟨F,hF⟩ := both_dvd (k := 26) (fun _ _ e => (c.local_bounds h.toPair e).1)
+  have hd := lower_degree hl (fun _ hj => c.proper h.toTwoEnds (h.low hj))
+  obtain ⟨F,hF⟩ := both_dvd (k := 26) (fun _ _ e => (c.local_bounds h.toTwoEnds e).1)
     (i := 4) (l := 3) (by decide)
   have he : coeffX A 4-span K^6*L = span K^3*(F-span K^3*L) := by rw [hF]; ring
   rw [he] at hd
