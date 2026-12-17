@@ -29,6 +29,9 @@ theorem amp_unit (h : val x phi = 0) : val x ampCoeffs ≠ 0 :=
 theorem six_unit (h : val x phi = 0) : val x sixCoeffs ≠ 0 :=
   exclude (p := 71) (u := [29,14,35,61,18,11,41,2]) (v := [53,63,40,22,12,2,25,13,57]) (by decide +kernel) h
 
+theorem drift_unit (h : val x phi = 0) : val x driftCoeffs ≠ 0 :=
+  exclude (p := 71) (u := [54,22,33,50,46,15,19,35]) (v := [38,4,68,61,40,17,42,47,36]) (by decide +kernel) h
+
 theorem simple (h : val x phi = 0) : val x (differential phi) ≠ 0 :=
   exclude (p := 71) (u := [47,70,29,53,6,43,0,11]) (v := [32,20,70,20,4,6,24,31,54]) (by decide +kernel) h
 

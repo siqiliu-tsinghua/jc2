@@ -39,6 +39,7 @@ def main():
     source = Path("J2/SevenPair/Leading.lean").read_text()
     phi = coeff(source, "phi")
     a, b, c, d = [coeff(source, name+"Coeffs") for name in ("amp", "six", "eight", "source")]
+    drift = coeff(source, "driftCoeffs")
     pole = (d*a**2*inverse(b, phi)**5) % phi
     var = nmod_poly([0, 1], P)
     equation = nmod_mat([[int((pole.left_shift(i) % phi)[j]) for j in range(9)]
@@ -82,6 +83,9 @@ theorem amp_unit (h : val x phi = 0) : val x ampCoeffs ≠ 0 :=
 
 theorem six_unit (h : val x phi = 0) : val x sixCoeffs ≠ 0 :=
   exclude (p := 71) {unit(phi, b)} (by decide +kernel) h
+
+theorem drift_unit (h : val x phi = 0) : val x driftCoeffs ≠ 0 :=
+  exclude (p := 71) {unit(phi, drift)} (by decide +kernel) h
 
 theorem simple (h : val x phi = 0) : val x (differential phi) ≠ 0 :=
   exclude (p := 71) {unit(phi, phi.derivative())} (by decide +kernel) h
