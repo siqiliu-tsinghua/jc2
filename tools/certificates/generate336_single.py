@@ -4,11 +4,12 @@ The first two polynomials are integral at the chosen prime. They keep
 their actual residues when the positive-weight variables are rescaled.
 All row combinations and nonzero conditions are rechecked in Lean.
 """
+from math import isqrt
 from pathlib import Path
 
 from fifteen import Algebra, base, variables, rows, key, labels
-from linear import expand, form, literal, lean_list
-from modular import clean, echelon
+from linear import expand, form, literal, lean_list, split_check
+from modular import clean, echelon, split_mod_stage
 from projective import power_combo, groups
 
 OUT = Path(__file__).resolve().parents[2] / 'J2' / 'Single21'
@@ -54,7 +55,7 @@ def fixed(q,p,r):
     return vals
 
 
-def modular(q,p,r,verb=False):
+def modular(q,p,r,verb=False,*,cubics=None):
     db=[(x,1,{1:b}) for x,b,_ in fixed(q,p,r)]
     stages=[]
     ps=[]
@@ -69,12 +70,14 @@ def modular(q,p,r,verb=False):
         ls,es=[],[]
         for t,i in selected(q):
             if t not in group:continue
-            d,f=expand(db,rows(q,t,i,width=7))
+            d,raw=expand(db,rows(q,t,i,width=7))
             assert d==1
-            f=clean(f,p)
+            f=clean(raw,p)
             if f:
                 ls.append((t,i,1))
                 es.append(f)
+                if j==2 and cubics is not None:
+                    cubics.append(raw)
         if j==3:
             fresh=[(0,1,f) for f in es]
             cs=[[(i,1,1)] for i in range(len(es))]
@@ -100,7 +103,7 @@ primes = {2:101, 4:97}
 marks = {2:[37], 4:[10,16,22,30,33]}
 
 
-def save(q,name,deps,title,body,sub=''):
+def save(q,name,deps,title,body,sub='',*,helper=None):
     namespace='J2.Single21.'+angles[q]+('.'+sub if sub else '')
     folder=OUT/angles[q]
     folder.mkdir(exist_ok=True)
@@ -108,6 +111,9 @@ def save(q,name,deps,title,body,sub=''):
         folder=folder/sub
         folder.mkdir(exist_ok=True)
     imports='\n'.join('public import J2.'+dep for dep in deps.split())
+    if helper:
+        imports += '\nimport J2.Check.' + helper
+    sync = '\nset_option Elab.async false' if helper else ''
     (folder/(name+'.lean')).write_text(f"""module
 
 {imports}
@@ -122,7 +128,7 @@ noncomputable section
 namespace {namespace}
 open Discriminant Check Good IsLocalRing
 set_option maxRecDepth 32768
-set_option maxHeartbeats 0
+set_option maxHeartbeats 0{sync}
 
 variable {{K : Type*}} [Field K] {{σ : ℕ → K}}
 {body}
@@ -139,6 +145,7 @@ def write_base(q):
     l2=band(q,5,6)
     l3=band(q,7)
     frozen=band(q,0,1)
+    bound=isqrt(max(frozen+l1+l2+l3))+1
     rule=list(map(int,s.rule))
     assert rule[-1]<0
     p=primes[q]
@@ -165,7 +172,8 @@ def chosen : List (ℕ × ℕ) := {literal(selected(q))}
 def trial := restrictRows (equations {q}) chosen
 
 theorem grades : (plain (equations {q}) chosen).all
-    (sameWeight (angular ++ active) weight 2) = true := by decide +kernel
+    (sameWeight (angular ++ active) weight 2) = true := by
+{split_check('plain_all_split',len(selected(q)),18)}
 
 def polynomial : List ℤ := {literal(rule)}
 
@@ -198,25 +206,35 @@ theorem transfer [CharZero K] [IsAlgClosed K] {{O : ValuationSubring K}}
       ∃ i ∈ active, value ρ i ≠ 0 := by
   exact h.rows.projectBook (l := active) (w := weight) (k := 2) (rs := chosen)
     (ready{3*q-1} h) (by decide : Nat.Prime {p}) hr hs
-    (by rw [ht]; decide +kernel) (by rw [ht]; decide +kernel)
+    (by rw [ht]; apply primes_of_trial_division {bound}; decide +kernel) (by rw [ht]; decide +kernel)
     (by decide +kernel) (by rw [ht]; exact List.all_eq_true.mp grades)
     ⟨_,by decide +kernel,h.top⟩
 """
     save(q,'Project',f'Single21.{angles[q]}.Base',
-         f'Integral leading terms and specialization at {p}',body)
+         f'Integral leading terms and specialization at {p}',body,helper='ProjectBlocks')
 
-def piece(q,r,j,stage):
+def piece(q,r,j,stage,*,expanded=None):
     p=primes[q]
     ls,fresh,cs=stage
+    proof = '  decide +kernel'
+    witness = ''
+    if expanded is not None:
+        assert len(expanded) == len(ls)
+        witness = f'\nprivate def expanded{j} : List Check.Sum := {lean_list(expanded)}\n'
+        proof = split_mod_stage(f'expanded{j}',len(ls),len(fresh),7,4)
+    elif j == 4:
+        # Each remaining quartic is read from one row, with no shared combination.
+        assert cs == [[(i,1,1)] for i in range(len(ls))]
+        proof = '  unfold modStage\n' + split_check('modBatch_split',len(fresh),3)
     return f"""
 def rows{j} : Lines := {literal(ls)}
 
 def fresh{j} : Book := {lean_list(fresh)}
 
 def certs{j} : List Combo := {lean_list(cs)}
-
+{witness}
 theorem verified{j} : modStage {p} trial db{j-1} rows{j} fresh{j} certs{j} = true := by
-  decide +kernel
+{proof}
 
 def db{j} := fresh{j} ++ db{j-1}
 
@@ -230,7 +248,8 @@ theorem holds{j} [CharP K {p}] (h : Solution σ trial) (h₀ : Holds σ db0) :
 def write_stages(q,r):
     p=primes[q]
     vals=fixed(q,p,r)
-    stages,ps,free=modular(q,p,r)
+    cubics=[]
+    stages,ps,free=modular(q,p,r,cubics=cubics)
     sub='At'+str(r)
     ns='Single21.'+angles[q]
     body=f"""
@@ -246,7 +265,8 @@ def db0 := fixedBook values
     body+=piece(q,r,1,stages[0])+piece(q,r,2,stages[1])
     save(q,'First',ns+'.Project',f'The first two variations at {r}',body,sub)
     stem=ns+'.'+sub+'.'
-    save(q,'Third',stem+'First',f'The third variation at {r}',piece(q,r,3,stages[2]),sub)
+    save(q,'Third',stem+'First',f'The third variation at {r}',
+         piece(q,r,3,stages[2],expanded=cubics),sub,helper='ModularBlocks')
     body=piece(q,r,4,stages[3])+f"""
 def parameters : List ℕ := {literal(free)}
 
@@ -259,7 +279,8 @@ theorem impossible [CharP K {p}] (h : Solution σ trial) (hd : Holds σ db0)
   have hh := holds4 h hd
   exact hn (hh.clears (he hh.residual) (List.all_eq_true.mp all_clear i hi))
 """
-    save(q,'Fourth',stem+'Third',f'The remaining quartic constraints at {r}',body,sub)
+    save(q,'Fourth',stem+'Third',f'The remaining quartic constraints at {r}',body,sub,
+         helper='ModularBlocks')
     return [f for stage in stages[::-1] for x,_,f in stage[1] if not x],free
 
 def write_powers(r):

@@ -1,6 +1,7 @@
 module
 
 public import J2.Single21.Four.Base
+import J2.Check.ProjectBlocks
 
 /-! # Integral leading terms and specialization at 101
 
@@ -13,6 +14,7 @@ namespace J2.Single21.Four
 open Discriminant Check Good IsLocalRing
 set_option maxRecDepth 32768
 set_option maxHeartbeats 0
+set_option Elab.async false
 
 variable {K : Type*} [Field K] {σ : ℕ → K}
 
@@ -29,7 +31,11 @@ def chosen : List (ℕ × ℕ) := [(5,0),(1,0),(1,1),(1,2),(1,3),(1,4),(1,5),(1,
 def trial := restrictRows (equations 2) chosen
 
 theorem grades : (plain (equations 2) chosen).all
-    (sameWeight (angular ++ active) weight 2) = true := by decide +kernel
+    (sameWeight (angular ++ active) weight 2) = true := by
+  iterate 5
+    apply plain_all_split 18
+    · as_aux_lemma => decide +kernel
+  as_aux_lemma => decide +kernel
 
 def polynomial : List ℤ := [81,-196]
 
@@ -62,7 +68,7 @@ theorem transfer [CharZero K] [IsAlgClosed K] {O : ValuationSubring K}
       ∃ i ∈ active, value ρ i ≠ 0 := by
   exact h.rows.projectBook (l := active) (w := weight) (k := 2) (rs := chosen)
     (ready5 h) (by decide : Nat.Prime 101) hr hs
-    (by rw [ht]; decide +kernel) (by rw [ht]; decide +kernel)
+    (by rw [ht]; apply primes_of_trial_division 32; decide +kernel) (by rw [ht]; decide +kernel)
     (by decide +kernel) (by rw [ht]; exact List.all_eq_true.mp grades)
     ⟨_,by decide +kernel,h.top⟩
 

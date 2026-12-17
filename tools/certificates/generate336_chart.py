@@ -7,7 +7,7 @@ over F_101, then checked as identities over any field of characteristic 101.
 from generate336_single import modular, fixed, rows, save, groups, literal, lean_list
 from fifteen import slot
 from modular import ideal
-from linear import expand, combine, product
+from linear import expand, combine, product, split_check
 from projective import weight_of
 P=101
 st,_,vs=modular(2,P,37)
@@ -142,10 +142,10 @@ ps0=[conv(f,d0) for f in ps]
 stem='Single21.Four.At37.'
 
 
-def write(name,dep,title,body,sub=''):
+def write(name,dep,title,body,sub='',*,helper=None):
     if not ' ' in dep:
         dep=stem+dep
-    save(2,name,dep,title,body,'At37'+('.'+sub if sub else ''))
+    save(2,name,dep,title,body,'At37'+('.'+sub if sub else ''),helper=helper)
 
 
 def charts():
@@ -207,7 +207,8 @@ def witnesses : List Combo := {lean_list(certs)}
 
 open Eighteen.Quadratic in
 theorem agrees : modBatch 101 (first::second::short)
-    (Eighteen.Quadratic.constraints.map fun f => (0,1,f)) witnesses = true := by decide +kernel
+    (Eighteen.Quadratic.constraints.map fun f => (0,1,f)) witnesses = true := by
+{split_check('modBatch_split',len(certs),2)}
 
 theorem collapsed (h : Zeroes σ constraints) (hx : value σ {top} = 0) :
     ∀ i ∈ parameters, value σ i = 0 := by
@@ -238,7 +239,7 @@ theorem collapsed (h : Zeroes σ constraints) (hx : value σ {top} = 0) :
   exact hs _ h'
 """
     write('Closed',stem+'Chart Eighteen.Quadratic.End',
-          'When the leading slot is zero the width-six theorem applies',body)
+          'When the leading slot is zero the width-six theorem applies',body,helper='ModularBlocks')
 def high(mark):
     db={top:{1:1}}
     pivots=[]

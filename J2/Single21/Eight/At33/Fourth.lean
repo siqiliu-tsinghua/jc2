@@ -1,6 +1,7 @@
 module
 
 public import J2.Single21.Eight.At33.Third
+import J2.Check.ModularBlocks
 
 /-! # The remaining quartic constraints at 33
 
@@ -13,6 +14,7 @@ namespace J2.Single21.Eight.At33
 open Discriminant Check Good IsLocalRing
 set_option maxRecDepth 32768
 set_option maxHeartbeats 0
+set_option Elab.async false
 
 variable {K : Type*} [Field K] {σ : ℕ → K}
 
@@ -85,7 +87,11 @@ def certs4 : List Combo := [
   [(30,1,1)]]
 
 theorem verified4 : modStage 97 trial db3 rows4 fresh4 certs4 = true := by
-  decide +kernel
+  unfold modStage
+  iterate 10
+    apply modBatch_split 3
+    · as_aux_lemma => decide +kernel
+  as_aux_lemma => decide +kernel
 
 def db4 := fresh4 ++ db3
 

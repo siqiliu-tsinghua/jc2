@@ -2,6 +2,7 @@ module
 
 public import J2.Single21.Four.At37.Chart
 public import J2.Eighteen.Quadratic.End
+import J2.Check.ModularBlocks
 
 /-! # When the leading slot is zero the width-six theorem applies
 
@@ -14,6 +15,7 @@ namespace J2.Single21.Four.At37
 open Discriminant Check Good IsLocalRing
 set_option maxRecDepth 32768
 set_option maxHeartbeats 0
+set_option Elab.async false
 
 variable {K : Type*} [Field K] {σ : ℕ → K}
 
@@ -68,7 +70,11 @@ def witnesses : List Combo := [
 
 open Eighteen.Quadratic in
 theorem agrees : modBatch 101 (first::second::short)
-    (Eighteen.Quadratic.constraints.map fun f => (0,1,f)) witnesses = true := by decide +kernel
+    (Eighteen.Quadratic.constraints.map fun f => (0,1,f)) witnesses = true := by
+  iterate 13
+    apply modBatch_split 2
+    · as_aux_lemma => decide +kernel
+  as_aux_lemma => decide +kernel
 
 theorem collapsed (h : Zeroes σ constraints) (hx : value σ 383 = 0) :
     ∀ i ∈ parameters, value σ i = 0 := by
