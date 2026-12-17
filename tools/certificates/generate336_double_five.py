@@ -188,5 +188,38 @@ theorem Exact.{stage}_ok (h : Exact σ) : Holds σ {stage} := by
     return db
 
 
+MAIN = [
+    ("p16_1", (22, 7)), ("p13_3", (25, 5)), ("p10_5", (28, 3)), ("a", (31, 1)),
+    ("p17_1", (23, 7)), ("p14_3", (26, 5)), ("p8_6", (29, 3)), ("q8_8", (32, 1)),
+    ("p18_1", (24, 7)), ("p12_4", (27, 5)), ("q12_6", (30, 3)),
+    ("p19_0", (25, 8)), ("p16_2", (28, 5)), ("q16_4", (31, 3)), ("q20_2", (26, 7)),
+]
+TAIL = [(29, 5), (32, 3), (30, 4), (27, 6), (30, 5)]
+CORNERS = [(21, 7), (24, 5), (27, 3)]
+
+def row_name(co):
+    return f"r{co[0]}_{co[1]}"
+
+
+def reduced(rows, db):
+    """Remove the eighteen solved coefficients in all remaining rows."""
+    result = {}
+    lines = []
+    for co in CORNERS+[k for _, k in MAIN]+TAIL:
+        scale, f = subst(rows[co], db)
+        q = row_name(co)
+        v = {(21, 7): 42, (24, 5): -24, (27, 3): -6}.get(co, 1)
+        result[co] = f*denom(f)/v
+        lines.append(f"""def {q} : Check.Sum := {literal(packed(result[co]))}
+
+theorem Exact.{q}_ok (h : Exact σ) : eval σ {q} = 0 :=
+  project h.tri19_ok {proof(co)}
+    {scale} {denom(f)} {signed(-v)} {q} (by decide +kernel)""")
+    module("Reduced", ["Triangular"], "The remaining bracket equations", "\n\n".join(lines))
+    return result
+
+
 if __name__ == "__main__":
-    triangular(equations())
+    raw = equations()
+    db = triangular(raw)
+    reduced_rows = reduced(raw, db)
