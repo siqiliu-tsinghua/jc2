@@ -16,6 +16,32 @@ variable {K : Type*} [Field K] {M : ℕ → K[X]} {t : K[X]} {n i h m k d N γ E
 def principal (M : ℕ → K[X]) (n : ℕ) :=
   (block M (Fin.val : Fin n → ℕ) Fin.val).det
 
+theorem first_ratio (h : (M 0).natDegree ≤ i)
+    (h₀ : X^i ∣ M 0) (hne : M 0 ≠ 0) (h₁ : X^(i+k) ∣ M 1) :
+    ∃ t : K[X], X^k ∣ t ∧ M 1 = M 0*t := by
+  have he : M 0 = X^i*C ((M 0).coeff i) := by
+    rw [mul_comm,C_mul_X_pow_eq_monomial]
+    ext j
+    rw [coeff_monomial]
+    split
+    · subst j; rfl
+    rcases lt_or_ge j i with hi|hi
+    · exact X_pow_dvd_iff.mp h₀ j hi
+    exact coeff_eq_zero_of_natDegree_lt (by omega)
+  have hn : (M 0).coeff i ≠ 0 := by intro hh; simp [hh] at he; exact hne he
+  obtain ⟨q,hq⟩ := h₁
+  refine ⟨X^k*(C ((M 0).coeff i)⁻¹*q),dvd_mul_right _ _,?_⟩
+  conv_rhs => lhs; rw [he]
+  rw [hq,pow_add]
+  have hC : C ((M 0).coeff i)*C ((M 0).coeff i)⁻¹ = 1 := by
+    rw [← map_mul,mul_inv_cancel₀ hn,map_one]
+  linear_combination -X^i*X^k*q*hC
+
+theorem progression {t : K[X]} (h₀ : X^i ∣ M 0) (ht : X^k ∣ t) (j : ℕ) :
+    X^(i+k*j) ∣ M 0*t^j := by
+  rw [pow_add,pow_mul]
+  exact mul_dvd_mul h₀ (pow_dvd_pow_of_dvd ht _)
+
 /-- Subtract a multiple of the first row from each other row. Reversing the
 remaining columns makes the first discrepancy the diagonal of a triangle. -/
 theorem principal_step (ha : M 0 ≠ 0)

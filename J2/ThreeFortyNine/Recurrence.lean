@@ -57,33 +57,6 @@ theorem Ceiling.zero (h : Ceiling M) (hs : Values M μ L z) (he : M 0 = 0) :
   rw [he',natDegree_neg,natDegree_pow] at ht
   exact zero_of_order (hs.initial (by decide) (by decide : 27 ≤ 28) (by decide)) (by omega)
 
-private theorem firstRatio (h : Ceiling M)
-    (h₀ : X^24 ∣ M 0) (hne : M 0 ≠ 0) (h₁ : X^26 ∣ M 1) :
-    ∃ t : K[X], X^2 ∣ t ∧ M 1 = M 0*t := by
-  have he : M 0 = X^24*C ((M 0).coeff 24) := by
-    rw [mul_comm,C_mul_X_pow_eq_monomial]
-    ext i
-    rw [coeff_monomial]
-    split
-    · subst i; rfl
-    have := h.first
-    rcases lt_or_ge i 24 with hi|hi
-    · exact X_pow_dvd_iff.mp h₀ i hi
-    exact coeff_eq_zero_of_natDegree_lt (by omega)
-  have hn : (M 0).coeff 24 ≠ 0 := by intro hh; simp [hh] at he; exact hne he
-  obtain ⟨q,hq⟩ := h₁
-  refine ⟨X^2*(C ((M 0).coeff 24)⁻¹*q),dvd_mul_right _ _,?_⟩
-  conv_rhs => lhs; rw [he]
-  rw [hq,show 26 = 24+2 from rfl,pow_add]
-  have hC : C ((M 0).coeff 24)*C ((M 0).coeff 24)⁻¹ = 1 := by
-    rw [← map_mul,mul_inv_cancel₀ hn,map_one]
-  linear_combination -X^24*X^2*q*hC
-
-private theorem progression {t : K[X]} (h₀ : X^24 ∣ M 0) (ht : X^2 ∣ t) (j : ℕ) :
-    X^(24+2*j) ∣ M 0*t^j := by
-  rw [pow_add,pow_mul]
-  exact mul_dvd_mul h₀ (pow_dvd_pow_of_dvd ht _)
-
 theorem Ceiling.exclude (h : Ceiling M) (hs : Values M μ L z) (hm : minorAt μ 0 ≠ 0) :
     False := by
   have h₀ := hs.initial (j := 0) (d := 24) (by decide) (by decide) (by decide)
@@ -99,7 +72,7 @@ theorem Ceiling.exclude (h : Ceiling M) (hs : Values M μ L z) (hm : minorAt μ 
   by_cases ha : M 0 = 0
   · apply hm
     norm_num [minorAt,← e₀,← e₂,ha,h.zero hs ha]
-  obtain ⟨t,ht,he⟩ := firstRatio h h₀ ha h₁
+  obtain ⟨t,ht,he⟩ := first_ratio (k := 2) h.first h₀ ha h₁
   have hp := progression h₀ ht
   have hprev (j : ℕ) (hj : j < 2) : M j = M 0*t^j := by
     interval_cases j <;> simp [he]
