@@ -10,7 +10,7 @@ open MvPolynomial
 namespace J2.Moment
 open Residue
 
-variable {K : Type*} [Field K] {P Q : Plane K} {m n k d r i E F : ℕ} {c : ℤ}
+variable {K : Type*} [Field K] {P Q Z : Plane K} {m k d r i E F : ℕ} {c : ℤ}
     {a b : Polynomial K}
 
 theorem Mark.divides (h : Mark P Q m a) (hm : 0 < m)
@@ -46,7 +46,9 @@ theorem order_bound (h : x K^r ∣ zoom k 1 Q) : Bound (inward k 1) Q (-(r:ℤ))
   rw [entry_zoom _ (by decide),entry,idx_eta] at hh
   exact mem_support_iff.mp hd hh
 
-theorem Mark.companion [CharZero K] (h : Mark P (Q^n) m a) (hm : 0 < m)
+/-- At the last integral slope, any residue presentation of the denominator
+controls the companion in its source equation. -/
+theorem Mark.companion [CharZero K] (h : Mark P Z m a) (hm : 0 < m)
     (hp : border P = Polynomial.X^m) (hj : Order P Q E F c) (hc : c ≤ E)
     (h₀ : c ≤ k) (hk : 0 < k) (he : k*m = E)
     (hw : Bound (inward k 1) P (-((k:ℤ)*m))) : Bound (inward k 1) Q (-(F:ℤ)) := by
