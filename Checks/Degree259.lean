@@ -1,3 +1,5 @@
+module
+
 import J2.Degree259
 
 /-! Independent check of the statement in §1.1 with degree bound 259. -/
