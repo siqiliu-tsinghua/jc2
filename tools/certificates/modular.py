@@ -69,11 +69,30 @@ def ideal(equations, weights, degree, prime):
     return span
 
 
-def lean_stage(n, rows, solved, residual, prime):
+def _split_check(lemma, count, width):
+    if count <= width:
+        return "  · as_aux_lemma => decide +kernel"
+    return f"""  · iterate {(count-1)//width}
+      apply {lemma} {width}
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel"""
+
+
+def lean_stage(n, rows, solved, residual, prime, *, expanded=None, width=4):
+    """Optionally certify exact integer expansions before checking the combinations."""
     fresh = [(m,1,f) for m,(f,_) in solved.items()] + [(0,1,f) for f,_ in residual]
     certs = [[(i,1,a) for i,a in sorted(c.items())]
              for _,c in list(solved.values()) + residual]
     prev = 'start σ' if n == 1 else f'holds{n-1} h'
+    witness = ''
+    proof = '  decide +kernel'
+    if expanded is not None:
+        assert width > 0 and len(expanded) == len(rows)
+        assert all(clean(p, prime) == q for p, q in zip(expanded, rows.values()))
+        witness = f'\nprivate def expanded{n} : List Sum := {lean_list(expanded)}\n'
+        proof = f"""  apply modStage_of_lines expanded{n}
+{_split_check('lines_split', len(rows), width)}
+{_split_check('modBatch_split', len(fresh), width)}"""
     return f"""
 def lines{n} : Lines := {literal(list(rows))}
 
@@ -82,9 +101,9 @@ def fresh{n} : Book := {lean_list(fresh)}
 def certs{n} : List Combo := {lean_list(certs)}
 
 def db{n} := fresh{n} ++ db{n-1}
-
+{witness}
 theorem step{n} : modStage {prime} system db{n-1} lines{n} fresh{n} certs{n} = true := by
-  decide +kernel
+{proof}
 
 theorem holds{n} (h : Solution σ system) : Holds σ db{n} :=
   (h.modStage ({prev}) step{n}).append ({prev})
