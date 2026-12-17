@@ -79,13 +79,13 @@ theorem quiet (hp : 0 < p) (hk : 0 < k) (he : p*(r*D) ≤ s*D*q)
 
 /-- The first accessible leading term of the selected pole is zero in
 the corresponding angular quotient. -/
-theorem read (hp : 0 < p) (hk : 0 < k) (hf' : p*(r*D) ≤ s*D*q)
+theorem read_of_quiet (hp : 0 < p) (hk : 0 < k)
     (hd : D < c*k) (hs : Sieve.children r s D c k (Sieve.survives r s k) = false)
     (hab : a.Coprime b) (ht : b*((r+s)*D-c) = a*((r+s)*k-1))
     (he : b*D = a*k+d) (hd' : 0 < d)
     (hi : b*i+a*(p*(r*k)-1) = a*(w+q*(s*k)))
     (hN : a*(p*(r*k))+(a*(w+q*(s*k))+1) ≤ b*N)
-    (hl : i+2*(p*(r*D)) < N) (hb : allowance r s D B k p q a b i N = true) :
+    (hn : 0 < N) (hq : ∀ j ≤ i, Quiet (P^p) (Q^q) N j) :
     ∃ A B T : K[X], ∃ x : K, EndForm r s k b A B x ((b:K)*J/d) ∧
       T.degree < ↑(p*(r*k):ℕ) ∧ T.coeff (p*(r*k)-1) = 0 ∧ A^p ∣ X^w*B^q-T := by
   have hz := h.chart h.root hd
@@ -95,21 +95,72 @@ theorem read (hp : 0 < p) (hk : 0 < k) (hf' : p*(r*D) ≤ s*D*q)
   have hf := t.endForm g path h.first h.second (h.centered z) hG he hd' (by
     have hm := Nat.mul_pos (Nat.add_pos_left (Nat.zero_lt_of_lt h.left) s) hk
     rw [← add_mul,← Nat.sub_add_cancel hm,Nat.mul_add,Nat.mul_one,ht])
-  have hq (j : ℕ) (hj : j ≤ i) : Quiet (P^p) (Q^q) N j := by
-    apply h.quiet hp hk hf' path t (by omega)
-    apply List.all_eq_true.mpr
-    intro l hl
-    have := List.mem_range.mp hl
-    exact List.all_eq_true.mp hb l (List.mem_range.mpr (by omega))
   have hm := Nat.mul_pos hp (Nat.mul_pos (Nat.zero_lt_of_lt h.left) hk)
   have hv := (hq i le_rfl).at_order h.window.monic ((h.order z).trans (by rw [h.root])) hm w
-  have hw := h.move hp hk (by omega) (fun j hj => hq _ hj.le) path hv
+  have hw := h.move hp hk hn (fun j hj => hq _ hj.le) path hv
   have hr := Nat.zero_lt_of_lt h.left
   obtain ⟨T,hT,hz',hdiv⟩ := hw.weighted_power_leading
     (Nat.mul_pos hp (Nat.mul_pos hr hk)) t.ap t.bp t.first (t.second.inward_power q)
     (y_lead K a b w) hi hN hf.da
   rw [t.second.initial_power] at hdiv
   exact ⟨_,_,T,_,hf,hT,hz'.trans (zero_mul _),hdiv⟩
+
+theorem read (hp : 0 < p) (hk : 0 < k) (hf' : p*(r*D) ≤ s*D*q)
+    (hd : D < c*k) (hs : Sieve.children r s D c k (Sieve.survives r s k) = false)
+    (hab : a.Coprime b) (ht : b*((r+s)*D-c) = a*((r+s)*k-1))
+    (he : b*D = a*k+d) (hd' : 0 < d)
+    (hi : b*i+a*(p*(r*k)-1) = a*(w+q*(s*k)))
+    (hN : a*(p*(r*k))+(a*(w+q*(s*k))+1) ≤ b*N)
+    (hl : i+2*(p*(r*D)) < N) (hb : allowance r s D B k p q a b i N = true) :
+    ∃ A B T : K[X], ∃ x : K, EndForm r s k b A B x ((b:K)*J/d) ∧
+      T.degree < ↑(p*(r*k):ℕ) ∧ T.coeff (p*(r*k)-1) = 0 ∧ A^p ∣ X^w*B^q-T := by
+  apply h.read_of_quiet hp hk hd hs hab ht he hd' hi hN (N := N) (by omega)
+  obtain ⟨U,V,path,_,t⟩ := (h.chart h.root hd).forced hs hab ht
+  intro j hj
+  apply h.quiet hp hk hf' path t (by omega)
+  apply List.all_eq_true.mpr
+  intro l hl
+  have := List.mem_range.mp hl
+  exact List.all_eq_true.mp hb l (List.mem_range.mpr (by omega))
+
+/-- If each of the other roots is too small to contribute even one test,
+charge the entire budget only to the selected root. -/
+theorem quiet_light {l : ℕ} (hp : 0 < p) (hk : l < k)
+    (hten : ∀ t, t ≠ z → f.rootMultiplicity t ≤ l)
+    (hd : D < c*k) (hs : Sieve.children r s D c k (Sieve.survives r s k) = false)
+    (hab : a.Coprime b) (ht : b*((r+s)*D-c) = a*((r+s)*k-1))
+    (hN : i+2*(p*(r*D)) < N) (hl : (c:ℤ)*↑(p*r*l:ℕ) ≤ ↑(p*(r*D):ℕ))
+    (hi : (↑(p*(r*D):ℕ)+i-↑(s*D*q:ℕ):ℤ)*↑(p*r*l:ℕ) < ↑(p*(r*D):ℕ))
+    (hb : budget r s D B k p q a b 1 i N = true) :
+    ∀ j ≤ i, Quiet (P^p) (Q^q) N j := by
+  obtain ⟨U,V,path,_,t⟩ := (h.chart h.root hd).forced hs hab ht
+  have hz (x : K) (hx : f.rootMultiplicity x = k) : x = z := by
+    by_contra hn
+    have := hten x hn
+    omega
+  have hc : (group f k).card ≤ 1 := by
+    apply Finset.card_le_one.mpr
+    intro x hx y hy
+    exact (hz x (Finset.mem_filter.mp hx).2).trans (hz y (Finset.mem_filter.mp hy).2).symm
+  have hm (x : K) : f.rootMultiplicity x ≤ l ∨ f.rootMultiplicity x = k := by
+    by_cases he : x = z
+    · exact Or.inr (he ▸ h.root)
+    exact Or.inl (hten x he)
+  intro j hj
+  refine h.window.quiet (by omega) ?_
+  intro n hn prev
+  obtain ⟨w,_,hh⟩ := List.any_eq_true.mp (List.all_eq_true.mp hb n (List.mem_range.mpr (by omega)))
+  obtain ⟨hw,h₁,h₂⟩ := of_decide_eq_true hh
+  have hv : border (P^p) = f^(p*r) := by rw [map_pow,h.first,← pow_mul,mul_comm]
+  have hr := Nat.zero_lt_of_lt h.left
+  refine sparse_ratio hv h.monic.ne_zero (Nat.mul_pos hp hr)
+    ((h.source.power q).denominator hp) hc hm hw (by omega) hl
+    (lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)) hi) ?_
+  intro x hx d v hwd hy
+  obtain rfl := hz x hx
+  rw [mul_assoc] at hy
+  exact delayed t (Nat.mul_pos hp (Nat.mul_pos hr (by omega))) hwd h₁ h₂
+    (h.move hp (by omega) (by omega) prev path hy)
 
 end Selected
 
