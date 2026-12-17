@@ -38,7 +38,11 @@ def terms(expr):
 
 
 def solve(g, amp, source):
-    cols = {m: i for i, m in enumerate(monomials(24, WEIGHTS))}
+    return combination(g, 24, 13*amp**2 + 2*amp*source + source**2)
+
+
+def combination(g, degree, target_poly):
+    cols = {m: i for i, m in enumerate(monomials(degree, WEIGHTS))}
 
     def vector(poly, shift=(0,)*5):
         row = [0]*len(cols)
@@ -49,10 +53,10 @@ def solve(g, amp, source):
     rows, factors = [], []
     for i in range(8, 12):
         poly = terms(g[i])
-        for m in monomials(24-i, WEIGHTS):
+        for m in monomials(degree-i, WEIGHTS):
             rows.append(vector(poly, m))
             factors.append((i-8, code(m)))
-    target = vector(terms(13*amp**2 + 2*amp*source + source**2))
+    target = vector(terms(target_poly))
     prime = 65521
     r = pivots(flint.nmod_mat(rows, prime).transpose())
     c = pivots(flint.nmod_mat([rows[i] for i in r], prime))
