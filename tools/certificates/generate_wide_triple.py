@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 import flint
 
 from direct import Chart, slot
-from linear import combine, lean_list, literal, product
+from linear import combine, lean_list, literal, product, split_check
 from macaulay import monomials
 from modular import clean, echelon
 
@@ -191,8 +191,21 @@ NONRESIDUE = {6: 11, 7: 7, 8: 5}
 def output(k, part, imports, title, body, prime=None):
     label = NAMES[k]
     imp = "\n".join("public import J2."+mod for mod in imports.split())
+    if part == "Input":
+        imp += "\nimport J2.Check.ProjectBlocks"
+    if k == 6 and part == "Low":
+        imp += "\nimport J2.Check.ModularBlocks"
+    if (k,part) in {(7,"Low"), (8,"Low"), (8,"Power")}:
+        imp += "\nimport J2.Check.Lanes.Gather"
+    if k == 7 and part == "Power":
+        imp += ("\nmeta import J2.WideTriple.SevenLow\nmeta import J2.Check.UnitChart"
+                "\nmeta import J2.Check.Lanes.ProductBlocks")
+    if k == 8 and part == "Low":
+        imp += "\nmeta import J2.WideTriple.EightHigh\nmeta import J2.Check.Lanes.RowBlocks"
+    if k == 8 and part == "Bands":
+        imp += "\nmeta import J2.WideTriple.EightBlocks\nmeta import J2.Check.Lanes.BandBlocks"
     extra = "" if prime is None else f" [CharP K {prime}]"
-    if k == 8 and part in ("High", "Low"):
+    if part in ("Input","Low") or (k,part) in {(7,"Power"), (8,"High")}:
         # Each large equation is checked before elaborating the next one.
         body = "set_option Elab.async false\n\n" + body.strip()
     text = f"""module
@@ -238,7 +251,16 @@ def data : Table where
 
 abbrev equations := data.equations {k}
 
-theorem valid : data.valid {k} = true := by decide +kernel
+theorem valid : data.valid {k} = true := by
+  have hp : ((tips {k} ++ data.slots).all fun x => decide x.Prime) = true := by
+    simp only [List.all_eq_true, decide_eq_true_eq]
+    apply primes_of_trial_division 32
+    as_aux_lemma => decide +kernel
+  unfold Table.valid
+  rw [hp, Bool.true_and, Bool.and_eq_true]
+  constructor
+  · as_aux_lemma => decide +kernel
+{split_check('plain_all_split',len(keys),18,branch=True)}
 
 theorem head (h : Solution σ (Direct.test {k})) : Leading {k} σ := by
   unfold Leading
@@ -272,8 +294,14 @@ theorem reduced [CharZero K] [IsAlgClosed K]
 """
     output(k, "Input", "WideTriple.Input", f"The leading roots and the reduction at {p} for ({r},{s})", text)
 
+def gather_check(count):
+    """Reduce the list to runs of at most 32 terms before merging."""
+    depth = max(0,(count-1).bit_length()-5)
+    return f"rw [← Lanes.gatherBalanced_eq _ _ _ {depth}]"
+
+
 def high(k, p, g):
-    c, _, st, qs = run(k, p, g)
+    c, db, st, qs = run(k, p, g)
     n = NAMES[k]
     body = f"""
 def db0 : Book := [({c.G},1,[(1,{g})])]
@@ -310,7 +338,8 @@ def lastRows : Lines := {literal(rows)}
 def lastProof : List Combo := {literal([[(j,1,1)] for j in range(len(qs))])}
 
 theorem low : modStage {p} equations db{i} lastRows limits lastProof = true := by
-  decide +kernel
+  unfold modStage
+{split_check('modBatch_split',len(qs),1)}
 
 theorem residuals (h : Solution σ equations) (hg : value σ {c.G} = {g}) :
     Zeroes σ conditions := by
@@ -321,16 +350,35 @@ theorem residuals (h : Solution σ equations) (hg : value σ {c.G} = {g}) :
             else:
                 imports += " Check.LaneRows"
                 x,y = list(c.free)[:2]
+                sizes = {m:len(codes(f,x,y)) for m,f in db.items()}
                 names = []
                 body = ""
                 proofs = ""
                 for j,((a,b),(_,q)) in enumerate(zip(keys, qs), 1):
                     names.append(f"eq{j}")
+                    witness = ""
+                    check = f"""  unfold Lanes.residual
+  {gather_check(len(q))}
+  decide +kernel"""
+                    if k == 8:
+                        # Each row term multiplies two packed lists. Estimate
+                        # the largest product before choosing a batch width.
+                        terms = c.rows[a,b]
+                        cost = max(sizes.get(u,1)*sizes.get(v,1) for u,v,_ in terms)
+                        width = min(4, max(1, 4800//cost))
+                        witness = f"""
+private noncomputable def products{j} : List Lanes.Expr :=
+  eval% (equations {a} {b}).map (Lanes.rowTerm {p} {x} {y} db{i})
+"""
+                        check = f"""  apply Lanes.residual_of_terms products{j}
+{split_check('Lanes.map_split',len(terms),width,branch=True)}
+  · {gather_check(len(q))}
+    as_aux_lemma => decide +kernel"""
                     body += f"""
 def eq{j} : Check.Sum := {literal(q)}
-
+{witness}
 theorem low{j} : Lanes.residual {p} {x} {y} db{i} (equations {a} {b}) eq{j} = true := by
-  decide +kernel
+{check}
 """
                     proofs += f"  refine Zeroes.cons ?_ (Lanes.residual_zero h hd (by decide) (by decide) low{j})\n"
                 body += f"""
@@ -341,12 +389,19 @@ theorem residuals (h : Solution σ equations) (hg : value σ {c.G} = {g}) :
   have hd := known h hg
 {proofs}  exact Check.empty σ
 """
+            graded = "by decide +kernel" if k == 6 else """by
+  rw [graded, Bool.and_eq_true]
+  constructor
+  · as_aux_lemma => decide +kernel
+  · simp only [conditions, List.all_cons, Bool.and_eq_true, List.all_nil, and_true]
+    repeat' apply And.intro
+    all_goals as_aux_lemma => decide +kernel"""
             body += f"""
 def free : List ℕ := {literal(list(c.free))}
 
 def degrees (x : ℕ) : ℕ := ({literal(list(c.free.items()))} : List (ℕ × ℕ)).lookup x |>.getD 0
 
-theorem homogeneous : graded free degrees {4*k+1} conditions = true := by decide +kernel
+theorem homogeneous : graded free degrees {4*k+1} conditions = true := {graded}
 
 theorem eliminated : (data.slots.all (clears db{i} free)) = true := by decide +kernel
 
@@ -388,6 +443,34 @@ def codes(f, x, y, z=None):
         seq.extend([0]*(j+1-len(seq)))
         seq[j] += a*256**i
     return sorted(data.items())
+
+
+def band_parts(goal, pairs):
+    """Keep the head and each product separate until after filtering by weight."""
+    return f"""
+private def parts : List Tagged.Blocks :=
+  [{goal} [],{','.join(pairs)}]
+
+private theorem proposed_eq : proposed = parts.flatten := by
+  simp only [proposed, parts, {goal.split()[0]}, List.flatten_cons, List.flatten_nil,
+    List.nil_append, List.cons_append, List.append_nil]
+"""
+
+
+def band_test(p, i, a, b, count, width):
+    witness, proof = '', '  decide +kernel'
+    if width:
+        witness = f"""
+private noncomputable def sums{i} : List Expr :=
+  eval% parts.map (band {a} {b})
+"""
+        proof = f"""  apply vanish_of_parts proposed_eq sums{i}
+{split_check('Lanes.map_split',count,width,branch=True)}
+  · as_aux_lemma => decide +kernel"""
+    return f"""{witness}
+theorem band{i} : vanish {p} (band {a} {b} proposed) = true := by
+{proof}
+"""
 
 
 def grouped(k, p, g, cs, power=None):
@@ -443,12 +526,11 @@ def proposed := {goal} ({expr})
 open Check.Lanes Tagged
 set_option Elab.async false
 """
+    if not power:
+        tests += band_parts(goal, names)
     chain = "Covered.start"
     for i, (a, b) in enumerate(zip(edges, edges[1:])):
-        tests += f"""
-theorem band{i} : vanish {p} (band {a} {b} proposed) = true := by
-  decide +kernel
-"""
+        tests += band_test(p,i,a,b,len(names)+1,0 if power else 2)
         chain = f"(Covered.next {chain} (by decide) band{i})"
     tests += f"""
 theorem complete : Covered {p} proposed {edges[-1]} :=
@@ -465,9 +547,14 @@ set_option Elab.async false
     row = f"remove {z}" if power else f"atOne {z} {4*k+1}"
     proof = ""
     for i in range(1, len(names)+1):
+        read = "  decide +kernel"
+        if not power and len(qs[i-1][1]) >= 512:
+            read = f"""  unfold Tagged.reads
+  {gather_check(len(qs[i-1][1]))}
+  decide +kernel"""
         body += f"""
 theorem read{i} : Tagged.reads {p} {x} {y} ({row} eq{i}) lhs{i} = true := by
-  decide +kernel
+{read}
 """
         mem = "(List.mem_cons_of_mem _ "* (i-1) + "List.mem_cons_self" + ")"*(i-1)
         proof += f"""  have e{i} : Check.eval τ ({row} eq{i}) = 0 :=
@@ -522,7 +609,8 @@ def elimination(k, p, g, certs):
             continue
         if i == 0:
             x, y = list(free)[1:3]
-            form = f"bezout {p} (pack {p} {x} {y} (conditions.map (atOne {z} {4*k+1})))"
+            inputs = f"(pack {p} {x} {y} (conditions.map (atOne {z} {4*k+1})))"
+            form = f"bezout {p} {inputs}"
             term = f"h.off_chart (by decide) (by decide) homogeneous (by decide) (by decide) check0"
             source= "conditions"
             body= ""
@@ -532,11 +620,20 @@ def elimination(k, p, g, certs):
             form = f"bytePower {p} {x} {y} {source} {z} {power}"
             term = f"byte_zero h (by decide) (by decide) check{i}"
         payload = [codes(u, x, y, z if i == 0 else None) for u in cs]
+        witness,check = '', '  decide +kernel'
+        if k == 7 and i == 0:
+            witness = f"""
+private noncomputable def products : List Expr :=
+  eval% ({inputs}.zip proof0).map readProduct
+"""
+            check = f"""  apply bezout_of_products products
+{split_check('map_split',len(payload),1,branch=True)}
+  · as_aux_lemma => decide +kernel"""
         body += f"""
 def proof{i} : List Codes := {lean_list(payload)}
-
+{witness}
 theorem check{i} : {form} proof{i} = true := by
-  decide +kernel
+{check}
 
 theorem kill{i} (h : Zeroes σ {source}) : value σ {z} = 0 :=
   {term}

@@ -3,6 +3,7 @@ module
 public import J2.WideTriple.EightLow
 public import J2.WideTriple.EightBands
 public import J2.Check.UnitChart
+import J2.Check.Lanes.Gather
 
 /-! # The chart of weight one has no solution
 
@@ -21,36 +22,58 @@ open Lanes Tagged
 set_option Elab.async false
 
 theorem read1 : Tagged.reads 37 101 97 (atOne 103 33 eq1) lhs1 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 7]
   decide +kernel
 
 theorem read2 : Tagged.reads 37 101 97 (atOne 103 33 eq2) lhs2 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 7]
   decide +kernel
 
 theorem read3 : Tagged.reads 37 101 97 (atOne 103 33 eq3) lhs3 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 7]
   decide +kernel
 
 theorem read4 : Tagged.reads 37 101 97 (atOne 103 33 eq4) lhs4 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 6]
   decide +kernel
 
 theorem read5 : Tagged.reads 37 101 97 (atOne 103 33 eq5) lhs5 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 6]
   decide +kernel
 
 theorem read6 : Tagged.reads 37 101 97 (atOne 103 33 eq6) lhs6 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 6]
   decide +kernel
 
 theorem read7 : Tagged.reads 37 101 97 (atOne 103 33 eq7) lhs7 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 6]
   decide +kernel
 
 theorem read8 : Tagged.reads 37 101 97 (atOne 103 33 eq8) lhs8 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 5]
   decide +kernel
 
 theorem read9 : Tagged.reads 37 101 97 (atOne 103 33 eq9) lhs9 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 5]
   decide +kernel
 
 theorem read10 : Tagged.reads 37 101 97 (atOne 103 33 eq10) lhs10 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 5]
   decide +kernel
 
 theorem read11 : Tagged.reads 37 101 97 (atOne 103 33 eq11) lhs11 = true := by
+  unfold Tagged.reads
+  rw [← Lanes.gatherBalanced_eq _ _ _ 5]
   decide +kernel
 
 theorem read12 : Tagged.reads 37 101 97 (atOne 103 33 eq12) lhs12 = true := by

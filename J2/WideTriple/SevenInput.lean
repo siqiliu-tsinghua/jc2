@@ -1,6 +1,7 @@
 module
 
 public import J2.WideTriple.Input
+import J2.Check.ProjectBlocks
 
 /-! # The leading roots and the reduction at 43 for (15,22)
 
@@ -15,6 +16,8 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 10000000
 variable {K : Type*} [Field K] {σ : ℕ → K}
 
+set_option Elab.async false
+
 theorem family : Family 7 15 22 := by constructor <;> decide +kernel
 
 def data : Table where
@@ -23,7 +26,19 @@ def data : Table where
 
 abbrev equations := data.equations 7
 
-theorem valid : data.valid 7 = true := by decide +kernel
+theorem valid : data.valid 7 = true := by
+  have hp : ((tips 7 ++ data.slots).all fun x => decide x.Prime) = true := by
+    simp only [List.all_eq_true, decide_eq_true_eq]
+    apply primes_of_trial_division 32
+    as_aux_lemma => decide +kernel
+  unfold Table.valid
+  rw [hp, Bool.true_and, Bool.and_eq_true]
+  constructor
+  · as_aux_lemma => decide +kernel
+  · iterate 3
+      apply plain_all_split 18
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
 
 theorem head (h : Solution σ (Direct.test 7)) : Leading 7 σ := by
   unfold Leading

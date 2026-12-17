@@ -1,6 +1,8 @@
 module
 
 public import J2.WideTriple.EightBlocks
+meta import J2.WideTriple.EightBlocks
+meta import J2.Check.Lanes.BandBlocks
 
 /-! # Verification of the grouped products
 
@@ -18,56 +20,199 @@ variable {K : Type*} [Field K] {σ : ℕ → K}
 open Check.Lanes Tagged
 set_option Elab.async false
 
+private def parts : List Tagged.Blocks :=
+  [Tagged.unit [],pair1,pair2,pair3,pair4,pair5,pair6,pair7,pair8,pair9,pair10,pair11,pair12,pair13,pair14,pair15]
+
+private theorem proposed_eq : proposed = parts.flatten := by
+  simp only [proposed, parts, Tagged.unit, List.flatten_cons, List.flatten_nil,
+    List.nil_append, List.cons_append, List.append_nil]
+
+private noncomputable def sums0 : List Expr :=
+  eval% parts.map (band 0 22)
+
 theorem band0 : vanish 37 (band 0 22 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums0
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums1 : List Expr :=
+  eval% parts.map (band 22 28)
 
 theorem band1 : vanish 37 (band 22 28 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums1
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums2 : List Expr :=
+  eval% parts.map (band 28 32)
 
 theorem band2 : vanish 37 (band 28 32 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums2
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums3 : List Expr :=
+  eval% parts.map (band 32 35)
 
 theorem band3 : vanish 37 (band 32 35 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums3
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums4 : List Expr :=
+  eval% parts.map (band 35 38)
 
 theorem band4 : vanish 37 (band 35 38 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums4
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums5 : List Expr :=
+  eval% parts.map (band 38 40)
 
 theorem band5 : vanish 37 (band 38 40 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums5
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums6 : List Expr :=
+  eval% parts.map (band 40 42)
 
 theorem band6 : vanish 37 (band 40 42 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums6
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums7 : List Expr :=
+  eval% parts.map (band 42 44)
 
 theorem band7 : vanish 37 (band 42 44 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums7
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums8 : List Expr :=
+  eval% parts.map (band 44 46)
 
 theorem band8 : vanish 37 (band 44 46 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums8
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums9 : List Expr :=
+  eval% parts.map (band 46 48)
 
 theorem band9 : vanish 37 (band 46 48 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums9
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums10 : List Expr :=
+  eval% parts.map (band 48 50)
 
 theorem band10 : vanish 37 (band 48 50 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums10
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums11 : List Expr :=
+  eval% parts.map (band 50 52)
 
 theorem band11 : vanish 37 (band 50 52 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums11
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums12 : List Expr :=
+  eval% parts.map (band 52 54)
 
 theorem band12 : vanish 37 (band 52 54 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums12
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums13 : List Expr :=
+  eval% parts.map (band 54 56)
 
 theorem band13 : vanish 37 (band 54 56 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums13
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums14 : List Expr :=
+  eval% parts.map (band 56 58)
 
 theorem band14 : vanish 37 (band 56 58 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums14
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums15 : List Expr :=
+  eval% parts.map (band 58 60)
 
 theorem band15 : vanish 37 (band 58 60 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums15
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
+
+private noncomputable def sums16 : List Expr :=
+  eval% parts.map (band 60 63)
 
 theorem band16 : vanish 37 (band 60 63 proposed) = true := by
-  decide +kernel
+  apply vanish_of_parts proposed_eq sums16
+  · iterate 7
+      apply Lanes.map_split 2
+      · as_aux_lemma => decide +kernel
+    as_aux_lemma => decide +kernel
+  · as_aux_lemma => decide +kernel
 
 theorem complete : Covered 37 proposed 63 :=
   (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next (Covered.next Covered.start (by decide) band0) (by decide) band1) (by decide) band2) (by decide) band3) (by decide) band4) (by decide) band5) (by decide) band6) (by decide) band7) (by decide) band8) (by decide) band9) (by decide) band10) (by decide) band11) (by decide) band12) (by decide) band13) (by decide) band14) (by decide) band15) (by decide) band16)
