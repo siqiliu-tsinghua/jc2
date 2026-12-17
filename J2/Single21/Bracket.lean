@@ -1,6 +1,6 @@
 module
 
-public import J2.Single21.Corners
+public import J2.Single21.Axis
 
 /-! # The quadratic and cubic in the inverse coordinate with the original source -/
 
@@ -17,6 +17,9 @@ structure Table (h : ℕ) (P Q : Plane K) (u v b w J : K) : Prop where
   jn : J ≠ 0
   left : Shape h 2 P
   right : Shape h 3 Q
+  constant : entry P 0 14 ≠ 0
+  bp : entry P 1 0 = w*entry P 2 1
+  eq : entry Q 2 0 = w*entry Q 3 1
   source : jac P Q = C J * ray u v b w
 
 omit [CharZero K] in
@@ -34,8 +37,13 @@ theorem Input.table (g : Input h P Q a b t J) (hc : Coefficients u v b w)
   have hl := light g.left hc hu hv
   have hr := light g.right hc hu hv
   have ho := offset u v b w
+  have hst : Starts (inner a t P) 42 := g.start.shift (Q := shiftY 1 t) (by simp [shiftY,border_x])
+  have hn := nonzero (P := inner a t P) g.first g.mode hp hst hl
+  have hl' := border_row (P := inner a t P) g.first g.mode hp (by decide) hl
+  have hr' := border_row (P := inner a t Q) g.second g.mode hq (by decide) hr
+  norm_num only [Nat.reduceMul,Nat.reduceSub] at hl' hr'
   refine ⟨g.mode,hc,g.jn,g.first.shape g.mode (by decide) ho hp hl,
-    g.second.shape g.mode (by decide) ho hq hr,?_⟩
+    g.second.shape g.mode (by decide) ho hq hr,hn,hl',hr',?_⟩
   have hs := turn_source hp hq g.inner_source (by decide)
   have hf := Direct.jac_unpad hl hr ho (J := -J) (n := 137) (by
     rw [ho.source,hs,slide,map_mul,map_mul,map_pow,subst_x,subst_C,subst_y]) (by decide)

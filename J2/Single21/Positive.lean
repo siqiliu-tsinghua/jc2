@@ -63,6 +63,7 @@ structure Input (h : ℕ) (P Q : Plane K) (a b t J : K) : Prop where
   jn : J ≠ 0
   left : TwentyEightEnd.Side 4 1 56 b P
   right : TwentyEightEnd.Side 4 1 84 b Q
+  start : Starts (center a P) 42
   first : End h 2 (move t (center a P))
   second : End h 3 (move t (center a Q))
   source : localJac 56 84 P Q = C J*x K^137
@@ -72,6 +73,7 @@ theorem input (g : Routed P Q H z 2 3 84 28 84 28 4 1 28 3 21 ⟨84,28,[]⟩) :
   obtain ⟨U,V,b,J,d⟩ := TwentyEightEnd.input g (.inl rfl) rfl (.inl rfl)
   obtain ⟨a,ha,ho,_⟩ := Cover.orbit g.toBranch
   obtain ⟨h,t,hm,hp,hq⟩ := profile (d.face.chart (ho a rfl) (by decide))
-  exact ⟨h,U,V,a,b,t,J,hm,ha,d.bn,d.face.jn,d.left,d.right,hp,hq,d.face.equation⟩
+  exact ⟨h,U,V,a,b,t,J,hm,ha,d.bn,d.face.jn,d.left,d.right,
+    (d.face.chart (ho a rfl) (by decide)).first,hp,hq,d.face.equation⟩
 
 end J2.Single21
