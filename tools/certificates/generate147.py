@@ -1,7 +1,7 @@
 """Generate the two families of kernel-replayed coefficient certificates."""
 from pathlib import Path
 from chart147 import Elimination
-from linear import lean_list, literal
+from linear import lean_list, literal, split_check
 from extension147 import Macaulay
 
 OUT = Path(__file__).resolve().parents[2]/'J2'/'OneFortySeven'
@@ -48,12 +48,16 @@ end {ROOT}.{self.ns}
         self.setup = ''
         self.module = f'{ROOT}.{self.ns}.{name}'
 
-    def layer(self):
+    def layer(self, *, width=None):
         law,rows,fresh,certs = self.elim.steps[self.k]
         n = self.k
         self.k += 1
         k = self.k
         verify = f'Check.stage equations db{n}' if law is None else f'extension equations db{n} {law}'
+        check = '  decide +kernel'
+        if width is not None:
+            assert law is not None
+            check = '  unfold extension\n' + split_check('batch_split',len(fresh),width)
         step = 'step' if law is None else 'extend'
         proof = 'start σ' if n==0 else f'holds{n} h'
         return f"""
@@ -64,7 +68,7 @@ def facts{k} : Book := {lean_list(fresh)}
 def certs{k} : List Cert := {lean_list(certs)}
 
 theorem ok{k} : {verify} rows{k} facts{k} certs{k} = true := by
-  decide +kernel
+{check}
 
 def db{k} : Book := facts{k} ++ db{n}
 

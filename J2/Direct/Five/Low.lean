@@ -1,6 +1,7 @@
 module
 
 public import J2.Direct.Five.High
+import J2.Check.RelationBlocks
 
 /-! # The residual equations and the source factors
 
@@ -13,6 +14,7 @@ namespace J2.Direct.Five
 open Check
 set_option maxRecDepth 16384
 set_option maxHeartbeats 0
+set_option Elab.async false
 
 variable {K : Type*} [Field K] [CharZero K] {σ : ℕ → K}
 
@@ -50,7 +52,11 @@ def certs15 : List Cert := [
   (450,[(8,1,1)])]
 
 theorem ok15 : extension equations db14 43 rows15 facts15 certs15 = true := by
-  decide +kernel
+  unfold extension
+  iterate 8
+    apply batch_split 1
+    · as_aux_lemma => decide +kernel
+  as_aux_lemma => decide +kernel
 
 def db15 : Book := facts15 ++ db14
 
