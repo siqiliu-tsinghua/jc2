@@ -1,7 +1,7 @@
 module
 
 public import J2.Simple34.Read
-public import J2.RatioMoment.Zero
+public import J2.RatioMoment.Orbit
 public import J2.Poles.OriginSquare
 public import J2.Residue.RootSum
 public import J2.Path.SingleOrbit
@@ -19,16 +19,7 @@ open Polynomial Residue Poles Cluster
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H : Plane K} {f L : K[X]} {z v J : K}
 
-variable {r D B k : ℕ}
-
-omit [CharZero K] in
-theorem parent_degree (hr : 0 < r) (hf : f ≠ 0) (hp : border P = f^r) (hd : f.natDegree = B)
-    (z : K) : Parent (center z P) r D B := by
-  classical
-  intro d e h₀ h
-  rw [← hd,← GD.degree_sum,Finset.mul_sum]
-  exact Finset.dvd_sum (fun x _ => parent_of_order hr hf hp
-    (dvd_refl (f.rootMultiplicity x)) z d e h₀ h)
+variable {k : ℕ}
 
 theorem input (h : Branch P Q H z 84 3 4 70 14 7 1 28 6 k)
     (hk : k = 8 ∨ k = 10) :
@@ -39,7 +30,7 @@ theorem input (h : Branch P Q H z 84 3 4 70 14 7 1 28 6 k)
   obtain ⟨_,_,_,_,t,_,_⟩ := Cover.full h (γ := 8) rfl rfl
   have hv := RatioMoment.zero t (p := 2) (q := 2) (i := 59) (E := 252) (F := 336)
     (by decide) (by decide) rfl rfl (by decide) (by decide) (by decide) 512
-  exact ⟨_,_,t.chart hz (by omega),parent_degree (by decide) t.monic.ne_zero t.first t.degree _,
+  exact ⟨_,_,t.chart hz (by omega),RatioMoment.parent_degree (by decide) t.monic.ne_zero t.first t.degree _,
     RatioMoment.single t hz hl (by omega) (by omega)
       (by decide) (by decide) (by decide) (by decide) hv⟩
 
