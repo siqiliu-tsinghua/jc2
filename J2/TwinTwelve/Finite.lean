@@ -102,9 +102,9 @@ theorem contradiction [IsAlgClosed K] (hp : p.natDegree = 8) (hq : q.natDegree =
   rw [eq]
   ring
 
-theorem Halves.impossible [IsAlgClosed K]
+theorem Halves.impossible [IsAlgClosed K] {H' : Plane K}
     (s : Halves (center a P) (center a Q) H z w) (h : Frame P Q f a b J)
-    (hv : Value P Q 8 320 35 0) : False := by
+    (hT : (border H').eval 0 ≠ 0) (hv : Value P (H'*Q) 8 320 35 0) : False := by
   obtain ⟨F,G,U,k,t⟩ := s.rows h
   obtain ⟨hp,hq⟩ := h.borders
   obtain ⟨hu,hd⟩ := t.degrees h
@@ -114,7 +114,7 @@ theorem Halves.impossible [IsAlgClosed K]
     (lt_of_le_of_lt hE (by rw [hd]; decide))
   rw [hd,add_sub_cancel_right] at hl
   obtain ⟨c,d,e,i,j,he⟩ := initial t.base (output b P 8) (output b Q 12)
-  obtain ⟨S,R,hR,hq'⟩ := h.remainder hv
+  obtain ⟨S,R,hR,hq'⟩ := h.remainder hT hv
   exact TwinTwelve.contradiction hp hq hu t.unit (a := c) (b := d) (c := e) (d := i) (e := j)
     (by rw [map_mul,border_C,he]; rfl) hl hR hq'
 

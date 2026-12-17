@@ -96,16 +96,35 @@ theorem TwoRows.degrees (t : TwoRows P Q F G U q) (h : Frame P Q f a b J) :
     axis_degree (axis_expansion (l := 14) t.next hp hu) e ho rfl⟩
 
 omit [CharZero K] [IsAlgClosed K] in
-theorem Frame.remainder (h : Frame P Q f a b J) (hv : Value P Q 8 320 35 0) :
+theorem Frame.remainder (h : Frame P Q f a b J) (hT : (border T).eval 0 ≠ 0)
+    (hv : Value P (T*Q) 8 320 35 0) :
     ∃ S R : K[X], R.natDegree ≤ 6 ∧ axisCol b Q 12 = axisCol b P 8*S+R := by
+  have ht : Bound (inward 7 1) (slide b (T*Q)) (-(84:ℤ)) := by
+    rw [map_mul]
+    exact ((nonpos (slide b T) 7 1).mul h.right.low).mono (by decide)
+  have hz : axisCol b (T*Q) 12 = C ((border T).eval 0) * axisCol b Q 12 := by
+    have he := zoom_eq (m := 84) (a := 7) (b := 1) ht
+    have eq := zoom_eq (m := 84) (a := 7) (b := 1) (P := slide b Q) h.right.low
+    rw [map_mul (slide b),map_mul,eq,mul_left_comm] at he
+    have he' := congrArg border (mul_left_cancel₀
+      (pow_ne_zero 84 (show x K ≠ 0 from MvPolynomial.X_ne_zero _)) he)
+    rw [map_mul,zoom_border (by decide) (by decide),slide,border_shear _ (by decide)] at he'
+    rw [axisCol,map_mul]
+    exact he'.symm
   obtain ⟨R,hr,he,S,hs⟩ := (hv.shift (by decide) (by decide : 0 < 3) (-b)).leading (n := 12)
-    (by decide) (by decide : 0 < 7) (by decide : 0 < 1) h.left.low h.right.low
+    (by decide) (by decide : 0 < 7) (by decide : 0 < 1) h.left.low ht
     (by decide) (by decide) h.borders.1
-  refine ⟨S,R,?_,(sub_eq_iff_eq_add.mp hs)⟩
-  apply natDegree_le_iff_coeff_eq_zero.mpr
-  intro i hi
-  rcases eq_or_lt_of_le (show 7 ≤ i by omega) with rfl|hl
-  · exact he.trans (zero_mul _)
-  exact (degree_lt_iff_coeff_zero R 8).mp hr i hl
+  change axisCol b (T*Q) 12 - R = axisCol b P 8*S at hs
+  rw [hz] at hs
+  let c := (border T).eval 0
+  refine ⟨C c⁻¹*S,C c⁻¹*R,?_,?_⟩
+  · rw [natDegree_C_mul (inv_ne_zero hT)]
+    apply natDegree_le_iff_coeff_eq_zero.mpr
+    intro i hi
+    rcases eq_or_lt_of_le (show 7 ≤ i by omega) with rfl|hl
+    · exact he.trans (zero_mul _)
+    exact (degree_lt_iff_coeff_zero R 8).mp hr i hl
+  rw [mul_left_comm,← mul_add,← sub_eq_iff_eq_add.mp hs,← mul_assoc,← map_mul,
+    inv_mul_cancel₀ hT,map_one,one_mul]
 
 end J2.TwinTwelve
