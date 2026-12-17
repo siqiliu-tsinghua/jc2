@@ -7,7 +7,7 @@ from math import prod
 from pathlib import Path
 
 from linear import combine, lean_list, literal, prime_labels, product
-from modular import blocks, clean, echelon, ideal
+from modular import blocks, clean, echelon, ideal, split_mod_stage
 
 
 OUT = Path(__file__).resolve().parents[2] / "J2/MixedRows"
@@ -78,7 +78,7 @@ def line(r, k, m, db):
         combine(out, -1, slot(0, 0, 6, db))
     if r == 9 and k >= 11:
         combine(out, -2, slot(9, k-11, m, db))
-    return clean(out, P)
+    return out
 
 
 def equations(m, db):
@@ -91,8 +91,12 @@ def equations(m, db):
                 yield (k, 11*m+r, 1), q
 
 
-def write(name, source, title, body):
+def write(name, source, title, body, *, row=0):
     imports = "\n".join(f"public import J2.{s}" for s in source.split())
+    if row >= 3:
+        helper = "IndexBlocks" if row >= 5 else "ModularBlocks"
+        imports += f"\nimport J2.Check.{helper}"
+    sync = "\nset_option Elab.async false" if row >= 3 or name == "LeftEnd" else ""
     text = f"""module
 
 {imports}
@@ -106,7 +110,7 @@ open Check
 
 variable {{K : Type*}} [Field K] [CharP K 103] {{σ : ℕ → K}}
 set_option maxRecDepth 16384
-set_option maxHeartbeats 12000000
+set_option maxHeartbeats 12000000{sync}
 
 {body.strip()}
 
@@ -136,17 +140,27 @@ def substitute(q, sub):
 
 def stage(m, facts, prev, name):
     db = {v: f for _, v, f in facts if v}
-    rows = dict(equations(m, db))
+    raw = dict(equations(m, db))
+    rows = {key: q for key, f in raw.items() if (q := clean(f, P))}
     variables = [key(r, k, m) for r in [*range(1, 8), 10, 9, 8]
                  for k in range(16, -1, -1) if active(r, k, m)]
     solved, tail, free = echelon(rows.values(), variables, P)
     cs = [c for _, c in list(solved.values()) + tail]
     ids = sorted(set().union(*cs))
-    lines = [list(rows)[i] for i in ids]
+    keys = list(rows)
+    lines = [keys[i] for i in ids]
     remap = {i: j for j, i in enumerate(ids)}
     certs = [[(remap[i], 1, v) for i, v in sorted(c.items())] for c in cs]
     fresh = [(v, 1, f) for v, (f, _) in solved.items()] + [(0, 1, f) for f, _ in tail]
     checker = "indexedStage" if m >= 5 else "modStage"
+    witness = ""
+    proof = "  decide +kernel"
+    if m >= 3:
+        # Each selected integer row is substituted once, then reused by the
+        # modular combinations. The index and the public stage stay unchanged.
+        expanded = [raw[k] for k in lines]
+        witness = f"\nprivate def expanded{name} : List Check.Sum := {lean_list(expanded)}\n"
+        proof = split_mod_stage(f"expanded{name}", len(lines), len(fresh), 20, 14, indexed=m >= 5)
     out = f"""
 def lines{name} : Lines := {literal(lines)}
 
@@ -155,9 +169,9 @@ def fresh{name} : Book := {lean_list(fresh)}
 def certs{name} : List Combo := {lean_list(certs)}
 
 def db{name} := fresh{name} ++ db{prev}
-
+{witness}
 theorem step{name} : {checker} 103 system db{prev} lines{name} fresh{name} certs{name} = true := by
-  decide +kernel
+{proof}
 
 theorem row{name} (h : Solution σ system) (g : Holds σ db{prev}) : Holds σ db{name} :=
   (h.{checker} g step{name}).append g
@@ -176,7 +190,7 @@ def initial():
             source = "MixedRows.System Check.Rewrite"
         else:
             source = f"MixedRows.Row{m-1}"
-        write(f"Row{m}", source, f"Mixed linear elimination in row {m}", out)
+        write(f"Row{m}", source, f"Mixed linear elimination in row {m}", out, row=m)
     return facts
 
 
@@ -285,7 +299,7 @@ theorem factors (h : Solution σ system) :
     value σ {c} = Check.eval σ left ∨ value σ {c} = Check.eval σ right := by
   exact ((common h).split checkSplit).imp solved_iff.mp solved_iff.mp
 """
-    write("Row4", "MixedRows.FirstRatio", "The two second-row possibilities", out)
+    write("Row4", "MixedRows.FirstRatio", "The two second-row possibilities", out, row=4)
     return facts
 
 
@@ -319,9 +333,9 @@ theorem onLeft (h : Solution σ system) (hc : value σ {c} = Check.eval σ left)
   (common h).rewrite hc
 """
     facts, body = stage(5, facts, "Left", "L5")
-    write("Left5", "MixedRows.Row4 Check.Index", "The first factor through row five", out+body)
+    write("Left5", "MixedRows.Row4 Check.Index", "The first factor through row five", out+body, row=5)
     facts, body = stage(6, facts, "L5", "L6")
-    write("Left6", "MixedRows.Left5", "Quadrics at both simple positions", body)
+    write("Left6", "MixedRows.Left5", "Quadrics at both simple positions", body, row=6)
     facts, body = reexpress(facts, [
         (j, {}, 1),
         (d, {g: 57, a*b: 6, f: 6, a**3: 76}, 3),
@@ -330,30 +344,35 @@ theorem onLeft (h : Solution σ system) (hc : value σ {c} = Check.eval σ left)
         (g, {f: 36, a**3: 98}, 2)], "L6", "Third")
     write("LeftThird", "MixedRows.Left6", "Determining the third row when both amplitudes vanish", body)
     facts, body = stage(7, facts, "Third", "L7")
-    write("Left7", "MixedRows.LeftThird", "The seventh row after the amplitude collapse", body)
+    write("Left7", "MixedRows.LeftThird", "The seventh row after the amplitude collapse", body, row=7)
     facts, body = stage(8, facts, "L7", "L8")
     facts, extra = reexpress(facts, [
         (k, {h: 14, i: 73, a**4: 82}, 2)], "L8", "Fourth")
-    write("Left8", "MixedRows.Left7", "A square from the eighth row", body+extra)
+    write("Left8", "MixedRows.Left7", "A square from the eighth row", body+extra, row=8)
     facts, body = stage(9, facts, "Fourth", "L9")
     facts, extra = reexpress(facts, [
         (f, {a**3: 10}, 3), (i, {h: 76, a**4: 52}, 2)], "L9", "Fifth")
-    write("Left9", "MixedRows.Left8", "A cube and a square from the next two rows", body+extra)
+    write("Left9", "MixedRows.Left8", "A cube and a square from the next two rows", body+extra, row=9)
     facts, body = stage(10, facts, "Fifth", "L10")
-    write("Left10", "MixedRows.Left9", "Recovering the tenth row of the adjusted companion", body)
+    write("Left10", "MixedRows.Left9", "Recovering the tenth row of the adjusted companion", body, row=10)
     facts, body = stage(11, facts, "L10", "L11")
     facts, extra = reexpress(facts, [
         (a, {}, 11), (m, {}, 2), (l, {}, 2)], "L11", "Last")
-    write("Left11", "MixedRows.Left10", "Only the fourth-row translation can remain", body+extra)
+    write("Left11", "MixedRows.Left10", "Only the fourth-row translation can remain", body+extra, row=11)
     return facts
 
 
 def end_left():
     write("LeftEnd", "MixedRows.Left11 MixedRows.Match",
           "The first factor forces the forbidden translated pair", f"""
-theorem translated : shapeMatch {h} dbLast = true := by decide +kernel
+theorem translated : shapeMatch {h} dbLast = true := by
+  rw [shapeMatch,List.all_cons,Bool.and_eq_true]
+  constructor <;> decide +kernel
 
-theorem allZero : cleared dbLast [{h}] = true := by decide +kernel
+theorem allZero : cleared dbLast [{h}] = true := by
+  rw [cleared,show List.range 11 = [0,1,2,3,4,5] ++ [6,7,8] ++ [9,10] by decide,
+    List.all_append,List.all_append,Bool.and_eq_true,Bool.and_eq_true]
+  exact ⟨⟨by decide +kernel,by decide +kernel⟩,by decide +kernel⟩
 
 theorem excludeLeft {{T : Board K}} (g : Complete T)
     (hc : value (values T) {c} = Check.eval (values T) left) : False := by
@@ -396,10 +415,10 @@ theorem onRight (h : Solution σ system) (hb : value σ {b} = Check.eval σ norm
     facts, sub = reexpress(facts, [
         (d, {a**3: 58, a: 91, g: 64, f: 61}, 1),
         (e, {a**3: 35, a: 8, f: 12, g: 47}, 1)], "R5", "Pair", 5)
-    write("Right5", "MixedRows.Row4 Check.Index", "The scaled second factor through row five", out+body+sub)
+    write("Right5", "MixedRows.Row4 Check.Index", "The scaled second factor through row five", out+body+sub, row=5)
     facts, out = stage(6, facts, "Pair", "R6")
     facts, sub = reexpress(facts, [(j, {1: 24}, 1)], "R6", "Jac", 6)
-    write("Right6", "MixedRows.Right5", "The Jacobian has normalized value 24", out+sub)
+    write("Right6", "MixedRows.Right5", "The Jacobian has normalized value 24", out+sub, row=6)
     base = {a**3: (10+79*46) % P, a: (76+79*40) % P, g: 24}
     pos, neg = {**base, 1: 12}, {**base, 1: 91}
     out = signs(facts, f, pos, neg, "Jac", "One", "Pos", "Neg")
@@ -424,7 +443,7 @@ def signed_end(facts, side):
     facts, out = reexpress(facts, linear_rules(facts, [i, k]), side, side+"Scale", 6)
     facts, row = stage(7, facts, side+"Scale", side+"7")
     facts, rest = reexpress(facts, linear_rules(facts, [l, m, h]), side+"7", side+"Next", 7)
-    write(side+"7", "MixedRows.RightSigns", "The seventh equations for sign "+side, out+row+rest)
+    write(side+"7", "MixedRows.RightSigns", "The seventh equations for sign "+side, out+row+rest, row=7)
     facts, out = stage(8, facts, side+"Next", side+"8")
     cert = proof(facts, {1: 1, a: 1}, {1: 1}, 10)
     out += witness(side+"End", side+"8", "[(1,1)]", 1, cert)
@@ -433,7 +452,7 @@ theorem exclude{side} (h : Solution σ system) (g : Holds σ db{side}) : False :
   have ht := use{side}Next (row{side}7 h (use{side}Scale g))
   exact (row{side}8 h ht).contradiction check{side}End
 """
-    write(side+"8", "MixedRows."+side+"7", "The eighth equations exclude sign "+side, out)
+    write(side+"8", "MixedRows."+side+"7", "The eighth equations exclude sign "+side, out, row=8)
 
 
 def end_right():

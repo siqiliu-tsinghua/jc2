@@ -13,10 +13,16 @@ open Check
 variable {K : Type*} [Field K] [CharP K 103] {σ : ℕ → K}
 set_option maxRecDepth 16384
 set_option maxHeartbeats 12000000
+set_option Elab.async false
 
-theorem translated : shapeMatch 8311 dbLast = true := by decide +kernel
+theorem translated : shapeMatch 8311 dbLast = true := by
+  rw [shapeMatch,List.all_cons,Bool.and_eq_true]
+  constructor <;> decide +kernel
 
-theorem allZero : cleared dbLast [8311] = true := by decide +kernel
+theorem allZero : cleared dbLast [8311] = true := by
+  rw [cleared,show List.range 11 = [0,1,2,3,4,5] ++ [6,7,8] ++ [9,10] by decide,
+    List.all_append,List.all_append,Bool.and_eq_true,Bool.and_eq_true]
+  exact ⟨⟨by decide +kernel,by decide +kernel⟩,by decide +kernel⟩
 
 theorem excludeLeft {T : Board K} (g : Complete T)
     (hc : value (values T) 7867 = Check.eval (values T) left) : False := by
