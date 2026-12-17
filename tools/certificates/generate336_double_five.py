@@ -219,7 +219,51 @@ theorem Exact.{q}_ok (h : Exact σ) : eval σ {q} = 0 :=
     return result
 
 
+def rational(rows):
+    """The row (30,4) becomes a nonzero integer in each rational case."""
+    lines = []
+    for n in (0, 1, 3):
+        seed = f"(point {n})" if n else "origin"
+        db = {"G": ONE if n else ZERO, "B": ZERO,
+              "C": ONE*n/5, "D": ZERO if n else ONE}
+        lines.append(f"""theorem rational{n} (h : Exact σ) (hd : Holds σ {seed}) : False := by""")
+        if n:
+            seq = [("p13_3", (31, 1)), ("a", (25, 5))]
+            if n == 3:
+                seq.append(("p13_3", (31, 1)))
+            seq.extend([("p17_1", (23, 7)), ("L", (27, 5)), ("p10_5", (28, 3)),
+                        ("q12_6" if n == 1 else "p18_1", (30, 3))])
+        else:
+            seq = [("p10_5", (25, 5)), ("p13_3", (28, 3)), ("p14_3", (29, 3)),
+                   ("L", (30, 3)), ("p12_4", (27, 5))]
+        last = "hd"
+        for i, (u, co) in enumerate(seq, 1):
+            scale, f = subst(rows[co], db)
+            w = f.derivative(list(labels).index(u))
+            assert w and w.is_constant()
+            v = VAR[u]-f/w.leading_coefficient()
+            t = -w.leading_coefficient()/denom(v)
+            # In the last case replace p13 = -12*a/29 after a vanishes.
+            parent = last
+            if n == 3 and i == 2:
+                del db["p13_3"]
+                parent = "hd"
+            lines.append(f"""  have h{i} := {parent}.cons (pivot {last} h.{row_name(co)}_ok
+    {scale} {t.denominator} {signed(-t.numerator)} {literal(fact(u, v))} (by decide +kernel))""")
+            last = f"h{i}"
+            db[u] = v
+        scale, f = subst(rows[30, 4], db)
+        assert f and f.is_constant()
+        t = f.leading_coefficient()
+        lines.append(f"""  have he := project {last} h.r30_4_ok {scale} {t.denominator} {signed(-t.numerator)}
+    [(1,1)] (by decide +kernel)
+  simp [eval,value_one] at he
+""")
+    module("Rational", ["Normalize"], "Elimination in the three rational cases", "\n".join(lines))
+
+
 if __name__ == "__main__":
     raw = equations()
     db = triangular(raw)
     reduced_rows = reduced(raw, db)
+    rational(reduced_rows)
