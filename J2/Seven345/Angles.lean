@@ -1,7 +1,9 @@
 module
 
-public import J2.Seven345.Test
-public import J2.SevenPair.Transfer
+public import J2.SevenPair.Compare
+import J2.Good.Polynomial
+import J2.SevenPair.ReduceAngle
+import J2.Seven345.Test
 
 /-! # Comparing the two sevenfold ends in characteristic zero -/
 
@@ -11,6 +13,11 @@ namespace J2.Seven345
 open SevenPair SevenPair.Angle Check.Horner Good
 
 variable {K : Type*} [Field K] [CharZero K] {x y r u : K}
+
+theorem amp_ne (h : val x phi = 0) : amp x ≠ 0 := by
+  obtain ⟨D,hD⟩ := over_prime K (by decide : Nat.Prime 71)
+  obtain ⟨t,ht,hf⟩ := Reduction.at_angle D h
+  exact div_ne_zero ((red ht _).ne (Test.amp_unit hf)) (by norm_num)
 
 theorem drift_ne (h : val x phi = 0) : drift x ≠ 0 := by
   obtain ⟨A,hA⟩ := over_prime K (by decide : Nat.Prime 71)
