@@ -1,6 +1,7 @@
 module
 
 public import J2.Check.Modular
+public import J2.Check.RelationBlocks
 
 /-! # Verifying a modular stage a few rows at a time
 
@@ -17,11 +18,6 @@ variable {p : ℕ} {S : System} {db fs : Book} {l : Lines} {ps : List Sum} {cs :
 theorem modStage_of_lines (qs : List Sum) (rows : lines S db l = qs)
     (combos : modBatch p qs fs cs = true) : modStage p S db l fs cs = true := by
   rw [modStage,rows,combos]
-
-theorem lines_split (n : ℕ) (a : lines S db (l.take n) = ps.take n)
-    (b : lines S db (l.drop n) = ps.drop n) : lines S db l = ps := by
-  unfold lines at *
-  conv_lhs => rw [← List.take_append_drop n l,List.map_append,a,b,List.take_append_drop]
 
 theorem modBatch_split (n : ℕ) (a : modBatch p ps (fs.take n) (cs.take n) = true)
     (b : modBatch p ps (fs.drop n) (cs.drop n) = true) : modBatch p ps fs cs = true := by

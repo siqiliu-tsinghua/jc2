@@ -117,3 +117,25 @@ def literal(x):
 
 def lean_list(items):
     return '[\n  ' + ',\n  '.join(literal(v) for v in items) + ']'
+
+
+def split_check(lemma, count, width, *, branch=False):
+    """Check successive prefixes, leaving a nonempty last block if count > 0."""
+    assert width > 0
+    first = "  · " if branch else "  "
+    indent = " " * len(first)
+    if count <= width:
+        return first + "as_aux_lemma => decide +kernel"
+    return f"""{first}iterate {(count-1)//width}
+{indent}  apply {lemma} {width}
+{indent}  · as_aux_lemma => decide +kernel
+{indent}as_aux_lemma => decide +kernel"""
+
+
+def split_extension(name, rows, count, row_width, proof_width):
+    """Share exact expansions between several batches of congruences."""
+    witness = f"\nprivate def {name} : List Check.Sum := {lean_list(rows)}\n"
+    proof = f"""  apply extension_of_lines {name}
+{split_check('lines_split', len(rows), row_width, branch=True)}
+{split_check('batch_split', count, proof_width, branch=True)}"""
+    return witness, proof

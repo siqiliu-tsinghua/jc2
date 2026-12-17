@@ -1,6 +1,6 @@
 """Sparse linear combinations over a prime field, checked in J2.Check.Modular."""
 from math import prod
-from linear import combine, lean_list, literal
+from linear import combine, lean_list, literal, split_check
 from macaulay import monomials
 
 
@@ -69,13 +69,12 @@ def ideal(equations, weights, degree, prime):
     return span
 
 
-def _split_check(lemma, count, width):
-    if count <= width:
-        return "  · as_aux_lemma => decide +kernel"
-    return f"""  · iterate {(count-1)//width}
-      apply {lemma} {width}
-      · as_aux_lemma => decide +kernel
-    as_aux_lemma => decide +kernel"""
+def split_mod_stage(name, row_count, count, row_width, proof_width, *, indexed=False):
+    stage, split = (('indexedStage_of_rows', 'Index.rows_split') if indexed
+                    else ('modStage_of_lines', 'lines_split'))
+    return f"""  apply {stage} {name}
+{split_check(split, row_count, row_width, branch=True)}
+{split_check('modBatch_split', count, proof_width, branch=True)}"""
 
 
 def lean_stage(n, rows, solved, residual, prime, *, expanded=None, width=4):
@@ -90,9 +89,7 @@ def lean_stage(n, rows, solved, residual, prime, *, expanded=None, width=4):
         assert width > 0 and len(expanded) == len(rows)
         assert all(clean(p, prime) == q for p, q in zip(expanded, rows.values()))
         witness = f'\nprivate def expanded{n} : List Sum := {lean_list(expanded)}\n'
-        proof = f"""  apply modStage_of_lines expanded{n}
-{_split_check('lines_split', len(rows), width)}
-{_split_check('modBatch_split', len(fresh), width)}"""
+        proof = split_mod_stage(f'expanded{n}', len(rows), len(fresh), width, width)
     return f"""
 def lines{n} : Lines := {literal(list(rows))}
 
@@ -112,6 +109,36 @@ theorem holds{n} (h : Solution σ system) : Holds σ db{n} :=
 
 def blocks(rows, width):
     return [rows[i:i+width] for i in range(0,len(rows),width)]
+
+
+def cascade_cuts(rows, steps, width, term_budget=13000):
+    """Keep public block boundaries and split expensive proofs internally.
+
+    Estimate work by the number of input terms used by each combination,
+    counting repeated uses. The first input row is last in the Lean table.
+    """
+    sizes = [len(row) for row in reversed(rows)]
+    cuts = []
+    for group in blocks(steps, width):
+        prefix = []
+        used = length = 0
+        for _, row, combo in group:
+            cost = sum(sizes[i] for i, _, _ in combo)
+            if length and used + cost > term_budget:
+                prefix.append(length)
+                used = length = 0
+            used += cost
+            length += 1
+            sizes.insert(0, len(row))
+        cuts.append(prefix)
+    return cuts
+
+
+def lean_cascade(cuts):
+    if not cuts:
+        return "  decide +kernel"
+    return "".join(f"  apply cascade_split {n}\n  · as_aux_lemma => decide +kernel\n"
+                   for n in cuts) + "  as_aux_lemma => decide +kernel"
 
 
 def lean_powers(weights, equations, prime, last, params, *, max_weight=None, signature=None):

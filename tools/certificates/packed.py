@@ -4,7 +4,7 @@ All normal forms are computed over F_p[z]/(H). For verification we
 replay the combinations over F_p[z] and supply the exact quotient by H.
 Lean checks the result without assuming H irreducible or square-free.
 """
-from linear import literal, lean_list
+from linear import literal, lean_list, split_check
 
 
 def encode(f):
@@ -113,8 +113,11 @@ class Stage:
                 res.append(f)
         return res
 
-    def lean(self,tag,prev,system,prime=37):
+    def lean(self,tag,prev,system,prime=37,*,width=None):
         check = f"Packed.stage {prime} key relation {system} {prev} {tag}Rows"
+        proof = '  decide +kernel'
+        if width is not None and width < len(self.fresh):
+            proof = "  unfold Packed.stage\n" + split_check("Packed.batch_split", len(self.fresh), width)
         return f"""
 def {tag}Rows : List (ℕ × ℕ) := {literal(self.keys)}
 
@@ -123,7 +126,7 @@ def {tag}Fresh : Database := {lean_list(self.fresh)}
 def {tag}Cert : List Witness := {lean_list(self.cert)}
 
 theorem {tag}Ok : {check} {tag}Fresh {tag}Cert = true := by
-  decide +kernel
+{proof}
 
 def {tag} := {tag}Fresh ++ {prev}
 """
