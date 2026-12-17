@@ -6,7 +6,7 @@ products, substitutions and row combinations over the original field.
 """
 from pathlib import Path
 from flint import fmpq_poly as Poly
-from linear import clear, form, expand, lean_list, literal, prime_labels
+from linear import clear, form, expand, lean_list, literal, prime_labels, split_check, split_extension
 from fifteen import Algebra, one
 
 labels = prime_labels()
@@ -123,7 +123,7 @@ class Nine(Algebra):
             fresh.append((x,den,r))
             k,u = clear({m:a*den for m,a in self.certificate(c).items()})
             cs.append((k,[(j,m,v) for (j,m),v in sorted(u.items())]))
-        return ls,fresh,cs
+        return (ls,fresh,cs),ps
 
     def products(self,aux):
         # The cubic terms are read as pairs (xy,z). First expand just the
@@ -155,8 +155,8 @@ class Nine(Algebra):
         # Leave D and E free whenever possible. This keeps the rational
         # representatives small. Product formulas are local to one layer.
         xs = sorted(targets(i),key=lambda x: x in (D,E))
-        part = self.stage(temp[1]+self.db,specs,xs)
-        self.stages.append((temp,part))
+        part,expanded = self.stage(temp[1]+self.db,specs,xs)
+        self.stages.append((temp,part,expanded))
         fresh = part[1]
         solved = {x for x,d,p in fresh if x}
         self.free.extend(x for x in xs if x not in solved)
@@ -227,9 +227,12 @@ class Nine(Algebra):
         text = ''
         def save(file,title):
             filename=path/(file+'.lean')
+            split = name == 'Odd' and file != 'Initial'
+            extra = '\nimport J2.Check.RelationBlocks' if split else ''
+            sync = '\nset_option Elab.async false' if split else ''
             filename.write_text(f"""module
 
-public import {ns}.{previous}
+public import {ns}.{previous}{extra}
 
 /-! # {title}
 
@@ -241,18 +244,28 @@ every identity against the original coefficient system.
 namespace {ns}.{name}
 open Check
 set_option maxRecDepth 32768
-set_option maxHeartbeats 0
+set_option maxHeartbeats 0{sync}
 
 variable {{K : Type*}} [Field K] [CharZero K] {{σ : ℕ → K}}
 {text}
 end {ns}.{name}
 """)
 
-        for i,(aux,part) in enumerate(self.stages):
+        for i,(aux,part,expanded) in enumerate(self.stages):
             ps,fs,cs = aux
             ls,gs,ds = part
             db = f'db{i-1}' if i else base
             prev = f'solved{i-1} h h₀' if i else 'h₀'
+            products = proof = '  decide +kernel'
+            witness = ''
+            if name == 'Odd' and i >= 3:
+                products = '  unfold extension\n' + split_check('batch_split',len(fs),12)
+                if i <= 4:
+                    # Each dense combination reuses most of the expanded rows.
+                    witness,proof = split_extension(f'expanded{i}',expanded,len(gs),2,2)
+                else:
+                    # The last two stages use a single input row per certificate.
+                    proof = '  unfold extension\n' + split_check('batch_split',len(gs),2)
             text+=f"""
 def splits{i} : Lines := {lean_list(ps)}
 def products{i} : Book := {lean_list(fs)}
@@ -260,15 +273,15 @@ def expansion{i} : List Cert := {lean_list(cs)}
 
 theorem expand{i} :
     extension system {db} {count-len(start(name))} splits{i} products{i} expansion{i} = true := by
-  decide +kernel
+{products}
 
 def rows{i} : Lines := {lean_list(ls)}
 def part{i} : Book := {lean_list(gs)}
 def proofs{i} : List Cert := {lean_list(ds)}
-
+{witness}
 theorem check{i} :
     extension system (products{i} ++ {db}) {count+len(fs)-len(start(name))} rows{i} part{i} proofs{i} = true := by
-  decide +kernel
+{proof}
 
 def db{i} := part{i} ++ {db}
 

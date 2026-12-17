@@ -1,6 +1,7 @@
 module
 
 public import J2.TwoFiftyTwo.DoubleCover.Odd.Fifth
+import J2.Check.RelationBlocks
 
 /-! # The sextic case at weight six
 
@@ -13,6 +14,7 @@ namespace J2.TwoFiftyTwo.DoubleCover.Odd
 open Check
 set_option maxRecDepth 32768
 set_option maxHeartbeats 0
+set_option Elab.async false
 
 variable {K : Type*} [Field K] [CharZero K] {σ : ℕ → K}
 
@@ -157,7 +159,11 @@ def expansion6 : List Cert := [
 
 theorem expand6 :
     extension system db5 38 splits6 products6 expansion6 = true := by
-  decide +kernel
+  unfold extension
+  iterate 3
+    apply batch_split 12
+    · as_aux_lemma => decide +kernel
+  as_aux_lemma => decide +kernel
 
 def rows6 : Lines := [
   (6,1,26635899449339491316953475564759539440000000),
@@ -177,7 +183,11 @@ def proofs6 : List Cert := [
 
 theorem check6 :
     extension system (products6 ++ db5) 83 rows6 part6 proofs6 = true := by
-  decide +kernel
+  unfold extension
+  iterate 1
+    apply batch_split 2
+    · as_aux_lemma => decide +kernel
+  as_aux_lemma => decide +kernel
 
 def db6 := part6 ++ db5
 

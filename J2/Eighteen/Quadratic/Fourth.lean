@@ -1,6 +1,7 @@
 module
 
 public import J2.Eighteen.Quadratic.Third
+import J2.Check.RelationBlocks
 
 /-! # Three cubic and twenty-five quartic constraints
 
@@ -12,6 +13,7 @@ namespace J2.Eighteen.Quadratic
 open Discriminant Check
 set_option maxRecDepth 32768
 set_option maxHeartbeats 0
+set_option Elab.async false
 
 variable {K : Type*} [Field K] [CharZero K] {σ : ℕ → K}
 
@@ -79,7 +81,10 @@ def small : List Check.Sum := [
 def constraints : List Check.Sum := small ++ quartics
 
 theorem expanded : lines equations database3 lastRows = quartics := by
-  decide +kernel
+  iterate 4
+    apply lines_split 5
+    · as_aux_lemma => decide +kernel
+  as_aux_lemma => decide +kernel
 
 theorem conditions (h : Data σ) : Zeroes σ constraints := by
   apply Zeroes.append _ (h.rows.rows (solved3 h) expanded)
