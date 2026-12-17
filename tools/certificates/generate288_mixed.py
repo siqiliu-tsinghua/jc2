@@ -377,10 +377,21 @@ def cubic(z,w,y,f,U,D):
     cols += [column([],[],m) for m in triples]
     E,I = reduce_columns(cols)
     assert I[:35] == list(range(35)) and len(I) == 37, I
-    return [row[35:55] for row in E[35:37]],[row[55:] for row in E[35:37]]
+    C = [row[35:55] for row in E[35:37]]
+    W = [row[55:] for row in E[35:37]]
+    # Compute partial sums over low and high coefficients of the primitive
+    # separately, then combine them with the local expansions.
+    def partial(lo,hi):
+        return [[sum((w*v for w,v in zip(row[lo:hi],col[lo:hi])),R(0))
+                 for col in cols] for row in W]
+    return C,W,[partial(0,18),partial(18,30)]
 
 
-def emit_cubic(C,W):
+def emit_cubic(C,W,mid):
+    low = [row[:18] for row in W]
+    high = [row[18:30] for row in W]
+    # Reuse each of the two goals once from lowRows and once from highRows.
+    last = [idrow(2,k)*2+row[30:] for k,row in enumerate(W)]
     s = """module
 
 public import J2.MixedOrbit.Third
@@ -397,12 +408,41 @@ def leftCubic := Term.dot triples """+codes(C[0])+"""
 
 def rightCubic := Term.dot triples """+codes(C[1])+"""
 
-private def cubeWeights : List (List ℕ) := """+matrix(W)+"""
+private def support : List Term :=
+  Term.block 11 (fun i => .input (61+i)) ++ Term.block 24 (fun i => .input (72+i)) ++ triples
+
+private def lowRows : List Term :=
+  [Term.dot support """+codes(mid[0][0])+""",
+   Term.dot support """+codes(mid[0][1])+"""]
+
+private def highRows : List Term :=
+  [Term.dot support """+codes(mid[1][0])+""",
+   Term.dot support """+codes(mid[1][1])+"""]
+
+private def lowWeights : List (List ℕ) := """+matrix(low)+"""
+
+private def highWeights : List (List ℕ) := """+matrix(high)+"""
+
+private def cubeWeights : List (List ℕ) := """+matrix(last)+"""
+
+set_option Elab.async false
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 75000000 in
+private theorem lowCheck :
+    Term.check rules (cubicSystem.take 18) lowRows lowWeights = true := by
+  decide +kernel
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 75000000 in
+private theorem highCheck :
+    Term.check rules ((cubicSystem.take 30).drop 18) highRows highWeights = true := by
+  decide +kernel
 
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 75000000 in
 private theorem cubeCheck :
-    Term.check rules cubicSystem [leftCubic,rightCubic] cubeWeights = true := by
+    Term.check rules (lowRows ++ highRows ++ cubicSystem.drop 30)
+      [leftCubic,rightCubic] cubeWeights = true := by
   decide +kernel
 
 def forms := [quadValue 13,quadValue 14,leftCubic,rightCubic]
@@ -411,8 +451,15 @@ theorem Assigned.forms_eq {K : Type*} [Field K] [CharP K 61] {E : Term.Env K} {s
     (a : Assigned E s) (hx : val E.x modulus = 0) (g : Candidate E.x s) : Term.Holds E forms := by
   let : CharP K rules.prime := inferInstanceAs (CharP K 61)
   have hq := (recover_quad hx (a.quadratic hx g)).2
+  have h := a.cubic hx g
+  have hl : Term.Holds E (cubicSystem.take 18) := fun f hf => h f (List.mem_of_mem_take hf)
+  have hh : Term.Holds E ((cubicSystem.take 30).drop 18) :=
+    fun f hf => h f (List.mem_of_mem_take (List.mem_of_mem_drop hf))
+  have hr : Term.Holds E (cubicSystem.drop 30) := fun f hf => h f (List.mem_of_mem_drop hf)
+  have hm := Term.holds_append.mpr ⟨hl.solve (valid hx) lowCheck,hh.solve (valid hx) highCheck⟩
+  have ht := Term.holds_append.mpr ⟨hm,hr⟩
   exact Term.holds_cons.mpr ⟨hq.1,Term.holds_cons.mpr
-    ⟨hq.2,(a.cubic hx g).solve (valid hx) cubeCheck⟩⟩
+    ⟨hq.2,ht.solve (valid hx) cubeCheck⟩⟩
 
 end J2.MixedOrbit.Data
 """
@@ -502,6 +549,6 @@ if __name__ == "__main__":
     emit_linear(U,W)
     D,Q,W2 = quadratic(z,w,y,f,U)
     emit_quadratic(D,Q,W2)
-    C,W3 = cubic(z,w,y,f,U,D)
-    emit_cubic(C,W3)
+    C,W3,mid = cubic(z,w,y,f,U,D)
+    emit_cubic(C,W3,mid)
     emit_nullstellensatz(macaulay(Q,C))
