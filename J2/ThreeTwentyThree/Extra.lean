@@ -35,7 +35,7 @@ theorem fiveTriples (g : Routed P Q H z 3 4 64 16 60 16 4 1 4 3 3 ⟨60,4,[]⟩)
     apply X_pow_dvd_iff.mpr
     intro i hi
     rw [slice_coeff]
-    exact early hf hm hi ⟨_,_,hw,rfl⟩
+    exact early hf hm (by decide) hi ⟨_,_,hw,rfl⟩
   have hw (j : ℕ) (hj : j < 3) : Test U V (3*16) 40 5 j := by
     have hb : Below P Q (3*16) j := by
       induction j with
