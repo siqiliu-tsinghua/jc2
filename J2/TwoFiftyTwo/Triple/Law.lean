@@ -12,9 +12,10 @@ open Polynomial GD
 
 variable {K : Type*} [Field K] [CharZero K] {A B R f g : Polynomial K} {u v J : K}
 
-private theorem source (h : Jet 7 5 5 f g) (hf : f.natDegree ≤ 2) (hg : g.natDegree ≤ 3)
+theorem source_pair (h : Jet 7 5 5 f g) (hf : f.natDegree ≤ 2) (hg : g.natDegree ≤ 3)
     (ht : theta 7 5 f g = C J*X^5) :
-    625*J+7*f.coeff 1^5 = 0 ∨ 625*J+42*f.coeff 1^5 = 0 := by
+    (625*J+7*f.coeff 1^5 = 0 ∧ 5*f.coeff 2 = f.coeff 1^2) ∨
+    (625*J+42*f.coeff 1^5 = 0 ∧ 5*f.coeff 2 = 2*f.coeff 1^2) := by
   have h₁ := h.first_coeff (by decide)
   have h₂ := h.quadratic hf 0 (by decide)
   have h₃ := h.quadratic hf 1 (by decide)
@@ -35,9 +36,11 @@ private theorem source (h : Jet 7 5 5 f g) (hf : f.natDegree ≤ 2) (hg : g.natD
     linear_combination 625*h₅-5*f.coeff 2*e₃
   rcases mul_eq_zero.mp he with h|h
   · left
+    refine ⟨?_,sub_eq_zero.mp h⟩
     rw [show f.coeff 2 = f.coeff 1^2/5 by linear_combination h/5] at hx
     linear_combination hx
   right
+  refine ⟨?_,sub_eq_zero.mp h⟩
   rw [show f.coeff 2 = 2*f.coeff 1^2/5 by linear_combination h/5] at hx
   linear_combination hx
 
@@ -51,7 +54,8 @@ theorem law (h : EndForm 5 7 3 7 A B u (7*J)) (hn : J ≠ 0)
   have hu := ht.unit
   have hθ := ht.small.bracket ht.large (pow_ne_zero _ hu) (pow_ne_zero _ hu)
     ht.bp ht.da.le ht.db.le rfl (s := 5) rfl h.eqn
-  have hz := source ht.jet (by have := ht.small.low; omega) (by have := ht.large.low; omega) hθ
+  have hz := (source_pair ht.jet (by have := ht.small.low; omega)
+    (by have := ht.large.low; omega) hθ).imp And.left And.left
   obtain ⟨l,hl⟩ := jet_exists 2 2 (by decide : 0 < 5) ht.jet.base
   have hv := ht.coefficient (p := 1) (j := 1) (e := 2) (w := 0) (d := 1)
     (by decide) (by decide) (by decide) rfl rfl hd (by rwa [pow_one]) (by simpa) hl
