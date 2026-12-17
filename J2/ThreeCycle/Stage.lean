@@ -53,9 +53,9 @@ theorem stage (hu : u ≠ 0) (hv : v ≠ 0) (hn : u ≠ v) (he : (u+v)^2 = 6*u*v
     · simp [cluster,a.roots _ hl]
     simp [cluster,b.roots _ hl]
   obtain ⟨r,s,h₃,h₄,rfl⟩ := collect a b hn hp ha hmonic hd hr cp cq h₁
-    (by decide) (by decide) hz hw
+    (by decide) (by decide) (by decide) hz hw
   obtain ⟨r',s',h₅,h₆,rfl⟩ := collect a b hn hp ha hmonic hd hr cp (cq.pow 3) h₂
-    (by decide) (by decide) hz hw
+    (by decide) (by decide) (by decide) hz hw
   have hd₁ := hr z (List.mem_append_left _ hz)
   have hd₂ := hr w (List.mem_append_right _ hw)
   have h₇ := hc z hd₁

@@ -53,30 +53,30 @@ theorem Cycle.total_at {a b E F m N : ℕ} (h : Cycle u xs)
     exact (Cover.agree hp hq (by decide) hb he hm hi hn ((h.roots _ hz).trans (h.roots _ hx).symm) (hw _ hx) (hw _ hz)).symm
   rw [hl,List.sum_replicate,h.length,nsmul_eq_mul,Nat.cast_ofNat]
 
-theorem Cycle.total (h : Cycle u xs) (hp : Cover.Character 2 3 0 P)
-    (hq : Cover.Character 2 3 0 Q) (hi : i < 120) (he : i ≡ 2 [MOD 3]) (w : K → K)
-    (hw : ∀ z ∈ xs, Value (center z P) (center z Q) 2 120 i (w z)) (hx : x ∈ xs) :
+theorem Cycle.total {r N : ℕ} (h : Cycle u xs) (hp : Cover.Character 2 3 0 P)
+    (hq : Cover.Character 2 3 0 Q) (hr' : 0 < r) (hi : i < N) (he : i ≡ 2 [MOD 3]) (w : K → K)
+    (hw : ∀ z ∈ xs, Value (center z P) (center z Q) r N i (w z)) (hx : x ∈ xs) :
     (xs.map w).sum = 3*w x := by
-  exact h.total_at hp hq (b := 2) (by decide) (by simpa using he) (by decide) hi w hw hx
+  exact h.total_at hp hq (b := 2) (by decide) (by simpa using he) hr' hi w hw hx
 
-theorem collect [IsAlgClosed K] (a : Cycle u xs) (b : Cycle v ys) (hn : u ≠ v)
-    (hp : border P = C α*f^2) (ha : α ≠ 0) (hf : f.Monic) (hd : f.natDegree = 6)
+theorem collect [IsAlgClosed K] {r N : ℕ} (a : Cycle u xs) (b : Cycle v ys) (hn : u ≠ v)
+    (hp : border P = C α*f^r) (ha : α ≠ 0) (hf : f.Monic) (hd : f.natDegree = 6)
     (hr : ∀ z ∈ xs++ys, f.rootMultiplicity z = 1)
     (cp : Cover.Character 2 3 0 P) (cq : Cover.Character 2 3 0 Q)
-    (h : AtIndex P Q 12 120 i t) (hi : i < 120) (he : i ≡ 2 [MOD 3])
+    (h : AtIndex P Q (r*6) N i t) (hr' : 0 < r) (hi : i < N) (he : i ≡ 2 [MOD 3])
     (hx : x ∈ xs) (hy : y ∈ ys) :
-    ∃ p q, Value (center x P) (center x Q) 2 120 i p ∧
-      Value (center y P) (center y Q) 2 120 i q ∧ t = 3*(p+q) := by
-  obtain ⟨w,hw,hl⟩ := h.all_roots (r := 2) (m := 6) hp ha hf hd (by decide)
+    ∃ p q, Value (center x P) (center x Q) r N i p ∧
+      Value (center y P) (center y Q) r N i q ∧ t = 3*(p+q) := by
+  obtain ⟨w,hw,hl⟩ := h.all_roots (r := r) (m := 6) hp ha hf hd hr'
     (by decide) hi (a.disjoint b hn) (by intro z hz; rw [hr z hz]; decide) (by
       rw [List.map_congr_left hr,List.map_const',List.length_append,a.length,b.length]
       decide)
-  have h₀ (z : K) (hz : z ∈ xs++ys) : Value (center z P) (center z Q) 2 120 i (w z) := by
-    simpa only [hr z hz] using hl z hz
+  have h₀ (z : K) (hz : z ∈ xs++ys) : Value (center z P) (center z Q) r N i (w z) := by
+    simpa only [hr z hz,mul_one] using hl z hz
   have h₁ (z : K) (hz : z ∈ xs) := h₀ z (List.mem_append_left _ hz)
   have h₂ (z : K) (hz : z ∈ ys) := h₀ z (List.mem_append_right _ hz)
   refine ⟨_,_,h₁ x hx,h₂ y hy,?_⟩
-  rw [← hw,List.map_append,List.sum_append,a.total cp cq hi he w h₁ hx,
-    b.total cp cq hi he w h₂ hy,mul_add]
+  rw [← hw,List.map_append,List.sum_append,a.total cp cq hr' hi he w h₁ hx,
+    b.total cp cq hr' hi he w h₂ hy,mul_add]
 
 end J2.ThreeCycle
