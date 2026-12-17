@@ -1,4 +1,4 @@
-"""Generate exact discriminant recurrences and ideal certificates for q=4,5,6.
+"""Generate exact discriminant recurrences and ideal certificates for q=4,5,6,7.
 
 Uses python-flint 0.9. Lean derives the input rows from differential identities
 and checks each substitution, nonzero factor and final combination.
@@ -63,7 +63,8 @@ end J2.Discriminant.{folder}
 def generate(q):
     m,n = 2*q,3*q
     folder,ordinal,count = {4: ('Eight','ninth','six'), 5: ('Ten','tenth','eight'),
-                            6: ('Twelve','twelfth','ten')}[q]
+                            6: ('Twelve','twelfth','ten'),
+                            7: ('Fourteen','fourteenth','twelve')}[q]
     (OUT / folder).mkdir(exist_ok=True)
     # The leading coefficient fixes j. Use the primitive integral recurrence.
     pivot = 3*m-4
@@ -159,7 +160,7 @@ theorem zero{i} (h : System {m} {n} σ) : eval σ eqn{i} = 0 :=
     (divisor_ne h) (by decide : ({t} : ℤ) ≠ 0) (by decide +kernel)
 """
     save(folder,'Residual',folder+'.Second',f'The {count} remaining angular equations',rest)
-    height = q+5 if q < 6 else 12
+    height = q+5 if q < 6 else 2*q
     power = solve(curves,{3**height:1},height)
     end = solve([{3:1}]+curves,square,q)
     cases = '|'.join(['rfl']*len(curves))
@@ -185,3 +186,4 @@ if __name__ == '__main__':
     generate(4)
     generate(5)
     generate(6)
+    generate(7)
