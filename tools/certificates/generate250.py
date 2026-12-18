@@ -39,8 +39,8 @@ def sequence(name, polys):
             '  | _ => []\n\n')
 
 
-def generate(name, r, s, e, d, p=31, directory="TwoFifty"):
-    m, n = 5, 4
+def generate(name, r, s, e, d, p=31, directory="TwoFifty", *, ratio=(5, 4)):
+    m, n = ratio
     steps, g, v = solve(m, n, r, s, e, d, p, 19)
     labels = PRIMES[:r]
     x = labels[-1]
@@ -132,3 +132,4 @@ if __name__ == '__main__':
     generate('FiveResidue', 5, 6, 3, 4)
     generate('Third', 6, 7, 1, 3, directory='ThreeTwentyThree')
     generate('HalfJet', 5, 6, 2, 3, directory='Nine375')
+    generate('QuintJet', 5, 11, 2, 3, p=47, directory='ThreeSeventyNine', ratio=(9, 4))
