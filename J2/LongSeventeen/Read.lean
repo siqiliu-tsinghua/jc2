@@ -15,23 +15,23 @@ open Polynomial Residue Seventeen
 variable {K : Type*} [Field K] {P Q R G T : Plane K} {H : K[X]}
     {v w a b c d J z : K} {i j k l m n : ℕ} {M : ℕ → ℕ → K}
 
-/-- Record the residue with the whole monic denominator. The denominator
-stays fixed when we form a polynomial combination of test weights. -/
+/-- Record the residue with the full monic factor on the special fibre.
+The prepared factor may differ from the original denominator. -/
 def Read (P Q : Plane K) (i : ℕ) (v : K) : Prop :=
-  ∃ R, Piece P Q P R 48 160 ∧ entry R i 47 = v
+  ∃ B R, Piece P Q B R 48 160 ∧ border B = border P ∧ entry R i 47 = v
 
 theorem Read.add (h : Read P Q i v) (g : Read P T i w) :
     Read P (Q+T) i (v+w) := by
-  obtain ⟨R,h,rfl⟩ := h
-  obtain ⟨S,g,rfl⟩ := g
-  exact ⟨_,h.plus g rfl,entry_add ..⟩
+  obtain ⟨B,R,h,hb,rfl⟩ := h
+  obtain ⟨D,S,g,hd,rfl⟩ := g
+  exact ⟨B,_,h.plus g (hb.trans hd.symm),hb,entry_add ..⟩
 
 theorem Read.pad (h : Read P Q i v) (a : K) (j : ℕ) :
     Read P (MvPolynomial.C a*(x K^j*Q)) (i+j) (a*v) := by
-  obtain ⟨R,h,rfl⟩ := h
+  obtain ⟨B,R,h,hb,rfl⟩ := h
   obtain ⟨V,L,Z,U,hc,hp,hq⟩ := h.data
-  refine ⟨MvPolynomial.C a*(x K^j*R),⟨h.monic,?_,V,MvPolynomial.C a*(x K^j*L),Z,
-    MvPolynomial.C a*(x K^j*U),hc,hp,?_⟩,?_⟩
+  refine ⟨B,MvPolynomial.C a*(x K^j*R),⟨h.monic,?_,V,MvPolynomial.C a*(x K^j*L),Z,
+    MvPolynomial.C a*(x K^j*U),hc,hp,?_⟩,hb,?_⟩
   · exact ((((bound_x K (axis 1)).pow j).mul h.low).C_mul _).mono (by simp [axis])
   · linear_combination MvPolynomial.C a*x K^j*hq
   rw [entry_scale,entry_pad]
@@ -42,14 +42,14 @@ theorem Read.scale (h : Read P Q i v) (a : K) :
 theorem Read.pole [IsAlgClosed K] (h : Read P Q i v) (hi : i < 160) (hv : v ≠ 0) :
     ∃ (z : K) (k : ℕ) (u : K), 0 < k ∧ (border P).rootMultiplicity z = k ∧
       Value (center z P) (center z Q) k 160 i u ∧ u ≠ 0 := by
-  obtain ⟨R,h,rfl⟩ := h
+  obtain ⟨B,R,h,_,rfl⟩ := h
   obtain ⟨z,k,U,W,hk,_,hz,hw,hu,hn⟩ := h.pole (by decide) hi hv
   exact ⟨z,k,_,hk,hz,⟨_,_,hw,hu,rfl⟩,hn⟩
 
 theorem forward (h : Moments 24 1 P Q M) (i j : ℕ) :
     Read P (y K^j*Q) i (M i j) := by
   obtain ⟨R,t,he⟩ := h j
-  exact ⟨R,t.forward _,he i⟩
+  exact ⟨P,R,t.forward _,rfl,he i⟩
 
 def Row (P Q G : Plane K) (i : ℕ) (f : ℕ → K) : Prop :=
   ∀ j : ℕ, Read P ((y K^j*G)*Q) (i+j) (f j)
@@ -70,6 +70,6 @@ theorem backward (h : Moments 24 1 P Q M) (hQ : Level (dir 1 1) Q 72)
   have g := t.reverse 160
   rw [hp] at g
   rw [mul_one]
-  exact ⟨_,g,(t.reverse_entry (i := i) (by omega)).trans (hr i)⟩
+  exact ⟨_,_,g,rfl,(t.reverse_entry (i := i) (by omega)).trans (hr i)⟩
 
 end J2.LongSeventeen

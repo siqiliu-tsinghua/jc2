@@ -15,7 +15,7 @@ variable {K : Type*} [Field K] {P Q R G T : Plane K} {H : K[X]}
 variable {f g s : K[X]} {u : K}
 
 theorem early (t : Values P Q M) (p : Site P Q f g s u J) (hi : i ≤ 8)
-    (hj : j ≤ 10) (hl : 3*i+33 < j+51) : M i j = 0 := by
+    (hj : j ≤ 12) (hl : 3*i+33 < j+51) : M i j = 0 := by
   have hw : Bound (inward 1 3) (y K^j*Q) (-((1:ℕ)*↑(j+51:ℕ):ℤ)) := by
     simpa only [Nat.cast_one,one_mul,Nat.cast_add,Nat.cast_ofNat,neg_add] using
       (weight_y K j).mul p.q
@@ -92,7 +92,7 @@ theorem ninth
   obtain ⟨hn,hn'⟩ := v.nonzero p
   obtain ⟨d,a,b,hs⟩ := r.centers (backward t ht rfl) (backward t ht rfl) hn hn'
   exact narrow hs (backward t ht rfl) (backward t ht rfl) (backward t ht rfl)
-    hn' (first_vanish v p) (fun j hj hj' => early v p (by decide) hj' (by omega))
-    (fun j hj hj' => early v p (by decide) hj' (by omega))
+    hn' (first_vanish v p) (fun j hj hj' => early v p (by decide) (by omega : j ≤ 12) (by omega))
+    (fun j hj hj' => early v p (by decide) (by omega : j ≤ 12) (by omega))
 
 end J2.LongSeventeen

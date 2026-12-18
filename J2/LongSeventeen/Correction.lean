@@ -40,23 +40,23 @@ def Constraint (H : Polynomial K) : Prop :=
 variable {f g s : K[X]} {u : K}
 
 theorem at_nine [CharZero K] (p : Site P Q f g s u J)
-    (t : Moments 24 1 P Q M) (h : Marked 24 P Q H J) :
+    (t : ∀ j, Read P (y K^j*Q) 9 (M 9 j)) (h : Marked 24 P Q H J) :
     Both P Q (y K^9) (M 9 9) (u*s.coeff 9) := by
-  obtain ⟨w,hw⟩ := local_value h (forward t 9 9)
-  exact ⟨forward t 9 9,(p.diagonal hw (by decide) (by decide) rfl) ▸ hw⟩
+  obtain ⟨w,hw⟩ := local_value h (t 9)
+  exact ⟨t 9,(p.diagonal hw (by decide) (by decide) rfl) ▸ hw⟩
 
 theorem at_ten (p : Site P Q f g s u J)
-    (t : Moments 24 1 P Q M) (h : Marked 24 P Q H J) :
+    (t : ∀ j, Read P (y K^j*Q) 9 (M 9 j)) (h : Marked 24 P Q H J) :
     Both P Q (y K^10) (M 9 10) 0 := by
-  obtain ⟨w,hw⟩ := local_value h (forward t 9 10)
+  obtain ⟨w,hw⟩ := local_value h (t 10)
   have he : w = 0 := hw.early (by decide) (by decide : 0 < 1) (by decide : 0 < 3)
     p.p (n := 61) ((weight_y K _).mul p.q) (by decide) (by decide)
-  exact ⟨forward t 9 10,he ▸ hw⟩
+  exact ⟨t 10,he ▸ hw⟩
 
-theorem at_eight [CharZero K] (p : Site P Q f g s u J) (t : Moments 24 1 P Q M)
+theorem at_eight [CharZero K] (p : Site P Q f g s u J) (t : ∀ j, Read P (y K^j*Q) 9 (M 9 j))
     (h : Marked 24 P Q H J) (m : Values P Q M) (l : Ninth M) :
     Both P Q (y K^8) (M 9 8) 0 := by
-  obtain ⟨w,hw⟩ := local_value h (forward t 9 8)
+  obtain ⟨w,hw⟩ := local_value h (t 8)
   have e := (p.next hw (by decide) (by decide) (k := 1) rfl).amplitude
     (by decide) (by decide) p.term.da (Or.inl rfl) (by intro; contradiction)
   rw [coeffX_vertical_mul,map_mul,border_vertical] at e
@@ -64,15 +64,15 @@ theorem at_eight [CharZero K] (p : Site P Q f g s u J) (t : Moments 24 1 P Q M)
   have h₁ := m.next₁ p hc (by decide : 7 ≤ 8) (j := 2) rfl
   norm_num [l.quiet] at h₁
   have he : α = 0 := h₁.resolve_right (m.nonzero p).2
-  obtain ⟨v,hv⟩ := local_value h (forward t 9 9)
+  obtain ⟨v,hv⟩ := local_value h (t 9)
   have hz := hc.read (by rw [p.term.da]; decide) (j := 8)
     (p.edge hv (by decide) (by decide) rfl) e
   have h₀ : w = 0 := by simpa [he] using hz
-  exact ⟨forward t 9 8,h₀ ▸ hw⟩
+  exact ⟨t 8,h₀ ▸ hw⟩
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem constraint (p : Site P Q f g s u J) (t : Moments 24 1 P Q M)
+theorem constraint_of_row (p : Site P Q f g s u J) (t : ∀ j, Read P (y K^j*Q) 9 (M 9 j))
     (h : Marked 24 P Q H J) (m : Values P Q M) (l : Ninth M) :
     Constraint H := by
   intro D hd hz
@@ -97,6 +97,11 @@ theorem constraint (p : Site P Q f g s u J) (t : Moments 24 1 P Q M)
   apply p.jet.next_hankel
   apply mul_left_cancel₀ (pow_ne_zero 2 p.term.unit)
   linear_combination hh
+
+theorem constraint (p : Site P Q f g s u J) (t : Moments 24 1 P Q M)
+    (h : Marked 24 P Q H J) (m : Values P Q M) (l : Ninth M) :
+    Constraint H :=
+  constraint_of_row p (forward t 9) h m l
 
 theorem Diagonal.constraint (h : Diagonal P Q R H J) :
     Constraint H ∧ ∃ T, Tail H T ∧ T.coeff 1 = 0 := by

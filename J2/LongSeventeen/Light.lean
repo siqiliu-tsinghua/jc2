@@ -18,12 +18,12 @@ variable [CharZero K] [IsAlgClosed K] {f g s : K[X]} {u : K}
 theorem select (h : Marked 24 P Q H J) (r : Read P (G*Q) 9 v)
     (hg : ∀ t : K, t ≠ 0 → H.rootMultiplicity t = 2 → (border G).eval t = 0) :
     Value P (G*Q) 34 160 9 v := by
-  obtain ⟨R,hR,rfl⟩ := r
+  obtain ⟨A,R,hR,hA,rfl⟩ := r
   have he : (border P).rootMultiplicity 0 = 34 := by
     rw [h.first,order_pow h.monic.ne_zero,h.root]
   suffices Value (center 0 P) (center 0 (G*Q)) 34 160 9 (entry R 9 (48-1)) by
     simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply] using this
-  apply hR.select_local he (by decide) (by decide) (by decide)
+  apply hR.select_local (by rw [hA,he]) (by decide) (by decide) (by decide)
   intro t l w ht hl he hv
   by_contra hn
   have hs := (h.source.centered t).multiple (center t G)
@@ -52,12 +52,12 @@ theorem select (h : Marked 24 P Q H J) (r : Read P (G*Q) 9 v)
 omit [CharZero K] [IsAlgClosed K] in
 theorem local_value (h : Marked 24 P Q H J) (r : Read P G 9 v) :
     ∃ w, Value P G 34 160 9 w := by
-  obtain ⟨R,ht,rfl⟩ := r
+  obtain ⟨A,R,ht,hA,rfl⟩ := r
   have he : (border P).rootMultiplicity 0 = 34 := by
     rw [h.first,order_pow h.monic.ne_zero,h.root]
-  have hr : Piece P G P R (1*48) 160 := ht
-  obtain ⟨_,_,_,w,_,_,_,_,_,_,hv,_⟩ := hr.at_root (f := border P) (pow_one _).symm
-    ht.monic.border_monic ht.monic.border_degree he (by decide) (by decide) (by decide)
+  have hr : Piece P G A R (1*48) 160 := ht
+  obtain ⟨_,_,_,w,_,_,_,_,_,_,hv,_⟩ := hr.at_root (f := border A) (pow_one _).symm
+    ht.monic.border_monic ht.monic.border_degree (by rw [hA,he]) (by decide) (by decide) (by decide)
     (by decide : 9 < 160)
   exact ⟨w,by simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply,one_mul] using hv⟩
 
