@@ -1,6 +1,9 @@
 module
 
 public import J2.TwinQuint.High
+meta import J2.TwinQuint.High
+meta import J2.Check.SubstituteBlocks
+import Mathlib.Tactic.Eval
 
 /-! # Four consequences of the divided remainder
 
@@ -13,6 +16,7 @@ open Check Rows
 
 set_option maxRecDepth 8192
 set_option maxHeartbeats 3000000
+set_option Elab.async false
 
 variable {K : Type*} [Field K] [CharZero K] {σ : ℕ → K}
 
@@ -82,9 +86,21 @@ def eq16 : Check.Sum :=
    (2607987986565679596257337359,-1429723068495609102468750000),
    (164890958756244164895763202881,-2371148525381695006992187500)]
 
+private noncomputable def terms16 : List Check.Sum :=
+  eval% substTerms db40 6 1822842630000000000
+    (add (times (1,75951776250000000) (extra[8]?.getD [])) (times (1,-1) eq16))
+
 theorem vanish16 (h : Holds σ db40) (hp : Zeroes σ extra) : eval σ eq16 = 0 :=
   h.nextZero (p := eq16) (i := 8) (c := 6) (d := 1822842630000000000)
-    (a := 75951776250000000) (b := -1) hp (by decide +kernel)
+    (a := 75951776250000000) (b := -1) hp (by
+      simp only [matchesRow, Bool.and_eq_true]
+      refine ⟨⟨by decide, by decide⟩, ?_⟩
+      apply substitute_empty terms16
+      · iterate 4
+          apply substTerms_split 32
+          · as_aux_lemma => decide +kernel
+        as_aux_lemma => decide +kernel
+      · as_aux_lemma => decide +kernel)
 
 def eq18 : Check.Sum :=
   [(2627404831,2879162247078827226562500),
@@ -172,9 +188,21 @@ def eq18 : Check.Sum :=
    (11707258071693335707599187404551,-137535756254592529527852046875000),
    (740195513856780056217081017732809,-221035054145063813758773632812500)]
 
+private noncomputable def terms18 : List Check.Sum :=
+  eval% substTerms db40 6 246083755050000000000
+    (add (times (1,30760469381250000000) (extra[7]?.getD [])) (times (1,-1) eq18))
+
 theorem vanish18 (h : Holds σ db40) (hp : Zeroes σ extra) : eval σ eq18 = 0 :=
   h.nextZero (p := eq18) (i := 7) (c := 6) (d := 246083755050000000000)
-    (a := 30760469381250000000) (b := -1) hp (by decide +kernel)
+    (a := 30760469381250000000) (b := -1) hp (by
+      simp only [matchesRow, Bool.and_eq_true]
+      refine ⟨⟨by decide, by decide⟩, ?_⟩
+      apply substitute_empty terms18
+      · iterate 7
+          apply substTerms_split 24
+          · as_aux_lemma => decide +kernel
+        as_aux_lemma => decide +kernel
+      · as_aux_lemma => decide +kernel)
 
 def eq20 : Check.Sum :=
   [(3077056399,-41508957853460345485166015625),
@@ -286,9 +314,21 @@ def eq20 : Check.Sum :=
    (52553881483831383991412752259029439,-5967422178281642606474788596562500000),
    (3322737661703085672358476688602579601,-9261319826043821790876226684570312500)]
 
+private noncomputable def terms20 : List Check.Sum :=
+  eval% substTerms db40 6 103355177121000000000000
+    (add (times (1,12919397140125000000000) (extra[6]?.getD [])) (times (1,-1) eq20))
+
 theorem vanish20 (h : Holds σ db40) (hp : Zeroes σ extra) : eval σ eq20 = 0 :=
   h.nextZero (p := eq20) (i := 6) (c := 6) (d := 103355177121000000000000)
-    (a := 12919397140125000000000) (b := -1) hp (by decide +kernel)
+    (a := 12919397140125000000000) (b := -1) hp (by
+      simp only [matchesRow, Bool.and_eq_true]
+      refine ⟨⟨by decide, by decide⟩, ?_⟩
+      apply substitute_empty terms20
+      · iterate 14
+          apply substTerms_split 16
+          · as_aux_lemma => decide +kernel
+        as_aux_lemma => decide +kernel
+      · as_aux_lemma => decide +kernel)
 
 def eq22 : Check.Sum :=
   [(207564981649,95555342065038523067285156250),
@@ -428,8 +468,20 @@ def eq22 : Check.Sum :=
    (235914373980919082737451844890783151671,-2647639530337746129224704695080859375000),
    (14915769363385151583217201855136979828889,-3951060332918659665510209042768554687500)]
 
+private noncomputable def terms22 : List Check.Sum :=
+  eval% substTerms db40 6 1550327656815000000000000
+    (add (times (1,96895478550937500000000) (extra[5]?.getD [])) (times (1,-1) eq22))
+
 theorem vanish22 (h : Holds σ db40) (hp : Zeroes σ extra) : eval σ eq22 = 0 :=
   h.nextZero (p := eq22) (i := 5) (c := 6) (d := 1550327656815000000000000)
-    (a := 96895478550937500000000) (b := -1) hp (by decide +kernel)
+    (a := 96895478550937500000000) (b := -1) hp (by
+      simp only [matchesRow, Bool.and_eq_true]
+      refine ⟨⟨by decide, by decide⟩, ?_⟩
+      apply substitute_empty terms22
+      · iterate 21
+          apply substTerms_split 12
+          · as_aux_lemma => decide +kernel
+        as_aux_lemma => decide +kernel
+      · as_aux_lemma => decide +kernel)
 
 end J2.TwinQuint.Elim

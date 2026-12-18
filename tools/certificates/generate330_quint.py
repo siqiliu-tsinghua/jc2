@@ -6,10 +6,11 @@ and the final weighted degree 24 identity over the integers.
 """
 from math import lcm, prod
 from pathlib import Path
+from textwrap import indent
 
 from flint import fmpq_mpoly_ctx
 
-from linear import clear, prime_labels
+from linear import clear, prime_labels, split_check
 from macaulay import solve
 
 
@@ -95,7 +96,7 @@ def data():
         row = table[i]
         d, terms = reduce4(row.compose(*vals))
         assert all(sum((k+1)*a for k, a in enumerate(m)) == w for m in terms)
-        eqs[w] = (i, terms, denominator(row, ds), d)
+        eqs[w] = (i, terms, denominator(row, ds), d, len(row))
 
     for i, z in [(0, 16), (1, 4), (2, 25), (13, 5)]:
         step(i, z)
@@ -131,9 +132,14 @@ def terms(p):
 
 
 def header(dep, title):
+    helper = sync = ""
+    if dep == "High":
+        helper = ("\nmeta import J2.TwinQuint.High\nmeta import J2.Check.SubstituteBlocks"
+                  "\nimport Mathlib.Tactic.Eval")
+        sync = "\nset_option Elab.async false"
     return f"""module
 
-public import J2.TwinQuint.{dep}
+public import J2.TwinQuint.{dep}{helper}
 
 /-! # {title}
 
@@ -145,7 +151,7 @@ namespace J2.TwinQuint.Elim
 open Check Rows
 
 set_option maxRecDepth 8192
-set_option maxHeartbeats 3000000
+set_option maxHeartbeats 3000000{sync}
 
 variable {{K : Type*}} [Field K] [CharZero K] {{σ : ℕ → K}}
 
@@ -188,14 +194,32 @@ def deriv(k, row):
     return result
 
 def residual(w, row):
-    i, p, scale, a = row
+    i, p, scale, a, count = row
     db, rows = ("db17", "base") if w < 16 else ("db40", "extra")
+    witness = ""
+    check = "by decide +kernel"
+    if w >= 16:
+        # The higher weights have more factors with long substitution lists.
+        # The count only picks cuts. The last proof checks the entire suffix.
+        width = {16: 32, 18: 24, 20: 16, 22: 12}[w]
+        blocks = split_check("substTerms_split",count+len(p),width,branch=True)
+        witness = f"""
+private noncomputable def terms{w} : List Check.Sum :=
+  eval% substTerms {db} 6 {scale}
+    (add (times (1,{a}) ({rows}[{i}]?.getD [])) (times (1,-1) eq{w}))
+"""
+        check = f"""by
+      simp only [matchesRow, Bool.and_eq_true]
+      refine ⟨⟨by decide, by decide⟩, ?_⟩
+      apply substitute_empty terms{w}
+{indent(blocks, '    ')}
+      · as_aux_lemma => decide +kernel"""
     return f"""def eq{w} : Check.Sum :=
   {terms(p)}
-
+{witness}
 theorem vanish{w} (h : Holds σ {db}) (hp : Zeroes σ {rows}) : eval σ eq{w} = 0 :=
   h.nextZero (p := eq{w}) (i := {i}) (c := 6) (d := {scale})
-    (a := {a}) (b := -1) hp (by decide +kernel)
+    (a := {a}) (b := -1) hp ({check})
 
 """
 
