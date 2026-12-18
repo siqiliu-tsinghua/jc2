@@ -131,3 +131,4 @@ if __name__ == '__main__':
     generate('TripleRoot', 6, 7, 1, 2)
     generate('FiveResidue', 5, 6, 3, 4)
     generate('Third', 6, 7, 1, 3, directory='ThreeTwentyThree')
+    generate('HalfJet', 5, 6, 2, 3, directory='Nine375')
