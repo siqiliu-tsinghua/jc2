@@ -7,7 +7,7 @@ import J2.Fourteen345.End
 import J2.Seven345.End
 import J2.ThreeFortyNine.Eleven
 import J2.ThreeFortyNine.Fifteen
-public import J2.Twenty345.Sixth
+public import J2.Twenty345.Reverse.Fifth
 public import J2.Seven348.Input
 
 /-! # Two possible degree pairs for a minimal counterexample through degree 349 -/
@@ -22,7 +22,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 namespace ThreeFortyNine
 
 def Twenty (K : Type*) [Field K] : Prop :=
-  ∃ U V W : Plane K, ∃ f J, Twenty345.Input U V W f J ∧
+  ∃ U V W : Plane K, ∃ f J l, Twenty345.Reverse.Window U V W f J l ∧
     ∃ s m u A B v, Twenty345.Link f s m u (3*J^2/49) A B v ∧ B.natDegree = 1
 
 def Sevens (K : Type*) [Field K] : Prop :=
@@ -32,9 +32,10 @@ private theorem twenty {k : ℕ} {H : Plane K} {z : K}
     (g : Branch P Q H z 115 2 3 95 20 5 1 5 4 k) (hk : k = 2 ∨ k = 3) :
     Twenty K := by
   obtain ⟨_,_,_,_,h⟩ := Twenty345.input g hk
-  choose T ht using MomentOrder.moment_table h.table (by decide) (by decide)
-  obtain ⟨s,m,u,A,B,v,a,_⟩ := h.link ht
-  exact ⟨_,_,_,_,_,h,s,m,u,A,B,v,a,a.degreeU⟩
+  obtain ⟨_,_,_,l,w⟩ := Twenty345.Reverse.windows h
+  choose T ht using MomentOrder.moment_table w.table (by decide) (by decide)
+  obtain ⟨s,m,u,A,B,v,a,_⟩ := w.toInput.link ht
+  exact ⟨_,_,_,_,_,l,w,s,m,u,A,B,v,a,a.degreeU⟩
 
 end ThreeFortyNine
 
