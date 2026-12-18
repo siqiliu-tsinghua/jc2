@@ -32,12 +32,14 @@ structure Column (f : K[X]) (s : Finset K) (m : K → ℕ) (u c : K) (A : K[X]) 
   degree : A.natDegree+4 ≤ num s m 3
   powers : ∀ i ∈ s, m i = 3 → A.eval i ^ 7 * phase s id m i = c
 
-theorem Input.column [CharZero K] [IsAlgClosed K] (h : Input P Q R f J) :
-    ∃ s m u c A, Column f s m u c A := by
+theorem column_of_moments [CharZero K] [IsAlgClosed K] {n : ℕ} (h : Face 2 3 5 4 20 P Q f J)
+    (h₀ : f.rootMultiplicity 0 = 1) (hu' : ∀ t, f.rootMultiplicity t ≤ 3)
+    (hn' : 3 ≤ n) (hm' : PowerMoments f 3 7 n) (h₄ : 4 ≤ (group f 3).card) :
+    ∃ s m u c A, Column f s m u c A ∧ A.natDegree+n < (group f 3).card := by
   obtain ⟨S,hS⟩ := h.clock
   have hh : 1 < S.natDegree := by
     have he : group f 3 ⊆ S.roots.toFinset := (Finset.filter_subset _ _).trans hS.support
-    exact lt_of_lt_of_le (by decide : 1 < 4) (h.lower.trans ((Finset.card_le_card he).trans
+    exact lt_of_lt_of_le (by decide : 1 < 4) (h₄.trans ((Finset.card_le_card he).trans
       ((Multiset.toFinset_card_le _).trans (card_roots' _))))
   obtain ⟨s,u,hu,he,hs,ht,hf,hv⟩ := clock_input hS h.monic
     (by rw [h.degree]; decide) hh
@@ -48,12 +50,12 @@ theorem Input.column [CharZero K] [IsAlgClosed K] (h : Input P Q R f J) :
     exact ⟨And.right,fun hi => ⟨hs ((GD.root_mem h.monic.ne_zero).mpr (by omega)),hi⟩⟩
   have h₃ := hm 3 (by decide)
   rw [h.degree] at he ht
-  obtain ⟨c,w,hc,hw,hl,hn⟩ := h.law.witness (by decide)
-  obtain ⟨A,hA,ha⟩ := hw.interpolate (Finset.card_pos.mp (by have := h.lower; omega)) hn
-  refine ⟨s,m,u,c,A,by omega,ht,fun i _ => h.upper i,?_,by rw [num,h₃]; exact h.lower,
-    hm 2 (by decide),h₃,hf,hu,by norm_num [sign,m] at hv ⊢; exact hv,hc,by rw [num,h₃]; omega,?_⟩
+  obtain ⟨c,w,hc,hw,hl,hn⟩ := hm'.witness (by decide)
+  obtain ⟨A,hA,ha⟩ := hw.interpolate (Finset.card_pos.mp (by have := h₄; omega)) hn
+  refine ⟨s,m,u,c,A,⟨by omega,ht,fun i _ => hu' i,?_,by rw [num,h₃]; exact h₄,
+    hm 2 (by decide),h₃,hf,hu,by norm_num [sign,m] at hv ⊢; exact hv,hc,by rw [num,h₃]; omega,?_⟩,hA⟩
   · exact Finset.card_pos.mpr ⟨0,mem_fibre.mpr
-      ⟨hs ((GD.root_mem h.monic.ne_zero).mpr (by rw [h.zero]; decide)),h.zero⟩⟩
+      ⟨hs ((GD.root_mem h.monic.ne_zero).mpr (by rw [h₀]; decide)),h₀⟩⟩
   intro i hi hi'
   have hg : i ∈ group f 3 := h₃ ▸ (mem_fibre.mpr ⟨hi,hi'⟩ : i ∈ fibre s m 3)
   have e := hl i hg
@@ -65,6 +67,11 @@ theorem Input.column [CharZero K] [IsAlgClosed K] (h : Input P Q R f J) :
   change (derivative (nodes (group f 3))).eval i = _ at hr
   rw [ha i hg,hr]
   exact e
+
+theorem Input.column [CharZero K] [IsAlgClosed K] (h : Input P Q R f J) :
+    ∃ s m u c A, Column f s m u c A := by
+  obtain ⟨s,m,u,c,A,hA,_⟩ := column_of_moments h.toFace h.zero h.upper le_rfl h.law h.lower
+  exact ⟨s,m,u,c,A,hA⟩
 
 namespace Column
 

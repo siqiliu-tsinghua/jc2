@@ -29,7 +29,7 @@ def Window (P Q : Plane K) (z u : K) (m base step limit : ℕ) : Prop :=
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem triple_window (h : Twenty P Q R f J) (hz : f.rootMultiplicity z = 3) :
+theorem triple_window_face (h : Face 2 3 5 4 20 P Q f J) (hz : f.rootMultiplicity z = 3) :
     ∃ u, Window P Q z u 6 12 3 2 := by
   obtain ⟨U,V,path,g,t⟩ := (h.chart hz (by decide)).forced
     (a := 3) (b := 2) (by decide +kernel) (by decide) rfl
@@ -57,7 +57,7 @@ theorem triple_window (h : Twenty P Q R f J) (hz : f.rootMultiplicity z = 3) :
     norm_num [h.jn] at ha
   exact he.quadratic hn hS hs hs'
 
-theorem double_window (h : Twenty P Q R f J) (hz : f.rootMultiplicity z = 2) :
+theorem double_window_face (h : Face 2 3 5 4 20 P Q f J) (hz : f.rootMultiplicity z = 2) :
     ∃ u, Window P Q z u 4 14 4 0 := by
   obtain ⟨U,V,path,g,t⟩ := (h.chart hz (by decide)).forced
     (a := 7) (b := 3) (by decide +kernel) (by decide) rfl
@@ -83,5 +83,13 @@ theorem double_window (h : Twenty P Q R f J) (hz : f.rootMultiplicity z = 2) :
   obtain ⟨S,hS,hs,hs'⟩ := strip hn hL hv' hl'
   have ha := he.double hF hS (v := 0) (by rw [zero_mul]; exact hs) hs'
   norm_num [h.jn] at ha
+
+theorem triple_window (h : Twenty P Q R f J) (hz : f.rootMultiplicity z = 3) :
+    ∃ u, Window P Q z u 6 12 3 2 :=
+  triple_window_face h.toFace hz
+
+theorem double_window (h : Twenty P Q R f J) (hz : f.rootMultiplicity z = 2) :
+    ∃ u, Window P Q z u 4 14 4 0 :=
+  double_window_face h.toFace hz
 
 end J2.Twenty345

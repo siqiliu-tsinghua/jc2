@@ -37,12 +37,13 @@ theorem Column.five (h : Column f s m u c A) (ht : num s m 3 = 5) :
 
 abbrev Remaining (s : Finset K) (m : K → ℕ) := Shape s m 5 0 5 6
 
-theorem Input.remaining (h : Input P Q R f J) (a : Column f s m u c A) :
+theorem Column.remaining_of_four (a : Column f s m u c A)
+    (h : (group f 3).card = 4 → 2 ≤ (group f 2).card) :
     Remaining s m := by
   have h₄ (ht : num s m 3 = 4) : 2 ≤ num s m 2 := by
     rw [num,a.roots] at ht
     rw [num,a.doubles]
-    exact h.four ht
+    exact h ht
   rcases a.shapes with v|v|v
   · have := h₄ v.triples
     rw [v.doubles] at this
@@ -61,6 +62,10 @@ theorem Input.remaining (h : Input P Q R f J) (a : Column f s m u c A) :
     rw [v.doubles] at this
     contradiction
   exact (a.six v).elim
+
+theorem Input.remaining (h : Input P Q R f J) (a : Column f s m u c A) :
+    Remaining s m :=
+  a.remaining_of_four h.four
 
 theorem Input.profile (h : Input P Q R f J) :
     (group f 3).card = 5 ∧ (group f 2).card = 0 := by
