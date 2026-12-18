@@ -32,27 +32,27 @@ if "--ten" in sys.argv[1:]:
     ROOT = Path("J2/UnitGap")
 
 
-def reduced(expr):
+def reduced(expr, prime=PRIME):
     if not expr.free_symbols:
-        return sp.Integer(int(expr) % PRIME)
-    return sp.Poly(expr, *sorted(expr.free_symbols, key=str), modulus=PRIME).as_expr()
+        return sp.Integer(int(expr) % prime)
+    return sp.Poly(expr, *sorted(expr.free_symbols, key=str), modulus=prime).as_expr()
 
 
-def sparse(expr, codes):
+def sparse(expr, codes, prime=PRIME):
     if not expr:
         return {}
     symbols = sorted(expr.free_symbols, key=str)
     if not symbols:
         return {1: int(expr)}
     return {prod(codes[y]**i for y, i in zip(symbols, ns)): int(a)
-            for ns, a in sp.Poly(expr, *symbols, modulus=PRIME).terms() if a}
+            for ns, a in sp.Poly(expr, *symbols, modulus=prime).terms() if a}
 
 
-def clean(f):
-    return {m: a % PRIME for m, a in f.items() if a % PRIME}
+def clean(f, prime=PRIME):
+    return {m: a % prime for m, a in f.items() if a % prime}
 
 
-def membership(polys, weights, target):
+def membership(polys, weights, target, prime=PRIME):
     """Solve one weighted membership, preferring short equations as pivots."""
     weight = weight_of(next(iter(target)), weights)
     vs = list(weights)
@@ -60,17 +60,19 @@ def membership(polys, weights, target):
     keys = {m: i for i, m in enumerate(terms)}
     cols = []
     for j, f in sorted(enumerate(polys), key=lambda t: len(t[1])):
+        if not f:
+            continue
         degree = weight_of(next(iter(f)), weights)
         cols.extend((j, m) for m in labels(vs, weights, weight-degree))
     k = len(cols)
     if not k:
         return None
-    mat = nmod_mat(len(terms), k+1, PRIME)
+    mat = nmod_mat(len(terms), k+1, prime)
     for i, (j, m) in enumerate(cols):
         for t, a in polys[j].items():
-            mat[keys[t*m], i] = a % PRIME
+            mat[keys[t*m], i] = a % prime
     for t, a in target.items():
-        mat[keys[t], k] = a % PRIME
+        mat[keys[t], k] = a % prime
     echelon, rank = mat.rref()
     pivot = 0
     result = []
@@ -85,7 +87,7 @@ def membership(polys, weights, target):
     diff = target.copy()
     for j, m, a in result:
         combine(diff, -a, {t*m: b for t, b in polys[j].items()})
-    assert not clean(diff)
+    assert not clean(diff, prime)
     return result
 
 
