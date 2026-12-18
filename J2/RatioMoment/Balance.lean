@@ -16,13 +16,15 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {r s g M A B u v D c k e N n p j i : ℕ}
 
 omit [IsAlgClosed K] in
-theorem series (h : Branch P Q H z g r s M B u v D c k)
-    (hp : Top (axis 1) P (↑(r*B:ℕ))) (hm : 0 < n*(r*B)) (he : p*(s*D)+u = n*(r*D)+e) :
+/-- All positive denominator powers can share a single normalization of the face. -/
+theorem common_series (h : Branch P Q H z g r s M B u v D c k)
+    (hp : Top (axis 1) P (↑(r*B:ℕ))) :
     ∃ (U V : Plane K) (J : K), Poles.Face r s D c B U V (GD.unitLeading (col H)) J ∧
-      Series (P^n) (Q^p) (U^n) (V^p) (n*(r*B)) u v e := by
+      ∀ {n p e : ℕ}, 0 < n*(r*B) → p*(s*D)+u = n*(r*D)+e →
+        Series (P^n) (Q^p) (U^n) (V^p) (n*(r*B)) u v e := by
   obtain ⟨a,b,J,ha,hb,hf⟩ := Cover.face_coordinates h
   refine ⟨_,_,_,hf,?_⟩
-  intro F R j N hN hr
+  intro n p e hm he F R j N hN hr
   have hL : Bound (mixed u v) (P^n) (↑(n*(r*D):ℕ)) := by
     rw [Nat.cast_mul]
     exact h.leading_left.bound.pow n
@@ -46,6 +48,14 @@ theorem series (h : Branch P Q H z g r s M B u v D c k)
     Nat.cast_mul (α := ℤ) n,h.leading_left.bound.reindex_pow,map_pow,← mul_pow,
     Nat.cast_mul (α := ℤ) p,h.leading_right.bound.reindex_pow,map_pow,← mul_pow] at hw
   exact ⟨T,W,hw,hx⟩
+
+omit [IsAlgClosed K] in
+theorem series (h : Branch P Q H z g r s M B u v D c k)
+    (hp : Top (axis 1) P (↑(r*B:ℕ))) (hm : 0 < n*(r*B)) (he : p*(s*D)+u = n*(r*D)+e) :
+    ∃ (U V : Plane K) (J : K), Poles.Face r s D c B U V (GD.unitLeading (col H)) J ∧
+      Series (P^n) (Q^p) (U^n) (V^p) (n*(r*B)) u v e := by
+  obtain ⟨U,V,J,hf,hs⟩ := common_series h hp
+  exact ⟨U,V,J,hf,hs hm he⟩
 
 omit [CharZero K] in
 /-- A pole at the distinguished centre must pay its share of the total order
