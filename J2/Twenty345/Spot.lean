@@ -47,17 +47,21 @@ private theorem line_test (z u : K) (j : ℕ) (G T : Plane K) :
   rw [map_mul,test_border (by decide) (by decide)]
   rw [map_pow,map_add,border_y,map_mul,border_x,zero_mul,add_zero,mul_comm]
 
-theorem Input.spot (h : Input P Q R f J) (hz : f.rootMultiplicity z = 3) :
-    ∃ u b : K, ∀ a : K → K, a z = b → Spot P Q f J z u a := by
-  obtain ⟨U,V,path,g,t⟩ := (h.toData.chart hz (by decide)).forced
-    (a := 3) (b := 2) (by decide +kernel) (by decide) rfl
-  obtain ⟨u,T,w⟩ := path.carry
+omit [IsAlgClosed K] in
+theorem Input.spot_at (h : Input P Q R f J) (hz : f.rootMultiplicity z = 3)
+    {U V T : Plane K} (path : Shifts 2 3 4 3 (center z P) (center z Q) U V)
+    (g : Chart U V 2 3 5 4 3) (t : Tie U V 2 3 3 3 2)
+    (w : Carry (center z P) (center z Q) U V u T) :
+    ∃ b : K, EndScale (initialCol U 3 2 6) (initialCol V 3 2 9) (amplitude f 3 z) (2*J) b ∧
+      ∀ a : K → K, a z = b → Spot P Q f J z u a := by
   obtain ⟨F,hf,hF⟩ := order_factor h.monic.ne_zero z
   rw [hz] at hf
   have he := t.endForm g path h.first h.second (h.toData.centered z) hf (d := 1) rfl (by decide) rfl
   have hn : (↑(2:ℕ):K)*J/↑(1:ℕ) ≠ 0 := by norm_num [h.jn]
   obtain ⟨b,hb⟩ := endScale he hF hn
-  refine ⟨u,b,?_⟩
+  refine ⟨b,?_,?_⟩
+  · rw [amplitude_factor hf]
+    simpa using hb
   intro a ha
   subst b
   refine ⟨hb.ne,by rw [amplitude_factor hf];exact hF,?_,?_,?_,?_⟩
@@ -84,6 +88,14 @@ theorem Input.spot (h : Input P Q R f J) (hz : f.rootMultiplicity z = 3) :
     rw [he.leadA] at hd
     rw [second,amplitude_factor hf]
     exact hb.next he.da hD hd hh
+
+theorem Input.spot (h : Input P Q R f J) (hz : f.rootMultiplicity z = 3) :
+    ∃ u b : K, ∀ a : K → K, a z = b → Spot P Q f J z u a := by
+  obtain ⟨U,V,path,g,t⟩ := (h.toData.chart hz (by decide)).forced
+    (a := 3) (b := 2) (by decide +kernel) (by decide) rfl
+  obtain ⟨u,T,w⟩ := path.carry
+  obtain ⟨b,_,hs⟩ := h.spot_at hz path g t w
+  exact ⟨u,b,hs⟩
 
 abbrev Spots (P Q : Plane K) (f : K[X]) (J : K) (α a : K → K) :=
   ∀ z ∈ group f 3, Spot P Q f J z (α z) a
