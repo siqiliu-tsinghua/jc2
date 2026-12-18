@@ -30,15 +30,19 @@ private theorem pole (h : EndForm 4 5 9 5 A B z J) (hn : J ≠ 0)
   exact hv (t.missing (p := 1) (j := 1) (d := 2) (w := 0) (by decide) (by decide)
     (by decide) rfl rfl hd hr ht hl)
 
+theorem selected {U V : Plane K} {f : K[X]}
+    (v : RatioMoment.Selected 4 5 20 4 15 9 1 1 U V f J z) : False := by
+  obtain ⟨A,B,T,x,he,hd,hr,ht⟩ := v.read (w := 0) (i := 22) (N := 200) (d := 1)
+    (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+    (by decide : Nat.Coprime 11 5) rfl rfl (by decide) rfl (by decide) (by decide)
+    (by decide +kernel)
+  exact pole he (by norm_num [v.jn]) hd hr ht
+
 theorem exclude (g : Branch P Q H z 70 4 5 55 15 5 1 20 4 9) : False := by
   obtain ⟨hz,hl⟩ := g.single_orbit (l := 5) (by decide) (by decide +kernel)
   obtain ⟨U,V,R,J,h,_,_⟩ := Cover.full g (γ := 6) rfl rfl
   have v := RatioMoment.of_data h hz hl (by decide) (by decide : 0 < 1) 1
     (by decide) (by decide) (by decide) (by decide)
-  obtain ⟨A,B,T,x,he,hd,hr,ht⟩ := v.read (w := 0) (i := 22) (N := 200) (d := 1)
-    (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide : Nat.Coprime 11 5) rfl rfl (by decide) rfl (by decide) (by decide)
-    (by decide +kernel)
-  exact pole he (by norm_num [h.jn]) hd hr ht
+  exact selected v
 
 end J2.Nine350
