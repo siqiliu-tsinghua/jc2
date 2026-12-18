@@ -20,17 +20,6 @@ structure Signals (M : ℕ → K[X]) : Prop where
   fifth : (M 5).coeff 4 = 0
   last : (M 9).coeff 5 ≠ 0
 
-private theorem indices (n : ℕ) :
-    (∑ r : Fin (n+1), r.val)+(∑ s : Fin (n+1), s.val) = (n+1)*n := by
-  conv_lhs => rhs; rw [← Equiv.sum_comp Fin.revPerm (fun i : Fin (n+1) => i.val)]
-  rw [← Finset.sum_add_distrib]
-  have hh (r : Fin (n+1)) : r.val+(Fin.revPerm r).val = n := by
-    change r.val+(Fin.rev r).val = n
-    rw [Fin.val_rev]
-    omega
-  simp_rw [hh]
-  simp
-
 theorem bound [CharZero K] [IsAlgClosed K] (h : Data 4 5 3 2 18 4 P Q R F J)
     (hT : ∀ j, Residue.Table P (y K^j*Q) (T j) 72 (j+90) 4) (n : ℕ) :
     (principalDet (forward T 72) (n+1)).natDegree ≤ 3*(n+1)+(n+1)*(n+1)/6 := by
@@ -38,7 +27,7 @@ theorem bound [CharZero K] [IsAlgClosed K] (h : Data 4 5 3 2 18 4 P Q R F J)
   have hs : Source (invert 4 72 P) (invert 4 90 Q) 276 345 2 :=
     ht.source h.source (by decide) (by decide) (by decide)
   apply principal_degree ht hT (by decide) (k := 76) rfl (ratio_of_source hs) (by decide)
-    (N := (n+1)*76+(n+1)*n*4) (by rw [indices])
+    (N := (n+1)*76+(n+1)*n*4) (by rw [principal_indices])
   have hh := Nat.mod_lt ((n+1)*(n+1)) (by decide : 0 < 6)
   have he := Nat.mod_add_div ((n+1)*(n+1)) 6
   zify at he hh

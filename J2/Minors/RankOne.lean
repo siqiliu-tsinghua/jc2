@@ -107,6 +107,17 @@ theorem principal_step (ha : M 0 ≠ 0)
   rcases Int.units_eq_one_or (Equiv.Perm.sign (Fin.revPerm (n := n))) with hh|hh <;>
     simp [hh] at hl' <;> omega
 
+theorem principal_indices (n : ℕ) :
+    (∑ r : Fin (n+1), r.val)+(∑ s : Fin (n+1), s.val) = (n+1)*n := by
+  conv_lhs => rhs; rw [← Equiv.sum_comp Fin.revPerm (fun i : Fin (n+1) => i.val)]
+  rw [← Finset.sum_add_distrib]
+  have hh (r : Fin (n+1)) : r.val+(Fin.revPerm r).val = n := by
+    change r.val+(Fin.rev r).val = n
+    rw [Fin.val_rev]
+    omega
+  simp_rw [hh]
+  simp
+
 theorem principal_degree [CharZero K] [IsAlgClosed K]
     (t : Residue.Table P Q R m n γ)
     (u : ∀ j, Residue.Table P (y K^j*Q) (T j) m (j+n) γ)
