@@ -1278,3 +1278,24 @@ import J2
 #print axioms J2.Eleven372.exclude
 #print axioms J2.MinBad.three_hundred_seventy_five_le
 #print axioms J2.jc2_le_374
+
+#print axioms J2.Sieve.to377
+#print axioms J2.ThreeSeventySeven.first
+#print axioms J2.ThreeSeventySeven.seven
+#print axioms J2.ThreeSeventySeven.fourteen
+#print axioms J2.ThreeSeventySeven.eight
+#print axioms J2.ThreeSeventySeven.ninth
+#print axioms J2.ThreeSeventySeven.ten
+#print axioms J2.Six375.exclude
+#print axioms J2.Nine375.exclude
+#print axioms J2.Eleven375.exclude
+#print axioms J2.Twelve375.exclude
+#print axioms J2.Quint375.exclude
+#print axioms J2.ThreeSeventySeven.sixteen
+#print axioms J2.ThreeSeventySeven.seventeen
+#print axioms J2.ThreeSeventySeven.eighteen
+#print axioms J2.Ten375.exclude
+#print axioms J2.Ten375.fifteen
+#print axioms J2.Twenty375.exclude
+#print axioms J2.MinBad.three_hundred_seventy_eight_le
+#print axioms J2.jc2_le_377
