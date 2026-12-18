@@ -25,7 +25,8 @@ structure Site (P Q : Plane K) (f g : K[X]) (u J w c : K) : Prop where
   motion : Move (border (focus 1 5 56 P)) (border (focus 1 5 70 Q))
     (coeffX (focus 1 5 56 P) 1) (coeffX (focus 1 5 70 Q) 1) w c
 
-theorem site (h : Face 4 5 3 2 18 P Q F J) (hz : F.rootMultiplicity 0 = 14) :
+theorem site_of_degree {m : ℕ} (h : Face 4 5 3 2 m P Q F J) (hz : F.rootMultiplicity 0 = 14)
+    (hm : m = 15 ∨ m = 18) :
     ∃ f g u w c, Site P Q f g u (5*J) w c := by
   have hc := h.chart hz (by decide)
   obtain ⟨U,V,path,g,t⟩ := hc.forced (a := 1) (b := 5) (by decide +kernel) (by decide) rfl
@@ -40,9 +41,12 @@ theorem site (h : Face 4 5 3 2 18 P Q F J) (hz : F.rootMultiplicity 0 = 14) :
     have hs := inward_source t.first t.second h.equation
     norm_num [focus] at hs ⊢
     exact hs
-  obtain ⟨w,c,hw,hm⟩ := variation t (top h hz) hh hn hj
+  obtain ⟨w,c,hw,hm⟩ := variation t (top hm h hz) hh hn hj
   obtain ⟨f,g,ht⟩ := hh.compress (q := 25) hn (by decide) (by decide) (by decide) rfl
   exact ⟨f,g,_,w,c,t,ht,hw,hm⟩
+
+theorem site (h : Face 4 5 3 2 18 P Q F J) (hz : F.rootMultiplicity 0 = 14) :
+    ∃ f g u w c, Site P Q f g u (5*J) w c := site_of_degree h hz (.inr rfl)
 
 namespace Site
 variable (s : Site P Q f g u J w c)

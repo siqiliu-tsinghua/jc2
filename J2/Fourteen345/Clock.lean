@@ -57,11 +57,18 @@ theorem first_ne (h : Face 4 5 3 2 18 P Q f J) (hz : f.rootMultiplicity 0 = 14)
   apply mul_left_cancel₀ (X_ne_zero (R := K))
   linear_combination 25*C c*he
 
-theorem top (h : Face 4 5 3 2 18 P Q f J) (hz : f.rootMultiplicity 0 = 14) :
+theorem top {m : ℕ} (hm : m = 15 ∨ m = 18) (h : Face 4 5 3 2 m P Q f J) (hz : f.rootMultiplicity 0 = 14) :
     (border P).coeff 57 ≠ 0 := by
   obtain ⟨A,hA,hn⟩ := order_factor h.monic.ne_zero 0
   rw [hz,map_zero,sub_zero] at hA
-  have hh := first_ne h hz hA hn
+  have hh : A.coeff 1 ≠ 0 := by
+    rcases hm with rfl|rfl
+    · have ha : A ≠ 0 := fun e => hn (by rw [e,eval_zero])
+      have hd := h.degree
+      rw [hA,natDegree_mul (pow_ne_zero _ X_ne_zero) ha,natDegree_X_pow] at hd
+      rw [← show A.natDegree = 1 by omega,coeff_natDegree]
+      exact leadingCoeff_ne_zero.mpr ha
+    exact first_ne h hz hA hn
   rw [h.first,hA,mul_pow,← pow_mul,show 57 = 1+14*4 by decide,coeff_X_pow_mul]
   rw [show A^4 = A*A*(A*A) by ring,mul_coeff_one,mul_coeff_one,mul_coeff_zero]
   have h₀ : A.coeff 0 ≠ 0 := by rwa [coeff_zero_eq_eval_zero]

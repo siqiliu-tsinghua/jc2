@@ -1,6 +1,6 @@
 module
 
-public import J2.Fourteen345.Angular
+public import J2.Fourteen345.Pole
 public import J2.RationalMinors.Box
 public import J2.RationalMinors.Band
 public import J2.Poles.Isolated
@@ -19,7 +19,7 @@ open scoped Classical
 open Fourteen345
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H R : Plane K} {z J : K} {f : K[X]}
-variable {B S : Plane K} {i j : ℕ} {A : K[X]}
+variable {B S : Plane K} {i j : ℕ}
 
 private theorem pick (h : Isolated 4 5 3 2 18 14 1 P Q f J)
     (t : Piece P (y K^j*Q) B S 72 128) (hb : border B = border P) (hi : i ≤ 5) :
@@ -30,28 +30,6 @@ private theorem mark (g : Branch P Q H z 72 4 5 51 18 3 1 3 2 14)
     (h : Face 4 5 3 2 18 B S ((GD.unitLeading (col H)).comp (X+C (z^3))) J) :
     Isolated 4 5 3 2 18 14 1 B S ((GD.unitLeading (col H)).comp (X+C (z^3))) J :=
   isolated g (by decide) (by decide +kernel) h
-
-private theorem pole (g : Branch P Q H z 72 4 5 51 18 3 1 3 2 14)
-    (hp : Top (axis 1) P 72) (hr : Fraction P Q 72 A R) (ha : A*slice P 72 ≠ 0) :
-    slice R 71 ≠ 0 ∧ (A*slice P 72).rootMultiplicity 0 ≤ (slice R 71).rootMultiplicity 0+3 := by
-  obtain ⟨U,V,T,W,J,h,t,hb,hx⟩ := g.face_piece hp (by decide)
-    (e := 6) rfl (N := 128) (by decide) hr
-  have hm := mark g (h.translate (z^3))
-  obtain ⟨f,g,u,w,c,s⟩ := site hm.toFace hm.root
-  have hv (i : ℕ) (hi : i ≤ 5) : Value (center (z^3) U) (center (z^3) V) 56 128 i
-      ((slice W 71).coeff i) := by
-    rw [slice_coeff,← shift_entry t.low (by decide) (z^3)]
-    simpa only [pow_zero,one_mul] using pick hm (j := 0) (B := center (z^3) T) (S := center (z^3) W)
-      (by simpa only [pow_zero,one_mul] using t.shift (z^3))
-      (by rw [border_center,hb,border_center]) hi
-  have hd : X^3 ∣ slice W 71 := by
-    refine X_pow_dvd_iff.mpr fun i hi => ?_
-    exact (hv i (by omega)).early (by decide) s.tie.ap s.tie.bp
-      s.tie.first s.tie.second (by omega) (by decide)
-  have hn := s.nonzero (v := (slice W 71).coeff 3) (Or.inl rfl) (j := 0) rfl (s.leading rfl (by decide)
-    (by simpa only [pow_zero,one_mul] using hv 3 (by decide)))
-  obtain ⟨hn',ho⟩ := hx.ramified_order (by decide) ha (by decide : 3 < 128) hd hn
-  exact ⟨hn',by norm_num at ho; omega⟩
 
 omit [CharZero K] [IsAlgClosed K] in
 private theorem no_band {M : ℕ → K[X]} (cap : RationalMinors.Cap 72 204 3 3 128 8 M)
@@ -77,7 +55,7 @@ private theorem no_band {M : ℕ → K[X]} (cap : RationalMinors.Cap 72 204 3 3 
 
 theorem fourteen (g : Routed P Q H z 4 5 54 18 51 18 3 1 3 2 14 ⟨51,3,[]⟩) : False := by
   obtain ⟨U,V,J,B,M,g',t,hb,cap,hp,hq⟩ := RationalMinors.boxed g.toBranch g.centered rfl
-    (by decide) (e := 3) rfl (N := 128) (by decide) 8 (z^3) (pole g.toBranch)
+    (by decide) (e := 3) rfl (N := 128) (by decide) 8 (z^3) (Fourteen345.pole g.toBranch (.inr rfl) (by decide +kernel))
   have h := mark g.toBranch g'
   obtain ⟨f,g,u,w,c,s⟩ := site h.toFace h.root
   have hv (j i : ℕ) (hj : j ≤ 16) (hi : i ≤ 5) :
