@@ -13,13 +13,13 @@ open Polynomial Residue Fourteen
 variable {K : Type*} [Field K] {P Q H Z : Plane K}
     {f g A B W R S : K[X]} {v c J z : K} {i j k n : ℕ}
 
-structure Window (P Q Z : Plane K) : Prop where
-  box : Moment.Box Z 5 26
+structure Window (P Q Z : Plane K) (w : ℕ := 26) : Prop where
+  box : Moment.Box Z 5 w
   deep : Bound (inward 1 5) Z (-25)
   div : x K^6 ∣ y K^11*Q-P*Z
 
 namespace Window
-variable (h : Window P Q Z)
+variable {w : ℕ} (h : Window P Q Z w)
 include h
 
 open GD
@@ -49,7 +49,7 @@ theorem product (hp : Frame 4 P) (hq : Frame 5 Q) :
   simp only [coeffX_zero] at h₀ h₁
   exact ⟨h₀,h₁⟩
 
-theorem values [CharZero K] [IsAlgClosed K] (t : Column P Q f J)
+theorem values [CharZero K] [IsAlgClosed K] (t : Fourteen.Marked P Q f J)
     (hp : Frame 4 P) (hq : Frame 5 Q) :
     (entry Z 4 6 = 0 → entry Z 4 5 = 0) ∧ entry Z 5 1 ≠ 0 := by
   obtain ⟨β,hβ,hf⟩ := t.shape

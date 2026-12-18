@@ -77,7 +77,7 @@ theorem Frame.probe {a l : ℕ} (h : Frame n P) (ha : 0 < a) (hl : 0 < l)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Column.light (h : Column P Q f J) :
+theorem Marked.light (h : Marked P Q f J) :
     ∃ T : Plane K, Deep 3 12 (subst (x K) T P) ∧ (border T).eval 0 ≠ 0 ∧
       (derivative (border T)).eval 0 ≠ 0 := by
   classical
@@ -100,7 +100,7 @@ theorem Column.light (h : Column P Q f J) :
   exact ⟨_,hd,by simp [border_along,hp,hβ],by simp [border_along]⟩
 
 omit [IsAlgClosed K] in
-theorem Frame.shift (h : Frame 4 P) (ha : Far P) :
+theorem Frame.shift (h : Frame 4 P) (b : Box P 12 60) (ha : Far P) :
     ∃ u : Polynomial K, u.eval 0 = 0 ∧
       Bound (axis 0) (translateY u (angular 4 P)) (↑(4:ℕ)) := by
   rcases ha with ha|⟨s,l,p,hs,hl,he,hp,hf,hd⟩
@@ -113,9 +113,10 @@ theorem Frame.shift (h : Frame 4 P) (ha : Far P) :
     rw [wt_axis,idx_left]
     omega
   obtain ⟨q,hq,ht⟩ := invert_arc p l
-  have hh := dual_dvd hs hl h.box hf (by omega) hd ht (hq.trans_ne hp)
+  have hh := dual_dvd hs hl b hf (by omega) hd ht (hq.trans_ne hp)
   rw [he] at hh
   obtain ⟨q',hq',hd'⟩ := truncate_shift (by decide) hh
-  exact Bound.swap (d := 5) h.bound hq' hd'
+  rw [h.narrow_eq b]
+  exact Bound.swap (d := 5) (h.narrow_bound b) hq' hd'
 
 end J2.Fourteen

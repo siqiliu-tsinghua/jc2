@@ -16,17 +16,12 @@ variable {K : Type*} [Field K] {P Q R S H B : Plane K} {f : Polynomial K}
 
 /-- Common input for the five rows, including the two free translation coefficients. -/
 structure Regular (P Q : Plane K) (f : Polynomial K) (J : K) : Prop
-    extends Column P Q f J where
-  left_cap : Bound (axis 0) P 12
-  right_cap : Bound (axis 0) Q 15
+    extends Marked P Q f J where
+  frames : Frame 4 P ∧ Frame 5 Q
   shift : ∃ u : Polynomial K, u.eval 0 = 0 ∧
     Bound (axis 0) (translateY u (angular 4 P)) 4
 
 variable [CharZero K] [IsAlgClosed K]
-
-theorem Regular.frames (h : Regular P Q f J) : Frame 4 P ∧ Frame 5 Q := by
-  obtain ⟨ht,_⟩ := h.end_form
-  exact ⟨⟨⟨h.left_cap,h.hp⟩,ht.first⟩,⟨⟨h.right_cap,h.hq⟩,ht.second⟩⟩
 
 theorem Regular.width (h : Regular P Q f J) :
     ∃ u : Polynomial K, u.eval 0 = 0 ∧
@@ -49,14 +44,16 @@ theorem input (h : Branch P Q H z 57 4 5 42 15 3 1 3 2 14) (ht : Third K) :
       eval_add,eval_X,eval_C,zero_add,hk]
   have pack {U V W : Plane K} (d : Data 4 5 3 2 15 4 U V W (f.comp (X+C (z^3))) J) :
       Column U V (f.comp (X+C (z^3))) J :=
-    ⟨d.toFace,hz,d.table.monic.bound,d.table.second.axis_of_level (by decide)⟩
+    ⟨⟨d.toFace,hz⟩,d.table.monic.bound,d.table.second.axis_of_level (by decide)⟩
   have g' := g.translate (z^3)
   have hw := (pack g').pole ht g'.table.poly
   rw [slice_coeff] at hw
   obtain ⟨U,V,R,h,hp,hq⟩ := g'.bounds_of_residue (by decide) (by decide) (by decide)
     (p := 4) (by decide) rfl (z := 0) (by omega) (by omega) hw
   have hh := pack h
-  have hf : Frame 4 U := ⟨⟨hp,hh.hp⟩,hh.end_form.1.first⟩
-  exact ⟨U,V,_,_,hh,hp,hq,hf.shift (hh.far hp hq (γ := 4) (by decide) h.table.second)⟩
+  have hf : Frame 4 U := narrow ⟨hp,hh.hp⟩ hh.end_form.1.first
+  have hg : Frame 5 V := narrow ⟨hq,hh.hq⟩ hh.end_form.1.second
+  exact ⟨U,V,_,_,hh.toMarked,⟨hf,hg⟩,hf.shift ⟨hp,hh.hp⟩
+    (hh.far hp hq (γ := 4) (by decide) h.table.second)⟩
 
 end J2.Fourteen

@@ -45,12 +45,12 @@ theorem Window.complete (h : Window P Q Z) (t : Column P Q f J)
     (h₀ : (slice P 60).eval 0 = 1) (h₁ : (slice Q 75).eval 0 = 1)
     (ht : (slice P 60).natDegree = 12) (hz : z ≠ 0) (ho : (slice P 60).rootMultiplicity z = 12) :
     Regular P Q f J := by
-  have hx : Box P 12 60 := hp.box
-  have hy : Box Q 15 75 := hq.box
+  have hx : Box P 12 60 := ⟨hp.box.left,t.hp⟩
+  have hy : Box Q 15 75 := ⟨hq.box.left,t.hq⟩
   have hw : Box (y K^11) 0 11 := ⟨((bound_y _ _).pow _).mono (by decide),bound_y_pow _ _⟩
   obtain ⟨hR,hS⟩ := hx.read_pair (hw.mul hy) h.box (by decide) rfl rfl h.div
   rw [hw.turn_mul hy,turn_y,pow_zero,one_mul] at hR hS
-  obtain ⟨hv,hs⟩ := h.values t hp hq
+  obtain ⟨hv,hs⟩ := h.values t.toMarked hp hq
   let p := slice (Moment.turn 5 26 Z) 1
   have hi (hzero : p.coeff 20 = 0) : p = 0 := by
     have hh : entry Z 4 6 = 0 := by
@@ -86,6 +86,8 @@ theorem Window.complete (h : Window P Q Z) (t : Column P Q f J)
     (k := 1) (by decide) h₀ h₁ ht hz ho (by decide) (d := 5) (by decide)
     rfl rfl (by decide) hR hS (i := 20) (by decide) hi (j := 25) (by decide) (fun _ => hj)
   obtain ⟨q,hq',hd⟩ := truncate_shift (by decide) hh
-  exact ⟨t,hx.left,hy.left,hp.bound.swap hq' hd⟩
+  refine ⟨t.toMarked,⟨hp,hq⟩,?_⟩
+  rw [hp.narrow_eq hx]
+  exact (hp.narrow_bound hx).swap hq' hd
 
 end J2.FourteenPlace

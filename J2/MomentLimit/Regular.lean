@@ -12,19 +12,19 @@ open Polynomial Residue Moment Light
 
 variable {K : Type*} [Field K] {P Q B R S T : Plane K}
     {m k l a b E F i N : ℕ} {c : ℤ} {p q : Polynomial K}
-variable {d : ℕ}
+variable {d s : ℕ}
 variable {j u : ℕ} {z J : K} [CharZero K] [IsAlgClosed K]
 
 omit [IsAlgClosed K] in
-theorem partner (hp : (border P).rootMultiplicity z = m) (hq : border Q ≠ 0)
-    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
-    (hj : localJac E F P Q = x K^(E+F-1)*T) :
+theorem partner_at (hp : (border P).rootMultiplicity z = m) (hq : border Q ≠ 0)
+    (hm : 0 < m) (hd : s < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-s)*T) :
     (border Q).rootMultiplicity z = l := by
-  have h₁ : 1 < E := by
+  have h₁ : s < E := by
     rw [hE]
     exact hd.trans_le (Nat.le_mul_of_pos_right _ hm)
   have h₂ := congrArg border hj
-  rw [border_localJac,map_mul,map_pow,border_x,zero_pow (by omega : E+F-1 ≠ 0),
+  rw [border_localJac,map_mul,map_pow,border_x,zero_pow (by omega : E+F-s ≠ 0),
     zero_mul,sub_eq_zero,mul_comm (derivative _)] at h₂
   have hrel : RowRel E F (border P) (border Q) := h₂
   have hn : border P ≠ 0 := by
@@ -39,10 +39,10 @@ theorem partner (hp : (border P).rootMultiplicity z = m) (hq : border Q ≠ 0)
     _ = F*m := by exact_mod_cast ho
     _ = E*l := by rw [hE,hF]; ring
 
-theorem regular (h : Mark P Q m p) (g : Mark P (y K*Q) m q)
+theorem regular_at (h : Mark P Q m p) (g : Mark P (y K*Q) m q)
     (hp : (slice P m).eval 0 = 1) (hq : border Q ≠ 0)
-    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
-    (hj : localJac E F P Q = x K^(E+F-1)*T)
+    (hm : 0 < m) (hd : s < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-s)*T)
     (hz : (border P).rootMultiplicity z = m) (hn : (border T).eval z ≠ 0)
     (ho : Odd l) (hh : ((E:ℤ)+i-F)*m = E) (hi : p.coeff i = 0 → p = 0)
     (hh' : ((E:ℤ)+j-F)*m = 2*E) (hj' : p = 0 → q.coeff j ≠ 0) :
@@ -54,7 +54,7 @@ theorem regular (h : Mark P Q m p) (g : Mark P (y K*Q) m q)
     exact ⟨_,hw⟩
   by_cases h₀ : p.coeff i = 0
   · obtain rfl := hi h₀
-    have ht := partner hz hq hm hd hE hF hj
+    have ht := partner_at hz hq hm hd hE hF hj
     have hu : Starts (center z Q) l := row_center_starts hq ht
     have hv : border (center z P) = X^m := by
       obtain ⟨B,R,hr,hB,_⟩ := (h.poly_unit hp).jet hm (by decide : 0 < 1)
@@ -64,7 +64,7 @@ theorem regular (h : Mark P Q m p) (g : Mark P (y K*Q) m q)
           (by rw [← hz,hB]; exact pow_rootMultiplicity_dvd _ _)
           (by rw [hr.monic.border_degree,natDegree_pow,natDegree_X_sub_C,mul_one])
       rw [border_center,he,pow_comp,sub_comp,X_comp,C_comp,add_sub_cancel_right]
-    have hj₀ : localJac E F (center z P) (center z Q) = x K^(E+F-1)*center z T := by
+    have hj₀ : localJac E F (center z P) (center z Q) = x K^(E+F-s)*center z T := by
       rw [center,localJac_subst_y,hj]; simp [y]
     have hnt : (border (center z T)).eval 0 ≠ 0 := by simpa [border_center,eval_comp] using hn
     have h₁ := h.shift hm (-C z)
@@ -76,10 +76,28 @@ theorem regular (h : Mark P Q m p) (g : Mark P (y K*Q) m q)
       simp [move,moveY,center,subst_subst,sub_eq_add_neg,add_comm,add_left_comm]
     exact ⟨_,he ▸ hG⟩
   have hle := (Nat.le_mul_of_pos_left m (by omega : 0 < d)).trans_eq hE.symm
-  obtain ⟨G,_,hG⟩ := h.locate hm hp (power_of_jac hj) (by omega) h₀ hh
+  obtain ⟨G,_,hG⟩ := h.locate hm hp (power_of_jac_at hj)
+    (by exact_mod_cast (Nat.mul_le_mul_right m hd.le).trans_eq hE.symm) h₀ hh
     (k := d) (by omega) hE.symm.le
   rw [← Nat.cast_mul,← hE] at hG
   exact ⟨G,hG⟩
+
+omit [IsAlgClosed K] in
+theorem partner (hp : (border P).rootMultiplicity z = m) (hq : border Q ≠ 0)
+    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-1)*T) :
+    (border Q).rootMultiplicity z = l :=
+  partner_at hp hq hm hd hE hF hj
+
+theorem regular (h : Mark P Q m p) (g : Mark P (y K*Q) m q)
+    (hp : (slice P m).eval 0 = 1) (hq : border Q ≠ 0)
+    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-1)*T)
+    (hz : (border P).rootMultiplicity z = m) (hn : (border T).eval z ≠ 0)
+    (ho : Odd l) (hh : ((E:ℤ)+i-F)*m = E) (hi : p.coeff i = 0 → p = 0)
+    (hh' : ((E:ℤ)+j-F)*m = 2*E) (hj' : p = 0 → q.coeff j ≠ 0) :
+    ∃ L : Polynomial K, x K^E ∣ subst (x K) (x K^d*y K+along L) P :=
+  regular_at h g hp hq hm hd hE hF hj hz hn ho hh hi hh' hj'
 
 theorem rectangle (hp : Box P m E) (hq : Box Q l F)
     (he : localJac m l P Q = MvPolynomial.C J*x K^u) (hn : J ≠ 0)

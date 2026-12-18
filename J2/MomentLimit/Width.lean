@@ -12,34 +12,39 @@ open Polynomial Residue Moment Light
 
 variable {K : Type*} [Field K] {P Q B R S T : Plane K}
     {m k l a b E F i N : ℕ} {c : ℤ} {p q : Polynomial K}
-variable {d : ℕ}
+variable {d s : ℕ}
+
+theorem power_of_jac_at (hj : localJac E F P Q = x K^(E+F-s)*T) : Power P Q E F s := by
+  refine ⟨Q,F,1,by simp,by simp,?_⟩
+  rw [Order,hj,← Nat.cast_add]
+  rw [show ((↑(E+F:ℕ):ℤ)-↑s).toNat = E+F-s by omega]
+  exact dvd_mul_right _ _
 
 theorem power_of_jac (hj : localJac E F P Q = x K^(E+F-1)*T) : Power P Q E F 1 := by
-  refine ⟨Q,F,1,by simp,by simp,?_⟩
-  rw [Order,hj,← Nat.cast_add,← Nat.cast_one (R := ℤ)]
-  rw [show ((↑(E+F:ℕ):ℤ)-↑(1:ℕ)).toNat = E+F-1 by omega]
-  exact dvd_mul_right _ _
+  simpa only [Nat.cast_one] using power_of_jac_at hj
 
 variable [CharZero K] [IsAlgClosed K]
 
 theorem single (h : Mark P Q m 0) (g : Mark P (y K*Q) m q)
     (hp : border P = X^m) (hq : Starts Q l)
-    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
-    (hj : localJac E F P Q = x K^(E+F-1)*T) (hn : (border T).eval 0 ≠ 0)
+    (hm : 0 < m) (hd : s < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-s)*T) (hn : (border T).eval 0 ≠ 0)
     (ho : Odd l) (hh : ((E:ℤ)+i-F)*m = 2*E) (hi : q.coeff i ≠ 0)
     (ha : 0 < a) (hb : 0 < b) (hl : a*m < b*E)
     (hw : Bound (inward a b) P (-((a:ℤ)*m))) :
     ∃ z : K, (col (front P m a b)).rootMultiplicity z = m := by
   obtain ⟨B,R,hR,hB,he⟩ := (h.poly hp).jet hm (N := i+2*E+1) (by omega)
   obtain ⟨D,S,hS,hD,hf⟩ := (g.poly hp).jet hm (N := i+2*E+1) (by omega)
-  have hme := (Nat.le_mul_of_pos_left m (by omega : 0 < d)).trans_eq hE.symm
+  have hme := (Nat.mul_le_mul_right m hd.le).trans_eq hE.symm
   apply full_at_cut hR (replace_factor hS hR (hD.trans hB.symm)) hm (hB.trans hp)
-    (power_of_jac hj).as_ratio (by omega) (by omega) hh
+    (power_of_jac_at hj).as_ratio (by exact_mod_cast hme) (by omega) hh
     (fun j hj => (he j (by omega)).trans (coeff_zero _)) ((hf i (by omega)).trans_ne hi)
     ha hb hl hw
   intro z hz
-  obtain ⟨n,heq⟩ := proportions (hR.starts hm (hB.trans hp) (by omega)) hq hm hd hE hF
-    hj hn ha hb hl hw z
+  have heq := (joint_front_at (hR.starts hm (hB.trans hp) (by omega)) hq hm hE hF
+    (by omega : E+F < E+F-s+d) hj hn ha hb hl hw).2 z
+  let n := (col (front Q l a b)).rootMultiplicity z
+  change _ = m*n at heq
   have hl' : l = 2*n := by
     apply Nat.eq_of_mul_eq_mul_right hm
     calc
@@ -51,8 +56,8 @@ theorem single (h : Mark P Q m 0) (g : Mark P (y K*Q) m q)
 
 theorem full_width (h : Mark P Q m 0) (g : Mark P (y K*Q) m q)
     (hp : border P = X^m) (hq : Starts Q l)
-    (hm : 0 < m) (hd : 1 < d) (hE : E = d*m) (hF : F = d*l)
-    (hj : localJac E F P Q = x K^(E+F-1)*T) (hn : (border T).eval 0 ≠ 0)
+    (hm : 0 < m) (hd : s < d) (hE : E = d*m) (hF : F = d*l)
+    (hj : localJac E F P Q = x K^(E+F-s)*T) (hn : (border T).eval 0 ≠ 0)
     (ho : Odd l) (hh : ((E:ℤ)+i-F)*m = 2*E) (hi : q.coeff i ≠ 0) :
     ∃ G : Polynomial K, Deep d E (move G P) := by
   have he : 0 < E := hE ▸ Nat.mul_pos (by omega) hm
@@ -90,7 +95,7 @@ theorem full_width (h : Mark P Q m 0) (g : Mark P (y K*Q) m q)
     rw [mul_zero,add_zero] at hg
     have ht' : border (shiftY a z) = X := by simp [shiftY,ha.ne']
     have he' : border (U P) = X^m := by simp [U,border_subst,ht',hp]
-    have hj' : localJac E F (U P) (U Q) = x K^(E+F-1)*U T := by
+    have hj' : localJac E F (U P) (U Q) = x K^(E+F-s)*U T := by
       rw [show U = subst (x K) (shiftY a z) from rfl,localJac_subst_y,hj]
       simp [shiftY,y]
     have hv' : ∀ a' b' : ℕ, 0 < a' → 0 < b' → Wide (front (U P) m a' b') → b'*a < a' := by

@@ -56,7 +56,7 @@ theorem Regular.extract [CharZero K] [IsAlgClosed K] (h : Regular P Q f J) :
   obtain ⟨β,hβ,hf⟩ := h.shape
   have h₁ := h.first.trans (congrArg (· ^ 4) hf)
   have h₂ := h.second.trans (congrArg (· ^ 5) hf)
-  obtain ⟨h₀,hl,hs⟩ := raw_rows (frame_equation h.toColumn hp hq)
+  obtain ⟨h₀,hl,hs⟩ := raw_rows (frame_equation h.toMarked hp hq)
   have ha : Terminal (border (angular 4 P)) (border (angular 5 Q)) (-J) :=
     ⟨hp.degree h₁ hβ,hq.degree h₂ hβ,by simpa [X_dvd_iff] using hp.vanish (i := 0) (by decide),
       by simpa [X_dvd_iff] using hq.vanish (i := 0) (by decide),neg_ne_zero.mpr h.jn,h₀⟩

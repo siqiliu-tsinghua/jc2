@@ -30,14 +30,17 @@ def Third (K : Type*) [Field K] : Prop :=
   ∀ ⦃f g : Polynomial K⦄ ⦃J : K⦄, Angle f g J →
     ∀ ⦃w : Polynomial K⦄, GD.Jet 1 4 4 f w → w.coeff 3 ≠ 0
 
-structure Column (P Q : Plane K) (f : Polynomial K) (J : K) : Prop extends
+structure Marked (P Q : Plane K) (f : Polynomial K) (J : K) : Prop extends
     Face 4 5 3 2 15 P Q f J where
   root : f.rootMultiplicity 0 = 14
+
+structure Column (P Q : Plane K) (f : Polynomial K) (J : K) : Prop extends
+    Marked P Q f J where
   hp : Bound (axis 1) P 60
   hq : Bound (axis 1) Q 75
 
-namespace Column
-variable (h : Column P Q f J)
+namespace Marked
+variable (h : Marked P Q f J)
 include h
 
 theorem shape : ∃ β : K, β ≠ 0 ∧ f = X^14*(X-C β) := by
@@ -65,9 +68,9 @@ theorem end_form :
   norm_num at hh
   exact ⟨ht,_,hh.compress (by norm_num [h.jn]) (by decide) (by decide) (by decide) rfl⟩
 
-theorem pole {f' : Polynomial K} (ht : Third K) (hw : Poly P Q 60 f') : f'.coeff 3 ≠ 0 := by
+theorem signal (ht : Third K) (hR : Piece P Q B R 60 128)
+    (hb : border B = border P) : entry R 3 59 ≠ 0 := by
   obtain ⟨t,u,f₀,g₀,fm⟩ := h.end_form
-  obtain ⟨B,R,hR,hb,hr⟩ := hw.jet (by decide) (by decide : 0 < 128)
   have hp : (border B).rootMultiplicity 0 = 56 := by
     rw [hb,h.first,order_pow h.monic.ne_zero,h.root]
   have hv := hR.select_zero hp (by decide) (by decide)
@@ -84,10 +87,15 @@ theorem pole {f' : Polynomial K} (ht : Third K) (hw : Poly P Q 60 f') : f'.coeff
   have ang : Angle f₀ g₀ a := ⟨fm.small.base,fm.large.base,by omega,by omega,ha,he⟩
   obtain ⟨l,hl⟩ := GD.jet_exists (f := f₀) 1 4 (by decide : 0 < 4) fm.jet.base
   intro hz
-  rw [hr 3 (by decide),hz,zero_mul] at h₀
+  rw [hz,zero_mul] at h₀
   exact ht ang hl (fm.missing (w := 0) (p := 1) (j := 1) (d := 3)
     (by decide) (by decide) (by decide) rfl rfl hT h₀ (by simpa using hh) hl)
 
-end Column
+end Marked
+
+theorem Column.pole [CharZero K] [IsAlgClosed K] (h : Column P Q f J)
+    {f' : Polynomial K} (ht : Third K) (hw : Poly P Q 60 f') : f'.coeff 3 ≠ 0 := by
+  obtain ⟨B,R,hR,hb,hr⟩ := hw.jet (by decide) (by decide : 0 < 128)
+  exact (hr 3 (by decide)).symm.trans_ne (h.signal ht hR hb)
 
 end J2.Fourteen
