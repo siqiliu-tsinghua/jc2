@@ -121,7 +121,11 @@ theorem color : Series.division 37 5 11 a (tone a e f) q₁ b = true := by
   decide +kernel
 
 theorem square : Series.division 37 5 8 a ((Series.table b).pow 2) q₂ c = true := by
-  decide +kernel
+  simp only [Series.division, Series.equation, Bool.and_eq_true, List.all_eq_true, List.mem_range]
+  refine ⟨by decide, ?_⟩
+  intro i hi
+  change i < 10 at hi
+  interval_cases i <;> as_aux_lemma => decide +kernel
 
 theorem signed : scan 0 5 1 (finalRows j (.table b) (.table c)) zs = true := by
   decide +kernel

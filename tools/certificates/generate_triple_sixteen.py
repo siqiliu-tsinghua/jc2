@@ -178,6 +178,16 @@ def j : Series := .table [[({self.j},1)]]
         for name, data in [("r", self.r), ("u", self.u), ("q₁", self.q1),
                            ("b", self.b), ("q₂", self.q2), ("c", self.c)]:
             parts += f"\ndef {name} : List Check.Sum := {lean_list(data[::-1])}\n"
+        # In the two dense remainders even the intermediate integer products
+        # in b² are large. Check one coefficient at a time, before reduction.
+        square = "  decide +kernel"
+        if self.name != "Five":
+            count = max(2*(n-1), n+len(self.q2)) + 1
+            square = f"""  simp only [Series.division, Series.equation, Bool.and_eq_true, List.all_eq_true, List.mem_range]
+  refine ⟨by decide, ?_⟩
+  intro i hi
+  change i < {count} at hi
+  interval_cases i <;> as_aux_lemma => decide +kernel"""
         parts += f"""
 theorem sizes : Sizes {n} {h} {l} {d} := by constructor <;> decide
 
@@ -189,7 +199,7 @@ theorem color : Series.division 37 {n} {n-1+2*h+5*t} a (tone a e f) q₁ b = tru
   decide +kernel
 
 theorem square : Series.division 37 {n} {2*(n-1)} a ((Series.table b).pow 2) q₂ c = true := by
-  decide +kernel
+{square}
 
 theorem signed : scan 0 {n} 1 (finalRows j (.table b) (.table c)) zs = true := by
   decide +kernel
