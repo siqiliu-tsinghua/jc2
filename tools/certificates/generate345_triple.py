@@ -15,7 +15,10 @@ from projective import groups
 ROOT = Path("J2/Twenty345")
 SLOTS = prime_labels()
 X = sp.Symbol("x")
-CASES = {"301": [0, 1], "500": [1, 2], "602": [0, 1, 2]}
+CASES = {
+    "220": [0], "301": [0, 1], "314": [0], "322": [0], "403": [0],
+    "424": [0], "432": [0], "500": [1, 2], "602": [0, 1, 2],
+}
 
 
 def generate(profile, degree):
@@ -66,6 +69,9 @@ def generate(profile, degree):
     target = {1: 1}
     for k in range(1, 6):
         target = clean(product(source, target), 5)
+        if not target:
+            proof = []
+            break
         proof = membership(polys, ws, target, 5)
         if proof:
             break
