@@ -31,7 +31,7 @@ variable (t₀ : Rows P Q m d A M)
 include t₀
 variable [CharZero K] [IsAlgClosed K]
 
-theorem finite {z : K} (hj : Keller P Q) (hy : Bound (axis 1) P m)
+theorem finite_powered {z : K} (hj : Powered P Q) (hy : Bound (axis 1) P m)
     (hd : A*slice P m ≠ 0) (hh : h ≤ d+1)
     (hn : (principal M h).det ≠ 0) (hz : (slice P m).rootMultiplicity z < m) :
     h*(A*slice P m).rootMultiplicity z*m ≤
@@ -51,7 +51,7 @@ theorem finite {z : K} (hj : Keller P Q) (hy : Bound (axis 1) P m)
   have hi := (lowest hn z).1
   rw [principal,← shifted] at hi
   have hw : Bound (dir (-1) m) (translateX z P) E := by rw [he]; exact hy.finite hz
-  have hv := (t₀.translate z).estimate ((translateX_keller z).comp hj) (hy.translateX_y z)
+  have hv := (t₀.translate z).estimate_powered (hj.translate z) (hy.translateX_y z)
     (by omega) hw (by decide) (by rw [he,add_mul,neg_one_mul]; unfold l; omega)
     (by rw [he]; unfold l; ring) ht hD.1 hD.2 hI hI hi
   rw [he,cost_val] at hv
@@ -60,14 +60,21 @@ theorem finite {z : K} (hj : Keller P Q) (hy : Bound (axis 1) P m)
   zify
   linear_combination hv
 
-theorem infinity (hj : Keller P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
+theorem finite {z : K} (hj : Keller P Q) (hy : Bound (axis 1) P m)
+    (hd : A*slice P m ≠ 0) (hh : h ≤ d+1)
+    (hn : (principal M h).det ≠ 0) (hz : (slice P m).rootMultiplicity z < m) :
+    h*(A*slice P m).rootMultiplicity z*m ≤
+      (principal M h).det.rootMultiplicity z*m+h*h*(slice P m).rootMultiplicity z :=
+  t₀.finite_powered (linear hj) hy hd hh hn hz
+
+theorem infinity_powered (hj : Powered P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
     (hd : A*slice P m ≠ 0) (hh : h ≤ d+1) (hn : (principal M h).det ≠ 0)
     (hk : (slice P m).natDegree = k*m) (hk' : 0 < k)
     (hw : Bound (dir 1 b) P E) (he : (k:ℤ)*m+m*b = E) :
     (principal M h).det.natDegree+k*h*h ≤ h*(A*slice P m).natDegree := by
   have hI : ∀ i : Fin h, i.val ≤ d := fun i => by omega
   have hle : (m:ℤ) ≤ k*m := le_mul_of_one_le_left (by omega) (by omega)
-  have hv := t₀.estimate hj hy hm hw (by decide) (by rw [add_mul,one_mul,mul_comm b]; omega)
+  have hv := t₀.estimate_powered hj hy hm hw (by decide) (by rw [add_mul,one_mul,mul_comm b]; omega)
     (k := (slice P m).natDegree) (by rw [hk,Nat.cast_mul,mul_one,he])
     (by rw [coeff_natDegree]; exact leadingCoeff_ne_zero.mpr (right_ne_zero_of_mul hd))
     (j := (A*slice P m).natDegree) (by rw [coeff_natDegree]; exact leadingCoeff_ne_zero.mpr hd)
@@ -79,6 +86,13 @@ theorem infinity (hj : Keller P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
   zify
   apply le_of_mul_le_mul_right _ (Int.natCast_pos.mpr hm)
   linear_combination hv
+
+theorem infinity (hj : Keller P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
+    (hd : A*slice P m ≠ 0) (hh : h ≤ d+1) (hn : (principal M h).det ≠ 0)
+    (hk : (slice P m).natDegree = k*m) (hk' : 0 < k)
+    (hw : Bound (dir 1 b) P E) (he : (k:ℤ)*m+m*b = E) :
+    (principal M h).det.natDegree+k*h*h ≤ h*(A*slice P m).natDegree :=
+  t₀.infinity_powered (linear hj) hy hm hd hh hn hk hk' hw he
 
 end Rows
 
