@@ -1,9 +1,9 @@
 module
 
-public import J2.Twenty345.Column
+public import J2.Twenty345.Six
 public import J2.Twenty345.Minor
 
-/-! # The six remaining multiplicity profiles among the sixteen clock nodes -/
+/-! # The five remaining multiplicity profiles among the sixteen clock nodes -/
 
 @[expose] public section
 noncomputable section
@@ -15,7 +15,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {s : Finset K} {m : 
 
 def Remaining (s : Finset K) (m : K → ℕ) : Prop :=
   Shape s m 4 2 4 6 ∨ Shape s m 4 3 2 7 ∨ Shape s m 5 0 5 6 ∨
-  Shape s m 5 1 3 7 ∨ Shape s m 5 2 1 8 ∨ Shape s m 6 0 2 8
+  Shape s m 5 1 3 7 ∨ Shape s m 5 2 1 8
 
 theorem Input.remaining (h : Input P Q R f J) (a : Column f s m u c A) :
     Remaining s m := by
@@ -30,6 +30,12 @@ theorem Input.remaining (h : Input P Q R f J) (a : Column f s m u c A) :
   · have := h₄ v.triples
     rw [v.doubles] at this
     contradiction
-  exact v
+  rcases v with v|v|v|v|v|v
+  · exact .inl v
+  · exact .inr (.inl v)
+  · exact .inr (.inr (.inl v))
+  · exact .inr (.inr (.inr (.inl v)))
+  · exact .inr (.inr (.inr (.inr v)))
+  exact (a.six v).elim
 
 end J2.Twenty345
