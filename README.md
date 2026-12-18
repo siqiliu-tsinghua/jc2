@@ -6,6 +6,10 @@
 
 工程使用 Lean 和 mathlib v4.35.0。首次使用时可用 `lake exe cache get` 获取 mathlib 编译缓存。工程构建只依赖版本清单中的包和本仓库的 Lean 源码。
 
+在提供用户级 systemd 和 cgroup v2 的 Linux 上，建议先用 `python3 tools/lean_memory.py lake build`。启动器默认让 Lean 使用单线程，为整组构建设置 6 GiB 硬上限并禁用交换空间，进程树的匿名内存采样达到 5 GiB 时主动停止。详见[构建内存与有限枚举](docs/lean-memory.md)。
+
+以下通用命令直接运行 Lake，不经过上述启动器。
+
 ```sh
 lake build
 lake env lean Checks/Axioms.lean
