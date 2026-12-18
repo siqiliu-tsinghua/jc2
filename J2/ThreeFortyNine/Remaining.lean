@@ -7,7 +7,7 @@ import J2.Fourteen345.End
 import J2.Seven345.End
 import J2.ThreeFortyNine.Eleven
 import J2.ThreeFortyNine.Fifteen
-public import J2.Twenty345.Shapes
+public import J2.Twenty345.Extremal
 public import J2.Seven348.Input
 
 /-! # Two possible degree pairs for a minimal counterexample through degree 349 -/
@@ -23,7 +23,7 @@ namespace ThreeFortyNine
 
 def Twenty (K : Type*) [Field K] : Prop :=
   ∃ U V W : Plane K, ∃ f J, Twenty345.Input U V W f J ∧
-    ∃ s m u c A, Twenty345.Column f s m u c A ∧ Twenty345.Remaining s m
+    ∃ s m u c A, Twenty345.Column f s m u c A ∧ Twenty345.Remaining s m ∧ A.natDegree = 1
 
 def Sevens (K : Type*) [Field K] : Prop :=
   ∃ U V W : Plane K, ∃ f J, Seven348.Twin U V W f J ∨ ∃ r, Seven348.Triple U V W f J r
@@ -33,7 +33,7 @@ private theorem twenty {k : ℕ} {H : Plane K} {z : K}
     Twenty K := by
   obtain ⟨_,_,_,_,h⟩ := Twenty345.input g hk
   obtain ⟨s,m,u,c,A,a⟩ := h.column
-  exact ⟨_,_,_,_,_,h,s,m,u,c,A,a,h.remaining a⟩
+  exact ⟨_,_,_,_,_,h,s,m,u,c,A,a,h.remaining a,a.linear (h.remaining a)⟩
 
 end ThreeFortyNine
 
