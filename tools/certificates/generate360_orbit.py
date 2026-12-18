@@ -1,0 +1,211 @@
+"""Central angular equations of the mixed octic in characteristic 19.
+
+Suggest rational linear combinations modulo the terminal angle equation.
+The Lean checker tests each identity as a polynomial before quotienting.
+"""
+
+from pathlib import Path
+
+import flint
+
+from linear import prime_labels, literal, lean_list
+from packed import Stage, Space, encode, merge, mul
+
+OUT = Path(__file__).resolve().parents[2] / 'J2' / 'Orbit360'
+labels = prime_labels()
+P = 19
+
+
+def number(x):
+    return flint.nmod_poly(([x] if type(x) == int else x), P)
+
+
+one = number(1)
+X = number([0, 1])
+H = number([8, 16, 15, 4, 2])
+
+
+def slot(n, i):
+    return labels[n*50+i]
+
+
+pa, ep, key, jac = labels[45:49]
+
+
+def rows(n):
+    def e(i,j):
+        return slot(i,j) if 3*j <= 12+i else 0
+
+    def g(i,j):
+        return slot(i,7+j) if 3*j <= 16+i else 0
+
+    def u(i,j):
+        return slot(i,14+j)
+
+    def ell(i,j):
+        return slot(i,18+j)
+
+    def a(i,j):
+        return slot(i,24+j)
+
+    def h(i,j):
+        return slot(i,30+j)
+
+    def b(i,j):
+        return slot(i,36+j)
+
+    def f(i,j):
+        return slot(i,42)
+
+    def fs(i,j):
+        return slot(i,43)
+
+    def d(i,j):
+        return slot(i,44) if i < 4 else 0
+
+    def mix(left, right, k, t=1):
+        return [(left(i,j), right(n-i,k-j), t(n,k,i,j) if callable(t) else t)
+                for i in range(n+1) for j in range(k+1)]
+
+    def bracket(n,k,i,j):
+        return ((6-j)*(16+n-i-3*(k-j))-(8-(k-j))*(12+i-3*j))
+
+    def variation(n,k,i,j):
+        return 3*(n-i)-30-2*i
+
+    def eqn(m):
+        return [(m,1,-1)]
+
+    s = {k:mix(e,g,k,bracket) for k in range(12)}
+    if not n:
+        s[9] += eqn(jac)
+    for k in range(4):
+        s[12+k] = mix(e,u,k)+eqn(g(n,k))
+    for k in range(6):
+        s[16+k] = mix(e,e,k)+eqn(h(n,k))
+        s[22+k] = mix(g,g,k)+eqn(b(n,k))
+        s[28+k] = mix(h,ell,k)+eqn(b(n,k))
+        s[34+k] = mix(g,a,k)+eqn(h(n,k))
+    s[40] = mix(f,f,0)+eqn(fs(n,0))
+    s[41] = mix(f,fs,0)+eqn(e(n,0))
+    s[42] = mix(f,e,0)+eqn(g(n,0))
+    s[43] = mix(e,d,0,variation)+eqn(e(n,1))
+    if n < 4:
+        s[44] = mix(b,g,n)+mix(h,h,n,-1)
+    else:
+        s[45] = [(ell(4,5),1,1),(a(4,5),1,2)]
+    if n == 0:
+        s[46] = [(f(0,0),1,1),(1,1,-1)]
+        s[47] = [(key,pa,1),(key,1,-1),(1,1,1)]
+        s[48] = [(key,ep,2),(ep,1,2),(1,1,9)]
+        s[49] = [(e(0,1),1,1),(pa,1,-3)]
+        s[50] = [(e(0,2),1,1),(pa,pa,-3),(ep,1,-1)]
+        s[51] = [(e(0,3),1,3),(pa,e(0,2),-1),(pa,ep,-2),(ep,1,-3)]
+        s[52] = [(e(0,4),1,18),(ep,ep,-2),(ep,1,9),(pa,ep,-18)]
+    return {j:[(x,y,t) for x,y,t in r if x and y and t] for j,r in s.items()}
+
+
+def substitute(r, db):
+    def get(x):
+        return {1:X} if x == key else db.get(x, {x:one})
+    f = {}
+    for x,y,t in r:
+        merge(f,t,mul(get(x),get(y)))
+    return f
+
+
+def inputs(n):
+    return [slot(n,j) for j in range(45) if not (
+        (0 <= j < 7 and 3*j > 12+n) or
+        (7 <= j < 14 and 3*(j-7) > 16+n) or
+        (j == 44 and n == 4) or
+        (j == 42 and n > 0) or (j == 17 and n > 1))]
+
+
+def solve():
+    db = {}
+    blocks = []
+
+    def batch(n, js, targets, extra=0):
+        rr = rows(n)
+        b = Stage(H,{(n,j):substitute(rr[j],db) for j in js})
+        res = b.solve(targets,db,extra)
+        blocks.append(b)
+        return res
+
+    batch(0,[46,47,48],[slot(0,42),pa,ep])
+    batch(0,[49,50],[slot(0,0+1),slot(0,2)])
+    batch(0,[51,52,40],[slot(0,3),slot(0,4),slot(0,43)])
+    batch(0,[41],[slot(0,0)])
+    batch(0,[42,43],[slot(0,7),slot(0,44)])
+    batch(0,[1,2,3,4,5,9],[slot(0,j) for j in range(8,13)]+[jac])
+    batch(0,list(range(12,28)),[slot(0,j) for j in [*range(14,18),*range(30,42)]])
+    batch(0,list(range(28,40)),[slot(0,j) for j in range(18,30)])
+    assert set(inputs(0)) <= set(db)
+    for n in range(1,5):
+        batch(n, [40,41,42], [slot(n,j) for j in (43,0,7)])
+        r = n+1 if n < 4 else 0
+        def both(first,last):
+            return [16+i+offset for offset in (0,6) for i in range(first,last)]
+        js = [*range(1,16),43,*both(0,r)]
+        if n < 4:
+            js.append(44)
+        targets = [x for x in inputs(n) if x not in db and
+                   (x < slot(n,18) or x == slot(n,44))]
+        targets.extend(slot(n,j+14) for j in both(0,r))
+        batch(n,js,targets)
+        batch(n,both(r,6),[slot(n,j+14) for j in both(r,6)])
+        batch(n,range(28,40),[slot(n,j) for j in range(18,30)])
+        if n == 4:
+            res = batch(n,[45],[],1)
+        assert set(inputs(n)) <= set(db)
+    return blocks,db,res[0]
+
+
+def layer_files(blocks):
+    prev = 'seed'
+    for n in range(5):
+        tag = 'Origins' if n == 0 else f'Layer{n}'
+        dep = 'Board' if n == 0 else 'Origins' if n == 1 else f'Layer{n-1}'
+        s = f"""module
+
+public import J2.Orbit360.{dep}
+
+/-! # Central rows in characteristic 19, radial order {n}
+Generated by tools/certificates/generate360_orbit.py. -/
+
+@[expose] public section
+namespace J2.Orbit360.Board
+open Check Check.Packed
+
+set_option maxRecDepth 16000
+set_option maxHeartbeats 0
+set_option Elab.async false
+
+variable {{K : Type*}} [Field K] [CharP K 19] {{σ : ℕ → K}}
+"""
+        if n == 0:
+            s += f"""
+def relation : ℕ := {encode(H)}
+def seed : Database := []
+"""
+        proofs = ['  have h₀ : Knows σ key seed := by simp [seed,Knows]' if not n else
+                  f'  have h₀ := solved{n-1} hs hr']
+        chosen = range(8) if not n else range(4*n+4,4*n+8+int(n == 4))
+        for j,i in enumerate(chosen):
+            name = 'stage'+str(i)
+            s += blocks[i].lean(name,prev,'system',prime=19)
+            old = 'h₀' if j == 0 else f'h{j}'
+            step = f'have h{j+1} : Knows σ key {name} :=' if i != chosen[-1] else 'exact'
+            proofs.append(f'  {step} {old}.stage (by decide : 0 < 19) hr hs {name}Ok')
+            prev = name
+        s += f"""
+theorem solved{n} (hs : Solution σ system) (hr : Check.eval σ (digits key 64 relation) = 0) :
+    Knows σ key {prev} := by
+""" + '\n'.join(proofs) + '\n\nend J2.Orbit360.Board\n'
+        (OUT/f'{tag}.lean').write_text(s)
+
+
+if __name__ == '__main__':
+    blocks,db,r = solve()
+    layer_files(blocks)
