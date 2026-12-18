@@ -18,20 +18,20 @@ variable {K : Type*} [Field K] {P Q R H U V G D : Plane K}
     {m n i j l k r s d E : ℕ}
 open scoped Classical
 
-theorem weighted (h : Tie (center z P) (center z Q) 2 3 9 3 2)
+theorem weighted {d : ℕ} (h : Tie (center z P) (center z Q) 2 3 9 d 2)
     (hf : f = (X-C z)^l*g) :
-    Bound (inward (↑(3:ℕ)) (↑(2:ℕ))) (center z (vertical f*Q)) (-((↑(3:ℕ):ℤ)*↑(l+27:ℕ))) ∧
-    initialCol (center z (vertical f*Q)) 3 2 (l+27) =
-      C (g.eval z)*(X^l*initialCol (center z Q) 3 2 27) := by
+    Bound (inward (↑(d:ℕ)) (↑(2:ℕ))) (center z (vertical f*Q)) (-((↑(d:ℕ):ℤ)*↑(l+27:ℕ))) ∧
+    initialCol (center z (vertical f*Q)) d 2 (l+27) =
+      C (g.eval z)*(X^l*initialCol (center z Q) d 2 27) := by
   rw [hf,map_mul vertical,map_pow vertical,map_sub vertical,vertical_X,vertical_C,map_mul,map_mul,map_pow,
     show center z (y K-MvPolynomial.C z) = y K by simp [center],mul_assoc]
-  have hz : Bound (inward (↑(3:ℕ)) (↑(2:ℕ))) (center z (vertical g)) (-((↑(3:ℕ):ℤ)*↑(0:ℕ))) :=
-    by simpa using nonpos (center z (vertical g)) 3 2
+  have hz : Bound (inward (↑(d:ℕ)) (↑(2:ℕ))) (center z (vertical g)) (-((↑(d:ℕ):ℤ)*↑(0:ℕ))) :=
+    by simpa using nonpos (center z (vertical g)) d 2
   obtain ⟨hb,he⟩ := hz.initial_mul h.second
   rw [zero_add] at hb he
-  have hx := MomentOrder.y_lead K 3 2 l
+  have hx := MomentOrder.y_lead K d 2 l
   obtain ⟨hc,ht⟩ := hx.1.initial_mul hb
-  exact ⟨hc,by rw [ht,he,hx.2,initial_unit _ (by decide) (by decide),border_vertical]; ring⟩
+  exact ⟨hc,by rw [ht,he,hx.2,initial_unit _ h.ap h.bp,border_vertical]; ring⟩
 
 theorem early (h : Tie (center z P) (center z Q) 2 3 9 3 2)
     (hf : (X-C z)^l ∣ f) (hl : l ≤ 4)
