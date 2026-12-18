@@ -12,10 +12,15 @@ from linear import combine, grouped_cuts, lean_list, literal
 from macaulay import monomials
 
 
-def search(inputs, variables, prime, cap):
-    """Each input maps a product of prime labels to its integral coefficient."""
+def search(inputs, variables, prime, cap, *, eliminated=()):
+    """Each input maps a product of prime labels to its integral coefficient.
+
+    Omit variables already solved for, keeping the original weights and period.
+    The final variable is still the one that is cancelled.
+    """
     period = len(variables)
-    weights = tuple(range(1, period))
+    weights = tuple(i for i in range(1, period) if i not in eliminated)
+    free = [variables[i-1] for i in weights]
     levels = [deque() for _ in range(cap+1)]
     # A packed exponent vector supplies a tie-breaker within a weight.
     # The order is compatible with multiplication up to the cut.
@@ -28,7 +33,7 @@ def search(inputs, variables, prime, cap):
         for es in monomials(degree, weights):
             m = (degree, pack(es))
             columns[degree % period].append(m)
-            codes[m] = prod(x**i for x, i in zip(variables, es))
+            codes[m] = prod(x**i for x, i in zip(free, es))
     for group in columns:
         group.sort(key=lambda m: (-m[0], m[1]))
     labels = {v: k for k, v in codes.items()}
@@ -59,7 +64,7 @@ def search(inputs, variables, prime, cap):
         if src < 0:
             p = polys[-src-1].copy()
         else:
-            p = {(w+var+1, word+(1 << (8*var))): c
+            p = {(w+weights[var], word+(1 << (8*var))): c
                  for (w, word), c in rows[src].items()}
         used, row = {}, {}
         for key in columns[degree % period]:
@@ -102,7 +107,7 @@ def search(inputs, variables, prime, cap):
         if src < 0:
             p = {(-src-1, 0, 0): 1}
         else:
-            p = {(j, w+var+1, word+(1 << (8*var))): a
+            p = {(j, w+weights[var], word+(1 << (8*var))): a
                  for (j, w, word), a in expansion[src].items()}
         for j, a in used.items():
             combine(p, -a, expansion[j])
