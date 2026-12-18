@@ -1262,3 +1262,19 @@ import J2
 #print axioms J2.ThreeSixty.reduceLast
 #print axioms J2.MinBad.three_hundred_sixty_one_le
 #print axioms J2.jc2_le_360
+
+#print axioms J2.Sieve.to369
+#print axioms J2.Four363.exclude
+#print axioms J2.Octuple363.exclude
+#print axioms J2.Triple364.exclude
+#print axioms J2.Triple364Axis.fourth
+#print axioms J2.Triple364Axis.fifth
+#print axioms J2.Integral364.exclude
+#print axioms J2.Orbit363.track7
+#print axioms J2.Orbit363.track8
+#print axioms J2.ThreeSixtyNine.ninth
+#print axioms J2.MinBad.three_hundred_seventy_le
+#print axioms J2.Sieve.to374
+#print axioms J2.Eleven372.exclude
+#print axioms J2.MinBad.three_hundred_seventy_five_le
+#print axioms J2.jc2_le_374
