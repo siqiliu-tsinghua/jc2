@@ -27,6 +27,8 @@ python3 tools/lean_memory.py lean -DautoImplicit=false --profile J2/ThreeSixty/T
 
 `memory.peak` 是内核对本次 cgroup 的记账峰值，包括计入该组的文件页。启动器还每约 0.1 秒读取一次 `/proc`，把本次命令及其子进程同时刻的 `RssAnon + VmSwap` 相加，帮助定位占用最大的源文件。这个数值排除了文件映射页，并按压缩前的大小计算换出到 zram 的匿名页。它与物理内存占用、进程 RSS 以及 cgroup 峰值的口径各不相同。
 
+多个任务可以同时写证明。用 `python3 tools/lean_memory.py --wait lake build J2` 时，启动器会等当前项目的编译锁释放，重新检查系统可用内存，再启动 Lake。省略 `--wait` 时，已有构建会让新请求立即退出。这两种方式都只允许一个受保护的构建占用编译资源。
+
 `--top 10` 在构建结束时列出采样中占用最高的十个 Lean 文件。每次采样只记录当时最大的进程，过短的峰值或并行作业可能漏记。成功的单文件检查还报告 Linux 的 `ru_maxrss`，即最大子进程的峰值 RSS，包括映射的库文件，适合比较不同的导入方案。如果 Lake 在回收 Lean 进程之前被中止，`ru_maxrss` 可能只反映 Lake 本身，因此检查失败时省略这一项。
 
 无法使用用户级 systemd 时，可以显式指定 `--sample-only` 只做采样，达到预算或整机余量不足时终止本次进程组。此时停止线默认为 `--limit-mib` 的全额。这种模式有采样延迟，无法施加硬上限或禁用交换。默认模式不会自动降级。

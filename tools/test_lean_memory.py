@@ -99,7 +99,7 @@ class IsolationTests(unittest.TestCase):
                   redirect_stderr(io.StringIO()) as log):
                 self.assertEqual(lean_memory.main(), 0)
                 check.assert_called_once_with(self.root, limit, 1)
-                run.assert_called_once_with(["lake", "build"], stop, 6144, 1, 0)
+                run.assert_called_once_with(["lake", "build"], stop, 6144, 1, 0, wait=False)
                 self.assertIn(f"watchdog={stop} MiB", log.getvalue())
 
     def test_invalid_watchdog_threshold_rejected_before_service(self):
@@ -115,13 +115,13 @@ class IsolationTests(unittest.TestCase):
 
     @patch("signal.signal")
     def test_direct_check_uses_single_thread(self, _signal):
-        argv = ["lean_memory.py", "--sample-only", "lean", "Checks/Degree344.lean"]
+        argv = ["lean_memory.py", "--sample-only", "--wait", "lean", "Checks/Degree344.lean"]
         with (patch.object(sys, "argv", argv), patch.object(lean_memory, "run", return_value=0) as run,
               patch("resource.getrusage") as usage, redirect_stderr(io.StringIO()) as log):
             usage.return_value.ru_maxrss = 800 * 1024
             self.assertEqual(lean_memory.main(), 0)
             run.assert_called_once_with(
-                ["lake", "env", "lean", "-j1", "Checks/Degree344.lean"], 6144, 6144, 1, 0)
+                ["lake", "env", "lean", "-j1", "Checks/Degree344.lean"], 6144, 6144, 1, 0, wait=True)
             self.assertIn("Peak RSS of largest child 800.0 MiB", log.getvalue())
 
     @patch("signal.signal")
@@ -165,6 +165,22 @@ class IsolationTests(unittest.TestCase):
             with patch("fcntl.flock"):
                 self.assertEqual(lean_memory.run(["lake", "build"], 6144, 6144, 1), 1)
                 self.assertIn("build skipped", log.getvalue())
+            proc.assert_not_called()
+
+    def test_wait_checks_reserve_after_taking_lock(self):
+        import fcntl
+
+        with (patch("fcntl.flock") as lock,
+              patch.object(lean_memory.subprocess, "Popen") as proc,
+              patch.object(lean_memory, "available_kib") as available,
+              redirect_stderr(io.StringIO()) as log):
+            def after_lock():
+                self.assertEqual(lock.call_args.args[1], fcntl.LOCK_EX)
+                return 2048 * 1024
+
+            available.side_effect = after_lock
+            self.assertEqual(lean_memory.run(["lake", "build"], 5120, 6144, 1, wait=True), 1)
+            self.assertIn("build skipped", log.getvalue())
             proc.assert_not_called()
 
     def test_counts_workers_from_all_threads_once(self):

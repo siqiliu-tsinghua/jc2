@@ -81,14 +81,14 @@ def stop_group(proc):
     proc.wait()
 
 
-def run(command, stop_mib, reserve_mib, threads, top=0):
+def run(command, stop_mib, reserve_mib, threads, top=0, *, wait=False):
     import fcntl
 
     # Lock the project directory, without leaving a lock file after an OOM.
     fd = os.open(".", os.O_RDONLY | os.O_DIRECTORY)
     try:
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             print("Another guarded build is running in this directory.", file=sys.stderr)
             return 1
@@ -164,6 +164,8 @@ def main():
                         help="set LEAN_NUM_THREADS and the service CPU quota (default 1)")
     parser.add_argument("--top", type=int, default=0, metavar="N",
                         help="list N files with the largest sampled Lean processes")
+    parser.add_argument("--wait", action="store_true",
+                        help="wait for another guarded build in this project to finish")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sample-only", action="store_true",
                       help="only sample /proc, without cgroup isolation or swap control")
@@ -199,7 +201,8 @@ def main():
             print(f"Build isolation failed: {exc}", file=sys.stderr)
             return 125
     command = ["lake"] if args.program == "lake" else ["lake", "env", "lean", f"-j{args.threads}"]
-    result = run(command + args.args, args.stop_mib, args.reserve_mib, args.threads, args.top)
+    result = run(command + args.args, args.stop_mib, args.reserve_mib, args.threads, args.top,
+                 wait=args.wait)
     if args.program == "lean" and result == 0:
         # Linux reports KiB for reaped children, including file-backed pages.
         # If Lake was stopped before reaping Lean this could be Lake's RSS alone.
