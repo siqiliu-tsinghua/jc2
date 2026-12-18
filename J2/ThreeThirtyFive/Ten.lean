@@ -40,7 +40,7 @@ private theorem head_pair {g : K[X]} (hg : g.eval 0 = z^2) {r : ℕ} (hp : Bound
 
 variable [CharZero K] [IsAlgClosed K]
 
-private theorem two_fives (g : Face 3 5 6 2 18 P Q f J) (hz : f.rootMultiplicity 0 = 10) :
+theorem two_fives (g : Face 3 5 6 2 18 P Q f J) (hz : f.rootMultiplicity 0 = 10) :
     ∃ a b, a ≠ 0 ∧ Stage P Q a b := by
   obtain ⟨L,hf₀,hh'⟩ := order_factor g.monic.ne_zero 0
   rw [hz,map_zero,sub_zero] at hf₀
