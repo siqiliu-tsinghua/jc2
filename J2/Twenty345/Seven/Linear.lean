@@ -45,9 +45,9 @@ theorem nonconstant (h : Patch s x m u) (hs : Shape s m 5 0 5 6)
     (show 1 < num s m 3 by rw [hs.triples];decide)
   obtain ⟨hi,hm⟩ := mem_fibre.mp hi
   obtain ⟨hj,hj'⟩ := mem_fibre.mp hj
-  obtain ⟨z,hz⟩ := power h hs
-  have hi' := phase_gap hs hz hi hm
-  have he := phase_gap hs hz hj hj'
+  obtain ⟨z,_,_,hz⟩ := power h (cluster hs)
+  have hi' := phase_gap (small hs) hz hi hm
+  have he := phase_gap (small hs) hz hj hj'
   rw [same_phase l hb hi hm hj hj',same_gap h hi hm hj hj'] at hi'
   have hv := unit_at h hu hj hj'
   rw [← residue_ne_zero_iff_isUnit,phase,product_map] at hv

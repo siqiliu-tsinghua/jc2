@@ -18,7 +18,7 @@ theorem shallow (h : Patch s x m u) (hs : Shape s m 5 0 5 6)
     (l : Law s x m B) (hb : B.natDegree = 0) : u ∣ 7 := by
   by_contra hu
   obtain ⟨v,he⟩ := source h (by rw [hs.triples];decide)
-  obtain ⟨z,hz,hz',hw⟩ := heavy h hs
+  obtain ⟨z,hz,hz',hw⟩ := (cluster hs).locate h
   let t := fibre s (red x) z
   have ht : t ⊆ s := fibre_sub _ _ _
   have hp := ((small hs).sub ht).positive (balanced h hu (small hs) (z := z) rfl)

@@ -61,10 +61,12 @@ theorem Law.associated (h : Law s x m B) {j : ι} (hi : i ∈ s) (hm : m i = 3)
   rw [he i hi hm,← he j hj hn] at h'
   exact h'.trans (associated_mul_unit_right _ _ (hH.unit (x j))).symm
 
-theorem Column.patch [IsAlgClosed K] {S : Finset K} {M : K → ℕ}
+theorem Column.adapted [IsAlgClosed K] {S : Finset K} {M : K → ℕ}
     {f P : K[X]} {u₀ c₀ : K} (h : Column f S M u₀ c₀ P) (A : ValuationSubring K) :
     ∃ (x : K → A) (u : A) (B : Polynomial A),
-      Patch S x M u ∧ Law S x M B ∧ B.natDegree = P.natDegree := by
+      Patch S x M u ∧ Law S x M B ∧ B.natDegree = P.natDegree ∧
+      ∃ a d r : K, d ≠ 0 ∧ r ≠ 0 ∧ (∀ j ∈ S, j = a+d*A.subtype (x j)) ∧
+        B.map A.subtype = C r*P.comp (C a+C d*X) := by
   obtain ⟨x,a,d,u,hd,he,hu,hi,hs,hs'⟩ := h.signed.normalize h.source A
     (by rw [h.count]; decide) (h.signed.injective h.source one_ne_zero)
   obtain ⟨i,hi'⟩ := Finset.card_pos.mp (lt_of_lt_of_le (by decide : 0 < 4) h.triple)
@@ -85,7 +87,7 @@ theorem Column.patch [IsAlgClosed K] {S : Finset K} {M : K → ℕ}
     simp only [Function.comp_apply,hj',show exponent 3 = 2 from rfl,size]
     ring
   refine ⟨x,u,B,⟨h.upper,hi,hs,hu,1,constant_one _,by rwa [← map_one C]⟩,
-    ⟨hb,1,B.eval (x i)^7 * phase S x M i,constant_one _,?_,?_⟩,?_⟩
+    ⟨hb,1,B.eval (x i)^7 * phase S x M i,constant_one _,?_,?_⟩,?_,a,d,r,hd,hr,he,hB⟩
   · intro hz
     have hh := hv i hi' hm
     rw [hz,map_zero,zero_mul] at hh
@@ -98,5 +100,12 @@ theorem Column.patch [IsAlgClosed K] {S : Finset K} {M : K → ℕ}
   unfold T
   rw [natDegree_comp,natDegree_add_eq_right_of_natDegree_lt (by
     rw [natDegree_C_mul_X _ hd,natDegree_C]; decide),natDegree_C_mul_X _ hd,mul_one]
+
+theorem Column.patch [IsAlgClosed K] {S : Finset K} {M : K → ℕ}
+    {f P : K[X]} {u₀ c₀ : K} (h : Column f S M u₀ c₀ P) (A : ValuationSubring K) :
+    ∃ (x : K → A) (u : A) (B : Polynomial A),
+      Patch S x M u ∧ Law S x M B ∧ B.natDegree = P.natDegree := by
+  obtain ⟨x,u,B,hx,hl,he,_⟩ := h.adapted A
+  exact ⟨x,u,B,hx,hl,he⟩
 
 end J2.Twenty345
