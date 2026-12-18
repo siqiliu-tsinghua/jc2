@@ -17,7 +17,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 /-- Carry a zero of the horizontal residue across an intermediate side.
 The bounds on its nonzero roots isolate the entire contribution at zero. -/
-theorem side_series (h : Branch P Q H z g r s M B w 1 D c k)
+theorem side_series_bounded {l' : ℕ} (h : Branch P Q H z g r s M B w 1 D c k)
     (t : PositiveSide P Q L r s g m b M B u v l E C)
     (hh : Horizontal P Q T r s m b)
     (hs : ∀ x : K, x ≠ 0 → (row T).rootMultiplicity x ≤ b)
@@ -26,7 +26,8 @@ theorem side_series (h : Branch P Q H z g r s M B w 1 D c k)
     (hslope : s*E+u = r*E+e) (hi : e < v*a+i)
     (hj : v*j+d*(s*B) = i+d*(r*B-1)) (hn : j < N)
     (hb : 0 < r*B) (hb' : r*B < r*b)
-    (hl : ∀ y : ℕ, y ≤ r*l → (C:ℤ)*y ≤ ↑(r*E:ℕ) ∧ ((↑(r*E:ℕ):ℤ)+i-↑(s*E:ℕ))*y < ↑(r*E:ℕ)) :
+    (hmass : ∀ x : K, x ≠ 0 → (col L).rootMultiplicity x ≤ l')
+    (hl : ∀ y : ℕ, y ≤ r*l' → (C:ℤ)*y ≤ ↑(r*E:ℕ) ∧ ((↑(r*E:ℕ):ℤ)+i-↑(s*E:ℕ))*y < ↑(r*E:ℕ)) :
     ∃ (U V B' W : Plane K) (J : K),
       Poles.Face r s D c B U V (GD.unitLeading (col H)) J ∧
       Piece U V B' W (r*B) N ∧ border B' = border U ∧ entry W j (r*B-1) = 0 := by
@@ -37,8 +38,8 @@ theorem side_series (h : Branch P Q H z g r s M B w 1 D c k)
   have hm := pow_ne_zero n hh.top_orders.1
   obtain ⟨_,hk⟩ := only_denominator hh hs hr hm
   let big := i+2*(r*E)+1+(d*(r*B)+(d*(s*B)+v*N))
-  obtain ⟨S,W,hw,h0,ho,hsrc,hx⟩ := t.expansion hP hr hα hβ hslope
-    (N := big) (by unfold big; omega)
+  obtain ⟨S,W,hw,h0,ho,hsrc,hx⟩ := t.expansion_bounded hP hr hα hβ hslope
+    (N := big) (by unfold big; omega) hmass
   have hz := hw.select_zero h0 hb hb' (i := i) (by unfold big; omega) hsrc
     (fun y hy _ => hl _ (ho y hy))
   have hw₀ : entry W i (r*b-1) = 0 := by
@@ -61,5 +62,21 @@ theorem side_series (h : Branch P Q H z g r s M B w 1 D c k)
   obtain ⟨B',W',hp,hl',hz'⟩ := h₅.unramify t.vp' hb hn
     (by rw [hf.first]; exact hf.monic.pow _) (by rw [hf.first,natDegree_pow,hf.degree])
   exact ⟨_,_,_,_,_,hf,hp,hl',hz'⟩
+
+theorem side_series (h : Branch P Q H z g r s M B w 1 D c k)
+    (t : PositiveSide P Q L r s g m b M B u v l E C)
+    (hh : Horizontal P Q T r s m b)
+    (hs : ∀ x : K, x ≠ 0 → (row T).rootMultiplicity x ≤ b)
+    (ha : 0 < a) (ht : a*b ≤ m ∨ (a-1)*b < m ∧ 1 < a)
+    (hd : 0 < d) (hu : u = v*w+d) (he : E = v*D+d*B)
+    (hslope : s*E+u = r*E+e) (hi : e < v*a+i)
+    (hj : v*j+d*(s*B) = i+d*(r*B-1)) (hn : j < N)
+    (hb : 0 < r*B) (hb' : r*B < r*b)
+    (hl : ∀ y : ℕ, y ≤ r*l → (C:ℤ)*y ≤ ↑(r*E:ℕ) ∧ ((↑(r*E:ℕ):ℤ)+i-↑(s*E:ℕ))*y < ↑(r*E:ℕ)) :
+    ∃ (U V B' W : Plane K) (J : K),
+      Poles.Face r s D c B U V (GD.unitLeading (col H)) J ∧
+      Piece U V B' W (r*B) N ∧ border B' = border U ∧ entry W j (r*B-1) = 0 :=
+  side_series_bounded h t hh hs ha ht hd hu he hslope hi hj hn hb hb'
+    (fun _ => t.col_order_le) hl
 
 end J2.Residue

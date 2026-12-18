@@ -48,4 +48,15 @@ theorem Transition.orbits (h : Transition P Q r s g w y m) :
     rw [he,← side.source]
     exact ⟨_,_,_,side,side.column_positions hp,rfl⟩
 
+theorem PositiveSide.bound_of_masses [CharZero K] (s : PositiveSide P Q H r s g M B p q u v len D c)
+    (ho : Orbits (GD.unitLeading (col H)) L v q) (hm : masses L = m)
+    {a : ℕ} (ha : m.all (fun i => decide (i ≤ a)) = true) :
+    ∀ x : K, x ≠ 0 → (col H).rootMultiplicity x ≤ a := by
+  intro x hx
+  rw [← GD.unit_order s.col_ne,ho.order hx]
+  by_contra! hn
+  have hi := (masses_mem L).mpr ⟨x^v,(GD.root_mem ho.ne).mpr (by omega),rfl⟩
+  rw [hm] at hi
+  exact hn.not_ge (of_decide_eq_true (List.all_eq_true.mp ha _ hi))
+
 end J2

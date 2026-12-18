@@ -14,14 +14,16 @@ open MvPolynomial Residue
 variable {K : Type*} [Field K] [CharZero K] {P Q H R : Plane K} {a b : K}
     {r s g M B p q u v l D c N e : ℕ} {A : Polynomial K}
 
-theorem expansion (h : PositiveSide P Q H r s g M B p q u v l D c)
+omit [CharZero K] in
+theorem expansion_bounded {l' : ℕ} (h : PositiveSide P Q H r s g M B p q u v l D c)
     (hp : Top (axis 1) P (↑(r*B:ℕ))) (hr : Fraction P Q (r*B) A R)
-    (ha : a ≠ 0) (hb : b ≠ 0) (he : s*D+u = r*D+e) (hN : 0 < N) :
+    (ha : a ≠ 0) (hb : b ≠ 0) (he : s*D+u = r*D+e) (hN : 0 < N)
+    (hl : ∀ z : K, z ≠ 0 → (col H).rootMultiplicity z ≤ l') :
     let U := C a*reindex (mixed u v) (↑(r*D:ℕ)) 1 P
     let V := C b*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q
     ∃ T W, Piece U V T W (r*B) N ∧
       (border T).rootMultiplicity 0 = r*q ∧
-      (∀ z : K, z ≠ 0 → (border T).rootMultiplicity z ≤ r*l) ∧
+      (∀ z : K, z ≠ 0 → (border T).rootMultiplicity z ≤ r*l') ∧
       Source U V (r*D) (s*D) c ∧ Expansion (Polynomial.expand K v (slice R (r*B-1)))
         (Polynomial.expand K v (A*slice P (r*B))) (slice W (r*B-1)) e N := by
   let U := C a*reindex (mixed u v) (↑(r*D:ℕ)) 1 P
@@ -50,10 +52,22 @@ theorem expansion (h : PositiveSide P Q H r s g M B p q u v l D c)
       order_pow h.col_ne] at hh
     exact hh
   refine ⟨T,W,hw,by rw [ho,h.col_zero],fun z hz => (ho z).trans_le
-    (Nat.mul_le_mul_left _ (h.col_order_le hz)),?_,hx'⟩
+    (Nat.mul_le_mul_left _ (hl z hz)),?_,hx'⟩
   obtain ⟨J,_,hj⟩ := h.minimal.keller
   refine ⟨a*b*(-(v:K)*J),?_⟩
   have he' : (c:ℤ) = u-(v:ℤ) := by rw [h.source,Nat.cast_sub h.slope.le]
   rw [localJac_scale,column_source hu hv hj,he',Int.cast_natCast,← mul_assoc,← map_mul]
+
+theorem expansion (h : PositiveSide P Q H r s g M B p q u v l D c)
+    (hp : Top (axis 1) P (↑(r*B:ℕ))) (hr : Fraction P Q (r*B) A R)
+    (ha : a ≠ 0) (hb : b ≠ 0) (he : s*D+u = r*D+e) (hN : 0 < N) :
+    let U := C a*reindex (mixed u v) (↑(r*D:ℕ)) 1 P
+    let V := C b*reindex (mixed u v) (↑(s*D:ℕ)) 1 Q
+    ∃ T W, Piece U V T W (r*B) N ∧
+      (border T).rootMultiplicity 0 = r*q ∧
+      (∀ z : K, z ≠ 0 → (border T).rootMultiplicity z ≤ r*l) ∧
+      Source U V (r*D) (s*D) c ∧ Expansion (Polynomial.expand K v (slice R (r*B-1)))
+        (Polynomial.expand K v (A*slice P (r*B))) (slice W (r*B-1)) e N :=
+  h.expansion_bounded hp hr ha hb he hN (fun _ => h.col_order_le)
 
 end J2.PositiveSide
