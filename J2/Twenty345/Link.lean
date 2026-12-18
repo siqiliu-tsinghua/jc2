@@ -25,13 +25,14 @@ structure Link (f : K[X]) (s : Finset K) (m : K → ℕ) (u c : K) (A U : K[X]) 
   scale : v ≠ 0
   eqn : ∀ i ∈ fibre s m 3, A.eval i^5*U.eval i = v*(part s id m 0).eval i
 
-theorem Input.link (h : Input P Q R f J) (ht : Moments P Q T) :
-    ∃ s m u A U v, Link f s m u (3*J^2/49) A U v ∧ (principalDet (forward T 40) 6 = 0 ↔ U = 1) := by
-  obtain ⟨α,a,b⟩ := h.spots
+theorem Input.link_spots (h : Input P Q R f J) (b : Spots P Q f J α a) (ht : Moments P Q T) :
+    ∃ s m u A U v, Link f s m u (3*J^2/49) A U v ∧
+      (principalDet (forward T 40) 6 = 0 ↔ U = 1) ∧
+      ∀ z ∈ group f 3, A.eval z = first f a z*(derivative (nodes (group f 3))).eval z := by
   obtain ⟨s,m,u,A,g,hA⟩ := h.reselect b ht
   obtain ⟨U,hU,he,d,hd,hD⟩ := h.selector b ht
   have hs := h.remaining g
-  refine ⟨s,m,u,A,U,-3*J*d/u,⟨g,hs,g.linear hs,hU,by norm_num [h.jn,hd,g.source],?_⟩,he⟩
+  refine ⟨s,m,u,A,U,-3*J*d/u,⟨g,hs,g.linear hs,hU,by norm_num [h.jn,hd,g.source],?_⟩,he,hA⟩
   intro i hi
   rw [g.roots] at hi
   have e := (b i hi).ratio
@@ -41,6 +42,12 @@ theorem Input.link (h : Input P Q R f J) (ht : Moments P Q T) :
   rw [hA i hi,div_mul_eq_mul_div,eq_div_iff g.source,← g.product hs hi,← hD]
   linear_combination ((derivative (nodes (group f 3))).eval i)^3*U.eval i*
     (part s id m 0).eval i*e
+
+theorem Input.link (h : Input P Q R f J) (ht : Moments P Q T) :
+    ∃ s m u A U v, Link f s m u (3*J^2/49) A U v ∧ (principalDet (forward T 40) 6 = 0 ↔ U = 1) := by
+  obtain ⟨_,_,b⟩ := h.spots
+  obtain ⟨s,m,u,A,U,v,g,he,_⟩ := h.link_spots b ht
+  exact ⟨s,m,u,A,U,v,g,he⟩
 
 namespace Link
 variable (h : Link f s m u c A U v)
