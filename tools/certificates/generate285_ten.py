@@ -4,7 +4,7 @@ from pathlib import Path
 
 import response
 from response import Poly, var
-from fourteen import sheet, times
+from fourteen import sheet, sheet_proof, times
 
 
 def generate():
@@ -43,9 +43,10 @@ def ten : Form :=
       Form.num 5 * scale.power 4 * middle * Form.mono 9 + bottom * Form.mono 10)
 """
     yield from sheet("table", f, 25)
-    yield """set_option maxHeartbeats 5000000 in
+    yield f"""set_option Elab.async false
+set_option maxHeartbeats 5000000 in
 set_option maxRecDepth 6000 in
-theorem verified : Sheet.valid 25 20 94 33 ten table = true := by decide +kernel
+theorem verified : Sheet.valid 25 20 94 33 ten table = true := {sheet_proof("table")}
 
 end J2.FourteenA"""
 

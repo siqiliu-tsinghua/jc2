@@ -642,8 +642,12 @@ def table : Sheet :=
     tableHigh0,
     [tableHigh1,tableHigh2,tableHigh3]⟩
 
+set_option Elab.async false
 set_option maxHeartbeats 15000000 in
 set_option maxRecDepth 10000 in
-theorem verified : Sheet.valid 5 121 19 8 input table = true := by decide +kernel
+theorem verified : Sheet.valid 5 121 19 8 input table = true := by
+  simp only [Sheet.valid, table, Form.chain, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals as_aux_lemma => decide +kernel
 
 end J2.FourteenC

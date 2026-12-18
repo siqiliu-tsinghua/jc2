@@ -32,3 +32,11 @@ def sheet(name, f, p):
             yield f"def {label} : Code :=\n  {code(row)}\n"
         rows.extend((labels[0], "[" + ",".join(labels[1:]) + "]"))
     yield f"def {name} : Sheet :=\n  ⟨" + ",\n    ".join(rows) + "⟩\n"
+
+
+def sheet_proof(name):
+    """Keep the kernel reductions of the successive power checks separate."""
+    return f"""by
+  simp only [Sheet.valid, {name}, Form.chain, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals as_aux_lemma => decide +kernel"""

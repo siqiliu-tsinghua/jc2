@@ -805,10 +805,14 @@ def angular : Sheet :=
     angularHigh0,
     [angularHigh1,angularHigh2,angularHigh3]⟩
 
+set_option Elab.async false
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 12000
 
-theorem verified : Sheet.valid 5 10 19 8 input angular = true := by decide +kernel
+theorem verified : Sheet.valid 5 10 19 8 input angular = true := by
+  simp only [Sheet.valid, angular, Form.chain, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals as_aux_lemma => decide +kernel
 
 def leading (n i : ℕ) (r : Check.Sum) :=
   Form.check 5 10 0 (Form.param (9-n,1)*angular.r i-

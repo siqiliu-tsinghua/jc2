@@ -3,7 +3,7 @@ from pathlib import Path
 
 import response
 from response import Poly, var
-from fourteen import sheet, times
+from fourteen import sheet, sheet_proof, times
 
 
 def generate():
@@ -40,10 +40,11 @@ def input : Form := jet (.param (1,2)) (.param (2,3)) (.param (4,13))
     (.param (4,5)) (.param (5,7)) (.param (6,11)) (.param (0,17))
 """
     yield from sheet("angular",f,5)
-    yield """set_option maxHeartbeats 20000000
+    yield f"""set_option Elab.async false
+set_option maxHeartbeats 20000000
 set_option maxRecDepth 12000
 
-theorem verified : Sheet.valid 5 10 19 8 input angular = true := by decide +kernel
+theorem verified : Sheet.valid 5 10 19 8 input angular = true := {sheet_proof("angular")}
 
 def leading (n i : ℕ) (r : Check.Sum) :=
   Form.check 5 10 0 (Form.param (9-n,1)*angular.r i-
