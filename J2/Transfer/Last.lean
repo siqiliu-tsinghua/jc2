@@ -56,7 +56,7 @@ variable {v : Arc K}
 theorem Route.last (h : Route P E r v A f) (hl : 0 < l)
     (ht : 0 < v.b*l-v.a) (he : A = (v.b*l-v.a)*f.rootMultiplicity 0)
     (hn : ¬Bound (inward l 1) (v.chart r P) (-(r-v.s*E))) :
-    ∃ u D g, Route P E r u D g ∧ u.s = v.s ∧ u.V = v.V ∧ u.a < u.b*l ∧
+    ∃ u : Arc K, ∃ D g, Route P E r u D g ∧ u.s = v.s ∧ u.V = v.V ∧ u.a < u.b*l ∧
       g.natDegree = f.rootMultiplicity 0 ∧ g.rootMultiplicity 0 < g.natDegree := by
   obtain ⟨_,_,k,ha,_⟩ := h.rows
   let S := r-v.s*E

@@ -43,15 +43,15 @@ namespace Arc
 
 /-- A chain of consecutive nonconstant rows in one translated chart.
 The height remains positive until the terminating row. -/
-inductive Route (P : Plane K) (E r : ℤ) : Arc K → ℤ → Polynomial K → Prop where
-  | first {v : Arc K} {A f} (h : v.Focus P E r A f) : Route P E r v A f
-  | step {v u : Arc K} {A D f g} (h : Route P E r v A f)
+inductive Route {τ : ℤ} (P : Plane K) (E r : ℤ) : Arc K τ → ℤ → Polynomial K → Prop where
+  | first {v : Arc K τ} {A f} (h : v.Focus P E r A f) : Route P E r v A f
+  | step {v u : Arc K τ} {A D f g} (h : Route P E r v A f)
       (hs : u.s = v.s) (hy : u.V = v.V) (ht : 0 < v.b*u.a-v.a*u.b)
       (k : Layer u.a u.b (r-u.s*E) (u.chart r P) D g)
       (hd : 0 < D) (hg : 0 < g.natDegree) (he : g.natDegree = f.rootMultiplicity 0)
       (ha : v.b*D = u.b*A-(v.b*u.a-v.a*u.b)*g.natDegree) : Route P E r u D g
 
-variable {v : Arc K}
+variable {τ : ℤ} {v : Arc K τ}
 
 theorem Route.rows (h : Route P E r v A f) :
     Top v.outer P r ∧ v.s*E < r ∧ Layer v.a v.b (r-v.s*E) (v.chart r P) A f ∧
@@ -61,8 +61,8 @@ theorem Route.rows (h : Route P E r v A f) :
   | step _ hs _ _ k hd hg _ _ ih =>
     exact ⟨by rw [outer,hs]; exact ih.1,by rw [hs]; exact ih.2.1,k,hd,hg⟩
 
-def Along (P : Plane K) (E r : ℤ) (Q : Plane K) (F B : ℤ) : Prop :=
-  ∀ ⦃v : Arc K⦄ ⦃A : ℤ⦄ ⦃f : Polynomial K⦄, Route P E r v A f → v.Estimate E A Q F B
+def Along (P : Plane K) (E r : ℤ) (Q : Plane K) (F B : ℤ) (τ : ℤ := 1) : Prop :=
+  ∀ ⦃v : Arc K τ⦄ ⦃A : ℤ⦄ ⦃f : Polynomial K⦄, Route P E r v A f → v.Estimate E A Q F B
 
 end Arc
 
