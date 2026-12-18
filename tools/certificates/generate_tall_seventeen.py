@@ -10,7 +10,11 @@ from pathlib import Path
 from linear import combine, clear, Span, prime_labels, literal
 
 
-def clock(d):
+def clock(d, m=27):
+    """The clock has d+b+g = m/3-1, 2d+b = m-17, with the top term zero."""
+    total = m//3-1
+    b = m-17-2*d
+    assert m % 3 == 0 and 0 <= b <= total-d
     labels = iter(prime_labels())
     wt = {}
 
@@ -22,18 +26,18 @@ def clock(d):
             wt[x] = i
         return a
 
-    D, B, G = slots(d), slots(10-2*d), slots(d-2)
-    qs = [{} for _ in range(9)]
+    D, B, G = slots(d), slots(b), slots(total-d-b)
+    qs = [{} for _ in range(total+1)]
     # The positive coefficients of op(D,B,G), followed by the two
     # missing low coefficients of the residual factor D²B.
     for i, j, k in tuples(range(len(D)), range(len(B)), range(len(G))):
         w = i+j+k
-        if 1 <= w <= 7:
+        if 1 <= w < total:
             combine(qs[w-1], 28-2*i-4*j-6*k, {D[i]*B[j]*G[k]: 1})
     for i, j, k in tuples(range(len(D)), range(len(D)), range(len(B))):
         if 1 <= i+j+k <= 2:
-            combine(qs[6+i+j+k], 1, {D[i]*D[j]*B[k]: 1})
-    return wt, list(zip([1, 2, 3, 4, 5, 6, 7, 1, 2], qs)), D[-1]
+            combine(qs[total-2+i+j+k], 1, {D[i]*D[j]*B[k]: 1})
+    return wt, list(zip([*range(1, total), 1, 2], qs)), D[-1]
 
 
 def mono(wt, w):
@@ -46,13 +50,16 @@ def mono(wt, w):
                     yield a*x
 
 
-def certificate(d, exp):
-    wt, qs, x = clock(d)
+def certificate(d, exp, m=27):
+    wt, qs, x = clock(d, m)
     n = wt[x]*exp
     w = list(wt.items())
     items = [(i, m) for i, (deg, _) in enumerate(qs) for m in mono(w, n-deg)]
+    # At height 30, eliminate linear terms first to keep the proof sparse.
+    if m == 30:
+        items.sort(key=lambda item: qs[item[0]][0])
     rows = [{z*m: c for z, c in qs[i][1].items()} for i, m in items]
-    basis = Span(rows, {x**exp})
+    basis = Span(rows, set() if m == 30 else {x**exp})
     extra, r = basis.reduce({x**exp: 1})
     assert not extra
     k, c = clear(r)

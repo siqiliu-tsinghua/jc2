@@ -3,7 +3,7 @@ module
 public import J2.TallSeventeen.Reduced
 public import J2.Check.Series
 
-/-! # Nine sparse equations for the normalized clock over a field of characteristic zero -/
+/-! # Sparse equations for the normalized clock over a field of characteristic zero -/
 
 @[expose] public section
 noncomputable section
@@ -19,7 +19,7 @@ def coords (d b : ℕ) (D B G : K[X]) (i : ℕ) : K :=
   if i < d then D.coeff (i+1) else
     if i < d+b then B.coeff (i+1-d) else G.coeff (i+1-(d+b))
 
-theorem slot_model {l n : ℕ} {v : ℕ → K} (hl : l+n ≤ 8) (hd : D.natDegree = n)
+theorem slot_model {l n : ℕ} {v : ℕ → K} (hl : l+n ≤ 512) (hd : D.natDegree = n)
     (hc : D.coeff 0 = 1) (hv : ∀ i, 1 ≤ i → i ≤ n → v (l+i-1) = D.coeff i) :
     ModelsCoeffs (fun x => v (decode x)) (slots l n) D := by
   intro i
@@ -55,15 +55,15 @@ theorem flow_model {p q r : Series} {σ : ℕ → K} (hp : ModelsCoeffs σ p D)
   simpa only [flow,LongSeventeen.op,Int.cast_ofNat,map_ofNat] using
     ((h₁.diff h₂).diff h₃).diff h₄
 
-def equations (d b g : ℕ) : List Check.Sum :=
+def equations (d b g : ℕ) (n : ℕ := 7) : List Check.Sum :=
   let p : Series := slots 0 d
   let q : Series := slots d b
   let r : Series := slots (d+b) g
-  ((List.range 7).map fun i => flow p q r (1+i)) ++
+  ((List.range n).map fun i => flow p q r (1+i)) ++
     ((List.range 2).map fun i => ((p.prod p).prod q) (1+i))
 
-theorem Reduced.rows (h : Reduced d b g D B G) (hl : d+b+g ≤ 8) :
-    Zeroes (fun x => coords d b D B G (decode x)) (equations d b g) := by
+theorem Reduced.rows (h : Reduced d b g D B G) (hl : d+b+g ≤ 512) (n : ℕ) :
+    Zeroes (fun x => coords d b D B G (decode x)) (equations d b g n) := by
   let v := coords d b D B G
   have hp := slot_model (v := v) (l := 0) (by omega) h.dd h.di (by
     intro i hi hu
@@ -79,7 +79,7 @@ theorem Reduced.rows (h : Reduced d b g D B G) (hl : d+b+g ≤ 8) :
     simp only [v,coords,ite_eq_right (show ¬d+b+i-1 < d by omega),
       ite_eq_right (show ¬d+b+i-1 < d+b by omega)]
     rw [show d+b+i-1+1-(d+b) = i by omega])
-  refine ((flow_model hp hq hr).rows (a := 1) (b := 7) ?_).append
+  refine ((flow_model hp hq hr).rows (a := 1) (b := n) ?_).append
     (((hp.prod hp).prod hq).rows (a := 1) (b := 2) ?_)
   · obtain ⟨a,ha⟩ := h.eqn
     intro i hi _
@@ -90,15 +90,19 @@ theorem Reduced.rows (h : Reduced d b g D B G) (hl : d+b+g ≤ 8) :
   · exact h.first
   exact h.second
 
-theorem Reduced.exclude [CharZero K] (h : Reduced d b g D B G) (hl : d+b+g ≤ 8)
-    (hd : 0 < d) (hs : checks (equations d b g) (0,1,[(label (d-1)^k,1)]) c q = true) :
+theorem Reduced.exclude_length [CharZero K] (h : Reduced d b g D B G) (hl : d+b+g ≤ 512) (n : ℕ)
+    (hd : 0 < d) (hs : checks (equations d b g n) (0,1,[(label (d-1)^k,1)]) c q = true) :
     False := by
-  have he := (h.rows hl).check hs
+  have he := (h.rows hl n).check hs
   change Check.eval (fun x => coords d b D B G (decode x)) [(label (d-1)^k,1)] = 0 at he
   rw [Check.eval,Check.eval,Int.cast_one,one_mul,add_zero,Check.value_pow,
     value_label _ (by omega),coords,ite_eq_left (show d-1 < d by omega),Nat.sub_add_cancel hd,
     ← h.dd,coeff_natDegree] at he
   have hn : D ≠ 0 := fun hz => one_ne_zero (h.di.symm.trans (by rw [hz,coeff_zero]))
   exact pow_ne_zero _ (leadingCoeff_ne_zero.mpr hn) he
+
+theorem Reduced.exclude [CharZero K] (h : Reduced d b g D B G) (hl : d+b+g ≤ 8)
+    (hd : 0 < d) (hs : checks (equations d b g) (0,1,[(label (d-1)^k,1)]) c q = true) :
+    False := h.exclude_length (by omega) 7 hd hs
 
 end J2.TallSeventeen

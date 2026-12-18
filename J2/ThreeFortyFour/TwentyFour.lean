@@ -34,10 +34,10 @@ private theorem child_index (hi : Index 2 3 6 21 P Q F i) (hz : F.rootMultiplici
     (by rw [hw]; decide) (by rw [hw]; decide) (by rw [hw]; decide)
   omega
 
-theorem twentyFour (b : Routed P Q H z 2 3 84 30 84 30 3 1 6 2 24 ⟨84,3,[]⟩) : False := by
-  obtain ⟨hz,_⟩ := b.toBranch.single_orbit (l := 3) (by decide) (by decide +kernel)
-  obtain ⟨U,V,W,a,h,_,_⟩ := Cover.full b.toBranch (γ := 4) rfl rfl
-  obtain ⟨i,hi⟩ := CommonRow.index h.toFace (z := z^3) (by omega) (by omega)
+theorem twentyFourBranch {d : ℕ} (b : Branch P Q H z d 2 3 84 30 3 1 6 2 24) : False := by
+  obtain ⟨hz,_⟩ := b.single_orbit (l := 3) (by decide) (by decide +kernel)
+  obtain ⟨_,_,_,_,_,h⟩ := Cover.face_coordinates b
+  obtain ⟨i,hi⟩ := CommonRow.index h (z := z^3) (by omega) (by omega)
   have hc := h.chart hz (by decide)
   obtain ⟨T,L,t,u,s,h₀,ho,_⟩ := unique_split hc hc.parent_index (by decide +kernel)
     choices24 (by decide)
@@ -47,9 +47,12 @@ theorem twentyFour (b : Routed P Q H z 2 3 84 30 84 30 3 1 6 2 24 ⟨84,3,[]⟩)
   have hi' : i = 16 := by omega
   have hd := hi.dvd hl 0
   rw [hi'] at hd
-  obtain ⟨hp,hq⟩ := Cover.positive_zero b.toBranch
+  obtain ⟨hp,hq⟩ := Cover.positive_zero b
   obtain ⟨B,hB⟩ := h.clock
   have := hB.no_resonance 0
   omega
+
+theorem twentyFour (b : Routed P Q H z 2 3 84 30 84 30 3 1 6 2 24 ⟨84,3,[]⟩) : False := by
+  exact twentyFourBranch b.toBranch
 
 end J2.ThreeFortyFour
