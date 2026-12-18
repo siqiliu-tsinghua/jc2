@@ -23,6 +23,7 @@ structure Column (f : K[X]) (s : Finset K) (m : K → ℕ) (u c : K) (A : K[X]) 
   upper : ∀ i ∈ s, m i ≤ 3
   simple : 0 < num s m 1
   triple : 4 ≤ num s m 3
+  doubles : fibre s m 2 = group f 2
   roots : fibre s m 3 = group f 3
   factor : f = ∏ i ∈ s, (X-C i)^m i
   source : u ≠ 0
@@ -41,24 +42,25 @@ theorem Input.column [CharZero K] [IsAlgClosed K] (h : Input P Q R f J) :
   obtain ⟨s,u,hu,he,hs,ht,hf,hv⟩ := clock_input hS h.monic
     (by rw [h.degree]; decide) hh
   let m := fun i => f.rootMultiplicity i
-  have hm : fibre s m 3 = group f 3 := by
+  have hm (k : ℕ) (hk : 0 < k) : fibre s m k = group f k := by
     ext i
-    rw [mem_fibre,mem_group (by decide : 0 < 3)]
+    rw [mem_fibre,mem_group hk]
     exact ⟨And.right,fun hi => ⟨hs ((GD.root_mem h.monic.ne_zero).mpr (by omega)),hi⟩⟩
+  have h₃ := hm 3 (by decide)
   rw [h.degree] at he ht
   obtain ⟨c,w,hc,hw,hl,hn⟩ := h.law.witness (by decide)
   obtain ⟨A,hA,ha⟩ := hw.interpolate (Finset.card_pos.mp (by have := h.lower; omega)) hn
-  refine ⟨s,m,u,c,A,by omega,ht,fun i _ => h.upper i,?_,by rw [num,hm]; exact h.lower,
-    hm,hf,hu,by norm_num [sign,m] at hv ⊢; exact hv,hc,by rw [num,hm]; omega,?_⟩
+  refine ⟨s,m,u,c,A,by omega,ht,fun i _ => h.upper i,?_,by rw [num,h₃]; exact h.lower,
+    hm 2 (by decide),h₃,hf,hu,by norm_num [sign,m] at hv ⊢; exact hv,hc,by rw [num,h₃]; omega,?_⟩
   · exact Finset.card_pos.mpr ⟨0,mem_fibre.mpr
       ⟨hs ((GD.root_mem h.monic.ne_zero).mpr (by rw [h.zero]; decide)),h.zero⟩⟩
   intro i hi hi'
-  have hg : i ∈ group f 3 := hm ▸ (mem_fibre.mpr ⟨hi,hi'⟩ : i ∈ fibre s m 3)
+  have hg : i ∈ group f 3 := h₃ ▸ (mem_fibre.mpr ⟨hi,hi'⟩ : i ∈ fibre s m 3)
   have e := hl i hg
   have ev := eval_amplitude hf hi
   change f.rootMultiplicity i = 3 at hi'
   rw [hi'] at ev
-  rw [ev,product_phase,← mul_assoc,← mul_pow,show fibre s f.rootMultiplicity 3 = _ from hm] at e
+  rw [ev,product_phase,← mul_assoc,← mul_pow,show fibre s f.rootMultiplicity 3 = _ from h₃] at e
   have hr := sites_derivative id hg
   change (derivative (nodes (group f 3))).eval i = _ at hr
   rw [ha i hg,hr]
