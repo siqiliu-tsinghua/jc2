@@ -23,7 +23,7 @@ theorem Input.singular (h : Input P Q R F J)
     Singular k.coeff := by
   have ht : Residue.Table P Q R 45 60 6 := h.table
   choose T hT using MomentOrder.moment_table ht (by decide) (by decide)
-  obtain ⟨l,hl,hm⟩ := h.moments t e hk (forward_table hT)
+  obtain ⟨l,hl,hm⟩ := h.marked.moments t e hk (forward_table hT) rfl
   have hs : Source (invert 6 45 P) (invert 6 60 Q) 255 340 2 :=
     ht.source h.toData.source (by decide) (by decide) (by decide)
   have hb := MomentOrder.ratio_of_source hs
@@ -42,8 +42,10 @@ theorem Input.singular (h : Input P Q R F J)
       (d := 5) (fun r => by omega) (fun s => by omega)
       (j := 711) (by simp [Fin.sum_univ_succ]) (by decide)
 
-theorem Input.exclude (h : Input P Q R F J) : False := by
-  have hc := h.toData.at_zero h.root (by decide)
+theorem Marked.exclude (h : Marked P Q F J)
+    (hs : ∀ {f g u L k}, Tie P Q 3 4 9 1 2 → End P Q f g u L → GD.Jet 1 3 31 f k →
+      Singular k.coeff) : False := by
+  have hc := h.toFace.at_zero h.root (by decide)
   obtain ⟨U,V,path,_,t⟩ := hc.forced (a := 1) (b := 2) (by decide +kernel) (by decide) rfl
   obtain ⟨hu,hv⟩ := path.trivial hc (by decide)
   subst U V
@@ -52,7 +54,7 @@ theorem Input.exclude (h : Input P Q R F J) : False := by
   have ht : Shifts 3 4 4 9 (center 0 P) (center 0 Q) P Q := by
     simp only [center,map_zero,add_zero,subst_id]
     exact .refl
-  have hh := t.endForm hc ht h.first h.second (h.toData.centered 0) hG (d := 1) rfl (by decide) rfl
+  have hh := t.endForm hc ht h.first h.second (h.toFace.centered 0) hG (d := 1) rfl (by decide) rfl
   obtain ⟨f,g,e⟩ := hh.compress (q := 31) (by norm_num [h.jn]) (by decide) (by decide) (by decide) rfl
   obtain ⟨k,hk⟩ := GD.jet_exists 1 31 (by decide : 0 < 3) e.jet.base
   obtain ⟨a,ha,he⟩ := e.bracket
@@ -61,7 +63,10 @@ theorem Input.exclude (h : Input P Q R F J) : False := by
   have := e.small.low
   have := e.large.low
   have hp : TwoTwenty.Pure 3 4 f g a := ⟨e.small.base,e.large.base,by omega,by omega,ha,he⟩
-  exact impossible hp hk (h.singular t e hk)
+  exact impossible hp hk (hs t e hk)
+
+theorem Input.exclude (h : Input P Q R F J) : False :=
+  h.marked.exclude (fun t e hk => h.singular t e hk)
 
 end Nine
 

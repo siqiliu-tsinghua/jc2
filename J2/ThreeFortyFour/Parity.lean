@@ -69,11 +69,12 @@ theorem of_dets (h₄ : (matrix k 4).det = 0) (h₅ : (matrix k 5).det = 0)
   rw [mul_add,← mul_assoc,mul_comm _ (pair ..),h₅,zero_mul,zero_add] at h₆
   exact h₆
 
-theorem vanish {M : ℕ → K[X]} {u : K} (hu : u ≠ 0)
+theorem vanish_of {M : ℕ → K[X]} {u : K} (hu : u ≠ 0)
     (h : ∀ j ≤ 10, At (10+j) (expand K 2 (M j)) (u * moment k j))
     (hn : n ≤ 6)
     (hi : (∑ r : Fin n, (10+r.val)) + (∑ s : Fin n, s.val) = i*2)
-    (hz : (block M (Fin.val : Fin n → ℕ) Fin.val).det.coeff i = 0) :
+    (hz : X^i ∣ (block M (Fin.val : Fin n → ℕ) Fin.val).det →
+      (block M (Fin.val : Fin n → ℕ) Fin.val).det.coeff i = 0) :
     (matrix k n).det = 0 := by
   let π := (expand K 2).toRingHom
   let A := block M (Fin.val : Fin n → ℕ) Fin.val
@@ -83,9 +84,23 @@ theorem vanish {M : ℕ → K[X]} {u : K} (hu : u ≠ 0)
     exact h _ (by omega)
   have ht := At.det (r := fun r => 10+r.val) (s := Fin.val) he
   rw [hi,← RingHom.map_det,det_smul,Fintype.card_fin] at ht
+  have hd : X^i ∣ A.det := by
+    obtain ⟨W,hW,_⟩ := ht
+    change expand K 2 A.det = X^(i*2)*W at hW
+    refine X_pow_dvd_iff.mpr fun j hj => ?_
+    rw [← coeff_expand_mul (by decide : 0 < 2) A.det,hW,coeff_X_pow_mul']
+    simp only [ite_eq_right (show ¬ i*2 ≤ j*2 by omega)]
   have hw := ht.coeff
   change (expand K 2 A.det).coeff (i*2) = _ at hw
-  rw [coeff_expand_mul (by decide : 0 < 2),show A.det.coeff i = 0 from hz] at hw
+  rw [coeff_expand_mul (by decide : 0 < 2),show A.det.coeff i = 0 from hz hd] at hw
   exact (mul_eq_zero.mp hw.symm).resolve_left (pow_ne_zero _ hu)
+
+theorem vanish {M : ℕ → K[X]} {u : K} (hu : u ≠ 0)
+    (h : ∀ j ≤ 10, At (10+j) (expand K 2 (M j)) (u * moment k j))
+    (hn : n ≤ 6)
+    (hi : (∑ r : Fin n, (10+r.val)) + (∑ s : Fin n, s.val) = i*2)
+    (hz : (block M (Fin.val : Fin n → ℕ) Fin.val).det.coeff i = 0) :
+    (matrix k n).det = 0 := by
+  exact vanish_of hu h hn hi (fun _ => hz)
 
 end J2.ThreeFortyFour.Nine

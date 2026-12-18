@@ -41,14 +41,24 @@ structure Input (P Q R : Plane K) (F : K[X]) (J : K) : Prop extends
   root : F.rootMultiplicity 0 = 9
   light : ∀ t, t ≠ 0 → F.rootMultiplicity t ≤ 1
 
-theorem Input.pick (h : Input P Q R F J) (hr : Piece P (y K^j*Q) P S 45 128)
+structure Marked (P Q : Plane K) (F : K[X]) (J : K) : Prop extends
+    Face 3 4 5 4 15 P Q F J where
+  root : F.rootMultiplicity 0 = 9
+  light : ∀ t, t ≠ 0 → F.rootMultiplicity t ≤ 1
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Input.marked (h : Input P Q R F J) : Marked P Q F J :=
+  ⟨h.toData.toFace,h.root,h.light⟩
+
+theorem Marked.pick {B : Plane K} (h : Marked P Q F J) (hr : Piece P (y K^j*Q) B S 45 128)
+    (hb : border B = border P)
     (hi : i < 10) : Value P (y K^j*Q) 27 128 i (entry S i 44) := by
-  have hz : (border P).rootMultiplicity 0 = 27 := by
-    rw [h.first,order_pow h.monic.ne_zero,h.root]
+  have hz : (border B).rootMultiplicity 0 = 27 := by
+    rw [hb,h.first,order_pow h.monic.ne_zero,h.root]
   have hh := hr.select_power hz (by decide) (by decide) (i := i)
-    (by omega : i+2*(3*5) < 128) (h.toData.source.multiple _) (by
+    (by omega : i+2*(3*5) < 128) (h.toFace.source.multiple _) (by
       intro t ht _
-      rw [h.first,order_pow h.monic.ne_zero]
+      rw [hb,h.first,order_pow h.monic.ne_zero]
       have := h.light t ht
       have hu : (↑(3*5:ℕ)+i-↑(4*5:ℕ):ℤ) ≤ 4 := by omega
       exact ⟨by omega,lt_of_le_of_lt (mul_le_mul_of_nonneg_right hu (Int.natCast_nonneg _))
@@ -79,9 +89,9 @@ theorem leading (t : Tie P Q 3 4 9 1 2) (h : End P Q f g u L) (hk : GD.Jet 1 3 3
   rw [pow_one,pow_one,show u^4/u^3 = u by field_simp [h.unit]] at hh
   exact hh
 
-theorem Input.moments {M : ℕ → K[X]} (h : Input P Q R F J)
+theorem Marked.moments {B : Plane K} {M : ℕ → K[X]} (h : Marked P Q F J)
     (t : Tie P Q 3 4 9 1 2) (e : End P Q f g u L) (hk : GD.Jet 1 3 31 f k)
-    (ht : Minors.Table P Q P 45 128 5 M) :
+    (ht : Minors.Table P Q B 45 128 5 M) (hb : border B = border P) :
     ∃ l : ℕ → K, (∀ i < 10, l i = k.coeff i) ∧
       ∀ j ≤ 10, At (10+j) (expand K 2 (M j)) (u*moment l j) := by
   let l : ℕ → K := fun i => if i < 10 then k.coeff i else (M 10).coeff 10 / u
@@ -90,7 +100,7 @@ theorem Input.moments {M : ℕ → K[X]} (h : Input P Q R F J)
   have hp (i) (hi : i < 10) : Value P (y K^j*Q) 27 128 i ((M j).coeff i) := by
     obtain ⟨S,hs,hw⟩ := ht j hj
     rw [← hw,slice_coeff]
-    exact h.pick hs hi
+    exact h.pick hs hb hi
   apply at_expansion
   · intro i hi
     have hb := ((MomentOrder.y_lead K 1 2 j).1.initial_mul t.second).1
