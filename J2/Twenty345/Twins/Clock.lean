@@ -23,25 +23,26 @@ theorem unit_outside (ht : t = fibre s (red x) z) (ha : residue A a = z) :
   rw [Finset.mem_sdiff] at hj
   exact fun e => hj.2 (ht.symm ▸ mem_fibre.mpr ⟨hj.1,e.symm⟩)
 
-theorem clock_exact (p : Patch s x m u) (h : Center t x y m u a d i j)
+theorem clock_exact (p : Patch s x m u) (h : Zoom t x y a d)
+    (hs : ∃ v, IsUnit v ∧ u = d^(t.card-1)*v)
     (ht : t ⊆ s) :
     ∃ V : Polynomial A, ∃ v : A, ConstantUnit V ∧ IsUnit v ∧
       ∀ k ∈ t, (sign m k : A)*gap t y k * (sites (s \ t) x).eval (x k) = v*V.eval (x k) := by
   obtain ⟨V,hV,hv⟩ := p.clock
-  obtain ⟨v,hu,he⟩ := h.scale_unit
+  obtain ⟨v,hu,he⟩ := hs
   refine ⟨V,v,hV,hu,fun k hk => ?_⟩
   have hh := hv k (ht hk)
-  rw [gap_subset x ht hk,gap_affine hk x y a d h.scale,shape_card h.form,he] at hh
-  apply mul_left_cancel₀ (pow_ne_zero 4 h.ne)
-  norm_num at hh
+  rw [gap_subset x ht hk,gap_affine hk x y a d h.scale,he] at hh
+  apply mul_left_cancel₀ (pow_ne_zero (t.card-1) h.ne)
   linear_combination hh
 
-theorem clock_first (p : Patch s x m u) (h : Center t x y m u a d i j)
+theorem clock_first (p : Patch s x m u) (h : Zoom t x y a d)
+    (hs : ∃ v, IsUnit v ∧ u = d^(t.card-1)*v)
     (ht : t = fibre s (red x) z) (ha : residue A a = z)
     (hu : Log (sites (s \ t) x) a α) (f : First φ d) :
     ∃ v : R, IsUnit v ∧ ∀ k ∈ t,
       (sign m k:R)*gap t (φ ∘ y) k = v*(1-φ d*φ α*(φ ∘ y) k) := by
-  obtain ⟨V,v,hV,hv,he⟩ := clock_exact p h (ht.symm ▸ fibre_sub _ _ _)
+  obtain ⟨V,v,hV,hv,he⟩ := clock_exact p h hs (ht.symm ▸ fibre_sub _ _ _)
   obtain ⟨b,hb⟩ := ((unit_outside ht ha).map φ).exists_right_inv
   refine ⟨φ v*φ (V.eval a)*b,((hv.map φ).mul ((hV.unit _).map φ)).mul
     (IsUnit.of_mul_eq_one _ ((mul_comm ..).trans hb)),fun k hk => ?_⟩

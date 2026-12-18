@@ -69,7 +69,8 @@ theorem equation [CharP (ResidueField A) 5] (p : Patch s x m u)
   apply detect h.ne h.small ((pow_dvd_pow d (by decide : 2 ≤ 4)).trans
     ((show d^4 ∣ u from ⟨v,he⟩).trans hu))
   intro R _ _ _ φ f
-  obtain ⟨q,hq,hq'⟩ := clock_first p h ht ha hv f
+  obtain ⟨q,hq,hq'⟩ := clock_first p h.toZoom
+    (by rw [shape_card h.form]; exact h.scale_unit) ht ha hv f
   have ht' : part t (φ ∘ y) m 3 = X^2-1 := by
     rw [← part_map,h.roots,Polynomial.map_sub,Polynomial.map_pow,map_X,Polynomial.map_one]
   rw [map_add,mul_add]
