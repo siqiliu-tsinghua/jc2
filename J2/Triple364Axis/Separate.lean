@@ -30,10 +30,10 @@ theorem size (ho : Orbits f L 3 1) (hl : Opposite.masses L = [3,3,3]) :
   simpa [rad_degree,φ] using hh
 
 omit [IsAlgClosed K] in
-theorem reduce (h : Clock 4 7 f S 1) (hf : f.Monic) (hd : f.natDegree = 28)
-    (hr : (rad f).natDegree = 10) (he : f = X*clusters a b c^3) :
+theorem root_clock (h : Clock 4 7 f S 1) (hf : f.Monic) (hd : f.natDegree = 28)
+    (hr : (rad f).natDegree = 10) (he : ∀ w, f.IsRoot w → (X*clusters a b c).IsRoot w) :
     ∃ L : K[X], ∃ l, L.Monic ∧ L.natDegree = 6 ∧
-      Clock 4 7 (X*clusters a b c^3) (X*clusters a b c*L) l := by
+      Clock 4 7 f (X*clusters a b c*L) l := by
   have mp : ∀ x : K, (X^3-C x).Monic := fun x => monic_X_pow_sub_C _ (by decide)
   have ha : (clusters a b c).Monic := ((mp a).mul (mp b)).mul (mp c)
   have ht : (X*clusters a b c).natDegree = 10 := by
@@ -47,9 +47,7 @@ theorem reduce (h : Clock 4 7 f S 1) (hf : f.Monic) (hd : f.natDegree = 28)
   have hr' : X*clusters a b c = rad f := by
     refine eq_of_monic_of_dvd_of_natDegree_le (rad_monic f) (monic_X.mul ha) (rad_dvd hh.nz ?_)
       (ht.trans hr.symm).le
-    intro w hw
-    simp only [IsRoot,he,eval_mul,eval_pow,mul_eq_zero,pow_eq_zero_iff (by decide : 3 ≠ 0)] at hw ⊢
-    exact hw
+    exact he
   rw [← hr'] at hs
   obtain ⟨L,hL⟩ := hs
   have hm := (monic_X.mul ha).of_mul_monic_left
@@ -57,7 +55,6 @@ theorem reduce (h : Clock 4 7 f S 1) (hf : f.Monic) (hd : f.natDegree = 28)
   rw [hL] at hh
   have hp := (monic_X.mul ha).natDegree_mul hm
   have hdeg := hh.degree (by omega) (by omega)
-  rw [he] at hh
   exact ⟨_,_,hm,by omega,hh⟩
 
 def tone (a b c x : K) := (3:K)^6*a^3*(a-b)^6*(a-c)^6*x^5
@@ -86,7 +83,11 @@ theorem no_three (h : Clock 4 7 f S 1) (hf : f.Monic) (hd : f.natDegree = 28)
     (ht : a*x₁+b*x₂+c*x₃ = 0)
     (h₁ : Mark J (tone a b c x₁)) (h₂ : Mark J (tone b a c x₂))
     (h₃ : Mark J (tone c a b x₃)) : False := by
-  obtain ⟨L,l,hm,hl,hr⟩ := reduce h hf hd hr he
+  obtain ⟨L,l,hm,hl,hr⟩ := root_clock h hf hd hr (a := a) (b := b) (c := c) (by
+    intro w hw
+    simp only [IsRoot,he,eval_mul,eval_pow,mul_eq_zero,pow_eq_zero_iff (by decide : 3 ≠ 0)] at hw ⊢
+    exact hw)
+  rw [he] at hr
   have hc' : clusters a c b = clusters a b c := by unfold clusters; ring
   have hb' : clusters b c a = clusters a b c := by unfold clusters; ring
   have hw (r s t x : K) : tone r s t x = tone r t s x := by unfold tone; ring
