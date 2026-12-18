@@ -2,7 +2,7 @@ module
 
 public import J2.Ten375.Input
 
-/-! # Seven tests suffice to isolate the quadratic moment at a tenfold point -/
+/-! # At most seven tests isolate the first quadratic or cubic contribution -/
 
 @[expose] public section
 noncomputable section
@@ -18,7 +18,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 def width (i k : ℕ) : ℕ :=
   if k = 5 then if i < 30 then 0 else 1
   else if k = 10 then if i < 29 then 0 else if i < 31 then 1 else if i < 33 then 2 else 3
-  else 0
+  else if k = 15 then min (i-28) 4 else 0
 
 namespace Setup
 variable (h : Setup P Q f L J)
@@ -27,14 +27,14 @@ include h
 theorem budget (hi : i ≤ 33) :
     ∑ z ∈ f.roots.toFinset, width i (f.rootMultiplicity z) ≤ i-26 := by
   rw [h.orbit.sum (width i) (by simp [width]),h.orbit.order_zero,← Opposite.masses_sum L]
-  rcases h.orders with hr|hr <;> rw [hr] <;> simp [width] <;> split_ifs <;> omega
+  rcases h.orders with hr|hr|hr <;> rw [hr] <;> simp [width] <;> (try split_ifs) <;> omega
 
 theorem vanish (hi : i ≤ 33) (prev : ∀ j < i, Quiet P Q 512 j)
     (hz : z ∈ (border P).roots.toFinset) (hk : 0 < f.rootMultiplicity z)
     (hp : width i (f.rootMultiplicity z) ≤ p)
     (hv : Value (center z P) (y K^p*center z Q) ((border P).rootMultiplicity z) 512 i v) :
     v = 0 := by
-  rcases h.mass hk with he|he
+  rcases h.mass hk with he|he|he
   · rw [h.ord he] at hv
     by_cases ht : i < 30
     · exact MomentOrder.light ((h.toFace.source.centered z).single) (by omega)
@@ -42,11 +42,16 @@ theorem vanish (hi : i ≤ 33) (prev : ∀ j < i, Quiet P Q 512 j)
     simp [he,width,ht] at hp
     exact light_test (ratio_of_source h.toFace.source) hz (h.ord he) (by decide)
       (by decide) (by omega) (by omega) prev (by omega) hv
+  · rw [h.ord he] at hv
+    obtain ⟨U,V,H,path,g⟩ := opening (h.chart he (by decide))
+    apply g.delay _ (h.shift_value he (by decide) prev path hv)
+    simp [width,he] at hp
+    split_ifs at hp <;> omega
   rw [h.ord he] at hv
-  obtain ⟨U,V,H,g,hw⟩ := h.shifted he prev hv
-  apply g.delay _ hw
+  obtain ⟨U,V,H,path,g⟩ := triples (h.chart he (by decide))
+  apply g.delay _ (h.shift_value he (by decide) prev path hv)
   simp [width,he] at hp
-  split_ifs at hp <;> omega
+  omega
 
 theorem quiet (hi : i ≤ 33) : Quiet P Q 512 i := by
   refine h.tests.quiet (by omega) ?_
@@ -62,9 +67,15 @@ theorem quiet (hi : i ≤ 33) : Quiet P Q 512 i := by
 end Setup
 
 theorem exclude (g : Branch P Q H z 125 2 3 100 25 5 1 25 4 10) : False := by
-  obtain ⟨P,Q,f,L,J,z,h,hz⟩ := input g
+  obtain ⟨P,Q,f,L,J,z,h,hz⟩ := input g (.inl rfl)
   have hv := (h.quiet (i := 33) le_rfl).at_order h.tests.monic (h.ord hz) (by decide) 2
-  obtain ⟨U,V,H,t,hu⟩ := h.shifted hz (fun _ hj => h.quiet (by omega)) hv
-  exact t.nonzero hu
+  obtain ⟨U,V,H,path,t⟩ := opening (h.chart hz (by decide))
+  exact t.nonzero (h.shift_value hz (by decide) (fun _ hj => h.quiet (by omega)) path hv)
+
+theorem fifteen (g : Branch P Q H z 125 2 3 100 25 5 1 25 4 15) : False := by
+  obtain ⟨P,Q,f,L,J,z,h,hz⟩ := input g (.inr rfl)
+  have hv := (h.quiet (i := 32) (by decide)).at_order h.tests.monic (h.ord hz) (by decide) 3
+  obtain ⟨U,V,H,path,t⟩ := triples (h.chart hz (by decide))
+  exact t.nonzero (h.shift_value hz (by decide) (fun _ hj => h.quiet (by omega)) path hv)
 
 end J2.Ten375
