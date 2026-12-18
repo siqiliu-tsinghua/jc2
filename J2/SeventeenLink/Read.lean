@@ -19,28 +19,37 @@ variable (h : Gap b d m D c U V P Q)
 include h
 
 /-- Test each secondary root against an individual bound. -/
+theorem read_precision {N W : ℕ} (hu : ∀ t : K, t ≠ 0 → (border U).rootMultiplicity t ≤ l)
+    (hm : 0 < m) (hb : m < b) (hd : 0 < d)
+    (hc : c*l ≤ 2*D)
+    (hl : (j+3*b)*d < k+(2*b-1)*d)
+    (hk : k+2*(2*D) < N) (hw : (↑(2*D:ℕ)+k-↑(3*D:ℕ):ℤ) * ↑l < ↑(2*D:ℕ))
+    (he : i+d*(j+3*m) = 1*k+d*(2*m-1)) (hn : d*(2*m)+(d*(j+3*m)+W) ≤ N) :
+    AtIndex P (y K^j*Q) (2*m) W i 0 := by
+  have hv : Level (dir 1 d) (y K^j*V) (j+3*b) :=
+    (((bound_y _ _).pow _).mul h.right).mono (by rw [Nat.cast_add,add_mul])
+  obtain ⟨B,R,hw',hr⟩ := above_level h.left hv h.nonzero h.degree (by omega) hd (N := N) hl
+  have hz := (hw'.full_order (by omega) h.nonzero h.degree 0).trans h.order
+  have ht := hw'.select_power hz (by omega) (by omega) hk (h.source.multiple (y K^j)) (by
+    intro w hw'₀ hp
+    have ht := hu w hw'₀
+    rw [← hw'.full_order (by omega) h.nonzero h.degree w] at ht
+    exact ⟨by exact_mod_cast (Nat.mul_le_mul_left c ht).trans hc,shrink_weight hw hp ht⟩)
+  have hw₀ : Value U (y K^j*V) (2*m) N k 0 := by
+    simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply,hr] using ht
+  obtain ⟨hu,hp⟩ := read_at h.first
+  obtain ⟨hw,hq⟩ := read_at (product h.second j)
+  have ha := hw₀.next (by omega) hd (by decide : 0 < 1) hu hw he (M := W) (by omega)
+  rwa [hp,hq] at ha
+
 theorem read_bounded (hu : ∀ t : K, t ≠ 0 → (border U).rootMultiplicity t ≤ l)
     (hm : 0 < m) (hb : m < b) (hd : 0 < d)
     (hc : c*l ≤ 2*D)
     (hl : (j+3*b)*d < k+(2*b-1)*d)
     (hk : k+2*(2*D) < 400) (hw : (↑(2*D:ℕ)+k-↑(3*D:ℕ):ℤ) * ↑l < ↑(2*D:ℕ))
     (he : i+d*(j+3*m) = 1*k+d*(2*m-1)) (hn : d*(2*m)+(d*(j+3*m)+100) ≤ 400) :
-    AtIndex P (y K^j*Q) (2*m) 100 i 0 := by
-  have hv : Level (dir 1 d) (y K^j*V) (j+3*b) :=
-    (((bound_y _ _).pow _).mul h.right).mono (by rw [Nat.cast_add,add_mul])
-  obtain ⟨B,R,hw',hr⟩ := above_level h.left hv h.nonzero h.degree (by omega) hd (N := 400) hl
-  have hz := (hw'.full_order (by decide) h.nonzero h.degree 0).trans h.order
-  have ht := hw'.select_power hz (by omega) (by omega) hk (h.source.multiple (y K^j)) (by
-    intro w hw'₀ hp
-    have ht := hu w hw'₀
-    rw [← hw'.full_order (by decide) h.nonzero h.degree w] at ht
-    exact ⟨by exact_mod_cast (Nat.mul_le_mul_left c ht).trans hc,shrink_weight hw hp ht⟩)
-  have hw₀ : Value U (y K^j*V) (2*m) 400 k 0 := by
-    simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply,hr] using ht
-  obtain ⟨hu,hp⟩ := read_at h.first
-  obtain ⟨hw,hq⟩ := read_at (product h.second j)
-  have ha := hw₀.next (by omega) hd (by decide : 0 < 1) hu hw he (M := 100) (by omega)
-  rwa [hp,hq] at ha
+    AtIndex P (y K^j*Q) (2*m) 100 i 0 :=
+  h.read_precision hu hm hb hd hc hl hk hw he hn
 
 /-- The same outer coefficient can be tested on each side. Here the
 individual light weights are bounded by the entire mass outside zero. -/
