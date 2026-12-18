@@ -45,8 +45,9 @@ theorem Bound.parent_gap (a : K) (hu : Bound (mixed u 1) P E)
   intro j hj
   rw [reindex_monomial,reindex_monomial,reindex_monomial,idx_right,hi j hj]
 
-theorem PositiveSide.next_zero_character [CharZero K] [IsAlgClosed K]
-    (p : PositiveSide P Q L r s g A b M B u 1 l E C')
+/-- The horizontal degree may exceed the mass at the starting point of the side. -/
+theorem PositiveSide.next_zero_character [CharZero K] [IsAlgClosed K] {A' : ℕ}
+    (p : PositiveSide P Q L r s g A' b M B u 1 l E C')
     (f : Branch P Q H z g r s M B w v D c k)
     (hc : Centered P Q r s A b q) (hq : A ≤ q+b) (hB : 0 < B) (hb : B < b)
     (hd : 0 < d) (hg : v*u = w+d) (he : v*E = D+d*B)
