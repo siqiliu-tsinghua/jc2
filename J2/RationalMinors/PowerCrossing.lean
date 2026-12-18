@@ -40,8 +40,8 @@ private theorem profile {f : K[X]} {a : K} (ha : a ≠ 0) (hr : 0 < r) (hb : 0 <
 
 variable [CharZero K]
 
-theorem profiles (h : Branch P Q H z (A+b) r s M b u 1 D c k)
-    (hc : Centered P Q r s A b q) (hw : u*b = A) (hq : A < q+b) :
+theorem profiles_of_le (h : Branch P Q H z (A+b) r s M b u 1 D c k)
+    (hc : Centered P Q r s A b q) (hw : u*b = A) (hq : A ≤ q+b) :
     ∃ (U V : Plane K) (J : K) (R S : Plane K),
       Poles.Face r s D c b U V (GD.unitLeading (col H)) J ∧ Keller R S ∧
       Profile R U (r*b) (r*q) u (r*D) ∧ Profile S V (s*b) (s*q) u (s*D) := by
@@ -55,6 +55,9 @@ theorem profiles (h : Branch P Q H z (A+b) r s M b u 1 D c k)
   have hl (x : K) (hx : x ≠ 0) : (J2.row T).rootMultiplicity x < b := by
     have hh := Cover.two_orders ht.ne hx
     rw [ht.degree,ht.order_zero hc] at hh
+    obtain ⟨_,hw₀⟩ := ht.clock
+    have hz := hw₀.no_resonance x
+    rw [one_mul] at hz
     omega
   refine ⟨_,_,_,_,_,hs,?_,
     profile ha h.degrees.left_pos ht.pos h.edge.up hw h.degrees.left
@@ -64,5 +67,12 @@ theorem profiles (h : Branch P Q H z (A+b) r s M b u 1 D c k)
   obtain ⟨v,hv,hj⟩ := h.minimal.keller
   exact ⟨a*(f*v),mul_ne_zero ha (mul_ne_zero hf hv),
     by rw [jac_C_mul_left,jac_C_mul_right,hj,map_mul,map_mul]⟩
+
+theorem profiles (h : Branch P Q H z (A+b) r s M b u 1 D c k)
+    (hc : Centered P Q r s A b q) (hw : u*b = A) (hq : A < q+b) :
+    ∃ (U V : Plane K) (J : K) (R S : Plane K),
+      Poles.Face r s D c b U V (GD.unitLeading (col H)) J ∧ Keller R S ∧
+      Profile R U (r*b) (r*q) u (r*D) ∧ Profile S V (s*b) (s*q) u (s*D) :=
+  profiles_of_le h hc hw hq.le
 
 end J2.RationalMinors
