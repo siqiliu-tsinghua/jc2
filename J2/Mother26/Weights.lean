@@ -50,7 +50,7 @@ private theorem quadratic (hb : B = 2*b+d) (he : E = b*(b+d)) :
   rw [hh]
   exact Fourteen23.shift_rim (Rim.quadratic d).2 _
 
-private theorem widths (hb : B = 2*b+d) (he : E = b*(b+d)) :
+theorem widths (hb : B = 2*b+d) (he : E = b*(b+d)) :
     Rim 1 (tilt b (U B E)) d ∧ Rim 3 (tilt b (L B E)) d ∧ Rim 5 (tilt b (M B E)) d := by
   have hx : Rim 1 (x K) d := by simpa using Rim.x_power 1 d
   have hx' : tilt b (x K) = x K := subst_x _ _

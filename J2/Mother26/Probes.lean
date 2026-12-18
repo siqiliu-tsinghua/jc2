@@ -15,17 +15,17 @@ open MvPolynomial Residue Cluster
 
 variable {K : Type*} [Field K] (B E : K)
 
-private def step : Plane K →ₐ[K] Plane K := (zoom 1 2).comp (center 1)
+def step : Plane K →ₐ[K] Plane K := (zoom 1 2).comp (center 1)
 
-private theorem step_x : step (x K) = x K^2 := by simp [step,zoom,center]
+theorem step_x : step (x K) = x K^2 := by simp [step,zoom,center]
 private theorem step_y : step (y K) = 1+x K*y K := by simp [step,zoom,center,add_comm]
 private theorem step_C (a : K) : step (C a) = C a := by simp [step,zoom,center]
 
-private def D₁ := y K^2-C B*x K*y K+C E*x K^2
-private def U₁ := D₁ B E-1
-private def L₁ := U₁ B E^2*(y K+x K*(D₁ B E-C B))-C E*x K*U₁ B E
+def D₁ := y K^2-C B*x K*y K+C E*x K^2
+def U₁ := D₁ B E-1
+def L₁ := U₁ B E^2*(y K+x K*(D₁ B E-C B))-C E*x K*U₁ B E
 
-private theorem first :
+theorem first :
     step (D B E) = x K^2*D₁ B E ∧ step (U B E) = x K^2*U₁ B E ∧
       step (L B E) = x K^5*L₁ B E := by
   have hd : step (D B E) = x K^2*D₁ B E := by
@@ -57,7 +57,7 @@ def L₂ := W B E^2*(1+x K*y K+x K^2*(D₂ B E-C B))-C E*x K*W B E
 def Quotient (T : Plane K) :=
   D₂ B E*T = L₂ B E^2+C (gamma B E)*L₂ B E+C (eta B E)
 
-private theorem second :
+theorem second :
     step (D₁ B E) = D₂ B E ∧ step (U₁ B E) = x K*W B E ∧
       step (L₁ B E) = x K^2*L₂ B E := by
   have hd : step (D₁ B E) = D₂ B E := by
@@ -68,7 +68,7 @@ private theorem second :
   simp only [L₁,L₂,map_add,map_sub,map_mul,map_pow,step_x,step_y,step_C,hd,hu]
   ring
 
-private theorem quotients : ∃ S T : Plane K, step (M B E) = x K^8*S ∧
+theorem quotients : ∃ S T : Plane K, step (M B E) = x K^8*S ∧
     step S = x K^4*T ∧ Quotient B E T := by
   obtain ⟨S,hs,he⟩ := first_quotient B E
   obtain ⟨hd,_,hl⟩ := second B E
