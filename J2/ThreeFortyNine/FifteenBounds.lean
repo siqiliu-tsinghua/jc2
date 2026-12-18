@@ -32,8 +32,8 @@ theorem ceiling (hT : ∀ j, Residue.Table P (y K^j*Q) (T j) 46 (j+69) 6) :
   have hs : Source (invert 6 46 P) (invert 6 69 Q) 230 345 2 :=
     ht.source h.toData.source (by decide) (by decide) (by decide)
   have hh := ratio_of_source hs
-  have hw : principal (forward T 46) 1 = forward T 46 0 := by
-    simp [principal,block]
+  have hw : principalDet (forward T 46) 1 = forward T 46 0 := by
+    simp [principalDet,block]
   constructor
   · rw [← hw]
     exact principal_degree ht hT (by decide) (k := 144) rfl hh (by decide)

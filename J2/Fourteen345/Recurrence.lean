@@ -33,7 +33,7 @@ private theorem indices (n : ℕ) :
 
 theorem bound [CharZero K] [IsAlgClosed K] (h : Data 4 5 3 2 18 4 P Q R F J)
     (hT : ∀ j, Residue.Table P (y K^j*Q) (T j) 72 (j+90) 4) (n : ℕ) :
-    (principal (forward T 72) (n+1)).natDegree ≤ 3*(n+1)+(n+1)*(n+1)/6 := by
+    (principalDet (forward T 72) (n+1)).natDegree ≤ 3*(n+1)+(n+1)*(n+1)/6 := by
   have ht : Residue.Table P Q R 72 90 4 := h.table
   have hs : Source (invert 4 72 P) (invert 4 90 Q) 276 345 2 :=
     ht.source h.source (by decide) (by decide) (by decide)
@@ -52,12 +52,12 @@ private theorem price (n : ℕ) (hn : n < 8) :
   interval_cases n <;> decide
 
 theorem Signals.impossible (s : Signals M)
-    (hd : ∀ n, (principal M (n+1)).natDegree ≤ 3*(n+1)+(n+1)*(n+1)/6) : False := by
+    (hd : ∀ n, (principalDet M (n+1)).natDegree ≤ 3*(n+1)+(n+1)*(n+1)/6) : False := by
   have h₀ : X^3 ∣ M 0 := X_pow_dvd_iff.mpr fun i hi => s.early i 0 (by decide) (by omega)
   have h₁ : X^4 ∣ M 1 := X_pow_dvd_iff.mpr fun i hi => s.early i 1 (by decide) (by omega)
   have ha : M 0 ≠ 0 := fun he => s.first (by rw [he,coeff_zero])
   have hc : (M 0).natDegree ≤ 3 := by
-    have he : principal M 1 = M 0 := by simp [principal,block]
+    have he : principalDet M 1 = M 0 := by simp [principalDet,block]
     have hh := hd 0
     rw [he] at hh
     exact hh

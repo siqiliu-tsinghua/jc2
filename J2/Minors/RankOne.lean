@@ -13,7 +13,7 @@ open Polynomial Matrix Residue MomentOrder Moment
 variable {K : Type*} [Field K] {M : ℕ → K[X]} {t : K[X]} {n i h m k d N γ E F : ℕ}
     {P Q R : Plane K} {T : ℕ → Plane K} {c : ℤ}
 
-def principal (M : ℕ → K[X]) (n : ℕ) :=
+def principalDet (M : ℕ → K[X]) (n : ℕ) :=
   (block M (Fin.val : Fin n → ℕ) Fin.val).det
 
 theorem first_ratio (h : (M 0).natDegree ≤ i)
@@ -46,7 +46,7 @@ theorem progression {t : K[X]} (h₀ : X^i ∣ M 0) (ht : X^k ∣ t) (j : ℕ) :
 remaining columns makes the first discrepancy the diagonal of a triangle. -/
 theorem principal_step (ha : M 0 ≠ 0)
     (hprev : ∀ j < n+1, M j = M 0*t^j)
-    (hd : (principal M (n+1)).natDegree < i+n*k)
+    (hd : (principalDet M (n+1)).natDegree < i+n*k)
     (h₀ : X^i ∣ M 0) (hw : X^k ∣ M (n+1)-M 0*t^(n+1)) :
     M (n+1) = M 0*t^(n+1) := by
   let A := block M (Fin.val : Fin (n+1) → ℕ) Fin.val
@@ -68,7 +68,7 @@ theorem principal_step (ha : M 0 ≠ 0)
     by_cases hr : r = 0
     · simp [A,block,hr]
     simp [A,block,hr,ite_mul]
-  have hv : principal M (n+1) = M 0*(B.submatrix Fin.succ Fin.succ).det := by
+  have hv : principalDet M (n+1) = M 0*(B.submatrix Fin.succ Fin.succ).det := by
     change A.det = _
     rw [← one_mul A.det,← he,← det_mul]
     change B.det = _
@@ -94,7 +94,7 @@ theorem principal_step (ha : M 0 ≠ 0)
         mul_left_comm,← pow_add,show r.val+1+(n-(r.val+1)+1) = n+1 by omega]
     simp_rw [hdiag]
     simp
-  have heq : (Equiv.Perm.sign (Fin.revPerm (n := n)) : K[X])*principal M (n+1) =
+  have heq : (Equiv.Perm.sign (Fin.revPerm (n := n)) : K[X])*principalDet M (n+1) =
       M 0*(M (n+1)-M 0*t^(n+1))^n := by
     rw [hv,mul_left_comm,← ht',Matrix.det_permute']
   have hh : X^(i+n*k) ∣ M 0*(M (n+1)-M 0*t^(n+1))^n := by
@@ -114,9 +114,9 @@ theorem principal_degree [CharZero K] [IsAlgClosed K]
     (hs : Ratio (invert γ m P) (invert γ n Q) E F c) (hc : c*m ≤ E)
     (he : h*k+((∑ r : Fin h, r.val)+(∑ s : Fin h, s.val))*γ = N)
     (hh : ((h:ℤ)*E+N-d-1-h*F)*m < (h:ℤ)*h*E) :
-    (principal (forward T m) h).natDegree ≤ d := by
-  have hd : (principal (forward T m) h).natDegree ≤ N := by
-    rw [principal,det_apply']
+    (principalDet (forward T m) h).natDegree ≤ d := by
+  have hd : (principalDet (forward T m) h).natDegree ≤ N := by
+    rw [principalDet,det_apply']
     apply natDegree_sum_le_of_forall_le
     intro σ _
     let A := block (forward T m) (Fin.val : Fin h → ℕ) Fin.val

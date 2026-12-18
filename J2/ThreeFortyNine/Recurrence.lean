@@ -15,10 +15,10 @@ variable {K : Type*} [Field K] {M : ℕ → K[X]} {μ L : ℕ → K} {z : K}
 
 structure Ceiling (M : ℕ → K[X]) : Prop where
   first : (M 0).natDegree ≤ 24
-  second : (principal M 2).natDegree ≤ 50
-  third : (principal M 3).natDegree ≤ 78
-  fourth : (principal M 4).natDegree ≤ 108
-  fifth : (principal M 5).natDegree ≤ 140
+  second : (principalDet M 2).natDegree ≤ 50
+  third : (principalDet M 3).natDegree ≤ 78
+  fourth : (principalDet M 4).natDegree ≤ 108
+  fifth : (principalDet M 5).natDegree ≤ 140
 
 /-- The fivefold root z can first contribute at index 28. At its first
 nonzero index it contributes only the constant Taylor coefficient. -/
@@ -45,13 +45,13 @@ private theorem zero_of_order {f : K[X]} (h : X^d ∣ f) (hd : f.natDegree < d) 
 theorem Ceiling.zero (h : Ceiling M) (hs : Values M μ L z) (he : M 0 = 0) :
     M 2 = 0 := by
   have hd := h.second
-  have h₂ : principal M 2 = -(M 1)^2 := by
-    norm_num [principal,Matrix.det_fin_two,block,he,pow_two]
+  have h₂ : principalDet M 2 = -(M 1)^2 := by
+    norm_num [principalDet,Matrix.det_fin_two,block,he,pow_two]
   rw [h₂,natDegree_neg,natDegree_pow] at hd
   have h₁ := zero_of_order (hs.initial (j := 1) (d := 26)
     (by decide) (by decide) (by decide)) (by omega)
-  have he' : principal M 3 = -(M 2)^3 := by
-    norm_num [principal,Matrix.det_fin_three,block,he,h₁]
+  have he' : principalDet M 3 = -(M 2)^3 := by
+    norm_num [principalDet,Matrix.det_fin_three,block,he,h₁]
     ring
   have ht := h.third
   rw [he',natDegree_neg,natDegree_pow] at ht
