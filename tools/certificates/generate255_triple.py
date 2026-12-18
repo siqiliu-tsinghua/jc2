@@ -14,7 +14,7 @@ import sys
 from flint import nmod_mat
 import sympy as sp
 
-from linear import combine, lean_list, literal, prime_labels, product
+from linear import combine, grouped_cuts, lean_list, literal, prime_labels, product
 from projective import groups, labels, weight_of
 
 
@@ -171,9 +171,18 @@ class Certificate:
         namespace = "TwoFiftyFive.Triple" if PRIME == 11 else "UnitGap"
         imports = "" if PRIME == 11 else " TwoFiftyFive TwoFiftyFive.Triple"
         prime = "" if PRIME == 11 else f"  prime := {PRIME}\n"
+        # Data.polys lists the clock rows first, then the minors. The last
+        # group of 4023Linear alone uses 15,230 terms from those polynomials.
+        sizes = [len(p[-1]) for p in self.rows+self.minors]
+        blocks = [groups(combo) for _, _, combo in self.combos]
+        cuts = [grouped_cuts(sizes, g, 16000) for g in blocks]
+        helper = inputs = ""
+        if any(cuts):
+            helper = "\nmeta import J2.TwoFiftyFive.Triple.Verify\nimport J2.Check.GroupedCheck"
+            inputs = "\nprivate abbrev inputs := problem.polys\n"
         text = f"""module
 
-public import J2.TwoFiftyFive.Triple.Verify
+public import J2.TwoFiftyFive.Triple.Verify{helper}
 
 /-! # Profile {self.case}, {'linear' if self.linear else 'constant'} phase factor
 
@@ -200,15 +209,18 @@ def problem : Data where
 
 theorem valid : problem.Valid := by
   constructor <;> decide +kernel
-"""
-        for i, (v, k, combo) in enumerate(self.combos):
+{inputs}"""
+        for i, (v, k, _) in enumerate(self.combos):
             f = "[(1,1)]" if v is None else f"(atom {v})"
+            check = "  decide +kernel"
+            if cuts[i]:
+                check = f"  unfold modChunk\n  verify_grouped inputs proof{i} {literal(cuts[i])}"
             text += f"""
-def proof{i} : Groups := {lean_list(groups(combo))}
+def proof{i} : Groups := {lean_list(blocks[i])}
 
 theorem checked{i} :
     modChunk {PRIME} problem.polys proof{i} (saturate problem.source {f} {k}) = true := by
-  decide +kernel
+{check}
 """
         statement = "T.coeff 2 = 0 ∧ T.coeff 1 = 0 ∧ D.coeff 0 = 0" if self.special else "False"
         lemma = "constraints" if self.special else "impossible"
