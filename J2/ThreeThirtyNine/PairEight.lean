@@ -35,7 +35,7 @@ private theorem light_root {f : K[X]} {J : K}
   rw [← h.degree,← GD.degree_sum,he,← smul_eq_mul,← Finset.sum_const] at hh
   exact hh.not_ge (Finset.sum_le_sum (fun t ht => (hc t ht).le))
 
-private theorem joined {f : K[X]} {J : K}
+theorem joined_pair_eight {f : K[X]} {J : K}
     (h : RatioMoment.Heavy 2 3 8 3 24 8 2 1 1 P Q f J z) : False := by
   obtain ⟨w,hw⟩ := light_root h
   have hn (t : K) : Parent (center t P) 2 8 2 :=
@@ -68,6 +68,6 @@ theorem pair_eight (g : Routed P Q H z 2 3 88 24 88 24 4 1 8 3 8 ⟨88,8,[]⟩) 
   obtain ⟨U,V,f,J,x,h⟩ := RatioMoment.input g.toBranch g.centered (n := 1) (p := 1)
     (e := 12) (l := 2) (by decide) (by decide) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (by decide +kernel)
-  exact joined h
+  exact joined_pair_eight h
 
 end J2.ThreeThirtyNine

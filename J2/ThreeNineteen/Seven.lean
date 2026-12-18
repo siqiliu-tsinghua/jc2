@@ -24,7 +24,7 @@ private theorem inside {a b : ℤ} (h : Bound (axis 1) P a) (c u : K) :
   rw [wt_dir]
   omega
 
-theorem seven_pole (g : Branch P Q H z 63 3 5 24 9 3 1 3 2 7)
+theorem seven_pole {d : ℕ} (g : Branch P Q H z d 3 5 24 9 3 1 3 2 7)
     (hp : Top (axis 1) P 27) (hq : Top (axis 1) Q 45)
     (hr : Fraction P Q 27 A R) (hd : A*slice P 27 ≠ 0) :
     slice R 26 ≠ 0 ∧ (A*slice P 27).rootMultiplicity 0 ≤ (slice R 26).rootMultiplicity 0+3 := by
