@@ -34,8 +34,8 @@ theorem row_le (h : Bound (inward 2 3) P (-((2:ℤ)*m))) (he : i+2*m < 2*(j+1)) 
   rw [row_entry h,← slice_coeff,slice_zoom]
   exact X_pow_dvd_iff.mp (dvd_mul_right _ _) _ (by omega)
 
-namespace Centered
-variable (h : Centered P Q R f J)
+namespace Local
+variable (h : Local P Q f J)
 include h
 
 theorem terminal : ∃ u L : K, EndForm 2 3 14 3 (border (angP P)) (border (angQ Q)) u L ∧ L ≠ 0 := by
@@ -64,6 +64,23 @@ theorem amplitudes (n : ℕ) (hn : n = 0 ∨ n = 3) :
   rcases hn with rfl|rfl
   · exact moment t hL (by decide : 5 ≤ 5) (by decide) rfl hl hh he
   exact moment t hL (by decide : 5 ≤ 6) (by decide) rfl hl hh he
+
+end Local
+
+namespace Centered
+variable (h : Centered P Q R f J)
+include h
+
+theorem terminal : ∃ u L : K, EndForm 2 3 14 3 (border (angP P)) (border (angQ Q)) u L ∧ L ≠ 0 :=
+  h.localData.terminal
+
+theorem source : ∃ L : K, L ≠ 0 ∧
+    localJac 4 6 (angP P) (angQ Q) = x K^0*vertical (C L) :=
+  h.localData.source
+
+theorem amplitudes (n : ℕ) (hn : n = 0 ∨ n = 3) :
+    ∀ u, Amplitude (border (angP P)) (X^n*border (angQ Q)) u → u ≠ 0 :=
+  h.localData.amplitudes n hn
 
 end Centered
 

@@ -62,7 +62,7 @@ theorem second_shape (hL : 2*A*derivative B-3*derivative A*B = C J)
   apply mul_left_cancel₀ (by norm_num : (2:K[X]) ≠ 0)
   linear_combination h₂
 
-theorem Quiet.second_zero (h : Quiet P Q R f J) : coeffX (angP P) 2 = 0 := by
+theorem LocalQuiet.second_zero (h : LocalQuiet P Q f J) : coeffX (angP P) 2 = 0 := by
   obtain ⟨a,L,t,hL⟩ := h.terminal
   obtain ⟨_,_,he⟩ := h.source
   have h₁ := h.stationary.1
@@ -84,5 +84,8 @@ theorem Quiet.second_zero (h : Quiet P Q R f J) : coeffX (angP P) 2 = 0 := by
     exact mul_ne_zero (mul_ne_zero (by norm_num : -(2*((2:ℕ):K)+5) ≠ 0) hw') hn
       (by rw [← he',mul_zero])
   rw [hw.first,hz,map_zero,zero_mul]
+
+theorem Quiet.second_zero (h : Quiet P Q R f J) : coeffX (angP P) 2 = 0 :=
+  h.localQuiet.second_zero
 
 end J2.Fourteen23

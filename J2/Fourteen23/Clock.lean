@@ -22,7 +22,7 @@ structure Light (A B : K[X]) : Prop where
   quiet : A.coeff 1 = 0
   eqn : 23*(A*B)+2*(X*derivative A*B)-5*(X*A*derivative B)-23*A = 0
 
-theorem Quiet.light (h : Quiet P Q R f J) : ∃ A B : K[X], Light A B := by
+theorem LocalQuiet.light (h : LocalQuiet P Q f J) : ∃ A B : K[X], Light A B := by
   obtain ⟨A,hA,hn⟩ := order_factor h.full.monic.ne_zero 0
   rw [h.root,map_zero,sub_zero] at hA
   have ha : A ≠ 0 := fun e => hn (by rw [e,eval_zero])
@@ -62,5 +62,8 @@ theorem Quiet.light (h : Quiet P Q R f J) : ∃ A B : K[X], Light A B := by
   rw [derivative_mul,derivative_C,derivative_mul,derivative_ofNat]
   apply mul_left_cancel₀ (X_ne_zero (R := K))
   linear_combination 23*C c*he
+
+theorem Quiet.light (h : Quiet P Q R f J) : ∃ A B : K[X], Light A B :=
+  h.localQuiet.light
 
 end J2.Fourteen23

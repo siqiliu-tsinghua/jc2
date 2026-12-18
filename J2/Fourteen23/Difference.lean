@@ -44,7 +44,7 @@ theorem SourceRow.low (hs : SourceRow P Q) (ht : Tie P Q 2 3 14 2 3) (hi : i < 2
     show i+28*(2*3) = i+30+3*46 by omega,entry_pad,← slice_coeff,slice_zoom]
   exact X_pow_dvd_iff.mp (dvd_mul_right _ _) _ (by omega)
 
-theorem Centered.bounds (h : Centered P Q R f J) :
+theorem Local.bounds (h : Local P Q f J) :
     let A := border (angP P)
     let B := border (angQ Q)
     let p := coeffX (angP P) 1
@@ -79,5 +79,13 @@ theorem short (ha : A.natDegree = 28) (hb : B.natDegree = 42) (hp : D.natDegree 
   · simp [hw]
   rw [natDegree_mul (ne_zero_of_natDegree_gt (show 0 < B.natDegree by omega)) hw,hb] at hv
   omega
+
+theorem Centered.bounds (h : Centered P Q R f J) :
+    let A := border (angP P)
+    let B := border (angQ Q)
+    let p := coeffX (angP P) 1
+    let q := coeffX (angQ Q) 1
+    (B^2-A^3).natDegree ≤ 15 ∧ (2*B*q-3*A^2*p).natDegree ≤ 15 :=
+  h.localData.bounds
 
 end J2.Fourteen23

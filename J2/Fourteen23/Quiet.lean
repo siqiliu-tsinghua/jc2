@@ -67,4 +67,28 @@ theorem quiet : ∃ U V W, Quiet U V W f J := by
 
 end Centered
 
+/-- The local branch used after the two tested moments have been isolated.
+It applies also to a column with a nonconstant leading coefficient. -/
+structure Local (P Q : Plane K) (f : K[X]) (J : K) : Prop where
+  full : Face 2 3 10 4 20 P Q f J
+  root : f.rootMultiplicity 0 = 14
+  other : ∀ t, t ≠ 0 → f.rootMultiplicity t ≤ 2
+  src : SourceRow P Q
+
+theorem Local.tied (h : Local P Q f J) : Tie P Q 2 3 14 2 3 := by
+  have hh : Heavy P Q f J 0 := ⟨h.full,h.root,h.other⟩
+  simpa [center] using hh.tie
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Centered.localData (h : Centered P Q R f J) : Local P Q f J :=
+  ⟨h.full.toFace,h.root,h.other,h.src⟩
+
+structure LocalQuiet (P Q : Plane K) (f : K[X]) (J : K) : Prop extends Local P Q f J where
+  one : AtIndex (angP P) (vertical X*angQ Q) 28 3 1 0
+  two : AtIndex (angP P) (vertical (X^2)*angQ Q) 28 3 2 0
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Quiet.localQuiet (h : Quiet P Q R f J) : LocalQuiet P Q f J :=
+  ⟨h.localData,h.one,h.two⟩
+
 end J2.Fourteen23

@@ -32,7 +32,7 @@ theorem bracket (h : localJac 4 6 P Q = x K^0*vertical (C J)) :
   norm_num at ht
   linear_combination ht
 
-theorem Quiet.stationary (h : Quiet P Q R f J) :
+theorem LocalQuiet.stationary (h : LocalQuiet P Q f J) :
     coeffX (angP P) 1 = 0 ∧ coeffX (angQ Q) 1 = 0 := by
   obtain ⟨a,L,t,_⟩ := h.terminal
   obtain ⟨b,hb,he⟩ := h.source
@@ -47,5 +47,9 @@ theorem Quiet.stationary (h : Quiet P Q R f J) :
   have hm := h.one.amplitude (by decide) (by decide) t.da (.inl rfl) (by intro; contradiction)
   rw [coeffX_vertical_mul,map_mul,border_vertical] at hm
   exact first_zero (by rw [t.da];decide) hu hn hp hq hm
+
+theorem Quiet.stationary (h : Quiet P Q R f J) :
+    coeffX (angP P) 1 = 0 ∧ coeffX (angQ Q) 1 = 0 :=
+  h.localQuiet.stationary
 
 end J2.Fourteen23
