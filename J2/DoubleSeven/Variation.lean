@@ -45,23 +45,34 @@ private theorem deriv_row (h : a = 2*(C u+C w*X^2)*derivative A-C c*C w*X*A) :
 
 set_option maxHeartbeats 650000 in
 omit [CharZero K] in
-theorem Variation.homogeneous (v : Variation A B a b D E u w J) :
+theorem homogeneous_of_rows
+    (first : a = 2*(C u+C w*X^2)*derivative A-2*C w*X*A)
+    (other : b = 2*(C u+C w*X^2)*derivative B-3*C w*X*B)
+    (one : a*derivative B-3*derivative a*B+2*A*derivative b-2*derivative A*b = 0)
+    (two : -3*derivative D*B+2*A*derivative E-derivative A*E+
+      a*derivative b-2*derivative a*b = 0) :
     -3*derivative (correction u w 1 a D)*B+
       2*A*derivative (correction u w 2 b E)-derivative A*correction u w 2 b E = 0 := by
   have ha := deriv_row (c := 2) (A := A) (a := a) (u := u) (w := w)
-    (by rw [map_ofNat]; exact v.first)
+    (by rw [map_ofNat]; exact first)
   have hb := deriv_row (c := 3) (A := B) (a := b) (u := u) (w := w)
-    (by rw [map_ofNat]; exact v.other)
+    (by rw [map_ofNat]; exact other)
   rw [map_ofNat] at ha hb
-  have ht := congrArg derivative v.one
+  have ht := congrArg derivative one
   simp only [derivative_sub,derivative_add,derivative_mul,derivative_ofNat,map_zero,
     zero_mul,zero_add] at ht
   unfold correction
   simp only [Nat.cast_one,Nat.cast_ofNat,derivative_sub,derivative_mul,derivative_add,
     derivative_pow,derivative_ofNat,derivative_X,derivative_C]
   norm_num [map_ofNat]
-  linear_combination 2*v.two-2*(C u+C w*X^2)*ht-C w*X*v.one -
-    derivative b*v.first + 2*derivative a*v.other - a*hb + 2*b*ha
+  linear_combination 2*two-2*(C u+C w*X^2)*ht-C w*X*one -
+    derivative b*first + 2*derivative a*other - a*hb + 2*b*ha
+
+omit [CharZero K] in
+theorem Variation.homogeneous (v : Variation A B a b D E u w J) :
+    -3*derivative (correction u w 1 a D)*B+
+      2*A*derivative (correction u w 2 b E)-derivative A*correction u w 2 b E = 0 := by
+  exact homogeneous_of_rows v.first v.other v.one v.two
 
 theorem Variation.shape (v : Variation A B a b D E u w J) :
     ∃ (V : K[X]) (s : K), V.natDegree ≤ 3 ∧
