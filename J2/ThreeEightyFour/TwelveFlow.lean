@@ -97,7 +97,7 @@ theorem reduce (h : Column P Q f J) (l : Lift P Q)
   linear_combination he + (4*f^4*derivative T-(6-n:K[X])*f^3*derivative f*T)*hu
 
 omit [CharZero K] [IsAlgClosed K] in
-private theorem euler (A : K[X]) : (X*derivative A).natDegree ≤ A.natDegree ∧
+theorem euler (A : K[X]) : (X*derivative A).natDegree ≤ A.natDegree ∧
     ∀ i, (X*derivative A).coeff i = i*A.coeff i := by
   have he (i : ℕ) : (X*derivative A).coeff i = i*A.coeff i := by
     cases i with
