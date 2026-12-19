@@ -148,4 +148,6 @@ $$
 
 [末端生成器](../tools/certificates/generate384_eight.py) 用加权次数 34 的整系数恒等式替代[早期结式试算](../tools/certificates/explore384_quartics.py)。在权 $(1,2)$ 下，三个双次数为 $(20,8),(21,9),(12,5)$ 的[二元式](../J2/ThreeEightyFour/AtlasObstructions.lean)的多项式线性组合等于 $N v^2(v-1)^4 w^4(v^2-4w-1)^3$，$N$ 是非零正整数。模素数仅用于选择子矩阵，实际证书是整系数恒等式。[Grid.Endgame.impossible](../J2/ThreeEightyFour/AtlasIdentity.lean) 已通过内核和公理检查。
 
-**待证部分。** 两对角和四个第五行系数给六元线性系统，以 $U=u^2$ 为第六个未知量。结合 $(4,3),(4,2)$ 及 $U=u^2$ 推出三个二元式。另排除 $v=0,1$。
+[AtlasCramer](../J2/ThreeEightyFour/AtlasCramer.lean) 以 $U=u^2$ 为新变量，把两对角和四个第五行系数化为六个分子恒等式，共同分母为 $80v(v-1)(v^2-4w-1)^2$。所有等式均不要求分母非零。[EightRows.regular](../J2/ThreeEightyFour/AtlasExceptional.lean) 排除两个特例。若 $v=0$，有 $w=5/52$，其余方程化为 $U$ 的三个二次式。若 $v=1$，有 $w=-32/35$，余下三个二次式改用 $q$。两种情形均由常数线性组合得 $1=0$。若 $v^2-4w-1=0$，第二个对角方程迫使 $v=0$。
+
+**待证部分。** 以六个分子公式代入 $(4,3),(4,2)$ 及 $U=u^2$，连接三个二元式。

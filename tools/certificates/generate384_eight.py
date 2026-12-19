@@ -131,3 +131,116 @@ theorem impossible {{K : Type*}} [Field K] [CharZero K] {{v w : K}}
 
 
 terminal()
+
+codes = ["E","H","L","U","Q","S"]
+his = ["e","h","l","u","q","u^2"]
+basic = "variable {K : Type*} [Field K]\n"
+params = "variable [CharZero K] {e h l q u v w : K}\n"
+assume = "(p : EightRows e h l q u v w)"
+
+
+def plain(expr):
+    return show(expr,"")
+
+
+def combine(coefs, lemmas):
+    return " +\n    ".join(f"({plain(S.factor(k))})*{lemma}" for k,lemma in zip(coefs,lemmas)
+                         if k != 0)
+
+
+def cramer():
+    body = basic+"""
+def den (v w : K) := 80*v*(v-1)*(v^2-4*w-1)^2
+"""
+    for key,val in zip(codes,vals):
+        body += f"\ndef num{key} (v w : K) := {plain(S.expand(4*val))}\n"
+    body += "\n"+params
+    for ii,(key,expr) in enumerate(zip(codes,his)):
+        combination = combine([12*cf for cf in T0.row(ii)], ["p."+name for name in labels])
+        body += f"""
+set_option maxHeartbeats 1200000 in
+theorem EightRows.value{key} {assume} :
+    den v w*{expr} = num{key} v w := by
+  apply mul_left_cancel₀ (show (3:K) ≠ 0 by norm_num)
+  unfold den num{key}
+  linear_combination {combination}
+"""
+    write("Cramer", "EightRows", "Six simultaneous numerator identities",body)
+
+
+cramer()
+
+def specialize(vv,ww):
+    sp={v:vv,w:ww}
+    mm=M0.subs(sp)
+    kk=K0.subs(sp)
+    solution=list(next(iter(S.linsolve((mm,kk),unknowns))))
+    free = next(key for key,ex in zip(unknowns,solution) if key==ex)
+    subst=dict(zip(unknowns,solution))
+    reduced=[(rr.subs(sp).xreplace(subst)).expand() for rr in [F0,*rows[6:]]]
+    return free,solution,reduced
+
+def exceptional(vv,ww):
+    free,sol,rel=specialize(vv,ww)
+    mm=M0.subs({v:vv,w:ww})
+    keep=[ii for ii,key in enumerate(unknowns) if key!=free]
+    selected=list(mm.T.rref()[1])
+    inv=mm.extract(selected,keep).inv()
+    table=S.Matrix([[rr.coeff(free,ii) for rr in rel] for ii in range(3)])
+    elim=table.inv()[:,0]
+    out=f"""
+set_option maxHeartbeats 1400000 in
+theorem EightRows.not_{'one' if vv else 'zero'} {assume} : v ≠ {vv} := by
+  rintro rfl
+  have hw : w = {plain(ww)} := by
+"""
+    if vv:
+        out+="""    have he := p.valueQ
+    unfold den numQ at he
+    apply mul_left_cancel₀ (pow_ne_zero 3 p.wn)
+    linear_combination (-1/35840)*he
+"""
+    else:
+        out+="    linear_combination (10/52)*p.left+(1/52)*p.r51\n"
+    out+="  subst w\n"
+    if free == U:
+        out+="  let T := u^2\n  have hS : u^2 = T := rfl\n"
+    rewrites=[]
+    for ii,idx in enumerate(keep):
+        comb=combine(inv.row(ii),["p."+labels[k] for k in selected])
+        out+=f"""  have h{codes[idx]} : {his[idx]} = {plain(sol[idx]).replace('U','T')} := by
+    linear_combination {comb}
+"""
+        if idx!=5:
+            rewrites.append("h"+codes[idx])
+    comb=combine(elim,["hS","ht","hs"])
+    out+=f"""  have ht := p.r43
+  have hs := p.r42
+  rw [{','.join(rewrites)}] at ht hs
+  rw [hU] at hS
+  apply one_ne_zero (α := K)
+  linear_combination {comb}
+"""
+    return out
+
+
+def special():
+    body=basic+params
+    body+=exceptional(0,S.Rational(5,52))
+    body+=exceptional(1,-S.Rational(32,35))
+    body+=f"""
+theorem EightRows.gap {assume} : v^2-4*w-1 ≠ 0 := by
+  intro hz
+  have hh := p.right
+  rw [hz,mul_zero,add_zero] at hh
+  exact mul_ne_zero (mul_ne_zero (by norm_num) p.ln) (pow_ne_zero 2 p.not_zero) hh
+
+theorem EightRows.regular {assume} : den v w ≠ 0 := by
+  unfold den
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) p.not_zero)
+    (sub_ne_zero.mpr p.not_one)) (pow_ne_zero _ p.gap)
+"""
+    write("Exceptional","Cramer","Degenerate cases of the scalar system",body)
+
+
+special()
