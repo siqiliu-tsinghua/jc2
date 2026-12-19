@@ -15,11 +15,11 @@ variable {K : Type*} [Field K] {P Q H : Plane K} {f : K[X]} {z α β J : K}
     {r s D n i k c u v a g M B : ℕ}
 
 theorem gap (hp : Bound (mixed u v) P ↑(r*D:ℕ)) (hu : Bound (mixed 4 1) P ↑(r*4:ℕ))
-    (hv : u = v*4+1) (hd : D = v*4+B) (α : K) :
+    (hv : u = v*4+a) (hd : D = v*4+a*B) (α : K) :
     let U := MvPolynomial.C α*reindex (mixed u v) ↑(r*D:ℕ) 1 P
-    Bound (inward 1 1) U (-↑(r*B:ℕ)) ∧
-    focus 1 1 (r*B) U = ramify v (MvPolynomial.C α*columnAt 4 (r*4) P) := by
-  obtain ⟨h₁,h₂⟩ := hp.ramified_gap (d := 1) (m := r*B)
+    Bound (inward a 1) U (-((a:ℤ)*↑(r*B:ℕ))) ∧
+    focus a 1 (r*B) U = ramify v (MvPolynomial.C α*columnAt 4 (r*4) P) := by
+  obtain ⟨h₁,h₂⟩ := hp.ramified_gap (d := a) (m := r*B)
     (hu : Bound (mixed ↑(4:ℕ) 1) P ↑(r*4:ℕ))
     (by rw [hd]; ring) hv
   refine ⟨by simpa only [Nat.cast_one,one_mul] using h₁.C_mul α,?_⟩
@@ -50,8 +50,8 @@ theorem Index.ramified_four
     (h : Branch P Q H z g 3 4 M B 4 1 4 3 3)
     (hp : Bound (mixed u v) P ↑(3*D:ℕ)) (hq : Bound (mixed u v) Q ↑(4*D:ℕ))
     (ha : α ≠ 0) (hb : β ≠ 0) (hz : f.rootMultiplicity 0 = B)
-    (hv : u = v*4+1) (hd : D = v*4+B) (hv' : 0 < v)
-    (hn : n+1 = 7*B+25*v) (hr : D*(25*v) < n*(v*4))
+    (hv : u = v*4+a) (hd : D = v*4+a*B) (hv' : 0 < v)
+    (hn : n+a = 7*(a*B)+25*v) (hr : D*(25*v) < n*(v*4))
     (hj : localJac (↑(3*D:ℕ)) (↑(4*D:ℕ))
       (MvPolynomial.C α*reindex (mixed u v) ↑(3*D:ℕ) 1 P)
       (MvPolynomial.C β*reindex (mixed u v) ↑(4*D:ℕ) 1 Q) = MvPolynomial.C J*x K^n)
@@ -67,11 +67,11 @@ theorem Index.ramified_four
     have hj₀ := inward_source hp' hq' hj
     rw [← hu,← hw,focus,focus]
     simp only [Nat.cast_one,one_mul,Int.cast_one] at hj₀ ⊢
-    convert hj₀ using 3 <;> omega
+    convert hj₀ using 3 <;> push_cast <;> ring_nf <;> omega
   rw [← hu,← hw] at hh
   have h₀ : center (0:K) = AlgHom.id K (Plane K) := by ext j; fin_cases j <;> simp [center]
-  obtain ⟨_,j,he',ht⟩ := hi.descend (a := 1) (b := 1) (c := 1) hz
-    (by rw [h₀]; exact .refl) (by decide) (by omega) hr (by simpa using hp') (by simpa using hq')
+  obtain ⟨_,j,he',ht⟩ := hi.descend (a := a) (b := 1) (c := 1) hz
+    (by rw [h₀]; exact .refl) (by decide) (by rw [one_mul,hd,add_comm]) hr (by simpa using hp') (by simpa using hq')
     hh h.col_degree
   obtain ⟨hr₀,hr₁⟩ := Cover.positive_zero h
   rw [GD.unit_order h.col_ne] at hr₀ hr₁

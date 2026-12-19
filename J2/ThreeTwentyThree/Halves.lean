@@ -25,7 +25,7 @@ theorem nineHalves (g : Routed P Q H z 3 4 64 16 28 8 4 1 4 3 3
     (show 4 ∈ Opposite.masses L by simp [hl])
   have hz := (GD.unit_order s.col_ne w).trans hw
   obtain ⟨i,hi⟩ := CommonRow.index h (z := 0) (by rw [h₀]; decide) (by rw [h₀]; decide)
-  have he := hi.ramified_four g.toBranch s.first.bound s.second.bound ha hb h₀
+  have he := hi.ramified_four (a := 1) g.toBranch s.first.bound s.second.bound ha hb h₀
     rfl rfl (by decide) rfl (by decide) h.equation h.jn
   obtain rfl : i = 100 := by omega
   have hc := h.chart hz (by decide)
