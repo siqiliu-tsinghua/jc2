@@ -112,7 +112,11 @@ $4(Q^2-P^3)=x^{27}\{4U^3-12S^2D+x^9(9V^2-36UD)\}$
 
 [AtlasAcross](../J2/ThreeEightyFour/AtlasAcross.lean) 给出 $i+2j$ 消失阶至少 $7,5,3,1$。[AtlasLight](../J2/ThreeEightyFour/AtlasLight.lean) 已将二重父宽 $11/3$ 的界保存在 `Frame.far`，配方后仍保留。[AtlasQuartic](../J2/ThreeEightyFour/AtlasQuartic.lean) 证明 $S^4=3P^2+6S^2P-8SQ-12x^{27}D$。若 $x$ 阶 $u$，$P,Q$ 阶至少 $2l,3l$，且 $27u>4(l-1)$，则 $S$ 阶至少 $l$，$U,V$ 阶至少 $2l-9u,3l-18u$。
 
-[AtlasSpot](../J2/ThreeEightyFour/AtlasSpot.lean)、[AtlasSites](../J2/ThreeEightyFour/AtlasSites.lean) 用局部坐标的雅可比单位把两处换元接回折叠表。`Frame.axis` 给出原轴权 $(1,4)$，`Frame.double` 给出二重父权 $(3,11)$。[AtlasSiteOrders](../J2/ThreeEightyFour/AtlasSiteOrders.lean)、[AtlasTwelfth](../J2/ThreeEightyFour/AtlasTwelfth.lean) 分别给出 $S,U,V$ 下界 $7,5,3$ 和 $21,15,9$。二重处雅可比单位迫使范数真阶 132。若 $V$ 阶至少 13，则 $S,U$ 阶至少 $22,17$，故 $D$ 阶至少 7。由于 $7\notin 3\mathbb N+11\mathbb N$，$D,U$ 阶至少 $8,18$，从而范数阶至少 133，矛盾。`Pieces.nonvanishing` 已验。接续归一化后的两次降次。
+[AtlasSpot](../J2/ThreeEightyFour/AtlasSpot.lean)、[AtlasSites](../J2/ThreeEightyFour/AtlasSites.lean) 用局部坐标的雅可比单位把两处换元接回折叠表。`Frame.axis` 给出原轴权 $(1,4)$，`Frame.double` 给出二重父权 $(3,11)$。[AtlasSiteOrders](../J2/ThreeEightyFour/AtlasSiteOrders.lean)、[AtlasTwelfth](../J2/ThreeEightyFour/AtlasTwelfth.lean) 分别给出 $S,U,V$ 下界 $7,5,3$ 和 $21,15,9$。二重处雅可比单位迫使范数真阶 132。若 $V$ 阶至少 13，则 $S,U$ 阶至少 $22,17$，故 $D$ 阶至少 7。由于 $7\notin 3\mathbb N+11\mathbb N$，$D,U$ 阶至少 $8,18$，从而范数阶至少 133，矛盾。`Pieces.nonvanishing` 已验。
+
+[AtlasChainData](../J2/ThreeEightyFour/AtlasChainData.lean) 归一化 $U=eI,V=e^2 M$，以下 $D$ 也除以 $e^2$，即 $I^2-SM=x^9D$。记 $Z=S-yI$。[AtlasDifference](../J2/ThreeEightyFour/AtlasDifference.lean) 说明 $Z=xR$，且 $R$ 总次至多 7、沿 $i+j$ 阶至少 4。[AtlasAxisOrder](../J2/ThreeEightyFour/AtlasAxisOrder.lean) 和 [AtlasSecondPower](../J2/ThreeEightyFour/AtlasSecondPower.lean) 得 $R$ 首列有 $0,-c_T,c_D-c_T$ 三个零点，阶数至少 $4,2,2$。在原轴的临界等号情形，$S_7^2=-2U_5$ 而右侧次数至多一，迫使两者都是常数。于是 $x^2\mid Z$，用两次行列式关系可写
+$ I-yM=x^2T,\qquad S-2yI+y^2M=x^4X_0,\qquad T^2-X_0 M=x^5D .$
+`ChainData.descend` 构建和公理检查通过。接续 $T,X_0$ 的首列。
 
 设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 
