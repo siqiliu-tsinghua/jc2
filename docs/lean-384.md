@@ -20,7 +20,7 @@
 | 21–23 | (256,384) | [High384](../J2/High384/End.lean)。额外水平根上第二个主子式无极点。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应同一个 `Routed` 命题。 |
 | 24 | (256,384) | [TwentyFour](../J2/ThreeEightyFour/TwentyFour.lean)。公共指标使斜率降为 1。第 35 格一次权降至二十重根 $3/2$ 分裂的第 4 格。[Twins](../J2/ThreeEightyFour/Twins.lean) 证明六处单根没有贡献，两处七重根贡献相同且非零。 |
 
-第 18 条的 [TripleColumn.input](../J2/ThreeEightyFour/TripleColumn.lean) 已由四个零矩归约到两种情形。令 $A$ 为三重根的首一位置多项式，次数 $n$ 只能为 5 或 6，轻根多项式 $H$ 的次数为 $20-3n$。插值分子 $T$ 非零且次数小于 $n-4$。`Model` 给出角的二次关系与原母钟，`Mother.primitive` 给出额外的原函数关系。[TripleVariation](../J2/ThreeEightyFour/TripleVariation.lean) 的 `Face.flat` 已核验。一次整体修正使 $x^5∣Q^3-P^4$ 后，末角第一变分两项都为零。[TripleCorrection.corrected](../J2/ThreeEightyFour/TripleCorrection.lean) 已在原点为单根时用 $Q-\lambda x^4P$ 实现整体修正，保留 `Poles.Data`。下一步将修正和变分传到三重根的平方商，先证第 9 格消失。
+第 18 条的 [TripleColumn.input](../J2/ThreeEightyFour/TripleColumn.lean) 已由四个零矩归约到两种情形。令 $A$ 为三重根的首一位置多项式，次数 $n$ 只能为 5 或 6，轻根多项式 $H$ 的次数为 $20-3n$。插值分子 $T$ 非零且次数小于 $n-4$。`Model` 给出角的二次关系与原母钟，`Mother.primitive` 给出额外的原函数关系。[TripleVariation](../J2/ThreeEightyFour/TripleVariation.lean) 的 `Face.flat` 已核验。一次整体修正使 $x^5∣Q^3-P^4$ 后，末角第一变分两项都为零。[TripleCorrection.corrected](../J2/ThreeEightyFour/TripleCorrection.lean) 已在原点为单根时用 $Q-\lambda x^4P$ 实现整体修正，保留 `Poles.Data`。[TripleFlat.terminal](../J2/ThreeEightyFour/TripleFlat.lean) 已将 `Face.flat` 接到三重根。[TripleSquare](../J2/ThreeEightyFour/TripleSquare.lean) 的 `Terminal.early` 消掉平方商第 0 至 9 格，`Terminal.tenth` 将在节点处取零的权归约到导数与末角二阶系数的乘积。下一步计算末角二阶系数，拼接全局第 10 格的矩。
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
