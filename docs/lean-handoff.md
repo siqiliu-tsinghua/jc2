@@ -31,6 +31,8 @@
 
 [第 27 条](lean-384.md#第-27-条的二十三重半步终角) 的 `ThreeEightyFour.track27` 已通过单独构建及公理依赖检查。新增通用 `Residue.AtIndex.second`，可直接读取分母一阶扰动非零时的二阶留数。
 
+第 7 条从 [TriadReverse](../J2/ThreeEightyFour/TriadReverse.lean) 继续。已编译 `Triad.reverse_bound`（命名空间 `Triad`）及 `Triad.Reverse.steep`。覆盖图斜率 2 的外面高 456、608。设 V 为 Y 加关于 x³ 的平移，使第 47 行在 x⁹ 前消失。反图小输出第 48 行首项非零时，原 8 步经 `Arc.focus` 给所有正高的内面重数被 24 整除。真分裂要求 `2(9b−a) ∣ 3b+a`，与三格性矛盾，遂有宽五界。下一步由两个水平根构造 V 和共同三次坐标，仍未排除此条。
+
 ## 复核范围和命令
 
 - 已通过 `J2.Degree383`、`J2` 构建、383 次独立题面和 1,336 条 `#print axioms` 检查，公理依赖限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。380 次第 1 条证明见[分支笔记](lean-octuple380.md)。
