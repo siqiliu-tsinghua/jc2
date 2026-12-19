@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 384 次。** 接下来处理 [385–389 次表](../J2/ThreeEightyNine/Table.lean)的第 3 条。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 384 次。** 接下来处理 [385–389 次表](../J2/ThreeEightyNine/Table.lean)的第 4 条。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -11,7 +11,7 @@
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
-| 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [2 / 5](../J2/ThreeEightyNine/Table.lean) | 已排除[第 1 条](../J2/ThreeEightyNine/Doubles.lean)和[第 2 条](../J2/ThreeEightyNine/Triples.lean) |
+| 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [3 / 5](../J2/ThreeEightyNine/Table.lean) | 已排除第 1–3 条，见下文 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
@@ -19,13 +19,14 @@
 | 400 | [52](../J2/FourHundred/Cases.lean) | [2 / 35](../J2/FourHundred/Table.lean) | [已排除第 30、32 条](../J2/FourHundred/Index.lean) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 385–400 次共 124 条路径，已排除 5 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 385–400 次共 124 条路径，已排除 6 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 385–389 次的进度
 
 - 第 1 条 (220,385) 已由 [Doubles.track1](../J2/ThreeEightyNine/Doubles.lean) 排除。用 `DoubleTests.roots` 限制根型，`MomentOrder.top_test` 给出三个零矩，`DoubleTests.Roots.exclude` 导出矛盾。已单独通过 `J2.ThreeEightyNine.Doubles` 构建和 `J2.ThreeEightyNine.track1` 公理检查。
 - 第 2 条 (275,385) 已通过 `J2.ThreeEightyNine.Moments` 构建。`Gap`、`Forms` 和 `Terminal` 给出 Q³/P⁴ 的局部留数和修正平移后的第 8 格。`Moments.zero_seventh` 证明每处三重根第 7 格读数为零。`Place.incompatible` 已核验模 7 的不可约性及特征 337 的最终矛盾。[Weights](../J2/ThreeEightyNine/Weights.lean) 通过构建。记三重根集为 S，F 为其首一节点多项式。两个零矩已推出 |S|=3，f=F³X，v(z)F′(z)² 和 t(z)z⁵F′(z) 各自为常量。此处 v 为局部留数，t 为终角参数。[Mother](../J2/ThreeEightyNine/Mother.lean) 从微分方程导出 `Triple364.Angle`，归一化后接入 `incompatible`。[Triples](../J2/ThreeEightyNine/Triples.lean) 完成第 2 条。`J2.ThreeEightyNine.Triples` 构建和 `J2.ThreeEightyNine.track2` 公理检查通过。
-- 下一条为第 3 条 (165,385)，正面有一个七重根和三个单根，终角步长为 2/3。已通过 [SevenSites](../J2/ThreeEightyNine/SevenSites.lean) 和 [SevenContract](../J2/ThreeEightyNine/SevenContract.lean) 构建。素数归约现在保留 `Balance.contract_eq`，用于排除 f=g=1 且辅助多项式为 23 次幂的情形。其余形式由 `Special.classify` 列出。[SevenFourth](../J2/ThreeEightyNine/SevenFourth.lean) 证明特征 23 下的四次系数非零，[SevenUnit.no_gap](../J2/ThreeEightyNine/SevenUnit.lean) 已转回特征零并证明终角 X⁴B/A² 的留数非零。取 Q/P² 的第 0 至 4 矩，居中后预期起始阶为 6、6、7、8、8。若第 1 矩第 6 格非零，三阶主行列式第 20 格非零，反向界 `Minors.ceiling` 在 E=330、F=385、m=60、j=214 与之矛盾。否则可逐矩应用 `MomentOrder.reverse_test` 到第 4 矩。该方案待核验。
+- 第 3 条 (165,385)，正面有一个七重根和三个单根，终角步长为 2/3。已通过 [SevenSites](../J2/ThreeEightyNine/SevenSites.lean) 和 [SevenContract](../J2/ThreeEightyNine/SevenContract.lean) 构建。素数归约现在保留 `Balance.contract_eq`，用于排除 f=g=1 且辅助多项式为 23 次幂的情形。其余形式由 `Special.classify` 列出。[SevenFourth](../J2/ThreeEightyNine/SevenFourth.lean) 证明特征 23 下的四次系数非零，[SevenUnit.no_gap](../J2/ThreeEightyNine/SevenUnit.lean) 已转回特征零并证明终角 X⁴B/A² 的留数非零。[SevenPoint](../J2/ThreeEightyNine/SevenPoint.lean) 取 Q/P² 的第 0 至 4 矩，居中后起始阶下界为 6、6、7、8、8，第 4 矩的第 8 格非零。若第 1 矩第 6 格非零，三阶主行列式第 20 格非零，反向界 `Minors.ceiling` 在 E=330、F=385、m=60、j=214 与之矛盾。由此第 1 矩第 6 格为零，逐矩应用 `MomentOrder.reverse_ceiling` 到第 4 矩。[SevenMinor](../J2/ThreeEightyNine/SevenMinor.lean) 构建和 `J2.ThreeEightyNine.track3` 公理检查通过。
+- 下一条为第 4 条 (154,385)。母多项式有 0 处的四重根及非零的十八重根。十八重终角斜率为 3/5。
 
 ## 384 次的合并结果
 
