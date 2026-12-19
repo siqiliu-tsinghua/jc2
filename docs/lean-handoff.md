@@ -10,7 +10,7 @@
 | --- | ---: | ---: | --- |
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
-| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [21 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–10、12–16、18–19、21–24、29 条，余 9 条 |
+| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [23 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–10、12–16、18–19、21–24、26、28–29 条，余 7 条 |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [0 / 5](../J2/ThreeEightyNine/Table.lean) | 表已核验，路径待排除 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 18 条路径](lean-384.md)已验证。第 29 条已核验。第 26、28 条共用 $m=8,4$ 的 [clock_conflict](../J2/ThreeEightyFour/SeventhClock.lean) 及 [三分支源方程](../J2/ThreeEightyFour/ThirdSource.lean)。令 $f=g^2$ 为首一 $4m$ 次列，$V$ 为指标 $10m$ 的公共行，$R$ 为四次根提升的第 $3m-1$ 行误差。$D=VR^3$ 次数至多 $29m+3$，在双根处至少十六重。已通过四重根处的 $(3m-1)/3$ 分面用 [Third.response](../J2/ThreeEightyFour/ThirdOrbit.lean) 证明 $D$ 的 29 次局部系数等于 $-32J/3$ 乘 $f$ 的四次局部系数的七次方，由此 $g^{15}$ 整除 $D+128J S f^7$，与双根处阶数冲突。还需证明四次根提升存在，合计各根的重数，再接两条路径的入口。
+另有 [ThreeEightyFour 的 20 条路径](lean-384.md)已验证。第 26、28 条已核验。接下来分析第 30 条，公共指标只可能为 56 或 72，有一个十二重根和两个轻双根。
 
 ## 复核范围和命令
 
@@ -34,7 +34,7 @@
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.High384.End J2.FourOhFour.Last
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.High384.End J2.FourOhFour.Last
 ```
 
 复核 380 至 383 次的四条分支和主定理时，依次运行以下命令。
