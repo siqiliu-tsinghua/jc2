@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。[第 30 条的十二重根](lean-384.md#第-30-条的十二重根) 已排除指标 72，指标 56 已排除两个或四个三重根，见[偶表笔记](lean-384-even.md)和 [TwelveThree](../J2/ThreeEightyFour/TwelveThree.lean) 的 `Column.three`。仅余三个三重根和三个单根。[TwelveSigned](../J2/ThreeEightyFour/TwelveSigned.lean) 的 `Column.reduce31` 给出特征 31 的 `Cubics` 和 `Relations`。[TwelveNormalize](../J2/ThreeEightyFour/TwelveNormalize.lean) 将差式分三类，`Constant31.exclude` 和 `Linear31.exclude` 已排除两类。余 $L-A=X^2+v$，[TwelveProject](../J2/ThreeEightyFour/TwelveProject.lean) 的 `Project.necessary` 和 [TwelveSaturated](../J2/ThreeEightyFour/TwelveSaturated.lean) 的 `Project.saturated` 已由 $g_{17}\ne0$ 得七条附加等式。下一步核验 82 个单项式乘 $v$ 的余式，投影到一个参数。
+另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。[第 30 条的十二重根](lean-384.md#第-30-条的十二重根) 已排除指标 72，指标 56 已排除两个或四个三重根，见[偶表笔记](lean-384-even.md)和 [TwelveThree](../J2/ThreeEightyFour/TwelveThree.lean) 的 `Column.three`。仅余三个三重根和三个单根。[TwelveSigned](../J2/ThreeEightyFour/TwelveSigned.lean) 的 `Column.reduce31` 给出特征 31 的 `Cubics` 和 `Relations`。[TwelveNormalize](../J2/ThreeEightyFour/TwelveNormalize.lean) 将差式分三类，`Constant31.exclude` 和 `Linear31.exclude` 已排除两类。余 $L-A=X^2+v$，[TwelveProjection](../J2/ThreeEightyFour/TwelveProjection.lean) 的 `Project.in_env` 已给出 $G(v)=0$（82 次）及 $a,b,d$ 的一元表示。下一步用 `Relations` 得 $B$ 三个系数的两个二次式和一个行列式，排除非零 $B$。
 
 接下来推进第 30 条指标 56，另余第 7、11、17、25、27 条。
 

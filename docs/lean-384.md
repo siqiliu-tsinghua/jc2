@@ -67,6 +67,8 @@
 
 [TwelveNormalize](../J2/ThreeEightyFour/TwelveNormalize.lean) 的 `System31.trichotomy` 在剩余域平移伸缩，使 $L-A$ 为常数、$vX$ 或 $X^2+v$。[TwelveWindow](../J2/ThreeEightyFour/TwelveWindow.lean) 和 [TwelveCertify](../J2/ThreeEightyFour/TwelveCertify.lean) 从最高格递推 $M$，每步的系数为 $2j$，$1\le j\le12$。余下 $X^4$ 至常数格依次记为 $g_{13},\ldots,g_{17}$，前四个为零，最后一个等于 $c$。[TwelveConstant31](../J2/ThreeEightyFour/TwelveConstant31.lean) 和 [TwelveLinear31](../J2/ThreeEightyFour/TwelveLinear31.lean) 分别把 $g_{17}^2$ 写成前四格的组合，已排除前两种差式。二次差的五格见 [TwelveProject](../J2/ThreeEightyFour/TwelveProject.lean) 的 `Project.necessary`。[生成脚本](../tools/certificates/generate384_cubics.py) 给出候选系数和证书，由 [Check.BoxForm](../J2/Check/BoxForm.lean) 在内核中检查混合进制的指数范围、无进位界和所有系数的整除性。
 
+[TwelveSaturated](../J2/ThreeEightyFour/TwelveSaturated.lean) 给出七个权八的关系，每个乘 $g_{17}$ 都是前四格的组合。[TwelveClosure](../J2/ThreeEightyFour/TwelveClosure.lean) 验证包含 $1,a,b,d$ 的 82 个单项式在乘 $v$ 后仍能写成这些单项式的线性组合。36 个非平凡余式都有前十一式的组合证书。[TwelveProjection](../J2/ThreeEightyFour/TwelveProjection.lean) 的 `Project.projection` 用这 36 条式子的多项式组合给出 $G(v)=0$ 及三个系数 $a,b,d$ 的一元表示，其中 $G$ 首一、次数 82。所用恒等式不要求先证明单项式线性无关，也不依赖外部因式分解。
+
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.High384.End
 ```

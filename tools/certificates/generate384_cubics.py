@@ -238,7 +238,168 @@ theorem saturated {a b d v : K}
     return eq[:4]+[q for q,_ in cert]
 
 
+def unit(m):
+    return ctx.from_dict({m:1})
+
+
+def pivots(gg, w):
+    ms,rows,A = ideal(gg,w,True)
+    R,r = A.rref()
+    cuts,i = {},0
+    for j,m in enumerate(ms):
+        if i < r and R[i,j]:
+            cuts[m] = i
+            i += 1
+    base = [m for m in ms[::-1] if m not in cuts]
+    idx = {m:j for j,m in enumerate(ms)}
+
+    def split(m):
+        if m in base:
+            return unit(m), [0*one]*len(gg)
+        k = cuts[m]
+        red = aspol(base, [-R[k,idx[u]] for u in base])
+        ps = [{} for _ in gg]
+        for j,(i,u) in enumerate(rows):
+            y = R[k,j+len(ms)]
+            if y:
+                ps[i][u] = int(y)
+        hs = list(map(ctx.from_dict,ps))
+        assert unit(m) == red+sum(s*h for s,h in zip(gg,hs))
+        return red,hs
+    return base,split
+
+
+def action(gg):
+    """Pick 82 small monomials and prove closure under multiplication by v.
+
+    Full rank is only used by the search. Every nontrivial reduction comes
+    with an explicit combination of the eleven equations.
+    """
+    bases = [pivots(gg,w) for w in range(8,18)]
+    base = [m for m in bases[-1][0] if wt(m) <= 12]
+    assert len(base) == 82
+    idx = {m:i for i,m in enumerate(base)}
+    V,cert = nmod_mat(len(base),len(base),p), {}
+    for i,m in enumerate(base):
+        mv = times(m,(0,0,0,1))
+        if mv in idx:
+            V[i,idx[mv]] = 1
+            continue
+        for w,(_,split) in enumerate(bases,8):
+            if w < wt(mv):
+                continue
+            red,hs = split(mv)
+            if not all(r in idx for r in red.monoms()):
+                continue
+            cert[i] = unit(mv)-red,hs
+            for r,c in red.terms():
+                V[i,idx[r]] = c
+            break
+        else:
+            raise ValueError("no reduction available")
+    return base,V,cert
+
+
+def closed(gg):
+    base,V,cert = action(gg)
+    assert len(cert) == 36
+    rs = [(data(q),hs) for q,hs in cert.values()]
+    body,names = "",[]
+    for i in range(0,len(rs),6):
+        name = 'block'+str(i//6)
+        names.append(name)
+        body += rows_def(name, rs[i:i+6])
+        body += f"""theorem {name}_test : batch (18,9,6) 31 9000 initial 1 {name} = true := by
+  decide +kernel
+
+"""
+    body += "def reductions :=\n  "+" ++\n  ".join(n+".map Prod.fst" for n in names)+"\n\n"
+    body += """theorem closed {a b d v : K} (h : System31 (cubic a b d) (cubic (a+1) b (d+v))) :
+    Zeroes (⟨a,b,d,v⟩ : Env K) reductions := by
+  have hi := saturated h
+"""
+    for i,name in enumerate(names):
+        body += f"  have h{i} := hi.infer_rows (by decide) (by decide) {name}_test\n"
+    body += "  exact "+" (".join(f"h{i}.append" for i in range(len(names)-1))
+    body += f" h{len(names)-1}"+")"*(len(names)-2)+"\n"
+    emit("Closure", "Multiplication by the remaining parameter on 82 monomials",
+         "ThreeEightyFour.TwelveSaturated", body)
+    return base,V,cert
+
+
+def pack(q):
+    assert q.degree() < 128
+    return 'Check.Box.vertical 128 '+str(sum(int(c) << (6*i) for i,c in enumerate(q.coeffs())))
+
+
+def evaluate(q, x):
+    r = 0*one
+    for c in reversed(q.coeffs()):
+        r = r*x+int(c)
+    return r
+
+
+def coordinates(base, V, red):
+    """Telescope v^k I - V^k to express the four targets in the reductions."""
+    n = len(base)
+    assert unit(base[0]) == one
+    powers = nmod_mat(1,n,p)
+    powers[0,0] = 1
+    M = nmod_mat(n,n,p)
+    for i in range(n):
+        for j in range(n):
+            M[i,j] = powers[0,j]
+        powers = powers*V
+    inv = M.inv()
+    def coeff(q):
+        k = base.index(q.monoms()[0])
+        return nmod_poly([inv[k,j] for j in range(n)],p)
+    outputs = [V.minpoly(), coeff(a), coeff(b), coeff(d)]
+    assert outputs[0].degree() == 82
+    cert = []
+    for q,x in zip(outputs,[0*one,a,b,d]):
+        hs = []
+        for i in red:
+            # Nonnegative powers of q(v) times the truncated resolvent.
+            column = nmod_poly([M[n-1-j,i] for j in range(n)],p)
+            hs.append((column*q).right_shift(n))
+        assert sum(evaluate(h,v)*r for h,(r,_) in zip(hs,red.values())) == evaluate(q,v)-x
+        cert.append(hs)
+    return outputs,cert
+
+
+def project(base, V, red):
+    results,hs = coordinates(base,V,red)
+    body = ''.join('def '+name+' : Form := '+pack(q)+'\n'
+                   for name,q in zip(['key','ca','cb','cd'],results))+'\n'
+    body += rows_def('project',list(zip(['key','ca - .fst','cb - .snd','cd - .third'],hs)),pack)
+    body += """theorem projection_test : batch (11,5,4) 31 20000 reductions 1 project = true := by
+  decide +kernel
+
+theorem projection {a b d v : K} (h : System31 (cubic a b d) (cubic (a+1) b (d+v))) :
+    let e : Env K := ⟨a,b,d,v⟩
+    Form.eval e key = 0 ∧ Form.eval e ca = a ∧ Form.eval e cb = b ∧ Form.eval e cd = d := by
+  have hv := (closed h).infer_rows (by decide) (by decide) projection_test
+  let e : Env K := ⟨a,b,d,v⟩
+  exact ⟨hv.1, sub_eq_zero.mp ((Form.eval_sub e ca .fst).symm.trans hv.2.1),
+    sub_eq_zero.mp ((Form.eval_sub e cb .snd).symm.trans hv.2.2.1),
+    sub_eq_zero.mp ((Form.eval_sub e cd .third).symm.trans hv.2.2.2.1)⟩
+
+theorem in_env {a b d v : K} (h : System31 (cubic a b d) (cubic (a+1) b (d+v)))
+    (x y z : K) : let e : Env K := ⟨x,y,z,v⟩
+    Form.eval e key = 0 ∧ Form.eval e ca = a ∧ Form.eval e cb = b ∧ Form.eval e cd = d := by
+  obtain ⟨hg,ha,hb,hd⟩ := projection h
+  exact ⟨(vertical_eval _ _ _ _ _ a b d v).trans hg,(vertical_eval _ _ _ _ _ a b d v).trans ha,
+    (vertical_eval _ _ _ _ _ a b d v).trans hb,(vertical_eval _ _ _ _ _ a b d v).trans hd⟩
+"""
+    emit("Projection", "The degree-82 scalar equation and the three coordinates",
+         "ThreeEightyFour.TwelveClosure", body)
+    return results
+
+
 if __name__ == "__main__":
     windows()
     _,eq = cells([one,a+1,b,d+v])
     gg = saturate(eq)
+    base,V,red = closed(gg)
+    coords = project(base,V,red)
