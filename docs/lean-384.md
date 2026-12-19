@@ -41,6 +41,16 @@
 
 第 2 条在深度 2 的八次式上已有[三重根角方程](../J2/ThreeEightyFour/Angle.lean)。[Ratio](../J2/ThreeEightyFour/Ratio.lean) 从第 7–9 格消去辅助系数，得到第 10 格首幅与雅可比常数的关系 `Half.triple`。[Numbers](../J2/ThreeEightyFour/Numbers.lean) 验证该比值只能取一个二次式或一个五次式的根，并证明任意两根 $j,k$ 都不满足 $j^2+98jk+k^2=0$。[Pair](../J2/ThreeEightyFour/Pair.lean) 用四个矩证明两处首幅相消会导致此式。[Half.impossible](../J2/ThreeEightyFour/Octave.lean) 已证明，八次式只有单根和三重根且两者都有时，第 10 格不为零。[SplitEight](../J2/ThreeEightyFour/SplitEight.lean) 用 `parent_of_order` 把原点的重数 4 带到八重根处，排除斜率 $1/2$，其余六种分裂都在斜率 2 处。此时第 28 格降为第 10 格，故八重根的贡献不为零。四重根处第 28 格降为第 3 格，单根由权重界排除，三重根由下一次分裂排除。两点的贡献不能相消，与 `above_level` 矛盾。
 
+## 第 30 条的十二重根
+
+第 30 条有一个十二重根和两个轻双根，公共指标只可能为 56 或 72。[CommonRow.Quartic](../J2/CommonRow/Quartic.lean) 已证缩放后公共行次数为 3 或 5 时，六次式除以四次式的余式必有三次项。[LightSixteen](../J2/ThreeEightyFour/LightSixteen.lean) 的 `Twelve.response` 已在两指标下证明，任一总次数至多 5 且首行是 `X*(X-C z)^4` 的权，乘 `Q/P` 后在十二重根 `z` 处第 24 格留数非零。[FiveTwelve](../J2/ThreeEightyFour/FiveTwelve.lean) 的 `Twelve.five` 已取四次平移权排除指标 72。[IntegralTwelve.integral](../J2/ThreeEightyFour/IntegralTwelve.lean) 已把指标 56 的八个整数分裂归一到 `Twelve.Column`。十二次首行只含二至四个三重根及单根。对 `i>4` 且 `i+deg A≤10`，多项式权 `A` 乘 `Q/P` 的第 i 格留数为零。
+
+[TwelveAngles](../J2/ThreeEightyFour/TwelveAngles.lean) 的 `Column.even` 已证至多三个三重根时，各末角均无平移；`Column.pair` 已从第 6 格得两点首幅八次方互为相反数。[TwelveClock](../J2/ThreeEightyFour/TwelveClock.lean) 的 `Column.model` 已由 `Clock 6 4` 得平方差次数，`Column.contact` 在两点情形归一到十次式 `R` 与三次式 `B`，`R²−B` 在 0、1 都有至少七重零，`R(0)=1`，`R(1)^8=−1`。
+
+[TwelveCertificate](../J2/ThreeEightyFour/TwelveCertificate.lean) 的 `Jet.slope` 已在特征零核验三式推出首端斜率等于 `u−1` 的整数恒等式，见 [Exact](../J2/Check/Exact.lean) 和[生成器](../tools/certificates/generate384_twelve.py)。[TwelveHermite](../J2/ThreeEightyFour/TwelveHermite.lean) 已把 `Contact` 的两组系数接到证书。交换两端后同得另一斜率，三次项消失，矛盾。`Column.many` 因而已排除所有两三重根分裂，余三个三重根加三个单根，或四个三重根。
+
+[IntegralTwelve.Attached](../J2/ThreeEightyFour/IntegralTwelve.lean) 保留母表和缩放常数。[TwelveSquare.tighten](../J2/ThreeEightyFour/TwelveSquare.lean) 把第 56 格记为 $T$，这里已从展开式中除去 $x^{56}$。$T$ 与小表的括号被 $x^{17}$ 整除。两个轻双根给出八格间距，依次用 $P Q$ 和 $x^8 P T$ 的常数倍修正 $T^2$ 后得到 $x^{16}$ 整除。[TwelveLift](../J2/ThreeEightyFour/TwelveLift.lean) 的 `Attached.lift` 已把修正后的平方带到子表，除去公共的 $x^{14}$ 后所得多项式 $H$ 首行次数为 30，修正平方 $H^2-aP Q-bx^2P H$ 的第 $i$ 行次数至多 $44+i$。
+
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.High384.End
 ```

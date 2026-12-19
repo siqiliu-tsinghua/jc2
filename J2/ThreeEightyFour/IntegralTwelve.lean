@@ -122,10 +122,19 @@ theorem classify (ho : Orbits f L 1 (f.rootMultiplicity 0))
   rw [hs]
   split <;> rename_i h <;> simp [h,hn.1,List.toFinset_card_of_nodup hn.2] at h₁ h₂ ⊢ <;> omega
 
+/-- Retain the two parent polynomials for later degree estimates at the light roots. -/
+structure Attached (U V : Plane K) : Prop where
+  parent : ∃ P Q : Plane K, ∃ f : K[X], ∃ J z a b : K,
+    Exterior 2 3 16 7 16 56 1 P Q f J ∧ Level (dir 1 1) P 32 ∧ Level (dir 1 1) Q 48 ∧
+    f.rootMultiplicity z = 12 ∧ f.rootMultiplicity 0 = 2 ∧
+    Tie (center z P) (center z Q) 2 3 12 1 1 ∧ a ≠ 0 ∧ b ≠ 0 ∧
+    U = MvPolynomial.C a*focus 1 1 24 (center z P) ∧
+    V = MvPolynomial.C b*focus 1 1 36 (center z Q)
+
 theorem integral (h : Exterior 2 3 16 7 16 56 1 P Q f J)
     (hp : Level (dir 1 1) P 32) (hq : Level (dir 1 1) Q 48)
     (hz : f.rootMultiplicity z = 12) (h₀ : f.rootMultiplicity 0 = 2) :
-    ∃ U V : Plane K, ∃ F : K[X], ∃ d : K, Column U V F d := by
+    ∃ U V : Plane K, ∃ F : K[X], ∃ d : K, Column U V F d ∧ Attached U V := by
   obtain ⟨U,V,H,a,b,d,e,L,path,c,t,u,sp,ho,hm⟩ := h.index.choices hz
     (h.toFace.chart hz (by decide)) (Sixteenths.parent h.toFace h₀ z) (by decide +kernel)
   have hr := List.all_eq_true.mp
@@ -135,9 +144,10 @@ theorem integral (h : Exterior 2 3 16 7 16 56 1 P Q f J)
   simp only [regular,Bool.and_eq_true,decide_eq_true_eq] at hr'
   obtain ⟨⟨rfl,rfl,rfl,rfl,_⟩,_⟩ := hr'
   obtain ⟨rfl,rfl⟩ := Sixfold.same path t (by decide)
-  obtain ⟨α,β,J,hα,_,hh⟩ := normalized_child c t u sp
+  obtain ⟨α,β,J',hα,hβ,hh⟩ := normalized_child c t u sp
   rw [← GD.unit_order (sp.col_ne t.bp) 0] at ho hr
   obtain ⟨hs,hc⟩ := classify ho hr
-  exact ⟨_,_,_,_,hh,hs,hc,pull h.toFace hz h₀ hp hq t hα β⟩
+  exact ⟨_,_,_,_,⟨hh,hs,hc,pull h.toFace hz h₀ hp hq t hα β⟩,
+    ⟨P,Q,f,J,z,α,β,h,hp,hq,hz,h₀,t,hα,hβ,rfl,rfl⟩⟩
 
 end J2.ThreeEightyFour.Twelve
