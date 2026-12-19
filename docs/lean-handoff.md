@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 22 条路径](lean-384.md)已验证。[第 30 条](lean-384.md#第-30-条的十二重根) 已由 [Thirty](../J2/ThreeEightyFour/Thirty.lean) 的 `track30` 合并两指标。重跑第 26、29、30 条目标均通过。 [WheelStart](../J2/ThreeEightyFour/WheelStart.lean) 已将第 17 条归约到 `Wheel.Parent`，重数为 6、18，公共指标为 104 或 128。其 `response` 已证十八重根处任意一次权的第 27 格留数为零。 [WheelStage](../J2/ThreeEightyFour/WheelStage.lean) 和 [WheelSplit](../J2/ThreeEightyFour/WheelSplit.lean) 把这条等式推到斜率 5/4 的子表第 8 格。子表指标仅余 32，零点在 1/3 分为两个三旋单根，外侧四个三重根在 7/4 终止。 [WheelMoment](../J2/ThreeEightyFour/WheelMoment.lean) 用单根末宽 32/3 证明零点无贡献，再由四次旋转对称得到每个外根的 `Stage.recover`。
+另有 [ThreeEightyFour 的 22 条路径](lean-384.md)已验证。[第 30 条](lean-384.md#第-30-条的十二重根) 已由 [Thirty](../J2/ThreeEightyFour/Thirty.lean) 的 `track30` 合并两指标。重跑第 26、29、30 条目标均通过。 [WheelStart](../J2/ThreeEightyFour/WheelStart.lean) 已将第 17 条归约到 `Wheel.Parent`，重数为 6、18，公共指标为 104 或 128。其 `response` 已证十八重根处任意一次权的第 27 格留数为零。 [WheelStage](../J2/ThreeEightyFour/WheelStage.lean) 和 [WheelSplit](../J2/ThreeEightyFour/WheelSplit.lean) 把这条等式推到斜率 5/4 的子表第 8 格。子表指标仅余 32，零点在 1/3 分为两个三旋单根，外侧四个三重根在 7/4 终止。 [WheelMoment](../J2/ThreeEightyFour/WheelMoment.lean) 用单根末宽 32/3 证明零点无贡献，再由四次旋转对称得到每个外根的 `Stage.recover`。 通用引理 [Residue.exact_first_quotient](../J2/Residue/FirstQuotient.lean) 已验证，适用于这里的局部雅可比源项 $Jx^{35}$。
 
 接下来推进第 17 条的十八重根。另余第 7、11、25、27 条。
 
