@@ -6,7 +6,7 @@
 
 [379 次主定理](../J2/Degree379.lean)已给出最小反例的较大次数至少为 380。高次数使用 [`MinBad.survivor`](../J2/Path/Survivor.lean)，从反例得到一条属于 `afterNine lo hi` 的路径，同时保留两个分量的确切次数。按内核核验的路径表逐条证明 [`Track.excluded`](../J2/Path/Apply.lean)，才能把下界提高到区间右端再加一。
 
-[380–383 次表](../J2/ThreeEightyThree/Table.lean)只剩 380 次的四条路径，其中第 1 条待排除。[384 次表](../J2/ThreeEightyFour/Table.lean)有 30 条路径，已排除第 21–23 条。定理名、参数和接入顺序见[交接页](lean-handoff.md)。
+[380–383 次表](../J2/ThreeEightyThree/Table.lean)中的四条路径已全部排除，见[383 次导读](lean-383.md)。[384 次表](../J2/ThreeEightyFour/Table.lean)有 30 条路径，已排除第 21–23 条。定理名、参数和接入顺序见[交接页](lean-handoff.md)。
 
 ## 证明里的数据
 
