@@ -65,4 +65,6 @@
 
 [AtlasLower](../J2/ThreeEightyFour/AtlasLower.lean) 以 $T=C-C(0)$ 消常数。保留 $4AT-B^2$ 的 14 次界及 $B E'-2B'E+2AF'-A'F-3T'D$ 的全部正次系数为零。[AtlasRescale](../J2/ThreeEightyFour/AtlasRescale.lean) 核验伸缩，[AtlasReduction](../J2/ThreeEightyFour/AtlasReduction.lean) 按 $p,T,F$ 权重 $1,2,2$ 同时约化，至少有一项非零。与原角的归一合并为 [AtlasCandidate](../J2/ThreeEightyFour/AtlasCandidate.lean) 的 `System.candidate`。
 
-下一步在图 12 由 132 次一元表示还原 $A,D$，核验 $\deg p\le2$ 的六个二次单项及 $T_1,\dots,T_{16},F_0,\dots,F_{23}$ 共 46 列的满秩。图 13 则是十个二次单项和 39 个线性列，必要时还要用秩一条件。
+[Twenty.restore](../J2/ThreeEightyFour/Atlas/Twenty/Restore.lean) 已从 132 次一元表示还原图 12 的 $A,D$。[Strips](../J2/Check/Strips.lean) 用两变量复核系数表的 16 个关系，第一变量取参数，第二变量任意，利用剩余域无限性得多项式恒等式。重生表格用 `tools/certificates/generate384_restore.py`。
+
+下一步核验 $\deg p\le2$ 的六个二次单项及 $T_1,\dots,T_{16},F_0,\dots,F_{23}$ 共 46 列的满秩。图 13 则是十个二次单项和 39 个线性列，必要时还要用秩一条件。
