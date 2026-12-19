@@ -46,4 +46,4 @@
 \]
 两式对 $U,V$ 有公根也成立。`Pivot.short` 排掉短余式，故 $\deg Z=q-4$。
 
-[AtlasLadder](../J2/ThreeEightyFour/AtlasLadder.lean) 从这两式恢复 $\deg w=q-5,\ \deg c=q-6$，再作 $Z=gw+R$，取常数 $d,t$ 使 $w=gc+t$ 且 $U=8g^2w+16gR+d,\ H=dw-8R^2$。[AtlasSlope](../J2/ThreeEightyFour/AtlasSlope.lean) 在 $q=7$ 先证 $\deg(27U-32He^2)\le3$，再与长除后的方程相消得到 $4e_1(R_1-g_1t)=81g_1^2$。下一步确认 $L(0)$ 非零，并用 $g-g(0)$ 作坐标。仍需在各自剩余角上核验共同源的低层系数条件。
+[AtlasLadder](../J2/ThreeEightyFour/AtlasLadder.lean) 从这两式恢复 $\deg w=q-5,\ \deg c=q-6$，再作 $Z=gw+R$，取常数 $d,t$ 使 $w=gc+t$ 且 $U=8g^2w+16gR+d,\ H=dw-8R^2$。[AtlasSlope](../J2/ThreeEightyFour/AtlasSlope.lean) 在 $q=7$ 先证 $\deg(27U-32He^2)\le3$，再与长除后的方程相消得到 $4e_1(R_1-g_1t)=81g_1^2$。[AtlasValues](../J2/ThreeEightyFour/AtlasValues.lean) 用 $l=L(0), k=1-le(0)$ 计算各原点值，全程可取 $l=0$。[AtlasBase](../J2/ThreeEightyFour/AtlasBase.lean) 的 `Ladder.base` 在 $q=7,p\ne257$ 排除 $l=0$。若取零，令 $u=g(0),y=g_1/e_1,m=ye(0)$，代入后四个系数依次给 $c_1/g_1=-486,\ 9u=5m,\ 425y=2016u^2,\ u(y-12u^2)=0$，与 $y\ne0$ 矛盾。$q=6$ 用 `Blocks.base_ne` 和 $\deg H\le1$。下一步除以 $l$ 的相应幂，用 $(g-g(0))/l$ 作坐标。仍需在各自剩余角上核验共同源的低层系数条件。
