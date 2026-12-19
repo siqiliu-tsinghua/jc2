@@ -203,3 +203,100 @@ def jacobian_rows():
 
 
 jacobian_rows()
+
+jac_rows = {pos:jac(pos) for pos in positions}
+known = {}
+
+
+def solutions():
+    out = ""
+    for pos,key in zip(positions,[a,j,g,n,v0]):
+        expr = jac_rows[pos]
+        eq = expr.xreplace(known).expand()
+        lead = eq.coeff(key)
+        val = solve(eq,key,[w,l,q])
+        needed = [f"hp.solve_{kv}" for kv in known if expr.has(kv)]
+        out += f"""
+theorem Valid.solve_{key} (hp : p.Valid) : p.{key} = {show(val)} := by
+  have he := hp.row{pos[0]}{pos[1]}
+"""
+        if needed:
+            out += "  rw [" + ",".join(needed) + "] at he\n"
+        cond = ",".join(f"hp.{x}n" for x in (w,q,l) if lead.has(x))
+        out += f"""  apply mul_left_cancel₀ (show {show(lead)} ≠ 0 by norm_num [{cond}])
+  linear_combination he
+"""
+        known[key] = val
+    emit("FirstScalars", "ReadJac ReadLeading",
+         "Determine five more scalar coefficients", out, variables=vars_p)
+
+
+solutions()
+move = {b:v+2*w+1,i:u-h-l+e*w}
+small = {pos:expr.xreplace(known).xreplace(move).expand() for pos,expr in jac_rows.items()}
+first = -2*(e*(v**2-1)+q*v**2-4*u*v)
+second = (2*h+l)*(v**2-1-4*w)+2*l*v**2
+assert (l**2*q**2*first - (2*q*small[1,7]-4*l*small[2,7])).expand() == 0
+assert (l*q**3*second - (8*l*small[2,7]-2*q*small[1,7])).expand() == 0
+factors = [2,2,2/w,2/w**2,4,8]
+rows = [first,second] + [S.cancel(small[pos]*scale)
+                         for pos,scale in zip(positions[7:],factors)]
+labels = ["left","right","r54","r53","r52","r51","r43","r42"]
+
+
+def scalar_equations():
+    body = "structure EightRows (e h l q u v w : K) : Prop where\n"
+    body += "  qn : q ≠ 0\n  ln : l ≠ 0\n  wn : w ≠ 0\n"
+    for name,expr in zip(labels,rows):
+        body += f"  {name} : {show(expr,'')} = 0\n"
+    emit("EightRows", "Grid", "The remaining eight scalar equations", body)
+    out = "variable {u v : K}\n"
+    stages = [("Cross", "ReadDiagonal", [0,1]), ("High", "ReadFifth",[2,3,4,5]),
+              ("Last", "ReadFourth",[6,7])]
+    for name, imported, indices in stages:
+        part=out
+        for no in indices:
+            eq = show(rows[no]).replace("p.u","u").replace("p.v","v")
+            targets = [(1,7),(2,7)] if no < 2 else [positions[no+5]]
+            part += f"""
+set_option maxHeartbeats 2600000 in
+theorem Valid.get_{labels[no]} (hp : p.Valid) (hb : p.b = v+2*p.w+1)
+    ({"_hi" if no == 5 else "hi"} : p.i = u-p.h-p.l+p.e*p.w) :
+    {eq} = 0 := by
+"""
+            for x0,y0 in targets:
+                raw = jac_rows[x0,y0]
+                needed = [f"hp.solve_{key}" for key in known if raw.has(key)]
+                for key0,lemma in [(b,"hb"),(i,"hi")]:
+                    if raw.xreplace(known).has(key0):
+                        needed.append(lemma)
+                part += f"""  have h{x0}{y0} := hp.row{x0}{y0}
+  rw [{','.join(needed)}] at h{x0}{y0}
+"""
+            if no < 2:
+                coeff = ["p.l^2*p.q^2", "p.l*p.q^3"][no]
+                comb = ["2*p.q*h17-4*p.l*h27","8*p.l*h27-2*p.q*h17"][no]
+                part += f"""  apply mul_left_cancel₀ (show {coeff} ≠ 0 by simp [hp.qn,hp.ln])
+  linear_combination {comb}
+"""
+            else:
+                top,bot = S.fraction(factors[no-2])
+                if bot != 1:
+                    part += f"  apply mul_left_cancel₀ (show {show(bot)} ≠ 0 by simp [hp.wn])\n"
+                part += f"  linear_combination {top}*h{x0}{y0}\n"
+        emit("Scalar"+name, "FirstScalars "+imported, "Change parameters on the remaining rows",
+             part, variables=vars_p)
+    out = """
+theorem Valid.eight (hp : p.Valid) :
+    EightRows p.e p.h p.l p.q (p.i+p.h+p.l-p.e*p.w) (p.b-2*p.w-1) p.w := by
+  let u := p.i+p.h+p.l-p.e*p.w
+  let v := p.b-2*p.w-1
+  have hb : p.b = v+2*p.w+1 := by unfold v; ring
+  have hi : p.i = u-p.h-p.l+p.e*p.w := by unfold u; ring
+  exact ⟨hp.qn,hp.ln,hp.wn,
+    """ + ",\n    ".join(f"hp.get_{name} hb hi" for name in labels) + "⟩\n"
+    emit("EightScalars", "EightRows ScalarCross ScalarHigh ScalarLast",
+         "From the quartic system to eight scalar equations", out, variables=vars_p)
+
+
+scalar_equations()

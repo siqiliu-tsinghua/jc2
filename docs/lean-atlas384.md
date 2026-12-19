@@ -144,4 +144,6 @@ $$
 
 [生成器](../tools/certificates/generate384_quartics.py) 给出逐项核验的展开。[AtlasLeadingTable](../J2/ThreeEightyFour/AtlasLeadingTable.lean) 已由行列式顺次解出十二个标量。四张表和十三个雅可比方程分别在 `AtlasPlaneTables`、`AtlasEntryTables` 与五个 `AtlasRead*` 文件中核验。雅可比 $(6,1)$ 格是 $13 w^2(a+2w+1)$。
 
-**待证部分。** [试算脚本](../tools/certificates/explore384_quartics.py) 用雅可比的 $(6,4),(1,9),(1,8),(4,6)$ 解四个，换 $b=v+2w+1,i=u-h-l+ew$。两对角和四个第五行系数给六元线性系统，行列式为 $-240v(v-1)(v^2-4w-1)^2$。另用 $(4,3),(4,2)$ 及 $U=u^2$。一般参数的三式双次数为 $(20,8),(21,9),(12,5)$，前两式与第三式分别消去 $w$ 所得结式的首一公因式为 $v^{16}(v+1)^{20}(v-1)^{50}$。$v=-1$ 时公因式为 $w^3$，$v=0,1$ 分别代回无解。以上为 SymPy 有理数试算。Lean 可改用小素数下的齐次消元，注意先证明特征零的消元与非退化条件。
+[Grid.Valid.eight](../J2/ThreeEightyFour/AtlasEightScalars.lean) 已用雅可比的 $(6,1),(6,4),(1,9),(1,8),(4,6)$ 解出 $a,j,g,n,v_0$，换 $b=v+2w+1,i=u-h-l+ew$，得到 [EightRows](../J2/ThreeEightyFour/AtlasEightRows.lean)。其中 $q,w,l\ne0$。
+
+**待证部分。** [试算脚本](../tools/certificates/explore384_quartics.py) 以两对角和四个第五行系数给六元线性系统，行列式为 $-240v(v-1)(v^2-4w-1)^2$。另用 $(4,3),(4,2)$ 及 $U=u^2$。一般参数的三式双次数为 $(20,8),(21,9),(12,5)$，前两式与第三式分别消去 $w$ 所得结式的首一公因式为 $v^{16}(v+1)^{20}(v-1)^{50}$。$v=-1$ 时公因式为 $w^3$，$v=0,1$ 分别代回无解。以上为 SymPy 有理数试算。Lean 可改用小素数下的齐次消元，注意先证明特征零的消元与非退化条件。
