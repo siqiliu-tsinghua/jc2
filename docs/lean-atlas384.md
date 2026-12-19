@@ -146,4 +146,6 @@ $$
 
 [Grid.Valid.eight](../J2/ThreeEightyFour/AtlasEightScalars.lean) 已用雅可比的 $(6,1),(6,4),(1,9),(1,8),(4,6)$ 解出 $a,j,g,n,v_0$，换 $b=v+2w+1,i=u-h-l+ew$，得到 [EightRows](../J2/ThreeEightyFour/AtlasEightRows.lean)。其中 $q,w,l\ne0$。
 
-**待证部分。** [试算脚本](../tools/certificates/explore384_quartics.py) 以两对角和四个第五行系数给六元线性系统，行列式为 $-240v(v-1)(v^2-4w-1)^2$。另用 $(4,3),(4,2)$ 及 $U=u^2$。一般参数的三式双次数为 $(20,8),(21,9),(12,5)$，前两式与第三式分别消去 $w$ 所得结式的首一公因式为 $v^{16}(v+1)^{20}(v-1)^{50}$。$v=-1$ 时公因式为 $w^3$，$v=0,1$ 分别代回无解。以上为 SymPy 有理数试算。Lean 可改用小素数下的齐次消元，注意先证明特征零的消元与非退化条件。
+[末端生成器](../tools/certificates/generate384_eight.py) 用加权次数 34 的整系数恒等式替代[早期结式试算](../tools/certificates/explore384_quartics.py)。在权 $(1,2)$ 下，三个双次数为 $(20,8),(21,9),(12,5)$ 的[二元式](../J2/ThreeEightyFour/AtlasObstructions.lean)的多项式线性组合等于 $N v^2(v-1)^4 w^4(v^2-4w-1)^3$，$N$ 是非零正整数。模素数仅用于选择子矩阵，实际证书是整系数恒等式。[Grid.Endgame.impossible](../J2/ThreeEightyFour/AtlasIdentity.lean) 已通过内核和公理检查。
+
+**待证部分。** 两对角和四个第五行系数给六元线性系统，以 $U=u^2$ 为第六个未知量。结合 $(4,3),(4,2)$ 及 $U=u^2$ 推出三个二元式。另排除 $v=0,1$。

@@ -22,6 +22,8 @@ residual = D + w**2*z*s**2*(s+q*z)**2
 
 
 def emit(name, imports, title, body, namespace="Grid", variables=""):
+    if __name__ != "__main__":
+        return
     header = "\n".join("public import J2.ThreeEightyFour.Atlas" + n for n in imports.split())
     target = DEST / f"Atlas{name}.lean"
     target.write_text(f"""module

@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。图 6–8 已由 `Stage.one_double`、`two_doubles`、`three_doubles` 排除。`Remaining.last_four` 构建和公理检查通过。仅余图 9–11 的 [4,2] 四旋分支。整条尚未排除。已从末三图推出统一的 [Remaining.quartics](../J2/ThreeEightyFour/AtlasQuartics.lean)，含四次式、归一化首式与雅可比界。已通过增量构建和公理检查。`Remaining.grid` 已平移并列出 24 个标量，已验十二个行列式系数和十三个雅可比方程，`Grid.Valid.eight` 已验，接续 `Grid.EightRows` 的标量消元。试算脚本及具体参数见十五图页。
+第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。图 6–8 已由 `Stage.one_double`、`two_doubles`、`three_doubles` 排除。`Remaining.last_four` 构建和公理检查通过。仅余图 9–11 的 [4,2] 四旋分支。整条尚未排除。已从末三图推出统一的 [Remaining.quartics](../J2/ThreeEightyFour/AtlasQuartics.lean)，含四次式、归一化首式与雅可比界。已通过增量构建和公理检查。`Remaining.grid` 已平移并列出 24 个标量，已验十二个行列式系数和十三个雅可比方程，`Grid.Valid.eight` 已验，`Grid.Endgame.impossible` 已核验末端整系数恒等式，接续从 `Grid.EightRows` 导出二元式和特例。试算脚本及具体参数见十五图页。
 
 ## 复核范围和命令
 
