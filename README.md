@@ -127,6 +127,6 @@ lake env lean Checks/Paths.lean
 
 ## 尚未合并的分支
 
-- [384 次路径表](J2/ThreeEightyFour/Table.lean)共有 30 条路径。[第 21–23 条](J2/High384/End.lean)已排除，其余 27 条待处理。
+- [384 次路径表](J2/ThreeEightyFour/Table.lean)共有 30 条路径。[分支导读](docs/lean-384.md)记录已排除的路径及其证明。
 
 **404 次主定理尚未完成。** 完整覆盖和逐分支排除都需要独立证明。见[交接页](docs/lean-handoff.md)中的定理入口与验收步骤。

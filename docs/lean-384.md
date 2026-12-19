@@ -1,10 +1,11 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 11 行，余 19 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 12 行，余 18 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
 | 1 | (288,384) | [First](../J2/ThreeEightyFour/First.lean)。两处非零四重根与原点的三个零矩矛盾，见下文。 |
+| 2 | (288,384) | [Second](../J2/ThreeEightyFour/Second.lean)。把原点四重根的重数也用于八重根分裂，外层第 28 格和内层第 10 格的比较给出矛盾。 |
 | 8、10、13 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。十一重根以外均为单根。中间边分别有方向 $(10,3),(7,2),(4,1)$，传递三阶极点后，水平比恰为 3。平移给出梯形支撑，三次权的第四格为零，与十一重角矛盾。 |
 | 12 | (256,384) | [Eight](../J2/ThreeEightyFour/Eight.lean)。两处水平重心的质量都是 56。重选重心只能回到同一分支，分别应用八重根的第九格，合并极点界。 |
 | 14 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。在十八重根和二重根上检查两层共同指标，候选列表为空。 |
@@ -14,11 +15,11 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 2–7、9、11、17–20、24–30 条。
+尚余第 3–7、9、11、17–20、24–30 条。
 
 第 1、2 条共用 [Origin.input](../J2/ThreeEightyFour/Origin.lean)。中间边的公共指标为 150，原方程和[修正公共行](../J2/CommonRow/Exterior.lean)给出外侧重数同时是 9、12 的倍数。用 [Exterior.lower](../J2/CommonRow/Lower.lean) 逐次平移将外侧斜率从 10 降到 2，保留原点在第 30、125 格的 `TwinLaw`。第 1 条的[四重根局部比较](../J2/ThreeEightyFour/Quartet.lean)已通过，公共指标只允许三种整数分裂。[Triangle](../J2/ThreeEightyFour/Triangle.lean) 从 `Clock 8 24` 得出非零根满足 $a^2-ab+b^2=0$。第 30 格的零次权和一次权使三处首幅的立方相同。由第 125 格的零次权，三个反向幅的平方必须两两不同，却都满足同一个二次式。
 
-第 2 条在深度 2 的八次式上已有[三重根角方程](../J2/ThreeEightyFour/Angle.lean)。[Ratio](../J2/ThreeEightyFour/Ratio.lean) 从第 7–9 格消去辅助系数，得到第 10 格首幅与雅可比常数的关系 `Half.triple`。[Numbers](../J2/ThreeEightyFour/Numbers.lean) 验证该比值只能取一个二次式或一个五次式的根，并证明任意两根 $j,k$ 都不满足 $j^2+98jk+k^2=0$。[Pair](../J2/ThreeEightyFour/Pair.lean) 用四个矩证明两处首幅相消会导致此式。[Half.impossible](../J2/ThreeEightyFour/Octave.lean) 已证明，八次式只有单根和三重根且两者都有时，第 10 格不为零。下一步接到外层八重根。
+第 2 条在深度 2 的八次式上已有[三重根角方程](../J2/ThreeEightyFour/Angle.lean)。[Ratio](../J2/ThreeEightyFour/Ratio.lean) 从第 7–9 格消去辅助系数，得到第 10 格首幅与雅可比常数的关系 `Half.triple`。[Numbers](../J2/ThreeEightyFour/Numbers.lean) 验证该比值只能取一个二次式或一个五次式的根，并证明任意两根 $j,k$ 都不满足 $j^2+98jk+k^2=0$。[Pair](../J2/ThreeEightyFour/Pair.lean) 用四个矩证明两处首幅相消会导致此式。[Half.impossible](../J2/ThreeEightyFour/Octave.lean) 已证明，八次式只有单根和三重根且两者都有时，第 10 格不为零。[SplitEight](../J2/ThreeEightyFour/SplitEight.lean) 用 `parent_of_order` 把原点的重数 4 带到八重根处，排除斜率 $1/2$，其余六种分裂都在斜率 2 处。此时第 28 格降为第 10 格，故八重根的贡献不为零。四重根处第 28 格降为第 3 格，单根由权重界排除，三重根由下一次分裂排除。两点的贡献不能相消，与 `above_level` 矛盾。
 
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.High384.End

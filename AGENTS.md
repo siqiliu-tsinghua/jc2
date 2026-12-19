@@ -6,9 +6,8 @@
 
 先看 `git status --short --branch`、最近的提交和[交接页](docs/lean-handoff.md)，再核对 [J2.lean](J2.lean) 的实际导入。下面是 2026-12-19 的快照。后续以代码和最新交接记录为准。
 
-- 已合并的主定理是 [`J2.jc2_le_379`](J2/Degree379.lean)。最小反例的较大次数至少为 380。
-- [380–383 次表](J2/ThreeEightyThree/Table.lean)共四条路径，均在 380 次。第 2–4 条已排除。继续主线时，先读[第 1 条的三行方程笔记](docs/lean-octuple380.md)，从 [`J2.Octuple380.System.low`](J2/Octuple380/Low.lean) 继续。下一步尝试证明修正后的第一变分能被 $T^3$ 整除且次数为 21，再完成消元。得到矛盾后才能合并到 383 次。
-- [384 次表](J2/ThreeEightyFour/Table.lean)已排除第 21–23 条，余 27 条。局部分支、筛选试算和完整次数定理分开报告。404 次尚未完成。
+- 已合并的主定理是 [`J2.jc2_le_383`](J2/Degree383.lean)。最小反例的较大次数至少为 384。380 次第 1 条已用[三行方程及模 7 证书](docs/lean-octuple380.md)排除。
+- [384 次表](J2/ThreeEightyFour/Table.lean)共 30 条路径，逐条排除情况和接续位置见[分支笔记](docs/lean-384.md)与[交接页](docs/lean-handoff.md)。已核验到 404 次的路径表，包含从 400 次到 404 次的[归约](J2/FourOhFour/Last.lean)。局部分支、筛选试算和完整次数定理分开报告。404 次尚未完成。
 
 ## 控制长会话的开销
 
