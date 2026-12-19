@@ -87,3 +87,5 @@
 
 
 [AtlasFourStage](../J2/ThreeEightyFour/AtlasFourStage.lean) 的 `stage` 归一化四旋父。由旋转特征，第 11 格留数只依赖于 $z^4$，且在商多项式 $L$ 的根上和为零。重数至多二时恰在二重根上非零。若 $f=(X-z)^2 T$，则 $6v_z^3T(z)^2=-J$。图 6 只有一个二重轨道，故由 `Stage.one_double` 排除。
+
+[AtlasFifth](../J2/ThreeEightyFour/AtlasFifth.lean) 直接使用单个五次权。记 $F=y-a-cx$，取 $F^2(yF^2-abx^2F+abcx^3)$。代入 $y=x^4Y-bx^2$ 后二、三次项均消失。在另一端代入 $x=t^4,y=a+ct^4+t^5Y$ 后第 20 次项为 $aY^4$。因此原第 39 格在四旋父上成为第 11 格的带权矩。[AtlasDirected](../J2/ThreeEightyFour/AtlasDirected.lean) 由 `Stage.directed` 得 $\sum t u(t)=0$，与原矩联立，`Stage.two_doubles` 排除图 7。
