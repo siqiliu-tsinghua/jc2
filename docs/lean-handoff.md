@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。接续 `Atlas.Remaining` 的图 3–11，先看 `dozen_list` 和 `four_list`。整条尚未排除。
+第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。接续 `Remaining.quarters` 和 `first_site` 的图 6–11。整条尚未排除。
 
 ## 复核范围和命令
 

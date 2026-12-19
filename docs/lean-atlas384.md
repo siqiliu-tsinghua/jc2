@@ -5,7 +5,7 @@
 | 图号 | 正角首分及后继 | 已有结果 |
 |---|---|---|
 | 0–2 | 整宽 1，二十三重与单根 | [AtlasEight](../J2/ThreeEightyFour/AtlasEight.lean) 的 `eight` 已排除 |
-| 3–5 | 半步的两个十二重，同轨子钟再分十一与单 | 在 `Remaining`，已核验 `dozen_list` |
+| 3–5 | 半步的两个十二重，同轨子钟再分十一与单 | [AtlasDozen](../J2/ThreeEightyFour/AtlasDozen.lean) 的 `no_pair` 已排除 |
 | 6–8 | 四旋，分别含一、二、三个二重轨，余为单根轨 | 在 `Remaining` |
 | 9–11 | 四旋，一个二重轨与一个四重轨，四重分三与单 | 在 `Remaining`，已核验 `four_list` |
 | 12 | 四旋与零二十重 | [AtlasSeven](../J2/ThreeEightyFour/AtlasSeven.lean) 的 `seven` 已排除 |
@@ -77,4 +77,10 @@
 
 [Seventeen.restore](../J2/ThreeEightyFour/Atlas/Seventeen/Restore.lean) 由上述一元表示恢复 $A,D$。重生用 `tools/certificates/generate384_restore.py --seventeen`。低层有十个二次单项和 39 个线性列，用 `tools/certificates/generate384_dual.py --seventeen` 生成十组乘子及三次消元。前七组将七个二次单项用 $p_1p_3,p_2p_3,p_3^2$ 表示。若 $p_3\ne0$，除以 $p_3^2$ 得三个比值的七个二次方程。它们的一次式组合在 42 次关系下等于 1，见 [Seventeen.cubic](../J2/ThreeEightyFour/AtlasCubic.lean)。故 $p_3=0$，另三个平方也为零。末三组给 $T_1=T_2=F_6=0$，由 [Lower.vanish](../J2/ThreeEightyFour/AtlasVanish.lean) 得矛盾。[AtlasSix](../J2/ThreeEightyFour/AtlasSix.lean) 的 `six` 已排除图 13。
 
-[AtlasRemaining](../J2/ThreeEightyFour/AtlasRemaining.lean) 已合并上述六图。由 `remaining` 接续图 3–11。整条路径尚未排除。
+[AtlasRemaining](../J2/ThreeEightyFour/AtlasRemaining.lean) 已合并上述六图。由 `remaining` 转至分母为 2 或 4 的图。
+
+## 图 3–5 与四旋入口
+
+[AtlasMoment](../J2/ThreeEightyFour/AtlasMoment.lean) 保留零根至少八重，以总次数和二十四重根推出恰好八重。上侧次数界给第 34 格为零，原轴恢复平移后须至少在第 36 格，故二十四重根贡献为零。[AtlasDozen](../J2/ThreeEightyFour/AtlasDozen.lean) 以 `Chart.half_zero` 将首分的第 43 格传给其中一个十二重父。在其宽 3 的分裂后第 4 格，轻单无贡献，十一重终角则由 `no_sparse_gap` 给出非零，矛盾。
+
+[AtlasQuarters](../J2/ThreeEightyFour/AtlasQuarters.lean) 的 `Remaining.quarters` 将余下图 6–11 归为四组，`first_site` 给出四旋父的第 11 格为零。整条路径尚未排除。

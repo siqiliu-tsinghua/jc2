@@ -90,6 +90,7 @@ structure Remaining (P Q : Plane K) (f : K[X]) (a b J : K) : Prop
     extends Data 4 1 3 P Q f b J where
   an : a ≠ 0
   heavy : f.rootMultiplicity a = 24
+  small : 8 ≤ f.rootMultiplicity 0
   fork : ∃ w U V H L, w ∈ ramified ∧ Fork (center a P) (center a Q) U V H L w
 
 theorem separate (g : Routed P Q H z 2 3 96 32 96 32 4 1 32 3 24 ⟨96,32,[]⟩) :
@@ -103,6 +104,9 @@ theorem separate (g : Routed P Q H z 2 3 96 32 96 32 4 1 32 3 24 ⟨96,32,[]⟩)
       ⟨hm,ha,d.bn,d.face.jn,d.left,d.right,hc.first,hp,hq,d.face.equation⟩
     obtain ⟨_,_,_,_,_,ht⟩ := hu.reduce
     exact .inl ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,ht.system⟩
-  exact .inr ⟨_,_,_,_,_,_,d,ha,ho a rfl,hr⟩
+  refine .inr ⟨_,_,_,_,_,_,d,ha,ho a rfl,?_,hr⟩
+  rw [GD.unit_order g.toBranch.col_ne]
+  have := g.toBranch.col_zero
+  omega
 
 end J2.ThreeEightyFour.Atlas
