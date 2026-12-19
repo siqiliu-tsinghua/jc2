@@ -134,6 +134,8 @@ $$
 
 [AtlasDetEdges](../J2/ThreeEightyFour/AtlasDetEdges.lean) 已用同一个三次关系确定 $D_0=(e/3)X(X+z)^2(X+z-v)^2$ 和 $D_1=(e/3)z^2(z-v)^2(X-d)$。由 $F_2=\kappa^2 z^2 X(X-d)$ 和 $Y_2$ 次数至多一，[Bend.rows](../J2/ThreeEightyFour/AtlasDetRows.lean) 得到 $Y_2=t(X-d),V_2=t^2/(\kappa^2z^2),-dt^2=(e/3)z^2(z-v)^2$，其中 $t\ne0$。
 
+[AtlasReversePair](../J2/ThreeEightyFour/AtlasReversePair.lean)、[AtlasReverseRows](../J2/ThreeEightyFour/AtlasReverseRows.lean) 已核验 $s=1/x,Z=y/x$ 后的恒等式。按各自上界倒回，$R=-(Z+(z-v)s)/\kappa+\rho$，$N=Y-RF,M=V-2RY+R^2F,I=N+ZM,S=F+2ZN+Z^2M,D=Y^2-FV$。由 $[p,q]=-3e^2([S,D]-e[I,M])$，括号里的总次至多 5。
+
 **余下的计算草稿。** 下文 $k=\kappa,\lambda=t$。
 
 以 $(s,Z)=(1/x,y/x)$ 恢复通常坐标，取 $s=A s',Z=d z'$，其中 $A=-k/(d(z-v))$。记 $c=-(z-v)^2/(k^4 z^2)$，按 $c,d c,d^2 c,d$ 缩放 $F,Y,V,R$，按 $c,d c,d^2 c,d^2 c^2$ 缩放 $S,I,M,D$。则 $w=-\lambda/(k^2z^2),\ 3w^2=e c/d$。先做线性切变和常数平移，使新 $s$ 的二次项为 $z'(1-z')$，最高次为 $-s^2 z'^2$ 且 $s z'^2$ 项为零。试算脚本中若把 $X$ 的 $s$ 项常数改成自由参数 $a$，则雅可比 $(6,1)$ 格等于 $13 w^2(a+2w+1)$，可免去三重角的另外一次局部求解。
