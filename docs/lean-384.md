@@ -51,6 +51,16 @@
 
 [IntegralTwelve.Attached](../J2/ThreeEightyFour/IntegralTwelve.lean) 保留母表和缩放常数。[TwelveSquare.tighten](../J2/ThreeEightyFour/TwelveSquare.lean) 把第 56 格记为 $T$，这里已从展开式中除去 $x^{56}$。$T$ 与小表的括号被 $x^{17}$ 整除。两个轻双根给出八格间距，依次用 $P Q$ 和 $x^8 P T$ 的常数倍修正 $T^2$ 后得到 $x^{16}$ 整除。[TwelveLift](../J2/ThreeEightyFour/TwelveLift.lean) 的 `Attached.lift` 已把修正后的平方带到子表，除去公共的 $x^{14}$ 后所得多项式 $H$ 首行次数为 30，修正平方 $H^2-aP Q-bx^2P H$ 的第 $i$ 行次数至多 $44+i$。
 
+[TwelveOdd](../J2/ThreeEightyFour/TwelveOdd.lean) 和 [TwelveFlow](../J2/ThreeEightyFour/TwelveFlow.lean) 求出首个奇数行的变分。满足 `Flat` 时变分由次数至多 `2+n` 的多项式 `R` 决定，且 `Flow.degree` 再限制最高项。[TwelveFlat](../J2/ThreeEightyFour/TwelveFlat.lean) 的 `Column.first_flow` 对两种剩余分裂均给出 `n=1` 时 `R` 至多二次，`Column.no_first` 已证明三个三重根时两张表第 1 行都为零。
+
+[TwelveRigidity](../J2/ThreeEightyFour/TwelveRigidity.lean) 与 [TwelveMirror](../J2/ThreeEightyFour/TwelveMirror.lean) 用末角相反奇偶部分的线性方程证明了反射差在低阶消失。[TwelveContact](../J2/ThreeEightyFour/TwelveContact.lean) 的 `Column.deep` 给出第 3、5、7 行在三重根处至少五重零的条件，`Column.third` 在首行已消失时给出三次变分。
+
+[TwelveMiddle](../J2/ThreeEightyFour/TwelveMiddle.lean) 和 [TwelveLight](../J2/ThreeEightyFour/TwelveLight.lean) 证明两轻根关于十二重根对称，且在相应低奇数行消失时两条弧的一次项相等、二次项互为相反数。[TwelveSharp](../J2/ThreeEightyFour/TwelveSharp.lean) 的 `Column.sharp_third` 已把第三行变分多项式次数上界降到 2，四个三重根时 `Column.later` 同样给出第五和第七行变分至多七次。
+
+[TwelveSlide](../J2/ThreeEightyFour/TwelveSlide.lean)、[TwelveTangent](../J2/ThreeEightyFour/TwelveTangent.lean) 和 [TwelveMotion](../J2/ThreeEightyFour/TwelveMotion.lean) 的 `Column.moves` 已经沿 `-R(z)` 平移，给出非零末角幅及由 `-R'(z)/(6-n)` 决定的反射差全行。
+
+[Residue.Combine](../J2/Residue/Combine.lean) 把两个边界次数完整的局部留数通分，`AtIndex.reflection` 读奇数格反射差。[TwelveTrace](../J2/ThreeEightyFour/TwelveTrace.lean) 和 [TwelveWeight](../J2/ThreeEightyFour/TwelveWeight.lean) 的 `Column.contribution` 给出每个三重根的非零幅 $u_z$。首个奇数行为 $n\le 7$ 且变分多项式为 $R$ 时，权 $A(1+x^2 L)^d$ 对第 $4+n$ 格的贡献恰为 $-u_z(AR)'(z)$。
+
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.High384.End
 ```

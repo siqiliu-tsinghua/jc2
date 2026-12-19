@@ -41,6 +41,7 @@ theorem high_motion (h : zoom 1 1 P = x K^6*U) (ho : OddGap P n)
 
 structure Motion (P Q : Plane K) (n : ℕ) (a v : K) : Prop where
   tie : Tie P Q 2 3 3 1 1
+  degree : (initialCol P 1 1 6).natDegree = 6
   amp : Amplitude (initialCol P 1 1 6) (initialCol Q 1 1 9) v
   nz : v ≠ 0
   eqs : ∀ U V, U = focus 1 1 6 P → V = focus 1 1 9 Q →
@@ -61,7 +62,7 @@ theorem motion (t : Tie P Q 2 3 3 1 1)
   have h := terminal t hj hJ he hh
   obtain ⟨v,hv⟩ := Small360.amp_exists (he.da.symm ▸ (by decide : 0 < 2*3)) (initialCol Q 1 1 9)
     (A := initialCol P 1 1 6)
-  refine ⟨v,t,hv,?_,?_⟩
+  refine ⟨v,t,he.da,hv,?_,?_⟩
   · have hw := Small360.triple_law he ha hJ (.inl rfl) hv
     rintro rfl
     simp [hJ] at hw
