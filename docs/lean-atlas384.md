@@ -140,6 +140,8 @@ $$
 
 [Brackets.rescale](../J2/ThreeEightyFour/AtlasBrackets.lean) 与 [Remaining.quartics](../J2/ThreeEightyFour/AtlasQuartics.lean) 已从末三图推出同一组四次式。记 $R=x+qy+e_0$。$M=V-2RY+R^2F,I=Y-RF+yM,S=F+2y(Y-RF)+y^2M,D=Y^2-FV$。$[S,D]-3w^2[I,M]$ 总次至多 5，七个首式如上。
 
-**待证部分。** 平移 $x$ 消去 $F$ 的 $xy^2$ 项。脚本以 $s,z,l$ 记这里的 $x,y,b$。若把 $F$ 的 $x$ 项常数设为自由参数 $a$，则雅可比 $(6,1)$ 格试算为 $13 w^2(a+2w+1)$。
+[Quartics.pin](../J2/ThreeEightyFour/AtlasSlide.lean) 已平移 $x$ 消去 $F$ 的 $xy^2$ 项。[Remaining.grid](../J2/ThreeEightyFour/AtlasGrid.lean) 已将余下的系数列为 24 个标量。`Grid` 与下述脚本改用 $s,z,l$ 记这里的 $x,y,b$。令 $F$ 的 $x$ 项常数为自由参数 $a$。
+
+**待证部分。** 雅可比 $(6,1)$ 格试算为 $13 w^2(a+2w+1)$。
 
 [试算脚本](../tools/certificates/explore384_quartics.py) 从以上待证的三个四次式开始。只取 $Y^2-XV$ 总次至少五的行和 $[H,Y^2-XV]-3w^2[A,B]$ 总次超过五的行，因而三张图共用。十二个系数由行列式顺次解出。再用雅可比的 $(6,4),(1,9),(1,8),(4,6)$ 解四个，换 $b=v+2w+1,i=u-h-l+ew$。两对角和四个第五行系数给六元线性系统，行列式为 $-240v(v-1)(v^2-4w-1)^2$。另用 $(4,3),(4,2)$ 及 $U=u^2$。一般参数的三式双次数为 $(20,8),(21,9),(12,5)$，前两式与第三式分别消去 $w$ 所得结式的首一公因式为 $v^{16}(v+1)^{20}(v-1)^{50}$。$v=-1$ 时公因式为 $w^3$，$v=0,1$ 分别代回无解。以上为 SymPy 有理数试算。Lean 可改用小素数下的齐次消元，注意先证明特征零的消元与非退化条件。
