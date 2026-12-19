@@ -100,7 +100,7 @@
 
 ### 三个四次式的试算路线
 
-[AtlasRim](../J2/ThreeEightyFour/AtlasRim.lean) 的 `tables` 已证两表总次界及精确雅可比式。下接四旋盘的根位置与局部分裂。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
+[AtlasRim](../J2/ThreeEightyFour/AtlasRim.lean) 的 `tables` 已证两表总次界及精确雅可比式。[AtlasOrbitMap](../J2/ThreeEightyFour/AtlasOrbitMap.lean) 已证 $T(xy,y^4)=y^E B(x,y)$，其中 $B$ 是 `focus` 表，$T$ 为 `recast`。[AtlasPlaces](../J2/ThreeEightyFour/AtlasPlaces.lean) 核验首列母式的两轨分解。下接四重父的局部分裂。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 
 $
  s=1/F,\qquad t=t_*(s)+s^3z,\qquad
