@@ -34,7 +34,7 @@ theorem degree_linear (h : a ≠ 0) : (linear a).natDegree = 1 := by
   rw [linear,add_comm,natDegree_add_eq_left_of_natDegree_lt] <;>
     simp [natDegree_C_mul h]
 
-theorem small (ht : T.coeff 0 = 1) (dt : T.natDegree ≤ 4) (hb : (T^7).coeff 19 = b^19) :
+theorem contract_seventh (ht : T.coeff 0 = 1) (dt : T.natDegree ≤ 4) (hb : (T^7).coeff 19 = b^19) :
     contract 19 (1^11*T^7) = twist (quad b 0) := by
   rw [one_pow,one_mul,quad,map_zero,zero_mul,add_zero]
   ext i
@@ -66,7 +66,7 @@ theorem Cubics.cube (q : Cubics f g l A B) (ha : A = linear a^3) (hf : f = linea
     unfold u top
     rw [map_sub]
     linear_combination -hd
-  have hs := small ht dt he
+  have hs := contract_seventh ht dt he
   by_cases h : b = 0
   · subst b
     have he' : T = top (3*a) (3*a^2) u := by rw [hb,hB]; simp [linear]

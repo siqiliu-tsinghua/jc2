@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证全部 30 行，待合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。全部 30 行已并入 [J2.jc2_le_384](../J2/Degree384.lean)。[独立题面](../Checks/Degree384.lean)和公理依赖检查通过。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@
 [TwelveTrio](../J2/ThreeEightyFour/TwelveTrio.lean) 和 [TwelveRemainder](../J2/ThreeEightyFour/TwelveRemainder.lean) 把平方整除式转成两个齐次二次式，把方向整除式转成关于非零方向的三列齐次线性方程。其行列式是 $B$ 三个系数的齐次三次式，必为零。[TwelveRows31](../J2/ThreeEightyFour/TwelveRows31.lean) 核验坐标代入后模 $G$ 的余式，[TwelveMacaulay](../J2/ThreeEightyFour/TwelveMacaulay.lean) 分别把三个系数的五次幂写成这三个齐次式与 $G$ 的组合。[TwelveResolve](../J2/ThreeEightyFour/TwelveResolve.lean) 的 `Project.exclude` 由 $B\ne0$ 得到矛盾，排除最后一张图。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.ThreeEightyFour.Triad J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.ThreeEightyFour.Triad J2.ThreeEightyFour.Atlas J2.High384.End
 ```
 
 ## 第 17 条的十八重根
