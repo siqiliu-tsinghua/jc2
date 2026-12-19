@@ -397,9 +397,192 @@ theorem in_env {a b d v : K} (h : System31 (cubic a b d) (cubic (a+1) b (d+v)))
     return results
 
 
+def product(x,y,z,s,t):
+    l,m,h = s
+    r,n,k = t
+    c3,c4 = h*n+m*k,h*k
+    return (l*r-z*c3+x*z*c4, l*n+m*r-y*c3+(x*y-z)*c4,
+            l*k+m*n+h*r-x*c3+(x*x-y)*c4)
+
+
+def det(s,t,u):
+    l,m,h = s
+    r,n,k = t
+    i,j,w = u
+    return l*(n*w-k*j)-m*(r*w-k*i)+h*(r*j-n*i)
+
+
+def add(s,t):
+    return tuple(x+y for x,y in zip(s,t))
+
+
+def directions(coords):
+    G,A,B,D = (evaluate(q,v) for q in coords)
+    zero = 0*one
+    E = (v,zero,one)
+    P = (a,b,d)
+    X = (zero,one,zero)
+    Y = (zero,zero,one)
+    DA,DL = (B,2*A,3*one),(B,2*A+2,3*one)
+    DDA = (2*A,6*one,zero)
+    DP = (b,2*d,zero)
+    def prod(s,t):
+        return product(A,B,D,s,t)
+    def mul(s,t):
+        return product(A+1,B,D+v,s,t)
+    record = {}
+    def stage(name,T):
+        out = tuple(x%G for x in T)
+        record[name] = T,out
+        return out
+    e2 = stage('sqE',mul(E,E))
+    e4 = stage('fourE',mul(e2,e2))
+    e5 = stage('fiveE',mul(e4,E))
+    eL = stage('weightE',mul(e5,DL))
+    sq = stage('squareP',mul(P,P))
+    f = stage('square',mul(sq,eL))
+    U = stage('factorU',prod(DA,E))
+    DU = stage('primeU',add(prod(DDA,E),prod(DA,DL)))
+    l = stage('lead',tuple(x-y for x,y in zip(prod(DU,P),prod(U,DP))))
+    r = stage('trail',prod(U,P))
+    m = stage('middle',add(prod(l,X),r))
+    h = stage('high',add(prod(l,Y),tuple(2*y for y in prod(r,X))))
+    T = stage('cubicDet',(det(l,m,h),))
+    return record,(f[1],f[2],T[0])
+
+
+def decompose(q):
+    parts = {}
+    for (i,j,k,l),x in q.terms():
+        c = parts.setdefault((i,j,k),nmod_poly([],p))
+        c[l] = x
+    return parts
+
+
+def homogeneous(n):
+    return [(i,j,n-i-j) for i in range(n+1) for j in range(n-i+1)]
+
+
+def macaulay(G, fs):
+    """Degree five homogeneous pieces, over F31[v]/G."""
+    ms = homogeneous(5)
+    N = len(ms)
+    rows = [(i,m) for i,x in enumerate([2,2,3]) for m in homogeneous(5-x)]
+    n = len(rows)
+    ps = [decompose(q) for q in fs]
+    A = [[nmod_poly([],p) for _ in range(N+n)] for _ in rows]
+    for j,(i,m) in enumerate(rows):
+        A[j][N+j] = nmod_poly([1],p)
+        for u,c in ps[i].items():
+            A[j][ms.index(times(u,m))] = c
+    for i in range(N):
+        for j in range(i,n):
+            g,t,_ = A[j][i].xgcd(G)
+            if g == 1:
+                break
+        else:
+            raise ValueError("no invertible pivot at "+str(i))
+        A[i],A[j] = A[j],A[i]
+        A[i] = [x*t%G for x in A[i]]
+        for k in range(n):
+            if k != i and A[k][i]:
+                c = A[k][i]
+                A[k] = [(x-y*c)%G for x,y in zip(A[k],A[i])]
+    cert = []
+    for j in range(3):
+        q = (a,b,d)[j]**5
+        k = ms.index(q.monoms()[0][:3])
+        out = [one*0]*3
+        for (i,m),x in zip(rows,A[k][N:]):
+            out[i] += evaluate(x,v)*unit(m+(0,))
+        diff = q-sum(s*h for s,h in zip(fs,out))
+        key = evaluate(G,v)
+        assert not diff%key
+        cert.append(out+[diff//key])
+    return cert
+
+
+def encoded(q):
+    """Coefficients of a homogeneous form in the three entries of B."""
+    terms = []
+    for m,x in sorted(decompose(q).items()):
+        k = max(1,x.degree()+1)
+        assert k <= 256
+        z = sum(int(c) << (6*i) for i,c in enumerate(x.coeffs()))
+        f = f'Check.Box.vertical {k} {z}'
+        for n,u in zip(m,("Form.fst","Form.snd","Form.third")):
+            f += ('*'+u)*n
+        terms.append(f)
+    return ' + '.join(terms) or '0'
+
+
+def triple_data(q):
+    if len(q) == 1:
+        return encoded(q[0])
+    return '⟨'+',\n  '.join(map(encoded,q))+'⟩'
+
+
+def modular(coords):
+    record,fs = directions(coords)
+    specs = [
+        ('sqE', 'mul (delta .fourth) (delta .fourth)',1),
+        ('fourE', 'mul sqE sqE',1),
+        ('fiveE', 'mul fourE (delta .fourth)',1),
+        ('weightE', 'mul fiveE (first (ca+1) cb)',1),
+        ('squareP', 'mul param param',3),
+        ('square', 'mul squareP weightE',3),
+        ('factorU', 'mult (first ca cb) (delta .fourth)',1),
+        ('primeU', '(mult (second ca) (delta .fourth)).plus (mult (first ca cb) (first (ca+1) cb))',1),
+        ('lead', '(mult primeU param).minus (mult factorU param.slope)',2),
+        ('trail', 'mult factorU param',2),
+        ('middle', '(mult lead indet).plus trail',2),
+        ('high', '(mult lead (delta 0)).plus ((mult trail indet).scale 2)',2),
+        ('cubicDet', 'det lead middle high',4)]
+    body = """open Trio
+
+def mul := prod (ca+1) cb (cd+.fourth)
+def mult := prod ca cb cd
+def param : Trio Form := ⟨.fst,.snd,.third⟩
+
+"""
+    G = evaluate(coords[0],v)
+    for name,expr,w in specs:
+        raw,qs = record[name]
+        quo = [(t-q)//G for t,q in zip(raw,qs)]
+        kind = "Form" if len(qs) == 1 else "Trio Form"
+        tc = "scalarTest" if len(qs) == 1 else "tripleTest"
+        n = w**3*350
+        body += f"""def {name} : {kind} := {triple_data(qs)}
+def {name}Quot : {kind} := {triple_data(quo)}
+
+theorem {name}_test : {tc} ({w},{w},{w}) {n} key
+    ({expr}) {name} {name}Quot = true := by decide +kernel
+
+"""
+    emit("Rows31","The two quadratic conditions and the determinant modulo the degree-82 equation",
+         "ThreeEightyFour.TwelveProjection ThreeEightyFour.TwelveModular",body)
+    return fs
+
+
+def finish(G,fs):
+    cert = macaulay(G,fs)
+    body = "def constraints := [square.mid,square.hi,cubicDet,key]\n\n"
+    test_names = ("lo","mid","hi")
+    for name,x,hs in zip(test_names,("fst","snd","third"),cert):
+        body += rows_def(name+"Row",[(f'Form.power .{x} 5',hs)],encoded)
+        body += f"""theorem {name}_test : batch (6,6,6) 31 36000 constraints 1 {name}Row = true := by
+  decide +kernel
+
+"""
+    emit("Macaulay","The three pure fifth powers in the homogeneous ideal",
+         "ThreeEightyFour.TwelveRows31",body)
+
+
 if __name__ == "__main__":
     windows()
     _,eq = cells([one,a+1,b,d+v])
     gg = saturate(eq)
     base,V,red = closed(gg)
     coords = project(base,V,red)
+    fs = modular(coords)
+    finish(coords[0],fs)

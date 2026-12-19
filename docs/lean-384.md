@@ -69,6 +69,8 @@
 
 [TwelveSaturated](../J2/ThreeEightyFour/TwelveSaturated.lean) 给出七个权八的关系，每个乘 $g_{17}$ 都是前四格的组合。[TwelveClosure](../J2/ThreeEightyFour/TwelveClosure.lean) 验证包含 $1,a,b,d$ 的 82 个单项式在乘 $v$ 后仍能写成这些单项式的线性组合。36 个非平凡余式都有前十一式的组合证书。[TwelveProjection](../J2/ThreeEightyFour/TwelveProjection.lean) 的 `Project.projection` 用这 36 条式子的多项式组合给出 $G(v)=0$ 及三个系数 $a,b,d$ 的一元表示，其中 $G$ 首一、次数 82。所用恒等式不要求先证明单项式线性无关，也不依赖外部因式分解。
 
+[TwelveTrio](../J2/ThreeEightyFour/TwelveTrio.lean) 和 [TwelveRemainder](../J2/ThreeEightyFour/TwelveRemainder.lean) 把平方整除式转成两个齐次二次式，把方向整除式转成关于非零方向的三列齐次线性方程。其行列式是 $B$ 三个系数的齐次三次式，必为零。[TwelveRows31](../J2/ThreeEightyFour/TwelveRows31.lean) 核验坐标代入后模 $G$ 的余式，[TwelveMacaulay](../J2/ThreeEightyFour/TwelveMacaulay.lean) 分别把三个系数的五次幂写成这三个齐次式与 $G$ 的组合。[TwelveResolve](../J2/ThreeEightyFour/TwelveResolve.lean) 的 `Project.exclude` 由 $B\ne0$ 得到矛盾，排除最后一张图。
+
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.High384.End
 ```
