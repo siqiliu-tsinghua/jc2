@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 26 行，余 4 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 27 行，余 3 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -12,6 +12,7 @@
 | 6 | (256,384) | [Sixth](../J2/ThreeEightyFour/Sixth.lean)。方向 $(19,4)$ 到 $(4,1)$ 的间距为 3。以原点七重根的末角确定公共指标 170，外侧四重根没有相容的分裂。 |
 | 8、10、13 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。十一重根以外均为单根。中间边分别有方向 $(10,3),(7,2),(4,1)$，传递三阶极点后，水平比恰为 3。平移给出梯形支撑，三次权的第四格为零，与十一重角矛盾。 |
 | 9 | (288,384) | [Ninth](../J2/ThreeEightyFour/Ninth.lean)。在斜率 9 的中间边将第 70 格降至第 5 格，应用 [224 次的三重根比较](../J2/TwoTwentyFour/Eighth.lean)。 |
+| 11 | (320,384) | [Quintic](../J2/ThreeEightyFour/Quintic.lean)。单五重根首行的三倍次支撑和前九行的五组线性方程。 |
 | 12 | (256,384) | [Eight](../J2/ThreeEightyFour/Eight.lean)。两处水平重心的质量都是 56。重选重心只能回到同一分支，分别应用八重根的第九格，合并极点界。 |
 | 14 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。在十八重根和二重根上检查两层共同指标，候选列表为空。 |
 | 15 | (288,384) | [Twenty](../J2/ThreeEightyFour/Twenty.lean)。二十重根在 $1/2$ 处分裂，两个轻水平根仍允许用 `ThreeSixty.controlled`。逐阶证明第 13 格及以前各点的矩都为零，再读第 14 格二次权。经双覆盖降到 [TripleTwenty](../J2/TripleTwenty/Read.lean) 的第 5 格零次权和二次权。 |
@@ -35,7 +36,7 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 7、11、25、27 条。
+尚余第 7、25、27 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 
@@ -74,7 +75,7 @@
 [TwelveTrio](../J2/ThreeEightyFour/TwelveTrio.lean) 和 [TwelveRemainder](../J2/ThreeEightyFour/TwelveRemainder.lean) 把平方整除式转成两个齐次二次式，把方向整除式转成关于非零方向的三列齐次线性方程。其行列式是 $B$ 三个系数的齐次三次式，必为零。[TwelveRows31](../J2/ThreeEightyFour/TwelveRows31.lean) 核验坐标代入后模 $G$ 的余式，[TwelveMacaulay](../J2/ThreeEightyFour/TwelveMacaulay.lean) 分别把三个系数的五次幂写成这三个齐次式与 $G$ 的组合。[TwelveResolve](../J2/ThreeEightyFour/TwelveResolve.lean) 的 `Project.exclude` 由 $B\ne0$ 得到矛盾，排除最后一张图。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.High384.End
 ```
 
 ## 第 17 条的十八重根
@@ -98,9 +99,11 @@ $(21-n)J_*R=(21-n)A'U-9AU',\qquad
 
 ## 第 11 条的单五重根
 
-前 3 步已通过 Lean 核验，第 4 步还在进行。初步试算只用于寻找证书。
+以下四步均已通过 Lean 核验。
 
 1. 用公共指标 81 降到总次界 40、48。把唯一五重根移到原点，沿 $3/2$ 终角作一次线性平移。原表 $P,Q$ 的支撑满足 $2i+3j\ge75,90$。令 $U,V$ 为 $x=s^2,\ y=s^3Y$ 后分别除以 $s^{75},s^{90}$ 的两表。它们的局部雅可比参数为 5、6，右端为非零常数。第 $m$ 行的幂 $Y^j$ 满足 $j\equiv m+5,m+6\bmod 2$，上下界为 $m-5\le j\le25+m/3$ 和 $m-6\le j\le30+m/3$。
 2. 对 $1\le b\le4$，令 $d=5$（$b=1$）或 $d=6$（$b>1$）。[QuinticLift](../J2/ThreeEightyFour/QuinticLift.lean) 用轻根处深度 8 的弧和重根处的权界，构造总次不超过 $d+8b$ 的 $T$ 满足 $T^5\equiv y^{5d}P^b\bmod x^{8(b+1)}$。由总次界，缩放后的第 $m$ 行没有 $Y^j$ 项当 $j<m+d-9b$。除去补入的 $Y^d$ 后，首行 $U_0$ 按 $Y^{25}f(Y^{-2})$ 归一，$R=f^{1/5}$ 满足 $r_4=r_5=[z^7]R^2=[z^{10}]R^3=[z^{13}]R^4=0$。
 3. 另一首行归一为 $Y^{30}g(Y^{-2})$。由常雅可比得 $f,g$ 次数为 12、15，$g=f^{6/5}\bmod z^{27}$。用这五个空格和第 16 至 26 项排除 $r_1\ne0$ 及 $r_2\ne0$，推出 $f,g$ 只含三倍次。见 [QuinticSpacing](../J2/ThreeEightyFour/QuinticSpacing.lean) 的 `Seed.spacing`。[QuinticTaylor](../J2/ThreeEightyFour/QuinticTaylor.lean) 取 $Z=R\bmod z^{13}$，由 $5G\equiv6Zf-Z^6\bmod z^{26}$ 计算第 15 至 22 项。若 $r_1\ne0$，令 $r_1=1$，消去第 6、9、11、12 项后得到四个带权齐次约束。按四次方程的两个因子分支，分别由 [QuinticBezout](../J2/ThreeEightyFour/QuinticBezout.lean) 得到 $5079360000=0$ 与 $15120000=0$。
-4. **只看前九层的奇数行。** 以 $Q$ 减去 $x^8P$ 的常倍，消去 $V_1$ 的 25 次项。以 $P$ 减去 $x^{40}$ 的常倍，消去 $U_5$ 常项。依次取首个非零奇行 $m=1,3,5,7,9$。雅可比和步骤 2 对 $b=1,2$ 的空格在该行都是线性式。令小表列号为 $i=(j+5-m)/2$，大表用 6 替换 5。按 $i\bmod3$ 分开，在模 43 的五个候选域上试算，所有 75 个系统均满列秩。若在 Lean 内完成这一步，便能直接排除该路径。因为 $P(0,y)$ 的 26、28、30、32、34 次项全零，而它是首一八次母的五次幂，原点重数为 25，故八次母的 6、8 次项都为零，矛盾。
+4. **只看前九层的奇数行。** 以 $Q$ 减去 $x^8P$ 的常倍，消去 $V_1$ 的 25 次项。以 $P$ 减去 $x^{40}$ 的常倍，消去 $U_5$ 常项。依次取首个非零奇行 $m=1,3,5,7,9$。雅可比和步骤 2 对 $b=1,2$ 的空格在该行都是线性式。令小表列号为 $i=(j+5-m)/2$，大表用 6 替换 5。[QuinticStage](../J2/ThreeEightyFour/QuinticStage.lean) 把各行化为同型的 `Layer` 方程。[QuinticSpecialize](../J2/ThreeEightyFour/QuinticSpecialize.lean) 降到特征 43，同时保留非常数首行和非零奇行。[QuinticCoordinates](../J2/ThreeEightyFour/QuinticCoordinates.lean) 用首小表第 6–8 格的空位把三次系数归一到 1，六次系数满足十四次方程，其他系数由它确定。
+
+   [QuinticShort](../J2/ThreeEightyFour/QuinticShort.lean) 利用行首的零项，将两条辅助表条件缩成各自截断范围内的 $t p = 5 f r$ 和 $2 u p = 5 f s$。四张表分别取 16、19、4、7 项。[生成脚本](../tools/certificates/generate384_quintic.py) 为每个奇行给出十四次商环上 46 列的左逆，[QuinticMatrix](../J2/ThreeEightyFour/QuinticMatrix.lean) 等文件由内核逐一核验这 230 条恒等式。[QuinticKernel](../J2/ThreeEightyFour/QuinticKernel.lean) 证明每行的作用为零，所以奇行全零。第 3、9 行与 `Board.anchor` 矛盾。
