@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 27 行，余 3 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 28 行，余 2 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -24,6 +24,7 @@
 | 21–23 | (256,384) | [High384](../J2/High384/End.lean)。额外水平根上第二个主子式无极点。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应同一个 `Routed` 命题。 |
 | 24 | (256,384) | [TwentyFour](../J2/ThreeEightyFour/TwentyFour.lean)。公共指标使斜率降为 1。第 35 格一次权降至二十重根 $3/2$ 分裂的第 4 格。[Twins](../J2/ThreeEightyFour/Twins.lean) 证明六处单根没有贡献，两处七重根贡献相同且非零。 |
 | 26 | (256,384) | [TwentySix](../J2/ThreeEightyFour/TwentySix.lean)。指标 80，五个四重根处均分出斜率 $23/3$ 的三旋单根。公共行乘四次根误差的立方，与母钟插值矛盾。 |
+| 27 | (256,384) | [Half](../J2/ThreeEightyFour/Half.lean)。二十三重根的两次变分、四个主行列式与模 19 的抽取方程矛盾。 |
 | 28 | (256,384) | [TwentySix](../J2/ThreeEightyFour/TwentySix.lean)。指标 40，四重根处斜率 $11/3$。与第 26 条共用 [ThirdOrbit](../J2/ThreeEightyFour/ThirdOrbit.lean)、[ThirdLift](../J2/ThreeEightyFour/ThirdLift.lean) 和 [SeventhClock](../J2/ThreeEightyFour/SeventhClock.lean)。 |
 | 29 | (256,384) | [TwentyNine](../J2/ThreeEightyFour/TwentyNine.lean)。公共指标只有 8，除八重根外只有四个双根。四次根首个误差行在各轻根处至少三重，合计次数后在重根处至少十二重，故可提升至 $x^{14}$。斜率 $13/7$ 处的第九项与此矛盾。 |
 | 30 | (256,384) | [Thirty](../J2/ThreeEightyFour/Thirty.lean)。指标 72 由四次平移权排除。指标 56 的偶数个三重根由反射与六次因子排除，三个三重根由同一剩余域的五格消元与两个整除式排除。 |
@@ -36,7 +37,7 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 7、25、27 条。
+尚余第 7、25 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 
@@ -75,7 +76,7 @@
 [TwelveTrio](../J2/ThreeEightyFour/TwelveTrio.lean) 和 [TwelveRemainder](../J2/ThreeEightyFour/TwelveRemainder.lean) 把平方整除式转成两个齐次二次式，把方向整除式转成关于非零方向的三列齐次线性方程。其行列式是 $B$ 三个系数的齐次三次式，必为零。[TwelveRows31](../J2/ThreeEightyFour/TwelveRows31.lean) 核验坐标代入后模 $G$ 的余式，[TwelveMacaulay](../J2/ThreeEightyFour/TwelveMacaulay.lean) 分别把三个系数的五次幂写成这三个齐次式与 $G$ 的组合。[TwelveResolve](../J2/ThreeEightyFour/TwelveResolve.lean) 的 `Project.exclude` 由 $B\ne0$ 得到矛盾，排除最后一张图。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.High384.End
 ```
 
 ## 第 17 条的十八重根
@@ -107,3 +108,21 @@ $(21-n)J_*R=(21-n)A'U-9AU',\qquad
 4. **只看前九层的奇数行。** 以 $Q$ 减去 $x^8P$ 的常倍，消去 $V_1$ 的 25 次项。以 $P$ 减去 $x^{40}$ 的常倍，消去 $U_5$ 常项。依次取首个非零奇行 $m=1,3,5,7,9$。雅可比和步骤 2 对 $b=1,2$ 的空格在该行都是线性式。令小表列号为 $i=(j+5-m)/2$，大表用 6 替换 5。[QuinticStage](../J2/ThreeEightyFour/QuinticStage.lean) 把各行化为同型的 `Layer` 方程。[QuinticSpecialize](../J2/ThreeEightyFour/QuinticSpecialize.lean) 降到特征 43，同时保留非常数首行和非零奇行。[QuinticCoordinates](../J2/ThreeEightyFour/QuinticCoordinates.lean) 用首小表第 6–8 格的空位把三次系数归一到 1，六次系数满足十四次方程，其他系数由它确定。
 
    [QuinticShort](../J2/ThreeEightyFour/QuinticShort.lean) 利用行首的零项，将两条辅助表条件缩成各自截断范围内的 $t p = 5 f r$ 和 $2 u p = 5 f s$。四张表分别取 16、19、4、7 项。[生成脚本](../tools/certificates/generate384_quintic.py) 为每个奇行给出十四次商环上 46 列的左逆，[QuinticMatrix](../J2/ThreeEightyFour/QuinticMatrix.lean) 等文件由内核逐一核验这 230 条恒等式。[QuinticKernel](../J2/ThreeEightyFour/QuinticKernel.lean) 证明每行的作用为零，所以奇行全零。第 3、9 行与 `Board.anchor` 矛盾。
+
+## 第 27 条的二十三重半步终角
+
+[HalfSite](../J2/ThreeEightyFour/HalfSite.lean) 在覆盖层数 5 的表中将二十三重根移到原点。首母 $H$ 次数为 28，其余根重数至多 3。斜率 $1/2$ 的终角有两行 $A,B$，次数为 46 和 69。令 $h=H_{23}\ne0$。由 [两次变分](../J2/ThreeEightyFour/HalfRows.lean) 的首项取 $u,v$，满足
+$
+45hu=2H_{24},\qquad h(270u^2+22v)=H_{25},\qquad u\ne0.
+$
+
+令 $M_j$ 是 $Y^jQ/P$ 在无穷远处的 $Y^{-1}$ 系数。反向次数界给出前四个主 Hankel 行列式次数至多 12、25、39、54。[HalfMoments](../J2/ThreeEightyFour/HalfMoments.lean) 证明第 15 格以内的矩仅由重根贡献。取压缩小行 $f$ 的平方根 $s$ 至模 $X^{16}$，偶数权的四个对角读数为 $(x,y,z,t)=h(s_{12},s_{13},s_{14},s_{15})$。
+
+[SecondAmplitude](../J2/Residue/SecondAmplitude.lean) 给出分母同时变化时的二阶有理留数。[HalfParts](../J2/ThreeEightyFour/HalfParts.lean) 分部积分得到 [五个非对角读数](../J2/ThreeEightyFour/HalfReadings.lean)。前三个行列式在 13、26、40 格消失，直接消去平移参数。写 $U=u^2,\ L=11U-6v,\ N=21U-10v$，得到
+$
+Lxz=Ny^2,\qquad
+2y\big((45U-16v)x^2t-(182U-32v)xyz+147Uy^3\big)=U(21y^2-11xz)^2.
+$
+若 $xy\ne0$，第二式乘 $L^2$ 后可约去 $y$。若 $x\ne0$ 且 $y=0$，则 $z=0$，[HalfMinors](../J2/ThreeEightyFour/HalfMinors.lean) 用第二至第四个行列式依次推出 $M_j=M_0(M_1/M_0)^j$ 至 $j=4$，所以 $M_4$ 第 15 格也为零。两种情形及 $x=0$ 都满足 [Bend](../J2/ThreeEightyFour/HalfBend.lean)。
+
+[HalfIntegral](../J2/ThreeEightyFour/HalfIntegral.lean) 在同一赋值环中约化母钟和终角到特征 19。母钟限定参数，四格条件化成 $x=0$ 或同时有 $xz=16y^2$、$x^2t=5y^3$。由 $f^3-g^2$ 的带权方程[逐十九阶抽取](../J2/ThreeEightyFour/HalfContract.lean)，再作[三次因子分解](../J2/ThreeEightyFour/HalfFactors.lean)。[七组参数的证书](../J2/ThreeEightyFour/HalfSplit.lean) 对 $f^{10}$ 的四格排除上述条件。证书由 [脚本](../tools/certificates/generate384_half.py) 生成，[BoxLayers](../J2/Check/BoxLayers.lean) 逐层交给内核核验。

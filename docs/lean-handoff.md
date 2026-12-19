@@ -10,7 +10,7 @@
 | --- | ---: | ---: | --- |
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
-| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [27 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–24、26、28–30 条，余 3 条 |
+| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [28 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–24、26–30 条，余 2 条 |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [0 / 5](../J2/ThreeEightyNine/Table.lean) | 表已核验，路径待排除 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
@@ -25,11 +25,11 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 24 条路径](lean-384.md)已验证。第 11 条已完整排除（[单五重根](lean-384.md#第-11-条的单五重根)）。下一步处理第 7、25、27 条。
+另有 [ThreeEightyFour 的 25 条路径](lean-384.md)已验证。第 27 条的[二十三重半步终角](lean-384.md#第-27-条的二十三重半步终角)已排除。下一步处理第 7、25 条。
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 27 条的二十三重终角在模 19 约化后有 [HalfContract](../J2/ThreeEightyFour/HalfContract.lean) 的整张抽取方程和 [HalfFactors](../J2/ThreeEightyFour/HalfFactors.lean) 的三次因子分解，均已编译。[HalfExtract](../J2/ThreeEightyFour/HalfExtract.lean) 给出两类因子的抽取式。[HalfBoxes](../J2/ThreeEightyFour/HalfBoxes.lean) 和 `HalfChart0` 到 `HalfChart6` 七组证书均已通过，使用 [BoxLayers](../J2/Check/BoxLayers.lean) 读取齐次部分，脚本为 `tools/certificates/generate384_half.py`。[HalfSplit](../J2/ThreeEightyFour/HalfSplit.lean) 的 `Model.not_bad` 已在特征 19 证明 $f^{10}$ 第 12 格非零，且第 12–15 格 $(x,y,z,t)$ 不能同时满足 $xz=16y^2$ 和 $x^2t=5y^3$。[HalfIntegral](../J2/ThreeEightyFour/HalfIntegral.lean) 的 `terminal` 已将 [HalfCurve](../J2/ThreeEightyFour/HalfCurve.lean) 的 `Mark`、`Curve` 和特征零纯终角连到这个矛盾，需证明 `Bend (u^2) v x y z t`。提取了公共母钟引理，`TwentyThree.End`、`ExtraTwentyThree.End` 回归通过。[HalfSite](../J2/ThreeEightyFour/HalfSite.lean) 已从原分支（总参数 128，覆盖层数 5）取得二十三重根和 16 项半步终角。[HalfRows](../J2/ThreeEightyFour/HalfRows.lean) 已证明 46、69 次表的前两次变分，提取了公共引理 `DoubleSeven.homogeneous_of_rows`。[HalfTop](../J2/ThreeEightyFour/HalfTop.lean) 给出 `Curve` 和第一参数非零。[HalfMoments](../J2/ThreeEightyFour/HalfMoments.lean) 给出四个主行列式的次数上界 12、25、39、54，正向矩在第 15 格以内只由标记重根贡献，且对角四格为 $H_{23}s_i$，均已编译。[SecondAmplitude](../J2/Residue/SecondAmplitude.lean) 允许分子分母同时变化。[HalfQuotient](../J2/ThreeEightyFour/HalfQuotient.lean)、[HalfParts](../J2/ThreeEightyFour/HalfParts.lean)、[HalfReadings](../J2/ThreeEightyFour/HalfReadings.lean) 已用两次分部积分取得全部五个非对角系数。下一步由 `Cap M` 与 `Readings M w v r p x y z t` 推出 `Bend (w^2) v x y z t`，零分支可用 `Minors.principal_step`。
+[第 27 条](lean-384.md#第-27-条的二十三重半步终角) 的 `ThreeEightyFour.track27` 已通过单独构建及公理依赖检查。新增通用 `Residue.AtIndex.second`，可直接读取分母一阶扰动非零时的二阶留数。
 
 ## 复核范围和命令
 
@@ -38,7 +38,7 @@
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.High384.End J2.FourOhFour.Last
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.High384.End J2.FourOhFour.Last
 ```
 
 复核 380 至 383 次的四条分支和主定理时，依次运行以下命令。
