@@ -16,7 +16,9 @@
 
 尚余第 2–7、9、11、17–20、24–30 条。
 
-第 1、2 条共用 [Origin.input](../J2/ThreeEightyFour/Origin.lean)。中间边的公共指标为 150，原方程和[修正公共行](../J2/CommonRow/Exterior.lean)给出外侧重数同时是 9、12 的倍数。用 [Exterior.lower](../J2/CommonRow/Lower.lean) 逐次平移将外侧斜率从 10 降到 2，保留原点在第 30、125 格的 `TwinLaw`。第 1 条的[四重根局部比较](../J2/ThreeEightyFour/Quartet.lean)已通过，公共指标只允许三种整数分裂。[Triangle](../J2/ThreeEightyFour/Triangle.lean) 从 `Clock 8 24` 得出非零根满足 $a^2-ab+b^2=0$。第 30 格的零次权和一次权使三处首幅的立方相同。由第 125 格的零次权，三个反向幅的平方必须两两不同，却都满足同一个二次式。下一步处理第 2 条非零八重根在深度 2 的分裂。
+第 1、2 条共用 [Origin.input](../J2/ThreeEightyFour/Origin.lean)。中间边的公共指标为 150，原方程和[修正公共行](../J2/CommonRow/Exterior.lean)给出外侧重数同时是 9、12 的倍数。用 [Exterior.lower](../J2/CommonRow/Lower.lean) 逐次平移将外侧斜率从 10 降到 2，保留原点在第 30、125 格的 `TwinLaw`。第 1 条的[四重根局部比较](../J2/ThreeEightyFour/Quartet.lean)已通过，公共指标只允许三种整数分裂。[Triangle](../J2/ThreeEightyFour/Triangle.lean) 从 `Clock 8 24` 得出非零根满足 $a^2-ab+b^2=0$。第 30 格的零次权和一次权使三处首幅的立方相同。由第 125 格的零次权，三个反向幅的平方必须两两不同，却都满足同一个二次式。
+
+第 2 条在深度 2 的八次式上已有[三重根角方程](../J2/ThreeEightyFour/Angle.lean)。[Ratio](../J2/ThreeEightyFour/Ratio.lean) 从第 7–9 格消去辅助系数，得到第 10 格首幅与雅可比常数的关系 `Half.triple`。[Numbers](../J2/ThreeEightyFour/Numbers.lean) 验证该比值只能取一个二次式或一个五次式的根，并证明任意两根 $j,k$ 都不满足 $j^2+98jk+k^2=0$。下一步用四个矩证明两处首幅相消会导致此式，再接到外层八重根。
 
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.High384.End

@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [`ThreeEightyFour.track1` 等八条](lean-384.md)已验证。第 2 条可从 [Quartets.input](../J2/ThreeEightyFour/Origin.lean) 继续，检查非零八重根的分裂，再核对第 3、9、18 条的三重根和中间边。第 19、27 条也有重数 23，但参数不同，现有的第 22、23 条定理不能直接套用。
+另有 [`ThreeEightyFour.track1` 等八条](lean-384.md)已验证。第 2 条已核验 [Half.triple](../J2/ThreeEightyFour/Angle.lean)，接续时先用四个矩排除两处三重根的首幅相消，再接到 [Quartets.input](../J2/ThreeEightyFour/Origin.lean) 的非零八重根，再核对第 3、9、18 条的三重根和中间边。第 19、27 条也有重数 23，但参数不同，现有的第 22、23 条定理不能直接套用。
 
 ## 复核范围和命令
 
