@@ -48,9 +48,8 @@ theorem position (g : Three P Q R T f J p n) (hn : entry (T j) (3+r) 65 ≠ 0) :
   rcases g.remaining with ⟨rfl,_⟩|⟨rfl,_⟩ <;> omega
 
 theorem read (g : Three P Q R T f J p n) (hn : entry (T j) (3+r) 65 ≠ 0) :
-    ∃ (z : K) (k : ℕ), 0 < k ∧ (faceCol (dir p 1) 66 P).rootMultiplicity z = k ∧
-      66-6*(p:ℤ) ≤ ((j:ℤ)+1-↑(p*r))*k ∧
-      (z = 0 → p = 2 → n = 3 → (162:ℤ) ≤ (3*((j:ℤ)+1-↑(p*r))-j)*30) := by
+    ∃ z ≠ (0:K), 66-6*(p:ℤ) ≤ ((j:ℤ)+1-↑(p*r))*
+      ((faceCol (dir p 1) 66 P).rootMultiplicity z:ℤ) := by
   obtain ⟨l,hl,hw⟩ := g.position hn
   obtain ⟨W,hh,hW⟩ := hw (l+2*(66-6*p)+1)
   obtain ⟨z,k,U,V,hk,_,hz,hV,hU,hV'⟩ := hh.pole (by decide) (by omega : l < _) hW
@@ -62,38 +61,35 @@ theorem read (g : Three P Q R T f J p n) (hn : entry (T j) (3+r) 65 ≠ 0) :
   have hc : (1-2*(p:ℤ))*k ≤ ↑(66-6*p) :=
     (mul_nonpos_of_nonpos_of_nonneg (by omega) (Int.natCast_nonneg _)).trans (by omega)
   have hd : (↑(66-6*p):ℤ)+l-↑(p*387) = j+1-↑(p*r) := by omega
-  refine ⟨z,k,hk,hz,?_,?_⟩
-  · have hw' := hV.power_weight hk hU (by omega) hV'
-      ((g.exterior_source.multiple (y K^j)).centered z) hc
-    rw [hd] at hw'
+  refine ⟨z,?_,?_⟩
+  · rintro rfl
+    have ho : k+6*(p*n) = 66 := by rw [← hz]; exact g.split.order
+    have hlt : k < 66-6*p := by
+      rcases g.cases with ⟨rfl,rfl|rfl⟩|⟨rfl,rfl⟩ <;> omega
+    simp only [center,map_zero,add_zero,subst_id] at hV
+    have hv : x K^j ∣ zoom 1 1 (y K^j) := by
+      rw [map_pow,show zoom 1 1 (y K) = x K^1*y K from subst_y _ _,pow_one,mul_pow]
+      exact dvd_mul_right _ _
+    have hw' := hV.factor_weight hk hU (by omega) hV' g.exterior_source hc
+      (by decide : 0 < 1) (by decide : 0 < 1) (by omega) (by simpa using g.inward_zero ho) hv
+    rw [hd, Nat.cast_one,one_mul,one_mul] at hw'
+    have := hw'.trans (mul_le_mul_of_nonneg_right
+      (show (j:ℤ)+1-↑(p*r)-j ≤ 1 by omega) (Int.natCast_nonneg k))
     omega
-  rintro rfl rfl rfl
-  have ho : k + 6*(2*3) = 66 := by rw [← hz]; exact g.split.order
-  obtain rfl : k = 30 := by omega
-  simp only [center,map_zero,add_zero,subst_id] at hV
-  have hv : x K^j ∣ zoom 1 3 (y K^j) := by
-    rw [map_pow,show zoom 1 3 (y K) = x K^1*y K from subst_y _ _,pow_one,mul_pow]
-    exact dvd_mul_right _ _
-  have hw' := hV.factor_weight hk hU (by omega) hV' g.exterior_source hc
-    (by decide : 0 < 1) (by decide : 0 < 3) (by decide) (by simpa using g.inward_three) hv
+  have hw' := hV.power_weight hk hU (by omega) hV'
+    ((g.exterior_source.multiple (y K^j)).centered z) hc
   rw [hd] at hw'
-  exact hw'
+  rw [hz]
+  omega
 
 /-- The moments in row `3+r` vanish strictly before column `p*r+2`. -/
 theorem support (g : Three P Q R T f J p n) (hn : entry (T j) (3+r) 65 ≠ 0) :
     p*r+2 ≤ j := by
-  obtain ⟨z,k,hk,hz,hb,hh⟩ := g.read hn
+  obtain ⟨z,hz,hb⟩ := g.read hn
   by_contra! hj
   have ht := hb.trans (mul_le_mul_of_nonneg_right
-    (show (j:ℤ)+1-↑(p*r) ≤ 2 by omega) (Int.natCast_nonneg k))
-  by_cases h : z = 0
-  · subst z
-    have ho : k+6*(p*n) = 66 := by rw [← hz]; exact g.split.order
-    rcases g.cases with ⟨rfl,rfl|rfl⟩|⟨rfl,rfl⟩
-    · have := hh rfl rfl rfl
-      omega
-    all_goals omega
-  have hc : k ≤ 6*n := by rw [← hz]; exact g.split.cap g.toBoard h
+    (show (j:ℤ)+1-↑(p*r) ≤ 2 by omega) (Int.natCast_nonneg _))
+  have hc := g.split.cap g.toBoard hz
   rcases g.cases with ⟨rfl,rfl|rfl⟩|⟨rfl,rfl⟩ <;> omega
 
 end Three
