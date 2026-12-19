@@ -27,7 +27,7 @@
 
 另有 [ThreeEightyFour 的 23 条路径](lean-384.md)已验证。[第 17 条](lean-384.md#第-17-条的十八重根) 的第四层变分和第八矩已接入 `track17` 并单独通过构建。
 
-接下来推进第 11 条的单五重根。另余第 7、25、27 条。
+[第 11 条](lean-384.md#第-11-条的单五重根) 的 [QuinticStart](../J2/ThreeEightyFour/QuinticStart.lean) 已得到 `Quintic.Parent`。下一步做补入纵坐标六次幂的五次根提升。另余第 7、25、27 条。
 
 ## 复核范围和命令
 
