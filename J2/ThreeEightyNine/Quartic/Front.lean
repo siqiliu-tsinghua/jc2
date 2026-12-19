@@ -11,7 +11,7 @@ open Check.Box Polynomial
 
 variable {K : Type*} [Field K]
 
-noncomputable def quartic (l x y z : K) : K[X] :=
+noncomputable def monicFour (l x y z : K) : K[X] :=
   C 1 * X^4 + C l * X^3 + C x * X^2 + C y * X^1 + C z * X^0
 
 noncomputable def front (F G : K[X]) :=
@@ -56,7 +56,7 @@ private theorem cell (G : K[X]) (a : K) (n j : ℕ) (hn : n ≤ 20) :
   next hj => rw [ite_eq_right (by omega : ¬ n+j ≤ 21),mul_zero,mul_zero]
 
 theorem reverse_front {l x y z c : K} {G : K[X]} (hg : G.Monic) (dg : G.natDegree = 17)
-    (h : front (quartic l x y z) G = C c) :
+    (h : front (monicFour l x y z) G = C c) :
     Row ⟨x,y,z,0⟩ l (rev G) := by
   refine ⟨?_,?_,?_,?_⟩
   · simpa [rev,dg] using hg.coeff_natDegree
@@ -69,7 +69,7 @@ theorem reverse_front {l x y z c : K} {G : K[X]} (hg : G.Monic) (dg : G.natDegre
   have t := congrArg (fun f : K[X] => f.coeff (21-n)) h
   dsimp at t ⊢
   rw [coeff_C_of_ne_zero (by omega)] at t
-  simp only [quartic,front_add,coeff_add,cell G _ n _ hn,Nat.cast_ofNat,Nat.cast_one,
+  simp only [monicFour,front_add,coeff_add,cell G _ n _ hn,Nat.cast_ofNat,Nat.cast_one,
     Nat.cast_zero,Nat.add_zero] at t
   linear_combination t
 
