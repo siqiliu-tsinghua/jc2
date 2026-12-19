@@ -7,6 +7,8 @@
 | $(195,260)$ | $(3,4)$ | [four](../J2/IntegralAxis/Model.lean) | 53 | [no_four](../J2/IntegralAxis/Four.lean) |
 | $(198,264)$ | $(2,5)$ | [five](../J2/IntegralAxis/Model.lean) | 61 | [no_five](../J2/IntegralAxis/Five.lean) |
 
+[图表代入公式 `IntegralAxis.chart_at_power`](../J2/IntegralAxis/Power.lean)允许任意分歧次数 $d$。[378 次四旋五重根](../J2/Axis378/Weight.lean)和 [380 次两旋八重根](../J2/Octuple380/Quadratic.lean)均取 $d=3$，覆盖次数分别为 $4,2$。后者的三行方程见[分支笔记](lean-octuple380.md)。
+
 ## 从穿越列到三阶变分
 
 两条路径都有 $m=pk+1$。[保留格点与下边界](../J2/IntegralAxis/Lower.lean)，[反转压缩](../J2/IntegralAxis/Chart.lean)后把各共轭点的平移写入同一个[次数为 $p$ 的多项式](../J2/IntegralAxis/Bend.lean) $R$。设新坐标为 $x,v$，得到

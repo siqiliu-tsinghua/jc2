@@ -12,7 +12,7 @@
 
 ## 276 次
 
-[第 4 条](../J2/TwoSeventyThree/Eleven.lean)为 $(207,276)$ 的十一重根。它和 228 次共用[参数化的十一重根证明](../J2/TwoTwentyEight/Full.lean)。由第一次非零留数控制外侧界，第三个矩消失又迫使尾部导数为零，与素数 19 的母钟判据矛盾。
+[第 4 条](../J2/TwoSeventyThree/Eleven.lean)为 $(207,276)$ 的十一重根。它和 228 次共用[参数化的十一重根证明 `Full.impossible`](../J2/TwoTwentyEight/First.lean)。由第一次非零留数控制外侧界，第三个矩消失又迫使尾部导数为零，与素数 19 的母钟判据矛盾。
 
 ## 二重根的统一处理
 

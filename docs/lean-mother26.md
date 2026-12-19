@@ -1,6 +1,6 @@
 # 336 次第 32 条路径的核验记录
 
-本页记录 336-224-306 的证明进度。对应 [路径表](../J2/ThreeThirtyNine/Table.lean)的第 32 项，次数为 $(224,336)$。[排除定理](../J2/Mother26/Exclude.lean)已在 Lean 中从原路径假设推出矛盾。
+本页记录 `336-224-306` 的排除证明，已并入 [339 次定理](lean-339.md)。对应 [路径表](../J2/ThreeThirtyNine/Table.lean)的第 32 项，次数为 $(224,336)$。[排除定理](../J2/Mother26/Exclude.lean)已在 Lean 中从原路径假设推出矛盾。
 
 ## 已通过 Lean 核验的部分
 

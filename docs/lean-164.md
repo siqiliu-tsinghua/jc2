@@ -16,7 +16,7 @@ $$
 | $(144,208)$ | 4 | [权 22](../J2/Direct/Four/First.lean)消去 $a_4$，再在[权 16](../J2/Direct/Four/End.lean)消去 $a_3$ 与 $a_2a_0$，得到 $b_1-a_0a_2=0$。 |
 | $(176,256)$ | 5 | [权 31](../J2/Direct/Five/First.lean)和[权 27](../J2/Direct/Five/End.lean)分别消去 $a_5,a_3$，得到 $d_0=0$。 |
 
-后两项是[单独的分支定理](../J2/Direct/Later.lean)，没有覆盖到 208 或 256 次的所有路径。256 次用权 31 的直接恒等式避开 §3.6 在权 30 的一维余核。[验证器](../J2/Check/Target.lean)检查完整整数恒等式。`python3 tools/certificates/generate_direct.py 3 4 5` 可用 Python 3.11 以上及 python-flint 0.9.0 重建，构建 Lean 本身无需运行 Python。权 31 证书约 11 MB，首次编译需要数分钟。
+后两项是[单独的分支定理](../J2/Direct/Later.lean)。涵盖 208、256 次的完整区间证明分别见 [209 次定理](lean-209.md)和 [259 次定理](lean-259.md)。256 次用权 31 的直接恒等式避开 §3.6 在权 30 的一维余核。[验证器](../J2/Check/Target.lean)检查完整整数恒等式。`python3 tools/certificates/generate_direct.py 3 4 5` 可用 Python 3.11 以上及 python-flint 0.9.0 重建，构建 Lean 本身无需运行 Python。权 31 证书约 11 MB，首次编译需要数分钟。
 
 ## 中间边的严格留数界
 

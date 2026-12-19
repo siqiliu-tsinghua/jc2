@@ -1,8 +1,9 @@
 # 378 至 379 次证明导读
 
 [主定理](../J2/Degree379.lean)沿用 [377 次的下界](../J2/Degree377.lean)。
-内核核验[候选角](../J2/ThreeSeventyNine/Cases.lean)和[路径表](../J2/ThreeSeventyNine/Table.lean)后，
+内核核验 [38 个候选角](../J2/ThreeSeventyNine/Cases.lean)和[路径表](../J2/ThreeSeventyNine/Table.lean)后，
 较大次数只剩 378。以下按表中顺序列出全部 32 条路径。排除它们以后，最小反例的较大次数至少为 380。
+下一区间的四条路径及其证明进度见[交接页](lean-handoff.md)。
 
 ## 路径与排除依据
 

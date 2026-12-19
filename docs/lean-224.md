@@ -17,6 +17,6 @@
 
 [消去齐次余项](../J2/ThreeFives/Remove.lean)之后，[带权关系](../J2/ThreeFives/Weights.lean)只剩四列。对 $3:4$，取[权 20 行列式](../J2/ThreeFives/Minor.lean)，[约化](../J2/ThreeFives/Reduction.lean)保留七次项非零。将行列式和 $f^{4/3}$ 的第 11 至 16 项写成七个方程，再以七次项为可逆元验证[消元证书](../J2/ThreeFives/Cert/Unit.lean)。[生成器](../tools/certificates/generate224_sixth.py)只提供组合系数。Lean 核对[行列式](../J2/ThreeFives/Cert/Determinant.lean)、[级数](../J2/ThreeFives/Cert/Series.lean)以及每一步等式。
 
-同一穿越边在 $2:5$ 时对应 $(112,280)$。[两个子式](../J2/ThreeFives/Minors.lean)约束首式，结合截断二项式已可[直接排除这条路径](../J2/ThreeFives/Binomial.lean)。这一局部结论与 280 次的完整次数界分开记录。
+同一穿越边在 $2:5$ 时对应 $(112,280)$。[两个子式](../J2/ThreeFives/Minors.lean)约束首式，结合截断二项式已可[直接排除这条路径](../J2/ThreeFives/Binomial.lean)。280 次全部七条路径的合并见 [284 次定理](lean-284.md)。
 
-运行 `lake build`、`lake env lean Checks/Degree224.lean` 和 `lake env lean Checks/Axioms.lean` 可分别复核全库、原始表述和公理依赖。[剩余路径统计](lean-paths.md)从 225 次开始。
+运行 `lake build`、`lake env lean Checks/Degree224.lean` 和 `lake env lean Checks/Axioms.lean` 可分别复核总入口、原始表述和公理依赖。接续的十条路径见 [225 至 227 次导读](lean-227.md)。

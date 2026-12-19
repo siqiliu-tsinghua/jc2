@@ -18,4 +18,4 @@
 
 [生成器](../tools/certificates/generate220.py)使用 python-flint 搜索线性组合。Lean 从方程重新计算各行，在 $\mathbf F_{31}[t]$ 中[检验四组恒等式](../J2/TwoTwenty/Verify/Data.lean)。先消掉 $m$ 的幂，再用 $my=u^2$ 消掉 $u$，最后逐一消掉其余坐标。第一族的最后一步带公因子 $(t-1)^2$，混合族按三次式的整倍数回填。特征 31 的域可以任意扩大。
 
-运行 `lake build`、`lake env lean Checks/Degree223.lean` 和 `lake env lean Checks/Axioms.lean` 可复核全库、标准表述和公理依赖。
+运行 `lake build`、`lake env lean Checks/Degree223.lean` 和 `lake env lean Checks/Axioms.lean` 可复核总入口、标准表述和公理依赖。

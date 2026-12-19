@@ -13,7 +13,7 @@
 | $(28,8)$ | 4 | [两个对称极点](../J2/Residue/Mirror.lean)和 [5/3 临界式](../J2/HundredEight/FourTerminal.lean) |
 | $(28,8)$ | 7 | [转置矩](../J2/Seven/End.lean)，详见下文 |
 
-[MinBad.only112](../J2/Degree111.lean)还保留了 $(80,112)$ 的具体多项式分支，供后续排除。
+[MinBad.only112](../J2/Degree111.lean)还保留了 $(80,112)$ 的具体多项式分支，其排除见 [112 至 124 次导读](lean-124.md)。
 
 ## 七重根与有限矩
 

@@ -2,14 +2,14 @@
 
 以[正文](docs/jc2d_1_404.md)为准，目标是证明特征零代数闭域上的 `J2.JC₂ 404 K`。次数取两分量总次数的较大者。多项式自同构用代入同态的双射性表示，已证明其等价于存在双侧多项式逆。
 
-## 检查
+**[新会话交接](docs/lean-handoff.md)** · 主定理已到 379 次。下一步是从[三行方程](docs/lean-octuple380.md)排除 380 次第 1 条路径。
+
+## 构建与检查
 
 工程使用 Lean 和 mathlib v4.35.0。首次使用时可用 `lake exe cache get` 获取 mathlib 编译缓存。工程构建只依赖版本清单中的包和本仓库的 Lean 源码。
+在提供用户级 systemd 和 cgroup v2 的 Linux 上，建议用 `python3 tools/lean_memory.py --wait lake build J2`。启动器默认让 Lean 使用单线程，为整组构建设置 6 GiB 硬上限并禁用交换空间，进程树的匿名内存采样达到 5 GiB 时主动停止。详见[构建内存与有限枚举](docs/lean-memory.md)。
 
-在提供用户级 systemd 和 cgroup v2 的 Linux 上，建议先用 `python3 tools/lean_memory.py lake build`。启动器默认让 Lean 使用单线程，为整组构建设置 6 GiB 硬上限并禁用交换空间，进程树的匿名内存采样达到 5 GiB 时主动停止。详见[构建内存与有限枚举](docs/lean-memory.md)。
-
-以下通用命令直接运行 Lake，不经过上述启动器。
-
+以下通用命令直接运行 Lake。默认目标只构建 [`J2.lean`](J2.lean) 及其依赖，分支的单独构建命令见[交接页](docs/lean-handoff.md)。
 ```sh
 lake build
 lake env lean Checks/Axioms.lean
@@ -115,7 +115,7 @@ lake env lean Checks/Paths.lean
 - [320 至 323 次证明导读](docs/lean-323.md)整理 320 次的 14 条路径、四次权的构造、两处角常数的约束与七八比的模 47 证书。
 - [324 至 329 次证明导读](docs/lean-329.md)整理 34 条路径、双四重根的四次模型和单八重根的模 53 迹。
 - [330 至 335 次证明导读](docs/lean-335.md)整理 7 条路径、六重根的共同平方截断和十四重角的母钟。
-- [336 至 339 次证明导读](docs/lean-339.md)列出 41 条路径，详述二十六重分支的五个权重和模 37 的消元证书。
+- [336 至 339 次证明导读](docs/lean-339.md)列出 41 条路径，详述[二十六重分支](docs/lean-mother26.md)的五个权重和模 37 的消元证书。
 - [340 至 344 次证明导读](docs/lean-344.md)给出六条路径的排除，涵盖奇偶分块、公共行指数和模 59 的六次根检验。
 - [345 至 347 次证明导读](docs/lean-347.md)说明怎样在五个三重根和两个外侧分支上读取同一组矩，并由三次项得到矛盾。
 - [348 至 359 次证明导读](docs/lean-359.md)说明两种七重根分布的排除，并列出其后十条路径的核验方法。
@@ -124,4 +124,9 @@ lake env lean Checks/Paths.lean
 - [375 至 377 次证明导读](docs/lean-377.md)列出 23 条路径，说明十重根和十五重根如何共用逐阶矩估计。
 - [378 至 379 次证明导读](docs/lean-379.md)列出 32 条路径，说明四旋五重根的散度计算。
 
-**404 次主定理尚未完成。** 完整覆盖和逐分支排除都需要独立证明。原文若只给结论或数目，不能直接作为 Lean 假设使用。
+## 尚未合并的分支
+
+- [380 至 383 次路径表](J2/ThreeEightyThree/Table.lean)的四条路径均在 380 次。第 2–4 条已排除，第 1 条的两旋八重根已得到[三行方程和两次消元的次数界](docs/lean-octuple380.md)。
+- [384 次路径表](J2/ThreeEightyFour/Table.lean)共有 30 条路径。[第 21–23 条](J2/High384/End.lean)已排除，其余 27 条待处理。
+
+**404 次主定理尚未完成。** 完整覆盖和逐分支排除都需要独立证明。见[交接页](docs/lean-handoff.md)中的定理入口与验收步骤。
