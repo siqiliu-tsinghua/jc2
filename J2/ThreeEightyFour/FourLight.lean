@@ -75,9 +75,10 @@ theorem Table.light (h : Table P 3) (z : K) :
     show j ≠ 3 by omega,show j ≠ 6 by omega,show j ≠ 9 by omega,show j ≠ 12 by omega]
 
 omit [CharZero K] in
-theorem source (hp : Table P 3) (hq : Table Q 4)
+theorem source_eq (hp : Table P 3) (hq : Table Q 4)
     (hj : localJac 12 16 P Q = MvPolynomial.C d*baseForm a b c^3) :
-    x K^198 ∣ localJac 96 128 (reverseGrid 3 P) (reverseGrid 4 Q) := by
+    localJac 96 128 (reverseGrid 3 P) (reverseGrid 4 Q) =
+      x K^198*(reindex (dir 3 11) 99 1 ((↑(-3:ℤ):Plane K)*(MvPolynomial.C d*baseForm a b c^3))) := by
   have hy := bound_y K (dir 3 11)
   have hx := bound_x K (dir 3 11)
   have h₁ := (hy.pow 3).C_mul a
@@ -95,7 +96,13 @@ theorem source (hp : Table P 3) (hq : Table Q 4)
   change localJac 96 128 (reverseGrid 3 P) (reverseGrid 4 Q) =
     reindex (dir 3 11) 297 1 _ at he
   rw [he,hh.reindex_raise (by decide)]
-  exact dvd_mul_right _ _
+  rfl
+
+omit [CharZero K] in
+theorem source (hp : Table P 3) (hq : Table Q 4)
+    (hj : localJac 12 16 P Q = MvPolynomial.C d*baseForm a b c^3) :
+    x K^198 ∣ localJac 96 128 (reverseGrid 3 P) (reverseGrid 4 Q) :=
+  ⟨_,source_eq hp hq hj⟩
 
 variable [IsAlgClosed K]
 
