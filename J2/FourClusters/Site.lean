@@ -68,6 +68,44 @@ theorem no_shift {r s : ℕ} (path : Shifts r s c k P Q U V)
     have := u.ap
     omega
 
+theorem site_of_split (h : Face 3 4 D c k P Q f J)
+    (hI : Index 3 4 D ((3+4)*D-c) P Q f m) (hr : m*12 = D*75)
+    (hz : f.rootMultiplicity z = 4) (path : Shifts 3 4 c 4 (center z P) (center z Q) U V)
+    (g : Chart U V 3 4 D c 4) (t : Tie U V 3 4 4 i 1)
+    (cut : Cut 3 4 D c 4 i 1 12 9) (s : Split U V H 3 4 4 i 1)
+    (hb : (col H).rootMultiplicity b = 3) :
+    ∃ a b l, Site (focus i 1 12 U) (focus i 1 16 V) a b l J := by
+  have hn := s.col_ne t.bp
+  obtain ⟨_,j,he,hi⟩ := hI.split hz path g t cut s (show 0 < (col H).rootMultiplicity b by omega)
+    (by omega)
+  obtain rfl : j = 75 := Nat.eq_of_mul_eq_mul_left h.dp (he.symm.trans hr)
+  have hb' := (GD.unit_order hn b).trans hb
+  have ht := terminal (g.child t cut s b hb (by decide)) hi hb'
+  obtain ⟨l,hl,hf⟩ := last_linear (GD.unit_monic hn) ((GD.unit_degree hn).trans (s.degree t.bp)) hb'
+  obtain ⟨A,hA,ha⟩ := order_factor h.monic.ne_zero z
+  rw [hz] at hA
+  obtain ⟨p,q,_,_,hp,hq⟩ := s.powers
+  refine ⟨_,b,l,ha,hl,?_,?_,?_,h.jn,ht⟩
+  · rw [← hf]
+    refine border_from_top hn (s.degree t.bp) (p := p) ?_ ((t.first.initial_top t.bp).trans
+      (by rw [path.border_eq.1]; exact centered_top h.first hA))
+    change border (focus i 1 (3*4) U) = _
+    rw [focus,t.first.border_reindex]
+    change col (front _ _ _ _) = _
+    rw [hp,map_mul,col_C,map_pow]
+  · rw [← hf]
+    refine border_from_top hn (s.degree t.bp) (p := q) ?_ ((t.second.initial_top t.bp).trans
+      (by rw [path.border_eq.2]; exact centered_top h.second hA))
+    change border (focus i 1 (4*4) V) = _
+    rw [focus,t.second.border_reindex]
+    change col (front _ _ _ _) = _
+    rw [hq,map_mul,col_C,map_pow]
+  have hj := inward_source t.first t.second (path.keep (h.centered z))
+  rw [Nat.cast_one,Int.cast_one,one_mul J] at hj
+  have hw := cut.weight
+  have hs := cut.source
+  convert hj using 3 <;> first | rfl | omega
+
 theorem sites (h : Input P Q f J) (hz : f.rootMultiplicity z = 4) :
     Bound (inward 1 1) (center z P) (-12) ∧ Bound (inward 1 1) (center z Q) (-16) ∧
     ∃ a b l, Site (focus 1 1 12 (center z P)) (focus 1 1 16 (center z Q)) a b l J := by
@@ -90,34 +128,6 @@ theorem sites (h : Input P Q f J) (hz : f.rootMultiplicity z = 4) :
     · exact ⟨_,h₀⟩
     obtain ⟨b,_,hb⟩ := Cluster.realize hn ho h₃
     exact ⟨_,hb⟩
-  obtain ⟨_,j,he,hi⟩ := h.common.split hz path g t cut s (show 0 < (col H).rootMultiplicity b by omega)
-    (by omega)
-  obtain rfl : j = 75 := by omega
-  have hb' := (GD.unit_order hn b).trans hb
-  have ht := terminal (g.child t cut s b hb (by decide)) hi hb'
-  obtain ⟨l,hl,hf⟩ := last_linear (GD.unit_monic hn) ((GD.unit_degree hn).trans (s.degree t.bp)) hb'
-  obtain ⟨A,hA,ha⟩ := order_factor h.monic.ne_zero z
-  rw [hz] at hA
-  obtain ⟨p,q,_,_,hp,hq⟩ := s.powers
-  refine ⟨t.first,t.second,_,b,l,ha,hl,?_,?_,?_,h.jn,ht⟩
-  · rw [← hf]
-    refine border_from_top hn (s.degree t.bp) (p := p) ?_ ((t.first.initial_top t.bp).trans
-      (centered_top h.first hA))
-    change border (focus 1 1 (3*4) (center z P)) = _
-    rw [focus,t.first.border_reindex]
-    change col (front _ _ _ _) = _
-    rw [hp,map_mul,col_C,map_pow]
-  · rw [← hf]
-    refine border_from_top hn (s.degree t.bp) (p := q) ?_ ((t.second.initial_top t.bp).trans
-      (centered_top h.second hA))
-    change border (focus 1 1 (4*4) (center z Q)) = _
-    rw [focus,t.second.border_reindex]
-    change col (front _ _ _ _) = _
-    rw [hq,map_mul,col_C,map_pow]
-  have hj : localJac 48 64 (center z P) (center z Q) = MvPolynomial.C J*x K^102 := by
-    rw [center,localJac_subst_y,show localJac 48 64 P Q = _ from h.equation]; simp [y]
-  have ht' := inward_source t.first t.second hj
-  rw [Nat.cast_one,Int.cast_one,one_mul J] at ht'
-  exact ht'
+  exact ⟨t.first,t.second,site_of_split h.toFace h.common rfl hz path g t cut s hb⟩
 
 end J2.FourClusters
