@@ -38,6 +38,7 @@
 - [EightTwentyFour](../J2/ThreeEightyNine/EightTwentyFour.lean) 的 `Three.twenty_four` 处理 (2,4) 的外根重数 24。斜率小于 1 的后继靠负极点整除使子重数均不超过 18，故第 723 行加一个在该点消失的因子后读数为零。`Three.outer_pair` 保留了非零雅可比常数。模块及两条公理检查通过。
 - [EightEdge](../J2/ThreeEightyNine/EightEdge.lean) 的 `Three.orbit` 给边界列唯一的大重数轨道。`Three.geometric` 和 [EightMoments](../J2/ThreeEightyNine/EightMoments.lean) 的 `Three.diagonal`、`Three.moment_degree` 给出同一个非零 A，使第 `p*r+2` 个矩恰有次数 `3+r`，首项为 `A^r * entry (T 2) 3 65 ≠ 0`。三组参数均从 r=0 开始。以上各模块增量构建和主要结论公理检查通过。接下来取正端第四、五行的真分式及其在八重根上最高两阶极点的系数。
 - [EightNumerator](../J2/ThreeEightyNine/EightNumerator.lean) 把第 i 行系数延拓为多项式上的线性泛函 `row T i`。由 [Cauchy](../J2/Univariate/Cauchy.lean) 的多项式部分运算得到 `numer T F r`，候选分母为 `F^(1+3*r)`。`Three.degrees` 已核验分子次数 `(9-p)*r` 和非零首项，`read_row` 给任意插入多项式的局部读数接口。下一步分别在三个八重根取值。
+- [EightScale](../J2/ThreeEightyNine/EightScale.lean) 的 `Three.polar` 已核验三个八重根 z 处的同向式。记 `m=entry (T 2) 3 65 ≠ 0`，`v=numer T F 1`，`w=numer T F 2`。每点有 `v(z)≠0`、`4L(z)v(z)^3=−m^4`、`m w(z)=k v(z)^2`、`48J v(z)^2=13(4−3k)m^7 F′(z)`，`k^2−3k+3=0`。`EightGather` 和 `EightCut` 已对 r≤2 证明 `Three.full_denominator`，任意 `F^(1+3*r)` 的倍数在该行矩上为零。模块与主要结论的公理检查通过。下一步算八重角第一变分，读取两个导数。
 
 ## 384 次的合并结果
 
