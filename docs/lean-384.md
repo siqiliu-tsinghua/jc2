@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 24 行，余 6 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 25 行，余 5 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -24,6 +24,7 @@
 | 26 | (256,384) | [TwentySix](../J2/ThreeEightyFour/TwentySix.lean)。指标 80，五个四重根处均分出斜率 $23/3$ 的三旋单根。公共行乘四次根误差的立方，与母钟插值矛盾。 |
 | 28 | (256,384) | [TwentySix](../J2/ThreeEightyFour/TwentySix.lean)。指标 40，四重根处斜率 $11/3$。与第 26 条共用 [ThirdOrbit](../J2/ThreeEightyFour/ThirdOrbit.lean)、[ThirdLift](../J2/ThreeEightyFour/ThirdLift.lean) 和 [SeventhClock](../J2/ThreeEightyFour/SeventhClock.lean)。 |
 | 29 | (256,384) | [TwentyNine](../J2/ThreeEightyFour/TwentyNine.lean)。公共指标只有 8，除八重根外只有四个双根。四次根首个误差行在各轻根处至少三重，合计次数后在重根处至少十二重，故可提升至 $x^{14}$。斜率 $13/7$ 处的第九项与此矛盾。 |
+| 30 | (256,384) | [Thirty](../J2/ThreeEightyFour/Thirty.lean)。指标 72 由四次平移权排除。指标 56 的偶数个三重根由反射与六次因子排除，三个三重根由同一剩余域的五格消元与两个整除式排除。 |
 
 第 20 条已排除。[FourOrbit.input](../J2/ThreeEightyFour/FourOrbit.lean) 由原点单根强制末端斜率 11/3，合并三处四重根，得到有三侧次数界和已知角点的两张表，雅可比是非零常数乘三次坐标的立方。由同一斜率处的真实首项读出非零角点，已在 [FourGrid.pair](../J2/ThreeEightyFour/FourGrid.lean) 核验首一化后的 `E=s^12 M(Y/s^3,s^2)`、`G=s^16 N(Y/s^3,s^2)` 的奇偶格、两侧次数界和精确雅可比源。[FourLight.tail](../J2/ThreeEightyFour/FourLight.lean) 已用 (3,11) 方向首行所有根重数至多 3 和雅可比被 198 次幂整除，证明 `y^j*(G/E)^p` 的负一次系数在 `12p+11(j+1)<3n+32` 时第 n 格为零。对 (p,j)=(1,0),(2,0),(1,2),(2,2) 分别从奇数格 1、3、5、9 起成立。[FourSpectrum.cutoff](../J2/ThreeEightyFour/FourSpectrum.lean) 已在反向公共母的原点单根上用 `Normalized.select_simple`，得到首格恰为 198；转回后 `F 4 E G` 的 (3,11) 加权次数至多 330，其中 `F` 是 `CommonRow.Expansion 3 4`。[FourOdd.swing_pair](../J2/ThreeEightyFour/FourOdd.lean) 已核验首个奇行 `U,V` 满足 `T=12 A V-16 B U=D X^6(kX^3+mX)`，其中 `A=border E,B=border G`，D 是任意非零常数，n<7 时 m=0。由 `B^2 T=4 A(3B^2 V-4A^3 U)-16(B^3-A^4)U` 直接得到次数界。[FourResponse.response](../J2/ThreeEightyFour/FourResponse.lean) 取 `D=d*a^3` 得到 `Response A B U V n r k m w u`，其中 `(28-n)w=-9k`、`(28-n)u=r-7m`。由 [FourDivision.moments](../J2/ThreeEightyFour/FourDivision.lean) 已证 `X^j B^p` 除以 `A^p` 所得商 L 满足 `(4pw-jk)L₀+(4pu+(2-j)m)L₂=0`。[FourParameters.parameters](../J2/ThreeEightyFour/FourParameters.lean) 已从九格雅可比方程刻画首一角为 `fixed p t a b`、`upperForm p t a b`，且 `Config p t a b` 含非零尺度 t 和三条参数关系，无需另开平方根。[FourScalar.scalar](../J2/ThreeEightyFour/FourScalar.lean) 已验证四个商的顶端系数及相应的标量条件。[FourEliminate.extinguish](../J2/ThreeEightyFour/FourEliminate.lean) 从四次方程与三个低次必要式的多项式恒等式排除各个奇行。第 9 行要求平移常数为零，第 11 行要求 3/a 为零，矛盾。
 
@@ -33,7 +34,7 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 7、11、17、25、27、30 条。
+尚余第 7、11、17、25、27 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 
@@ -72,5 +73,5 @@
 [TwelveTrio](../J2/ThreeEightyFour/TwelveTrio.lean) 和 [TwelveRemainder](../J2/ThreeEightyFour/TwelveRemainder.lean) 把平方整除式转成两个齐次二次式，把方向整除式转成关于非零方向的三列齐次线性方程。其行列式是 $B$ 三个系数的齐次三次式，必为零。[TwelveRows31](../J2/ThreeEightyFour/TwelveRows31.lean) 核验坐标代入后模 $G$ 的余式，[TwelveMacaulay](../J2/ThreeEightyFour/TwelveMacaulay.lean) 分别把三个系数的五次幂写成这三个齐次式与 $G$ 的组合。[TwelveResolve](../J2/ThreeEightyFour/TwelveResolve.lean) 的 `Project.exclude` 由 $B\ne0$ 得到矛盾，排除最后一张图。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.High384.End
 ```

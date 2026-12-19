@@ -20,10 +20,10 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 variable {k i q : ℕ}
 
-theorem reduce (h : Branch P Q H z 128 2 3 112 16 8 1 16 7 k)
+theorem reduce_choices (h : Branch P Q H z 128 2 3 112 16 8 1 16 7 k)
     (hz : (GD.unitLeading (col H)).rootMultiplicity w = k)
-    (h₁ : candidates 2 2 3 16 7 [1,k] = [])
-    (h₂ : candidates 2 2 3 16 7 [2,k] = [i]) :
+    (h₁ : candidates 2 2 3 16 7 [1,k] = []) :
+    ∃ i ∈ candidates 2 2 3 16 7 [2,k],
     ∃ (U V : Plane K) (J : K),
       Exterior 2 3 16 7 16 i 1 U V (GD.unitLeading (col H)) J ∧
       Level (dir 1 1) U 32 ∧ Level (dir 1 1) V 48 ∧
@@ -39,14 +39,25 @@ theorem reduce (h : Branch P Q H z 128 2 3 112 16 8 1 16 7 k)
     by_contra hn
     rw [show (GD.unitLeading (col H)).rootMultiplicity 0 = 1 by omega,h₁] at hh
     contradiction
-  rw [ht,h₂,List.mem_singleton] at hh
-  subst j
-  have he : Exterior 2 3 16 7 16 i 1 _ _ _ J :=
+  rw [ht] at hh
+  have he : Exterior 2 3 16 7 16 j 1 _ _ _ J :=
     ⟨t,hj,rfl,by decide,⟨0,hp,by omega⟩,by intro j _ hc _;omega⟩
   have hu := (Cover.level (u := 8) (v := 1) (B := 16) (D := 16) (γ := 9) rfl rfl
     h.degrees.left h.leading_left.bound).C_mul a
   obtain ⟨U,V,u,_,hp,hq⟩ := he.lower (fun _ _ => True) (by intros;trivial) trivial (by decide) hu
-  exact ⟨U,V,J,u,hp,hq,ht⟩
+  exact ⟨j,hh,U,V,J,u,hp,hq,ht⟩
+
+theorem reduce (h : Branch P Q H z 128 2 3 112 16 8 1 16 7 k)
+    (hz : (GD.unitLeading (col H)).rootMultiplicity w = k)
+    (h₁ : candidates 2 2 3 16 7 [1,k] = [])
+    (h₂ : candidates 2 2 3 16 7 [2,k] = [i]) :
+    ∃ (U V : Plane K) (J : K),
+      Exterior 2 3 16 7 16 i 1 U V (GD.unitLeading (col H)) J ∧
+      Level (dir 1 1) U 32 ∧ Level (dir 1 1) V 48 ∧
+      (GD.unitLeading (col H)).rootMultiplicity 0 = 2 := by
+  obtain ⟨j,hj,g⟩ := reduce_choices h hz h₁
+  rw [h₂,List.mem_singleton] at hj
+  exact hj ▸ g
 
 omit [CharZero K] in
 theorem square (h : Exterior 2 3 16 7 16 i 1 P Q f J) (hi : i = 8 ∨ i = 40) :
