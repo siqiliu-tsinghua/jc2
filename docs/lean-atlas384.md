@@ -84,3 +84,6 @@
 [AtlasMoment](../J2/ThreeEightyFour/AtlasMoment.lean) 保留零根至少八重，以总次数和二十四重根推出恰好八重。上侧次数界给第 34 格为零，原轴恢复平移后须至少在第 36 格，故二十四重根贡献为零。[AtlasDozen](../J2/ThreeEightyFour/AtlasDozen.lean) 以 `Chart.half_zero` 将首分的第 43 格传给其中一个十二重父。在其宽 3 的分裂后第 4 格，轻单无贡献，十一重终角则由 `no_sparse_gap` 给出非零，矛盾。
 
 [AtlasQuarters](../J2/ThreeEightyFour/AtlasQuarters.lean) 的 `Remaining.quarters` 将余下图 6–11 归为四组，`first_site` 给出四旋父的第 11 格为零。整条路径尚未排除。
+
+
+[AtlasFourStage](../J2/ThreeEightyFour/AtlasFourStage.lean) 的 `stage` 归一化四旋父。由旋转特征，第 11 格留数只依赖于 $z^4$，且在商多项式 $L$ 的根上和为零。重数至多二时恰在二重根上非零。若 $f=(X-z)^2 T$，则 $6v_z^3T(z)^2=-J$。图 6 只有一个二重轨道，故由 `Stage.one_double` 排除。
