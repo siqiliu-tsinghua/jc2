@@ -23,7 +23,7 @@ theorem centered (P : Plane K) (z : K) (d : ℕ) :
   simp [test,center]
 
 theorem move (h : Value P (y K^d*Q) 60 100 i v)
-    (t : Tie P Q 3 4 20 1 2) (he : j+80+d = 2*i+59) (hd : d ≤ 2) (ha : a ≠ 0) (b : K) :
+    (t : Tie P Q 3 4 20 1 2) (he : j+80+d = 2*i+59) (hd : d ≤ 5) (ha : a ≠ 0) (b : K) :
     AtIndex (MvPolynomial.C a*focus 1 2 60 P) (y K^d*(MvPolynomial.C b*focus 1 2 80 Q))
       60 40 j (b/a*v) := by
   have hy := (bound_y K (inward 1 2)).pow d

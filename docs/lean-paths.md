@@ -4,9 +4,9 @@
 
 ## 区间证明进度
 
-[379 次主定理](../J2/Degree379.lean)已给出最小反例的较大次数至少为 380。高次数使用 [`MinBad.survivor`](../J2/Path/Survivor.lean)，从反例得到一条属于 `afterNine lo hi` 的路径，同时保留两个分量的确切次数。按内核核验的路径表逐条证明 [`Track.excluded`](../J2/Path/Apply.lean)，才能把下界提高到区间右端再加一。
+[383 次主定理](../J2/Degree383.lean)已给出最小反例的较大次数至少为 384。高次数使用 [`MinBad.survivor`](../J2/Path/Survivor.lean)，从反例得到一条属于 `afterNine lo hi` 的路径，同时保留两个分量的确切次数。按内核核验的路径表逐条证明 [`Track.excluded`](../J2/Path/Apply.lean)，才能把下界提高到区间右端再加一。
 
-[380–383 次表](../J2/ThreeEightyThree/Table.lean)中的四条路径已全部排除，见[383 次导读](lean-383.md)。[384 次表](../J2/ThreeEightyFour/Table.lean)有 30 条路径，已排除第 21–23 条。定理名、参数和接入顺序见[交接页](lean-handoff.md)。
+[380–383 次表](../J2/ThreeEightyThree/Table.lean)中的四条路径已全部排除，见[383 次导读](lean-383.md)。[384 次表](../J2/ThreeEightyFour/Table.lean)有 30 条路径，已排除其中[九条](lean-384.md)。定理名、参数和接入顺序见[交接页](lean-handoff.md)。
 
 ## 证明里的数据
 
@@ -74,4 +74,4 @@ $$p d\le w,\qquad p d=w\Longrightarrow e=0.$$
 |401–404|0|0|0|0|0|0|
 |合计|35|127|447|548|896|4,931|
 
-例如，[300 次的 38 条路径](lean-300.md)已经全部排除，但仍计入第一行。最后一行区间 401–404 的零值还需用 Lean 内核核验。同一条证明可以处理多个配置，同一个配置也可能还要按根的位置和后继边细分。表中的计数不参与证明，不能按配置的占比估算剩余的证明工作量。
+例如，[300 次的 38 条路径](lean-300.md)已经全部排除，但仍计入第一行。最后一行区间 401–404 的[角表](../J2/FourOhFour/Cases.lean)和[路径表](../J2/FourOhFour/Table.lean)均已由内核核验为空。同一条证明可以处理多个配置，同一个配置也可能还要按根的位置和后继边细分。表中的计数不参与证明，不能按配置的占比估算剩余的证明工作量。

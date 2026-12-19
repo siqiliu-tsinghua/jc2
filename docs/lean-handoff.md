@@ -10,15 +10,15 @@
 | --- | ---: | ---: | --- |
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
-| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [3 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 21–23 条，余 27 条 |
+| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [9 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 8、10、12–15、21–23 条，余 21 条 |
 
-**384、404 次主定理均未完成。** 385–404 次仍需接入覆盖和排除证明。[筛选统计](lean-paths.md)中的 401–404 空表是试算结果，最后要在 Lean 中证明相应区间没有最小反例。
+**384、404 次主定理均未完成。** 385–400 次仍需接入覆盖和排除证明。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 384 次的独立成果
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-第 1–20、24–30 条仍待处理。第 19、27 条也有重数 23，但参数不同，现有的第 22、23 条定理不能直接套用。
+另有 [`ThreeEightyFour.track8` 等六条](lean-384.md)已验证，下一步处理第 16 条的两个十一重根。第 19、27 条也有重数 23，但参数不同，现有的第 22、23 条定理不能直接套用。
 
 ## 复核范围和命令
 
@@ -26,7 +26,7 @@
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Table J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.High384.End J2.FourOhFour.Last
 ```
 
 复核 380 至 383 次的四条分支和主定理时，依次运行以下命令。

@@ -66,7 +66,7 @@ theorem before_nine {i : ℕ} {v : K} (h : Chart P Q 2 3 8 3 8) (hn : Parent P 2
     (hi : i < 9) (hv : Value P Q 16 100 i v) : v = 0 :=
   weighted_before_nine h hn hi.le (q := 0) (by omega) (by simpa)
 
-theorem eight_pole (h : Branch P Q H z 112 2 3 56 16 4 1 8 3 8) :
+theorem eight_pole {g : ℕ} (h : Branch P Q H z g 2 3 56 16 4 1 8 3 8) :
     PoleLimit P Q 32 21 56 := by
   intro R W hp hr hd
   obtain ⟨U,V,T,S,J,g,hw,hT,hx⟩ := h.face_piece hp (by decide)
