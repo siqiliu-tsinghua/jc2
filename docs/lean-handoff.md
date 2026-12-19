@@ -24,7 +24,7 @@
 ## 385–389 次的进度
 
 - 第 1 条 (220,385) 已由 [Doubles.track1](../J2/ThreeEightyNine/Doubles.lean) 排除。用 `DoubleTests.roots` 限制根型，`MomentOrder.top_test` 给出三个零矩，`DoubleTests.Roots.exclude` 导出矛盾。已单独通过 `J2.ThreeEightyNine.Doubles` 构建和 `J2.ThreeEightyNine.track1` 公理检查。
-- 第 2 条 (275,385) 已通过 `J2.ThreeEightyNine.Moments` 构建。`Gap`、`Forms` 和 `Terminal` 给出 Q³/P⁴ 的局部留数和修正平移后的第 8 格。`Moments.zero_seventh` 证明每处三重根第 7 格读数为零。`Place.incompatible` 已核验模 7 的不可约性及特征 337 的最终矛盾。若三重根集为 S，F 为它的首一节点多项式，目标是由插值得到 |S|=3 和 v(z)F′(z)² 为常量，再把两处的 t(z)z⁵F′(z) 归约到特征 337 比较。此处 v 为局部留数，t 为终角参数。
+- 第 2 条 (275,385) 已通过 `J2.ThreeEightyNine.Moments` 构建。`Gap`、`Forms` 和 `Terminal` 给出 Q³/P⁴ 的局部留数和修正平移后的第 8 格。`Moments.zero_seventh` 证明每处三重根第 7 格读数为零。`Place.incompatible` 已核验模 7 的不可约性及特征 337 的最终矛盾。[Weights](../J2/ThreeEightyNine/Weights.lean) 通过构建。记三重根集为 S，F 为其首一节点多项式。两个零矩已推出 |S|=3，f=F³X，v(z)F′(z)² 和 t(z)z⁵F′(z) 各自为常量。下一步从 `Clock 4 5 f S 1` 导出 `Triple364.Angle`，归一化后接入 `incompatible`。此处 v 为局部留数，t 为终角参数。
 
 ## 384 次的合并结果
 
