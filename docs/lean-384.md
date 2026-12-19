@@ -75,3 +75,22 @@
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.High384.End
 ```
+
+## 第 17 条的十八重根
+
+[WheelStart](../J2/ThreeEightyFour/WheelStart.lean) 的六重轻点在第 27 格没有留数，故十八重根对任意一次权的这一格也为零。[WheelStage](../J2/ThreeEightyFour/WheelStage.lean) 沿 $5/4$ 换元得到子表 $P,Q$，其首行为 $f^3,f^4$，其中 $f=Y^6(Y^4-\theta)^3$，$\theta=z^4\ne0$。原来的一次权可取为平移后的纵坐标，换元后读 $YQ/P$ 的第 8 格。[WheelSplit](../J2/ThreeEightyFour/WheelSplit.lean) 定出子表指标 32。零点在 $1/3$ 分成两个三旋单根，每个单根的末宽都是 $32/3$。[WheelMoment](../J2/ThreeEightyFour/WheelMoment.lean) 由此排除零点贡献，再按四次旋转恢复每个外根的第 8 格留数为零。
+
+[WheelApprox](../J2/ThreeEightyFour/WheelApprox.lean) 证明存在 $b$ 使 $x^{12}\mid(Q-bx^6P)^3-P^4$。由 [WheelFirst](../J2/ThreeEightyFour/WheelFirst.lean) 和 [WheelInner](../J2/ThreeEightyFour/WheelInner.lean)，
+
+$$P_1=Y^{15}(Y^4-\theta)^8(s+uY^4)\ne0,\qquad 3Q_1=4fP_1.$$
+
+[FirstQuotient](../J2/Residue/FirstQuotient.lean) 把局部雅可比方程乘以 $2P/Q$ 后清分母，取径向项消失的第 36 行。得到 $P/Q$ 的一阶系数有有理原函数。[WheelExact](../J2/ThreeEightyFour/WheelExact.lean) 用有理导数在各极点的阶数界推出 $5s+2u\theta=0$。
+
+### 外侧终角的待验证推导
+
+对 $z$ 取 $x=t^4,\ Y=z+cx+hx^2+t^7W$。设 $p=P/t^{63},\ q=(Q-bx^6P)/t^{84}$，用下标表示 $t$ 的行。拟取 $h$ 消去 $p_1$ 的八次项。由第一个非零变分的行号 $n\le4$，写 $A=p_0,B=q_0,R=p_n,S=q_n$，$U=9AS-12BR$。常雅可比项为 $J_*=9AB'-12A'B$。线性化预期给
+
+$$(21-n)J_*R=(21-n)A'U-9AU',\qquad
+(21-n)J_*S=(21-n)B'U-12BU'.$$
+
+由上述十二阶整除，$q^3-p^4$ 前五行的 $W$ 次数至多 29。对 $B^2U=3A(3B^2S-4A^3R)-12R(B^3-A^4)$ 取次数，得 $\deg U\le14$。用 GD.theta_degree 排除 $\deg U\ge2$，从而前三层全零，第四层只剩一次项。再由 $Y=z$ 处 $P_1+cP_0'$ 的八、九次项预计可得 $c=-u/(60z^2)\ne0$ 及 $z[W^9]p_4=12c[W^9]A$。最后用 $YQ/P$ 的第 8 格留数应为零，预期得到 $(-2c/3)[W^{-1}](B/A)=0$，与终角常雅可比矛盾。这一段尚未作为排除结论。
