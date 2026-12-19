@@ -10,7 +10,7 @@
 | --- | ---: | ---: | --- |
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
-| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [28 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–24、26–30 条，余 2 条 |
+| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [29 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–24、26–30 条，余 1 条 |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [0 / 5](../J2/ThreeEightyNine/Table.lean) | 表已核验，路径待排除 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
@@ -25,13 +25,11 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 25 条路径](lean-384.md)已验证。第 27 条的[二十三重半步终角](lean-384.md#第-27-条的二十三重半步终角)已排除。下一步处理第 7、25 条。
+另有 [ThreeEightyFour 的 26 条路径](lean-384.md)已验证。第 7 条的[两个四十重水平](lean-384.md#第-7-条的两个四十重水平)已排除。384 次只余第 25 条。
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-[第 27 条](lean-384.md#第-27-条的二十三重半步终角) 的 `ThreeEightyFour.track27` 已通过单独构建及公理依赖检查。新增通用 `Residue.AtIndex.second`，可直接读取分母一阶扰动非零时的二阶留数。
-
-第 7 条从 [TriadReverse](../J2/ThreeEightyFour/TriadReverse.lean) 继续。已编译 `Triad.reverse_bound`（命名空间 `Triad`）及 `Triad.Reverse.steep`。覆盖图斜率 2 的外面高 456、608。设 V 为 Y 加关于 x³ 的平移，使第 47 行在 x⁹ 前消失。反图小输出第 48 行首项非零时，原 8 步经 `Arc.focus` 给所有正高的内面重数被 24 整除。真分裂要求 `2(9b−a) ∣ 3b+a`，与三格性矛盾，遂有宽五界。[TriadSite](../J2/ThreeEightyFour/TriadSite.lean) 和 [TriadRows](../J2/ThreeEightyFour/TriadRows.lean) 也已编译。令 D=X(X−b)，小输出两行为 cD¹²⁰ 和 −48cD¹¹⁸φ，deg φ≤2。[TriadWidth](../J2/ThreeEightyFour/TriadWidth.lean) 已证明 `Rows.width` 和 `Rows.nonzero`，两者连同 `input` 及 `Pair.rows` 的单独公理检查已通过。反向图用 `mirror (correction b f) 144 P`，平移抵消第 47 行至三阶，宽五对应 `Bound (inward 3 1) _ (−144)`。[TriadInfinity](../J2/ThreeEightyFour/TriadInfinity.lean) 已包装宽五的乘减、首行界和 W=D²Y−φ 的权 −1。[TriadEstimate](../J2/ThreeEightyFour/TriadEstimate.lean) 证明 `Place.Trace.estimate`，局部展开从 δ 阶起且 Y 次数≤n 时，最高行在该处消失阶至少 ⌈(16n+δ−3⌊n/3⌋)/6⌉。[TriadCorner](../J2/ThreeEightyFour/TriadCorner.lean) 的 `Pair.corners` 已验证。两处 `Corner P p` 均给出原小输出从 −3 阶起的前两行 A 与 uA′，deg A=15。[TriadCommon](../J2/ThreeEightyFour/TriadCommon.lean) 的 `Rows.common` 已由覆盖图第 0、1 行和 P−cD²⁴W⁴⁸ 的第 46 行证明存在共同 k，满足 k+3d⁵ze=0，d=D′(a)。[TriadAnchors](../J2/ThreeEightyFour/TriadAnchors.lean) 的 `Rows.chart` 给出两处同用的一次以下多项式 g，在端点的值 g(a)=d⁸z³ 均非零。C=D²W³+kDW−g 的宽五权至多 1，最高行 D⁸，`Place.trace_cubic` 给出从 3 阶起的 3d⁸z²X 和 −3d⁶z²φ(a)。以上已构建并核对公理。[TriadPacket](../J2/ThreeEightyFour/TriadPacket.lean) 的 `Rows.packet` 已构建并核对公理，证明 D⁸P=G₈，其中 G₀ 是常数，Gₙ₊₁=D Gₙ+c C²ⁿ⁺²+(l+e DW)C²ⁿ⁺¹+r D²W² C²ⁿ，deg l≤1。`Packet.fits`（[TriadMatching](../J2/ThreeEightyFour/TriadMatching.lean)）已构建并核对公理，每处均有固定 t 使各层 r=t(2n+1)l(a)。由 D∣G₈ 已得顶层 l=cg，最高行给 c≠0。若 t=0，所有 r=0。用 D³∣∂ᵧG 和 D⁶∣∂ᵧ²G 消去顶两层，可得 D²∣W，与 φ 非零矛盾。[TriadNonzero](../J2/ThreeEightyFour/TriadNonzero.lean) 的 `Packet.nonzero` 和 `Packet.linear`、`Packet.leading` 已构建并核对公理。下一步合并两处比例推出所有 l 都是 g 的常数倍，寻找 P 的临界点。仍未排除此条。
+第 25 条是 (256,384) 的二十四重正角。先核对十五种分裂图和原反端整 32，再按图排除。
 
 ## 复核范围和命令
 
@@ -40,7 +38,7 @@
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.High384.End J2.FourOhFour.Last
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.ThreeEightyFour.Triad J2.High384.End J2.FourOhFour.Last
 ```
 
 复核 380 至 383 次的四条分支和主定理时，依次运行以下命令。

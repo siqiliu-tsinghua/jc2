@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 28 行，余 2 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 29 行，余 1 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -10,6 +10,7 @@
 | 4 | (160,384) | [Fourth](../J2/ThreeEightyFour/Fourth.lean)。[五重根计算](../J2/ThreeEightyFour/Five.lean)表明第 57 格非零。斜率降至 1 后，对分母平方取一次权，第 19 格为零，与末角一次系数非零矛盾。 |
 | 5 | (288,384) | [Fifth](../J2/ThreeEightyFour/Fifth.lean)。斜率 7 处的公共指标是 208。将外侧斜率降至 2，比较两处八重根的第 37 格与一次权。[原点](../J2/ThreeEightyFour/AtSix.lean)降到 128 次证明中的六重根第 10 格，非零。 |
 | 6 | (256,384) | [Sixth](../J2/ThreeEightyFour/Sixth.lean)。方向 $(19,4)$ 到 $(4,1)$ 的间距为 3。以原点七重根的末角确定公共指标 170，外侧四重根没有相容的分裂。 |
+| 7 | (288,384) | [Triad](../J2/ThreeEightyFour/Triad.lean)。用共同三次坐标递归分解小输出，从两处次行确定系数比例，再构造小输出的临界点。见下文。 |
 | 8、10、13 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。十一重根以外均为单根。中间边分别有方向 $(10,3),(7,2),(4,1)$，传递三阶极点后，水平比恰为 3。平移给出梯形支撑，三次权的第四格为零，与十一重角矛盾。 |
 | 9 | (288,384) | [Ninth](../J2/ThreeEightyFour/Ninth.lean)。在斜率 9 的中间边将第 70 格降至第 5 格，应用 [224 次的三重根比较](../J2/TwoTwentyFour/Eighth.lean)。 |
 | 11 | (320,384) | [Quintic](../J2/ThreeEightyFour/Quintic.lean)。单五重根首行的三倍次支撑和前九行的五组线性方程。 |
@@ -37,7 +38,7 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 7、25 条。
+尚余第 25 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 
@@ -76,7 +77,7 @@
 [TwelveTrio](../J2/ThreeEightyFour/TwelveTrio.lean) 和 [TwelveRemainder](../J2/ThreeEightyFour/TwelveRemainder.lean) 把平方整除式转成两个齐次二次式，把方向整除式转成关于非零方向的三列齐次线性方程。其行列式是 $B$ 三个系数的齐次三次式，必为零。[TwelveRows31](../J2/ThreeEightyFour/TwelveRows31.lean) 核验坐标代入后模 $G$ 的余式，[TwelveMacaulay](../J2/ThreeEightyFour/TwelveMacaulay.lean) 分别把三个系数的五次幂写成这三个齐次式与 $G$ 的组合。[TwelveResolve](../J2/ThreeEightyFour/TwelveResolve.lean) 的 `Project.exclude` 由 $B\ne0$ 得到矛盾，排除最后一张图。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.ThreeEightyFour.Triad J2.High384.End
 ```
 
 ## 第 17 条的十八重根
@@ -126,3 +127,17 @@ $
 若 $xy\ne0$，第二式乘 $L^2$ 后可约去 $y$。若 $x\ne0$ 且 $y=0$，则 $z=0$，[HalfMinors](../J2/ThreeEightyFour/HalfMinors.lean) 用第二至第四个行列式依次推出 $M_j=M_0(M_1/M_0)^j$ 至 $j=4$，所以 $M_4$ 第 15 格也为零。两种情形及 $x=0$ 都满足 [Bend](../J2/ThreeEightyFour/HalfBend.lean)。
 
 [HalfIntegral](../J2/ThreeEightyFour/HalfIntegral.lean) 在同一赋值环中约化母钟和终角到特征 19。母钟限定参数，四格条件化成 $x=0$ 或同时有 $xz=16y^2$、$x^2t=5y^3$。由 $f^3-g^2$ 的带权方程[逐十九阶抽取](../J2/ThreeEightyFour/HalfContract.lean)，再作[三次因子分解](../J2/ThreeEightyFour/HalfFactors.lean)。[七组参数的证书](../J2/ThreeEightyFour/HalfSplit.lean) 对 $f^{10}$ 的四格排除上述条件。证书由 [脚本](../tools/certificates/generate384_half.py) 生成，[BoxLayers](../J2/Check/BoxLayers.lean) 逐层交给内核核验。
+
+## 第 7 条的两个四十重水平
+
+[TriadSite](../J2/ThreeEightyFour/TriadSite.lean) 把两处水平移到 0 和 b。令 D=X(X−b)。[TriadRows](../J2/ThreeEightyFour/TriadRows.lean) 给出小输出 P 的第 48、47 行为 cD¹²⁰ 和 −48cD¹¹⁸φ，其中 deg φ≤2。[TriadWidth](../J2/ThreeEightyFour/TriadWidth.lean) 证明 φ 非零和宽五界。原 8 步使覆盖图各个正高内面的重数被 24 整除，真分裂要求 2(9b−a) 整除 3b+a，与三格性矛盾。
+
+在每处端点 a 记 d=D′(a)，代入 X=a+σ⁶、Y=σ⁻¹⁶(z+eσ²+σ³U)。[TriadCorner](../J2/ThreeEightyFour/TriadCorner.lean) 证明 P 从 −3 阶起的前两行是 A 和 vA′，deg A=15。[TriadCommon](../J2/ThreeEightyFour/TriadCommon.lean) 从第 46 行得到两处共同的 k=−3d⁵ze。取 W=D²Y−φ、g 为在两处取值 d⁸z³ 的一次以下多项式。[TriadCubic](../J2/ThreeEightyFour/TriadCubic.lean) 证明 C=D²W³+kDW−g 从第 3 阶起的前两行是 3d⁸z²U 和 −3d⁶z²φ(a)。
+
+[TriadEstimate](../J2/ThreeEightyFour/TriadEstimate.lean) 把局部消失阶转为最高行的整除性。[TriadPacket](../J2/ThreeEightyFour/TriadPacket.lean) 结合宽五界，每六行排除两行，递归分解 D⁸P=G₈。G₀ 是常数，每一层有
+
+`Gₙ₊₁ = D Gₙ + c C²ⁿ⁺² + (l + e DW) C²ⁿ⁺¹ + r D²W² C²ⁿ`，
+
+其中 c、e、r 是各层的常数，deg l≤1。[TriadMatching](../J2/ThreeEightyFour/TriadMatching.lean) 给出每处固定的 t，使八层都满足 r=t(2n+1)l(a)。最高层 c 非零，由 D∣G₈ 得 l=cg。若 t=0，则各层 r 均为零。[TriadNonzero](../J2/ThreeEightyFour/TriadNonzero.lean) 利用 D³∣∂ᵧG 和 D⁶∣∂ᵧ²G 消去最高两层，推出 D²∣W，与 φ≠0 矛盾。因此两处比例均非零，[TriadAligned](../J2/ThreeEightyFour/TriadAligned.lean) 由两点插值推出每层 l 都是 g 的常数倍。
+
+[Triad](../J2/ThreeEightyFour/Triad.lean) 直接构造 P 的临界点。若 g 有根，取 g=W=0，递归式中新增项的两个偏导都为零。若 g 为常数，在 X=b/2 取 Pᵧ 的根，此时 D′=0，沿保持 W 的方向求导又得到 Pₓ=0。两种情形都与雅可比行列式为非零常数矛盾。
