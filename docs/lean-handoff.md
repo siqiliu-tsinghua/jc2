@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。[AtlasInput](../J2/ThreeEightyFour/AtlasInput.lean) 的 `Atlas.input` 已取得反向的非零平移、宽 3 的两侧次数界和原源。[AtlasChoices](../J2/ThreeEightyFour/AtlasChoices.lean) 已核验 11 种首次分裂选择，十二重和四重各有 3 种下一级选择。`first_list`、`dozen_list`、`four_list` 和 `input` 的公理检查已通过。[AtlasPositive](../J2/ThreeEightyFour/AtlasPositive.lean) 的 `separate` 把原路径分成六张整中心图与 `Remaining`（半步和四旋的五种首分）。二十重终角使用同层的单根和 `forced_grid`，另三种重数直接迫出 1/3 终角。整中心的 23、20、17、11 重分别给 `Atlas.System n` 的 n=8、7、6、4。二三次折回、`System.middle` 和 `System.model` 已构建并核对公理。n=8 的 `Discriminant.Model 16 24` 已用 `tools/certificates/discriminant.py` 生成证书。`J2.Discriminant.Sixteen.Second`（全部 23 阶递推）及 `Low6` 已通过构建，正在核验后续余式和消元。继续构建 `J2.ThreeEightyFour.AtlasEight`，再处理另三个次数和 `Remaining`。尚未排除此条。
+第 25 条是 (256,384) 的二十四重正角。[AtlasInput](../J2/ThreeEightyFour/AtlasInput.lean) 的 `Atlas.input` 已取得反向的非零平移、宽 3 的两侧次数界和原源。[AtlasChoices](../J2/ThreeEightyFour/AtlasChoices.lean) 已核验 11 种首次分裂选择，十二重和四重各有 3 种下一级选择。`first_list`、`dozen_list`、`four_list` 和 `input` 的公理检查已通过。[AtlasPositive](../J2/ThreeEightyFour/AtlasPositive.lean) 的 `separate` 把原路径分成六张整中心图与 `Remaining`（半步和四旋的五种首分）。二十重终角使用同层的单根和 `forced_grid`，另三种重数直接迫出 1/3 终角。整中心的 23、20、17、11 重分别给 `Atlas.System n` 的 n=8、7、6、4。二三次折回、`System.middle` 和 `System.model` 已构建并核对公理。[AtlasEight](../J2/ThreeEightyFour/AtlasEight.lean) 通过 `Discriminant.Sixteen.exclude` 排除 n=8 的三图，已构建、公理检查通过。证书由 `tools/certificates/discriminant.py` 的 `generate(8)` 产生。下一步处理 n=4 的十三旋、n=6 和 n=7 的长角及 `Remaining`。整条尚未排除。
 
 ## 复核范围和命令
 
