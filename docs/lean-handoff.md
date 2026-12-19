@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。[第 30 条的十二重根](lean-384.md#第-30-条的十二重根) 已排除指标 72 和指标 56 下全部两三重根分裂，尚余三个三重根加三个单根，或四个三重根。`Twelve.integral` 现同时返回 `Column` 和 `Attached`。[TwelveLift](../J2/ThreeEightyFour/TwelveLift.lean) 的 `Attached.lift` 已给出第 14 格后的修正平方次数界，`TwelveHermite` 同步复查通过。下一步从括号取首个奇数行，结合平方次数界排除高次解。
+另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。[第 30 条的十二重根](lean-384.md#第-30-条的十二重根) 已排除指标 72 和指标 56 下全部两三重根分裂，尚余三个三重根加三个单根，或四个三重根。`Twelve.integral` 现同时返回 `Column` 和 `Attached`。[TwelveLift](../J2/ThreeEightyFour/TwelveLift.lean) 的 `Attached.lift` 已给出第 14 格后的修正平方次数界，`TwelveHermite` 同步复查通过。[TwelveOdd](../J2/ThreeEightyFour/TwelveOdd.lean) 和 [TwelveFlow](../J2/ThreeEightyFour/TwelveFlow.lean) 求出首个奇数行的变分。满足 `Flat` 时变分由次数至多 `2+n` 的多项式 `R` 决定，且 `Flow.degree` 再限制最高项。[TwelveFlat](../J2/ThreeEightyFour/TwelveFlat.lean) 的 `Column.first_flow` 对两种剩余分裂均给出 `n=1` 时 `R` 至多二次，`Column.no_first` 已证明三个三重根时两张表第 1 行都为零。下一步在三重根处取局部首行的变分，读出第 3 行在该处至少五重零，及第 7 格有向矩。
 
 接下来推进第 30 条指标 56，另余第 7、11、17、25、27 条。
 
