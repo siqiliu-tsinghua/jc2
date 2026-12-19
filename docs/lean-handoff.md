@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 20 条路径](lean-384.md)已验证。第 26、28 条已核验。接下来分析第 30 条，公共指标只可能为 56 或 72，有一个十二重根和两个轻双根。
+另有 [ThreeEightyFour 的 20 条路径](lean-384.md)已验证。第 26、28 条已核验。第 30 条有一个十二重根和两个轻双根，公共指标只可能为 56 或 72。[CommonRow.Quartic](../J2/CommonRow/Quartic.lean) 已证缩放后公共行次数为 3 或 5 时，六次式除以四次式的余式必有三次项。接下来在轻双根处取宽 8 的首行，读出第 24 格留数。
 
 ## 复核范围和命令
 
