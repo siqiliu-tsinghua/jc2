@@ -1,13 +1,17 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 13 行，余 17 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 17 行，余 13 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
 | 1 | (288,384) | [First](../J2/ThreeEightyFour/First.lean)。两处非零四重根与原点的三个零矩矛盾，见下文。 |
 | 2 | (288,384) | [Second](../J2/ThreeEightyFour/Second.lean)。把原点四重根的重数也用于八重根分裂，外层第 28 格和内层第 10 格的比较给出矛盾。 |
 | 3 | (288,384) | [Third](../J2/ThreeEightyFour/Third.lean)。三处非零四重根在两道留数中各自等值，与原点的四重根比较得矛盾。 |
+| 4 | (160,384) | [Fourth](../J2/ThreeEightyFour/Fourth.lean)。[五重根计算](../J2/ThreeEightyFour/Five.lean)表明第 57 格非零。斜率降至 1 后，对分母平方取一次权，第 19 格为零，与末角一次系数非零矛盾。 |
+| 5 | (288,384) | [Fifth](../J2/ThreeEightyFour/Fifth.lean)。斜率 7 处的公共指标是 208。将外侧斜率降至 2，比较两处八重根的第 37 格与一次权。[原点](../J2/ThreeEightyFour/AtSix.lean)降到 128 次证明中的六重根第 10 格，非零。 |
+| 6 | (256,384) | [Sixth](../J2/ThreeEightyFour/Sixth.lean)。方向 $(19,4)$ 到 $(4,1)$ 的间距为 3。以原点七重根的末角确定公共指标 170，外侧四重根没有相容的分裂。 |
 | 8、10、13 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。十一重根以外均为单根。中间边分别有方向 $(10,3),(7,2),(4,1)$，传递三阶极点后，水平比恰为 3。平移给出梯形支撑，三次权的第四格为零，与十一重角矛盾。 |
+| 9 | (288,384) | [Ninth](../J2/ThreeEightyFour/Ninth.lean)。在斜率 9 的中间边将第 70 格降至第 5 格，应用 [224 次的三重根比较](../J2/TwoTwentyFour/Eighth.lean)。 |
 | 12 | (256,384) | [Eight](../J2/ThreeEightyFour/Eight.lean)。两处水平重心的质量都是 56。重选重心只能回到同一分支，分别应用八重根的第九格，合并极点界。 |
 | 14 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。在十八重根和二重根上检查两层共同指标，候选列表为空。 |
 | 15 | (288,384) | [Twenty](../J2/ThreeEightyFour/Twenty.lean)。二十重根在 $1/2$ 处分裂，两个轻水平根仍允许用 `ThreeSixty.controlled`。逐阶证明第 13 格及以前各点的矩都为零，再读第 14 格二次权。经双覆盖降到 [TripleTwenty](../J2/TripleTwenty/Read.lean) 的第 5 格零次权和二次权。 |
@@ -16,7 +20,7 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 4–7、9、11、17–20、24–30 条。
+尚余第 7、11、17–20、24–30 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 
@@ -25,5 +29,5 @@
 第 2 条在深度 2 的八次式上已有[三重根角方程](../J2/ThreeEightyFour/Angle.lean)。[Ratio](../J2/ThreeEightyFour/Ratio.lean) 从第 7–9 格消去辅助系数，得到第 10 格首幅与雅可比常数的关系 `Half.triple`。[Numbers](../J2/ThreeEightyFour/Numbers.lean) 验证该比值只能取一个二次式或一个五次式的根，并证明任意两根 $j,k$ 都不满足 $j^2+98jk+k^2=0$。[Pair](../J2/ThreeEightyFour/Pair.lean) 用四个矩证明两处首幅相消会导致此式。[Half.impossible](../J2/ThreeEightyFour/Octave.lean) 已证明，八次式只有单根和三重根且两者都有时，第 10 格不为零。[SplitEight](../J2/ThreeEightyFour/SplitEight.lean) 用 `parent_of_order` 把原点的重数 4 带到八重根处，排除斜率 $1/2$，其余六种分裂都在斜率 2 处。此时第 28 格降为第 10 格，故八重根的贡献不为零。四重根处第 28 格降为第 3 格，单根由权重界排除，三重根由下一次分裂排除。两点的贡献不能相消，与 `above_level` 矛盾。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.High384.End
 ```

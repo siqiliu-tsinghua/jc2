@@ -10,7 +10,7 @@
 | --- | ---: | ---: | --- |
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
-| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [13 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–3、8、10、12–16、21–23 条，余 17 条 |
+| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [17 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–10、12–16、21–23 条，余 13 条 |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [0 / 5](../J2/ThreeEightyNine/Table.lean) | 表已核验，路径待排除 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
@@ -25,15 +25,16 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 10 条路径](lean-384.md)已验证。第 3 条在三旋轨上用第 40、165 格排除。下一步核对第 4、6、9 条的已知单中心矩界及三重根分裂。
+另有 [ThreeEightyFour 的 14 条路径](lean-384.md)已验证。第 4–6、9 条已按各自模块核验。第 19、24 条的草稿见 `J2.ThreeEightyFour.Nineteen`、`TwentyFour`。第 19 条把 `ExtraTwentyThree.visible` 的第 17 格引至外侧子式第 137 格。第 24 条用二十重根的一次权比较共轭七重根。第 18 条的 `TripleColumn.input` 已由四个零矩归约到两种情形，五处和六处三重根仍需消元。
 
 ## 复核范围和命令
 
 - 已通过 `J2.Degree383`、`J2` 构建、383 次独立题面和 1,336 条 `#print axioms` 检查，公理依赖限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。380 次第 1 条证明见[分支笔记](lean-octuple380.md)。
+- `CommonRow.gap` 推广后 `J2/Seven360/{Side,Fourth}` 的四个旧文件已显式传入间距 1，连同 `J2.Degree383`、`J2.FourClusters.End`、`J2.ThreeTwentyThree.Halves` 的回归构建已通过。之后为第 5 条提取的 `J2.OneTwentyEight.nonzero` 已在 `J2.OneTwentyEight.End` 通过。合并时需重跑总入口和相关检查。
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.High384.End J2.FourOhFour.Last
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.High384.End J2.FourOhFour.Last
 ```
 
 复核 380 至 383 次的四条分支和主定理时，依次运行以下命令。

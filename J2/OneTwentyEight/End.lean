@@ -12,9 +12,9 @@ open Polynomial Residue Poles
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {P Q H R : Plane K}
   {z J : K} {f : Polynomial K}
 
-theorem impossible (h : Input P Q R f J) (hz : f.rootMultiplicity z = 6) : False := by
-  obtain ⟨F,G,path,hc,t,w,hw,hh⟩ := child (h.chart hz (by decide))
-  have hv := (focus h hz).shifts (by decide) path
+theorem nonzero (h : Chart P Q 3 4 8 3 6) (v : Value P Q 18 64 10 0) : False := by
+  obtain ⟨F,G,path,hc,t,w,hw,hh⟩ := child h
+  have hv := v.shifts (by decide) path
   have ho := hh.first.ord
   rw [centerFace,border_subst,map_add,border_y,border_C,← rootMultiplicity_eq_natTrailingDegree] at ho
   obtain ⟨U,V,hp,hb,hr⟩ := hv
@@ -39,6 +39,9 @@ theorem impossible (h : Input P Q R f J) (hz : f.rootMultiplicity z = 6) : False
   refine Vanishes.padded ?_ (by decide) path'
   norm_num at hV ⊢
   exact ⟨_,_,hV,hY',hZ⟩
+
+theorem impossible (h : Input P Q R f J) (hz : f.rootMultiplicity z = 6) : False :=
+  nonzero (h.chart hz (by decide)) (focus h hz)
 
 theorem exclude (h : Branch P Q H z 32 3 4 24 8 4 1 8 3 6) : False := by
   obtain ⟨_,_,_,_,_,w,ht,_⟩ := input h (γ := 5) rfl (by decide)
