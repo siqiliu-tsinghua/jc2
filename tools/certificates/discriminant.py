@@ -1,4 +1,4 @@
-"""Generate exact discriminant recurrences and ideal certificates for q=4,5,6,7.
+"""Generate exact discriminant recurrences and ideal certificates for q=4,5,6,7,8.
 
 Uses python-flint 0.9. Lean derives the input rows from differential identities
 and checks each substitution, nonzero factor and final combination.
@@ -68,7 +68,8 @@ def generate(q):
     m,n = 2*q,3*q
     folder,ordinal,count = {4: ('Eight','ninth','six'), 5: ('Ten','tenth','eight'),
                             6: ('Twelve','twelfth','ten'),
-                            7: ('Fourteen','fourteenth','twelve')}[q]
+                            7: ('Fourteen','fourteenth','twelve'),
+                            8: ('Sixteen','sixteenth','fourteen')}[q]
     (OUT / folder).mkdir(exist_ok=True)
     # The leading coefficient fixes j. Use the primitive integral recurrence.
     pivot = 3*m-4
@@ -103,12 +104,26 @@ def generate(q):
         ds.append(d)
         t = Q(pivot)*w*e/d
         assert t.denominator == 1
-        return f"""
+        witness, proof = '', '(by decide +kernel)'
+        if q == 8 and i >= m+21:
+            drop = i-m
+            sizes = [len(A[j])*len(B[drop-j]) for j in range(m)
+                     if 3*(m-j) != 2*(n-drop+j)]
+            chunks = split_check('rowProducts_split',len(sizes),max(1,9000//max(sizes)),branch=True)
+            witness = f"""
+private noncomputable def coeffs{i} : List Check.Sum :=
+  eval% rowProducts db{i-1} {w} (angleRow {m} {n} {m+n-drop}).head!.2
+"""
+            proof = f"""(by
+      apply weighted_add_of_products coeffs{i}
+{indent(chunks, '    ')}
+      · as_aux_lemma => decide +kernel)"""
+        return f"""{witness}
 def db{i} : Book := {literal((x,d,terms(p)))}::db{i-1}
 
 theorem done{i} (h : System {m} {n} σ) : Holds σ db{i} :=
   (done{i-1} h).step (e := {e}) (d := {w}) ({r}) (by decide : ({t} : ℤ) ≠ 0)
-    (by decide +kernel)
+    {proof}
 """
     base = f"""
 def db0 : Book := []
@@ -134,9 +149,14 @@ theorem common_ne (h : System {m} {n} σ) : eval σ common ≠ 0 :=
 """
     save(folder,'First','Equations',f'The {folder.lower()} leading discriminant coefficients',base)
     second = ''
+    dep = folder+'.First'
     for i in range(1,n):
         second += step(i+m,labels[m+n+3-i],B[i],f'h.second {m+n-i} (by decide)',2*i)
-    save(folder,'Second',folder+'.First','Coefficients of the angular cubic',second)
+        if q == 8 and i in (13,17,20,22):
+            save(folder,f'Angular{i}',dep,f'The angular cubic through drop {i}',second,split=i>=21)
+            second = ''
+            dep = f'{folder}.Angular{i}'
+    save(folder,'Second',dep,'Coefficients of the angular cubic',second,split=q==8)
 
     rest = f"""
 def divisor : Check.Sum := mul common common
@@ -146,6 +166,7 @@ theorem divisor_ne (h : System {m} {n} σ) : eval σ divisor ≠ 0 := by
   exact mul_ne_zero (common_ne h) (common_ne h)
 """
     split = q >= 6
+    dep = folder+'.Second'
     curves = []
     for i,p in enumerate(rows):
         curve = integral(sparse(sum(v * a**r*b**s*u**t
@@ -183,7 +204,11 @@ theorem zero{i} (h : System {m} {n} σ) : eval σ eqn{i} = 0 :=
   (done{m+n-1} h).divide (e := 1) (d := {den}) (h.second {m-i} (by decide))
     (divisor_ne h) (by decide : ({t} : ℤ) ≠ 0) {proof}
 """
-    save(folder,'Residual',folder+'.Second',f'The {count} remaining angular equations',rest,split=split)
+        if q == 8 and i in (3,6,8,10,12):
+            save(folder,f'Low{i}',dep,f'Angular equations through drop {n+i}',rest,split=split)
+            rest = ''
+            dep = f'{folder}.Low{i}'
+    save(folder,'Residual',dep,f'The {count} remaining angular equations',rest,split=split)
     height = q+5 if q < 6 else 2*q
     power = solve(curves,{3**height:1},height)
     end = solve([{3:1}]+curves,square,q)
@@ -211,3 +236,4 @@ if __name__ == '__main__':
     generate(5)
     generate(6)
     generate(7)
+    generate(8)

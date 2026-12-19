@@ -36,4 +36,9 @@ theorem weighted_of_products (qs : List Sum) (a : rowProducts db d r = qs)
     weighted db e d [(m,r)] = t := by
   rw [weighted, weighted, expand_rowProducts db d r, a, b]
 
+theorem weighted_add_of_products {u : Sum} (qs : List Sum) (a : rowProducts db d r = qs)
+    (b : add (add (mul (expand db e [(m,1,1)]) (qs.foldr add [])) []) u = t) :
+    add (weighted db e d [(m,r)]) u = t := by
+  rw [weighted, weighted, expand_rowProducts db d r, a, b]
+
 end J2.Check
