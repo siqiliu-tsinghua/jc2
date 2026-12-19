@@ -100,7 +100,7 @@
 
 ### 三个四次式的试算路线
 
-[AtlasRim](../J2/ThreeEightyFour/AtlasRim.lean) 的 `tables` 已证两表总次界及精确雅可比式。[AtlasOrbitMap](../J2/ThreeEightyFour/AtlasOrbitMap.lean) 已证 $T(xy,y^4)=y^E B(x,y)$，其中 $B$ 是 `focus` 表，$T$ 为 `recast`。[AtlasPlaces](../J2/ThreeEightyFour/AtlasPlaces.lean) 核验首列母式的两轨分解。[AtlasForkFour](../J2/ThreeEightyFour/AtlasForkFour.lean) 以二重父的重数给出 `Parent` 指标 2，`Stage.four` 与 `terminal_three` 已核验四重父宽 1 的三加一分裂和三重子再宽 1 的终角。[AtlasTangentMap](../J2/ThreeEightyFour/AtlasTangentMap.lean)、[AtlasDiskPoint](../J2/ThreeEightyFour/AtlasDiskPoint.lean) 用一阶可逆性反推两种局部界。若四重父在 $z$，三重子在 $t$，平移前两格取 $z^4,4z^2t$，覆盖盘里的线性系数为 $z,4z^3$。[AtlasRayBound](../J2/ThreeEightyFour/AtlasRayBound.lean) 与 [AtlasDiskLift](../J2/ThreeEightyFour/AtlasDiskLift.lean) 已验证 `ray_data`、`disk_lift`。在三重方向得到 $i+j\ge 4r,i+2j\ge 7r$ 以及首式 $C\{y^3(y-dx)\}^r$。[AtlasChildren](../J2/ThreeEightyFour/AtlasChildren.lean) 的 `Stage.rays` 已合并这两个局部界，还由单根宽 $7/2$ 和三重宽 1 的终角推出 `front_lift`，子盘的前四行可开平方。[AtlasOrderFour](../J2/ThreeEightyFour/AtlasOrderFour.lean) 用 `PowerRow.order_of_lift` 回传到四重父，并以二重终角 $11/3$ 验证二重父。下一步合并原点的二阶界再提升九行。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
+[AtlasRim](../J2/ThreeEightyFour/AtlasRim.lean) 的 `tables` 已证两表总次界及精确雅可比式。[AtlasOrbitMap](../J2/ThreeEightyFour/AtlasOrbitMap.lean) 已证 $T(xy,y^4)=y^E B(x,y)$，其中 $B$ 是 `focus` 表，$T$ 为 `recast`。[AtlasPlaces](../J2/ThreeEightyFour/AtlasPlaces.lean) 核验首列母式的两轨分解。[AtlasForkFour](../J2/ThreeEightyFour/AtlasForkFour.lean) 以二重父的重数给出 `Parent` 指标 2，`Stage.four` 与 `terminal_three` 已核验四重父宽 1 的三加一分裂和三重子再宽 1 的终角。[AtlasTangentMap](../J2/ThreeEightyFour/AtlasTangentMap.lean)、[AtlasDiskPoint](../J2/ThreeEightyFour/AtlasDiskPoint.lean) 用一阶可逆性反推两种局部界。若四重父在 $z$，三重子在 $t$，平移前两格取 $z^4,4z^2t$，覆盖盘里的线性系数为 $z,4z^3$。[AtlasRayBound](../J2/ThreeEightyFour/AtlasRayBound.lean) 与 [AtlasDiskLift](../J2/ThreeEightyFour/AtlasDiskLift.lean) 已验证 `ray_data`、`disk_lift`。在三重方向得到 $i+j\ge 4r,i+2j\ge 7r$ 以及首式 $C\{y^3(y-dx)\}^r$。[AtlasChildren](../J2/ThreeEightyFour/AtlasChildren.lean) 的 `Stage.rays` 已合并这两个局部界，还由单根宽 $7/2$ 和三重宽 1 的终角推出 `front_lift`，子盘的前四行可开平方。[AtlasOrderFour](../J2/ThreeEightyFour/AtlasOrderFour.lean) 用 `PowerRow.order_of_lift` 回传到四重父，并以二重终角 $11/3$ 验证二重父。[AtlasNineOrders](../J2/ThreeEightyFour/AtlasNineOrders.lean)、[AtlasNineLift](../J2/ThreeEightyFour/AtlasNineLift.lean) 已合并三处，`Stage.nine_lift` 返回总次至多八且满足 $x^9\mid P-S^2$ 的平方根，$P$ 在五次平移后的倒序坐标中。待打包接回 `Remaining`。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 
 $
  s=1/F,\qquad t=t_*(s)+s^3z,\qquad
@@ -116,7 +116,7 @@ $
  A^2-HB=w^2 D,\quad [H,D]-3[A,B]=-[p,Q]/(3m^2w^2).
 $
 
-$H$ 取关于 $z$ 的平方根的多项式部。预期四式总次至多 $8,7,6,5$，$s$ 次至多 4。第 4 行分别为 $z^3,z^2,z,1$ 乘 $(1-z)$。总次顶层是这四个幂分别乘 $-z(s+Pz)^2(s+(P+q)z)^2$，其中 $s+Pz$ 来自原 $F=0$ 父，$q\ne0$。固定 $sz$ 时令 $y=sz-1$，首行分别为 $s(y^3+2wy),s^2(y^2+w),s^3y,s^4$。可尝试先在三处父的局部展开证明 $p-H^2$ 总次至多 7，再用 $Q^2-p^3$ 总次 20 控制 $B,D$。
+$H$ 取关于 $z$ 的平方根的多项式部。预期四式总次至多 $8,7,6,5$，$s$ 次至多 4。第 4 行分别为 $z^3,z^2,z,1$ 乘 $(1-z)$。总次顶层是这四个幂分别乘 $-z(s+Pz)^2(s+(P+q)z)^2$，其中 $s+Pz$ 来自原 $F=0$ 父，$q\ne0$。固定 $sz$ 时令 $y=sz-1$，首行分别为 $s(y^3+2wy),s^2(y^2+w),s^3y,s^4$。三处父的局部展开已给出 $p-H^2$ 总次至多 7，待用 $Q^2-p^3$ 总次 20 控制 $B,D$。
 
 记 $T=A-zB$，$X=H-2zA+z^2B$。由 $T^2-XB=w^2D$ 和有向矩，预期 $X,T$ 的总次至多 $4,5$，顶层分别是 $-z^2(s+Pz)^2$ 及 $z^2(s+Pz)^2(s+(P+q)z)$。令 $R=s+(P+q)z+e_0$，取
 
