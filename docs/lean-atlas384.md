@@ -8,7 +8,7 @@
 | 3–5 | 半步的两个十二重，同轨子钟再分十一与单 | 在 `Remaining`，已核验 `dozen_list` |
 | 6–8 | 四旋，分别含一、二、三个二重轨，余为单根轨 | 在 `Remaining` |
 | 9–11 | 四旋，一个二重轨与一个四重轨，四重分三与单 | 在 `Remaining`，已核验 `four_list` |
-| 12 | 四旋与零二十重 | `System 7` |
+| 12 | 四旋与零二十重 | [AtlasSeven](../J2/ThreeEightyFour/AtlasSeven.lean) 的 `seven` 已排除 |
 | 13 | 七旋与零十七重 | `System 6` |
 | 14 | 十三旋与零十一重 | [AtlasFour](../J2/ThreeEightyFour/AtlasFour.lean) 的 `four` 已排除 |
 
@@ -69,4 +69,6 @@
 
 [AtlasDual](../J2/ThreeEightyFour/AtlasDual.lean) 的 `Lower.project` 取两个乘子 $a,b$，次数分别不超过 21、35，对上述两式加权取 36 次系数。将导数转移到乘子，得到两个乘积的 37 次系数以及关于 $p$ 的二次型。[AtlasWindow](../J2/ThreeEightyFour/AtlasWindow.lean) 的 `Lower.read` 验证两个乘积的系数窗口，可分别提取 $T_i,F_j$，下标 37 表示该项消失。`System.candidate` 也已保留 $A$ 的真次数。
 
-下一步核验 $\deg p\le2$ 的六个二次单项及 $T_1,\dots,T_{16},F_0,\dots,F_{23}$ 共 46 列的满秩。图 13 则是十个二次单项和 39 个线性列，必要时还要用秩一条件。
+图 12 的 $p$ 次数至多 2，六个二次单项及 $T_1,\dots,T_{16},F_0,\dots,F_{23}$ 共 46 列。用 `tools/certificates/generate384_dual.py` 生出六列和四对乘子。[Twenty.columns](../J2/ThreeEightyFour/Atlas/Twenty/Evaluation.lean) 和 `Twenty.isolate0` 至 `isolate3` 逐对核验，分别得到 $p_0^2=p_1^2=p_2^2=F_7=0$。于是 $p=0$，第一次数界和 $T_0=0$ 给出 $T=0$。若 $F\ne0$，第二式的最高项要求 $\deg F=7$，与 $F_7=0$ 矛盾。见 [Lower.vanish](../J2/ThreeEightyFour/AtlasVanish.lean)。[AtlasSeven](../J2/ThreeEightyFour/AtlasSeven.lean) 的 `seven` 已排除图 12，公理核验通过。
+
+图 13 接续 $q=6$ 的三参数消元。低层有十个二次单项和 39 个线性列，试算提示还要用秩一条件。
