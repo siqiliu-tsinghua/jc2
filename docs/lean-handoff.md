@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。[第 30 条的十二重根](lean-384.md#第-30-条的十二重根) 已排除指标 72 和指标 56 下全部两三重根分裂，尚余三个三重根加三个单根，或四个三重根。首个奇数行在三重根处的带权贡献已由 [TwelveWeight](../J2/ThreeEightyFour/TwelveWeight.lean) 的 `Column.contribution` 算出。`Column.sharp_third` 给出三次变分多项式至多二次，`Column.later` 在四三重根时控制第五和第七行。下一步用 `TwelveLight` 的轻根弧消去带权母表两侧贡献，合并第 5、7、9、11 格有向矩。
+另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。[第 30 条的十二重根](lean-384.md#第-30-条的十二重根) 已排除指标 72 和指标 56 下全部两三重根分裂，尚余三个三重根加三个单根，或四个三重根。首个奇数行在三重根处的带权贡献已由 [TwelveWeight](../J2/ThreeEightyFour/TwelveWeight.lean) 的 `Column.contribution` 算出。`Column.sharp_third` 给出三次变分多项式至多二次，`Column.later` 在四三重根时控制第五和第七行。[TwelveMask](../J2/ThreeEightyFour/TwelveMask.lean)、[TwelveOuter](../J2/ThreeEightyFour/TwelveOuter.lean) 和 [TwelveTests](../J2/ThreeEightyFour/TwelveTests.lean) 已借两侧轻根弧消去母表带权贡献。`Column.tests` 对第 5、7 格给五次测试权，第 9、11 格给七次测试权，`Column.moments` 已得到四三重根时的有向矩方程。下一步从 `Moments` 推出变分多项式为零。
 
 接下来推进第 30 条指标 56，另余第 7、11、17、25、27 条。
 
