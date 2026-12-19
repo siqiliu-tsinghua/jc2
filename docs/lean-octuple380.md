@@ -1,10 +1,10 @@
 # 380 次第 1 条路径的三行方程
 
-[交接总表](lean-handoff.md)中的第 1 条对应[正文 §4.8](jc2d_1_404.md#L8752) 的 `380-228-001` 步 19 序 1。次数对为 $(228,380)$。正文给出了排除思路，Lean 已从三行方程推出三个二阶子式为零，还须证明与角方程不相容。
+[交接总表](lean-handoff.md)中的第 1 条对应[正文 §4.8](jc2d_1_404.md#L8752) 的 `380-228-001` 步 19 序 1。次数对为 $(228,380)$。[`Octuple380.exclude`](../J2/Octuple380/End.lean) 已从三行方程推出三个二阶子式为零，并在特征 7 证明它们与角方程不相容。
 
 ## 已证的归约
 
-导入 `J2.Octuple380.Low`，在 `namespace J2.Octuple380` 内，设 `[Field K] [CharZero K] [IsAlgClosed K]`，给定 `h : Input P Q H z`，可取出模型和方程组。
+导入 `J2.Octuple380.End`，在 `namespace J2.Octuple380` 内，设 `[Field K] [CharZero K] [IsAlgClosed K]`，给定 `h : Input P Q H z`，可取出模型和方程组。
 
 ```lean
 obtain ⟨F, G, a, b, J, hm⟩ := model h
@@ -53,7 +53,7 @@ $$
 \end{aligned}
 $$
 
-`System.first_bound` 给出 $\deg Z\le21$。[`System.low`](../J2/Octuple380/Low.lean) 给出某个 $u\in K$ 及 $L=M-uA^3$ 满足 $\deg L\le11$。这里的 $L$ 只按次数选取，和正文长除所定义的同名多项式之间的关系有待证明。
+`System.first_bound` 给出 $\deg Z\le21$。[`System.low`](../J2/Octuple380/Low.lean) 给出某个 $u\in K$ 及 $L=M-uA^3$ 满足 $\deg L\le11$。后续论证只用这个次数界，无需把 $L$ 与正文长除所定义的同名多项式作比较。
 
 ## 修正项和倒读后的三个子式
 
@@ -102,8 +102,29 @@ $(3V+\delta V)D-3V\delta D=3BD^2$。
 $f=A^2BD^7$、$g=AB^4E^7$，四个常数项为 1，且
 $2\deg A+\deg B+7\deg D\le8$，$\deg A+4\deg B+7\deg E\le13$。
 
-## 待证步骤
+## 消去辅助商和六种情形
 
-令 $N=AD^5$，$M=BE^3$，$R=AB^3E^4$。将两幂差乘 $g^4$ 后收缩，利用 $(RN)^7=f^5g^4$ 和 $RM=g$ 提取 $N-M$ 的前三项，再将收缩方程及三个子式按四因子的次数界消元。
+记 $N=AD^5$，$M=BE^3$，$R=AB^3E^4$。将两幂差乘 $g^4$ 后收缩，利用 $(RN)^7=f^5g^4$ 和 $RM=g$ 得到
+$\bar R(\bar N-\bar M)=cX^3 W$。于是 [前三个系数相同](../J2/Octuple380/Gap.lean)，$\Delta=N_3-M_3$ 满足 $\Delta^7=c\ne0$。
+[消去 $W$](../J2/Octuple380/Euler.lean) 得到
 
-得到 `False` 后，按[交接总表](lean-handoff.md)合并四条路径。
+$$
+\overline{D^2((\delta A)DBE+5A(\delta D)BE-(\delta B)ADE-3BAD(\delta E))}
+=3cX^3[f^2]_7.
+$$
+
+右边的次数至多为 5。取四、五次项，再加入 $N_2-M_2=0$ 和三个子式，共六个方程。
+[伸缩不变性](../J2/Octuple380/Feasible.lean)允许把一个非零系数化为 1。下表按常数项为 1 的约定列出四因子，$x,y$ 取值在剩余域中。
+
+| 证书 | $A$ | $B$ | $E$ | $D$ |
+| --- | --- | --- | --- | --- |
+| [D](../J2/Octuple380/ChartD.lean) | $1$ | $1+(5-3x)X$ | $1+xX$ | $1+X$ |
+| [Eb](../J2/Octuple380/ChartEb.lean) | $1+(x+3)X+(3x+3)X^2$ | $1+xX$ | $1+X$ | $1$ |
+| [E](../J2/Octuple380/ChartE.lean) | $(1+X)^3+xX^3+yX^4$ | $1$ | $1+X$ | $1$ |
+| [A](../J2/Octuple380/ChartA.lean) | $1+X^3+xX^4$ | $1$ | $1$ | $1$ |
+| [B](../J2/Octuple380/ChartB.lean) | $1+xX+yX^2+X^3$ | $1+xX+yX^2$ | $1$ | $1$ |
+| [C](../J2/Octuple380/ChartC.lean) | $1+xX$ | $1+xX+X^3$ | $1$ | $1$ |
+
+[前三种](../J2/Octuple380/Shape.lean)处理 $D$ 或 $E$ 非常数的情形。此时用一次项归一化。若二者均为常数，按 $\deg B=0$、$1\le\deg B\le2$ 和 $\deg B=3$ 分成[后三种](../J2/Octuple380/Classify.lean)，用非零三次项归一化。
+
+[生成器](../tools/certificates/generate380_octuple.py)按总次数递增搜索线性组合。Lean 先[检查系数表](../J2/Octuple380/Tables.lean)，由[唯一性](../J2/Octuple380/Unique.lean)确认第 19 项及三个子式。随后[核验线性组合](../J2/Octuple380/Certificate.lean)，E 情形得到 $\Delta^7=0$，其余情形得到 $1=0$。每份证书都用内核计算核对，构建时不调用生成器。
