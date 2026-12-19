@@ -9,7 +9,7 @@
 | 6–8 | 四旋，分别含一、二、三个二重轨，余为单根轨 | 在 `Remaining` |
 | 9–11 | 四旋，一个二重轨与一个四重轨，四重分三与单 | 在 `Remaining`，已核验 `four_list` |
 | 12 | 四旋与零二十重 | [AtlasSeven](../J2/ThreeEightyFour/AtlasSeven.lean) 的 `seven` 已排除 |
-| 13 | 七旋与零十七重 | `System 6` |
+| 13 | 七旋与零十七重 | [AtlasSix](../J2/ThreeEightyFour/AtlasSix.lean) 的 `six` 已排除 |
 | 14 | 十三旋与零十一重 | [AtlasFour](../J2/ThreeEightyFour/AtlasFour.lean) 的 `four` 已排除 |
 
 ## 二三次折回
@@ -75,4 +75,6 @@
 
 [AtlasThree](../J2/ThreeEightyFour/AtlasThree.lean) 的 `Seventeen.constant_ne` 利用 $A$ 的真次数为 12 排除 $c_0=0$，否则 $\deg L\le5$。由 $b=r=0$，折叠式的前三项分别消去 $y,1,c_0$，得到三个方程。用 `tools/certificates/generate384_atlas.py --seventeen` 生成四步线性消元与 42 次幂表。`Seventeen.representation` 已核验一元方程及 $u,y$ 的一元表示。
 
-[Seventeen.restore](../J2/ThreeEightyFour/Atlas/Seventeen/Restore.lean) 由上述一元表示恢复 $A,D$。重生用 `tools/certificates/generate384_restore.py --seventeen`。低层有十个二次单项和 39 个线性列，接续用 $p_1p_3,p_2p_3,p_3^2$ 表示前 46 列，再利用三个自由量都含 $p_3$。
+[Seventeen.restore](../J2/ThreeEightyFour/Atlas/Seventeen/Restore.lean) 由上述一元表示恢复 $A,D$。重生用 `tools/certificates/generate384_restore.py --seventeen`。低层有十个二次单项和 39 个线性列，用 `tools/certificates/generate384_dual.py --seventeen` 生成十组乘子及三次消元。前七组将七个二次单项用 $p_1p_3,p_2p_3,p_3^2$ 表示。若 $p_3\ne0$，除以 $p_3^2$ 得三个比值的七个二次方程。它们的一次式组合在 42 次关系下等于 1，见 [Seventeen.cubic](../J2/ThreeEightyFour/AtlasCubic.lean)。故 $p_3=0$，另三个平方也为零。末三组给 $T_1=T_2=F_6=0$，由 [Lower.vanish](../J2/ThreeEightyFour/AtlasVanish.lean) 得矛盾。[AtlasSix](../J2/ThreeEightyFour/AtlasSix.lean) 的 `six` 已排除图 13。
+
+[AtlasRemaining](../J2/ThreeEightyFour/AtlasRemaining.lean) 已合并上述六图。由 `remaining` 接续图 3–11。整条路径尚未排除。

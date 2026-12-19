@@ -4,13 +4,13 @@ All polynomial identities are checked separately in Lean. No rank or
 irreducibility computation is used as a premise.
 """
 from generate384_restore import (ctx, X, unpack, embed, cols, setup, recover,
-                                 p, Term, Proofs, save as write, NS)
+                                 p, Term, Proofs, save as write, NS, SHORT, WIDTH)
 
 
 def save(*args):
     write(*args,source='dual')
 
-q = 7
+q = 6 if SHORT else 7
 
 
 def dx(a):
@@ -75,13 +75,15 @@ def elimination(P,M):
 
 
 def combine(P,M,q):
-    piv,R = elimination(P,M)
+    cols0 = M[:-3] if SHORT else M
+    piv,R = elimination(P,cols0)
     for i in range(len(M[0])):
         if i not in piv:
             continue
         assert all(sum((v*u[i]%P for v,u in zip(row,M)),P-P)==int(i==pvt)
                    for row,pvt in zip(R,piv))
-    for j in [len(M)-len(pairs(9-q))+pairs(9-q).index((i,i)) for i in range(10-q)]+[16+q]:
+    targets = [*range(39,46),0,1,22] if SHORT else [40,42,45,23]
+    for j in targets:
         w = [P-P for _ in M[0]]
         for i,row in zip(piv,R):
             w[i] = row[j]
@@ -101,7 +103,7 @@ def data():
 
 
 def table(name,f):
-    return Term(f'(tape 133 {name})',f,f'(Reads.table k 133 {name})',133,len(cols(f)))
+    return Term(f'(tape {WIDTH} {name})',f,f'(Reads.table k {WIDTH} {name})',WIDTH,len(cols(f)))
 
 
 def tag(t):
@@ -110,8 +112,8 @@ def tag(t):
 
 def diff(t):
     name = tag(t)
-    return Term(f'(dtape 133 1 {name}.tail)',dx(t.a),
-                f'(Reads.diff k 133 {name})',133,t.sy-1)
+    return Term(f'(dtape {WIDTH} 1 {name}.tail)',dx(t.a),
+                f'(Reads.diff k {WIDTH} {name})',WIDTH,t.sy-1)
 
 
 x = Term('Form.snd',X,'(Reads.var k)',0,1)
@@ -137,7 +139,7 @@ def angular(P,A,D):
             w = pf.lit('col'+name,v)
             l.append(w)
             body += pf.eq(name,w,v)
-            body += f"""  have h{name} : variation {j} (poly k 133 {tag(f)}) (X^{i}) = poly k 133 col{name} := by
+            body += f"""  have h{name} : variation {j} (poly k {WIDTH} {tag(f)}) (X^{i}) = poly k {WIDTH} col{name} := by
     rw [v{name},variation,divX_X_pow]
     norm_num [derivative_X_pow,map_ofNat]{chr(10)+'    ring' if i else ''}
 """
@@ -145,7 +147,7 @@ def angular(P,A,D):
 
 
 def short(i,j):
-    s = f'quadratic a b (poly k 133 aData) (poly k 133 dData) (X^{i}) (X^{j})'
+    s = f'quadratic a b (poly k {WIDTH} aData) (poly k {WIDTH} dData) (X^{i}) (X^{j})'
     return s if i==j else s+' +\n        '+short(j,i) if i<j else s
 
 
@@ -163,7 +165,7 @@ def entries(P,A,D):
         cs.append(fg)
         body += pf.eq('Gap'+key,fg[0],f)+pf.eq('Row'+key,fg[1],g)
         goals.append(f"""({short(i,j)} =
-        (b*poly k 133 row{key}).coeff 36-(a*poly k 133 gap{key}).coeff 36)""")
+        (b*poly k {WIDTH} row{key}).coeff 36-(a*poly k {WIDTH} gap{key}).coeff 36)""")
         terms = list(dict.fromkeys([f'hB{i}',f'hB{j}',f'hE{i}',f'hE{j}']))
         steps.append(f"""  · simp only [quadratic,squareRow,{','.join(terms)},vGap{key},vRow{key},
       Nat.cast_ofNat,coeff_sub{',mul_add,coeff_add' if i!=j else ''}]""" +
@@ -178,54 +180,142 @@ def entries(P,A,D):
 
 def conv(a,c):
     l = cols(a.a*c.a)
-    v = embed(unpack(l[36] if len(l)>36 else 0,270))
-    return Term(f'(conv 133 {tag(c)} 36 {tag(a)})',v,
-                f'(Reads.convolution k 133 {tag(a)} {tag(c)} 36)',266,0)
+    v = embed(unpack(l[36] if len(l)>36 else 0,2*WIDTH))
+    return Term(f'(conv {WIDTH} {tag(c)} 36 {tag(a)})',v,
+                f'(Reads.convolution k {WIDTH} {tag(a)} {tag(c)} 36)',2*WIDTH,0)
+
+
+def coefficient(f):
+    i = cols(f)[0]
+    return Term(f'(Form.series {WIDTH} {i})',f,f'(Reads.series k {WIDTH} {i})',WIDTH,0)
+
+
+def outer(s,t,m):
+    """The four free coefficients of a cubic give ten quadratic terms."""
+    return int(m==pairs(3).index((s,t)))
 
 
 def probes(P,A,D,rows,cs):
     A,D = table('aData',A),table('dData',D)
+    free = []
     for m,(left,right) in enumerate(rows):
         pf = Proofs(embed(P))
         a,b = pf.lit(f'alpha{m}',left),pf.lit(f'beta{m}',right)
         t = 4*x*a*A-3*(37*(b*D)-x*(diff(b)*D+b*diff(D)))
         f = 2*(37*(b*A)-x*(diff(b)*A+b*diff(A)))-x*b*diff(A)
         tl,fl = pf.lit(f'left{m}',t),pf.lit(f'right{m}',f)
-        i,j = 37,37 if m<3 else 7
-        goal = f'P.coeff {m} ^ 2 = 0' if m<3 else 'F.coeff 7 = 0'
+        i,j = 37,37
+        support = []
+        more = ''
+        if SHORT:
+            if m<7:
+                u,v = pairs(3)[m]
+                support = [(conv(b,g)-conv(a,h)).a%pf.P for h,g in cs[-3:]]
+                free.append(support)
+                lin = '+\n      '.join(f'scalar k {WIDTH} {cols(c)[0]}*P.coeff {i}'
+                                      for i,c in enumerate(support,1))
+                goal = f'\n    P.coeff {u}*P.coeff {v}+({lin})*P.coeff 3 = 0'
+            else:
+                more = ' (hp : P = 0)'
+                i,j = [(1,37),(2,37),(37,6)][m-7]
+                goal = f'T.coeff {i} = 0' if i!=37 else 'F.coeff 6 = 0'
+        else:
+            j = 37 if m<3 else 7
+            goal = f'P.coeff {m} ^ 2 = 0' if m<3 else 'F.coeff 7 = 0'
         proof = f"""theorem isolate{m} (k : K) {{P T F : K[X]}} (root : Reads k equation 0)
-    (h : Lower 7 (poly k 133 aData) (poly k 133 dData) P T F) : {goal} := by
-  have d : Dual (poly k 133 alpha{m}) (poly k 133 beta{m}) :=
+    (h : Lower {q} (poly k {WIDTH} aData) (poly k {WIDTH} dData) P T F){more} :{'' if goal.startswith(chr(10)) else ' '}{goal} := by
+  have d : Dual (poly k {WIDTH} alpha{m}) (poly k {WIDTH} beta{m}) :=
     ⟨poly_degree k (by decide) _,poly_degree k (by decide) _⟩
 """
         proof += pf.eq(f'T{m}',t,tl)+pf.eq(f'F{m}',f,fl)
         proof += f"""  simp only [Nat.cast_ofNat] at vT{m} vF{m}
   have e := h.read (i := {i}) (j := {j}) d vT{m} vF{m} (by decide +kernel)
     (by decide +kernel) (by decide) (by decide)
-  have zt : T.coeff 37 = 0 := coeff_eq_zero_of_natDegree_lt (h.dt.trans_lt (by decide))
-  have zf : F.coeff 37 = 0 := coeff_eq_zero_of_natDegree_lt (h.df.trans_lt (by decide))
-  obtain ⟨c00,c01,c11,c02,c12,c22⟩ := columns k root (poly k 133 alpha{m}) (poly k 133 beta{m})
 """
-        names = []
-        for (s,u),(gap,row) in zip(pairs(2),cs):
-            goal = int(m==s==u)
-            w = f'E{m}{s}{u}'
-            proof += pf.eq(w,conv(b,row)-conv(a,gap),goal)
-            proof += f"""  rw [← map_sub,Nat.cast_{'one,← map_one' if goal else 'zero,← map_zero'} (C : K →+* K[X])] at v{w}
+        if i==37:
+            proof += '  have zt : T.coeff 37 = 0 := coeff_eq_zero_of_natDegree_lt (h.dt.trans_lt (by decide))\n'
+        if j==37:
+            proof += '  have zf : F.coeff 37 = 0 := coeff_eq_zero_of_natDegree_lt (h.df.trans_lt (by decide))\n'
+        if more:
+            zero = 'zt' if i==37 else 'zf'
+            proof += f'  simpa [hp,{zero},quadratic,squareRow,variation] using e\n'
+        else:
+            args = pairs(9-q)
+            ids = ','.join(f'c{l}{r}' for l,r in args)
+            proof += f'  obtain ⟨{ids}⟩ := columns k root (poly k {WIDTH} alpha{m}) (poly k {WIDTH} beta{m})\n'
+            names = []
+            for (s,u),(gap,row) in zip(args,cs):
+                term = outer(s,u,m) if SHORT else int(m==s==u)
+                w = f'E{m}{s}{u}'
+                if SHORT and u==3 and s>0:
+                    term = coefficient(support[s-1])
+                    move = ''
+                else:
+                    move = f",Nat.cast_{'one,← map_one' if term else 'zero,← map_zero'} (C : K →+* K[X])"
+                proof += pf.eq(w,conv(b,row)-conv(a,gap),term)
+                proof += f"""  rw [← map_sub{move}] at v{w}
   have h{s}{u} := c{s}{u}.trans (C_injective v{w})
 """
-            names.append(f'h{s}{u}')
-        proof += f"""  rw [zt,{'' if j==7 else 'zf,'}quad2 _ _ _ _ (P := P) h.dp,{','.join(names)}] at e
+                names.append(f'h{s}{u}')
+            proof += f"""  rw [zt,{'' if j==7 else 'zf,'}quad{9-q} _ _ _ _ (P := P) h.dp,{','.join(names)}] at e
   linear_combination e
 """
-        if j==7:
-            proof = '\n'.join(l for l in proof.splitlines() if 'have zf :' not in l)
         save(f'Weights{m}',NS+'.Columns',pf.src,f'Dual multipliers {m} and their coefficient checks')
         save(f'Isolate{m}',NS+f'.Weights{m} '+NS+'.Evaluation J2.ThreeEightyFour.AtlasBilinear',
              proof,f'Read the isolated term of the low equations for pair {m}')
+    return free
+
+
+def unit(P,free):
+    """A cubic combination of the seven quadrics gives the last coordinate cubed."""
+    from generate384_atlas import data as packed
+    from itertools import combinations_with_replacement
+    zero = P-P
+    cols0 = [tuple(sorted(t)) for t in combinations_with_replacement(range(4),3)]
+    opts = [(j,i) for j in range(4) for i in range(7)]
+    M = [[zero for _ in opts] for _ in cols0]
+    for n,(j,i) in enumerate(opts):
+        for (l,r),v in zip([pairs(3)[i],(1,3),(2,3),(3,3)],[zero+1]+[unpack(cols(g)[0]) for g in free[i]]):
+            M[cols0.index(tuple(sorted((l,r,j))))][n] += v
+    piv,R = elimination(P,M)
+    mult = [zero for _ in opts]
+    for t,row in zip(piv,R):
+        mult[t] = row[-1]
+    ax = [(1,0,0),(0,1,0),(0,0,1),(0,0,0)]
+    def pack(terms):
+        return packed({(i,*m):int(c) for m,g in terms for i,c in enumerate(g.coeffs()) if c})
+    def exponent(u):
+        return tuple(sum(ax[a][i] for a in u) for i in range(3))
+    rem = []
+    for u,row in zip(cols0,M):
+        v = int(u==(3,3,3))-sum((x*y for x,y in zip(mult,row)),zero)
+        g,r = divmod(v,P)
+        assert not r
+        rem.append((exponent(u),g))
+    ans = [pack(rem)]+[pack([(ax[j],mult[opts.index((j,i))]) for j in range(4)]) for i in range(7)]
+    tags = ['.snd','.third','.fourth','1']
+    fs = []
+    for (l,r),v in zip(pairs(3),free):
+        ids = ' '.join(str(cols(x)[0]) for x in v)
+        fs.append(f'quadForm {tags[l]} {tags[r]} {ids}')
+    body = """def quadForm (a b : Form) (i j l : ℕ) :=
+  a*b+(Form.series 43 i*.third+Form.series 43 j*.fourth+Form.series 43 l)
+
+def conditions : List Form := [equation,
+    """+',\n    '.join(fs)+"""]
+
+def unitRows : Rows := [(1,[
+    """+',\n    '.join(ans)+"""])]
+
+theorem unit_check : batch (88,4,4) 43 5632 conditions 1 unitRows = true := by
+  decide +kernel
+"""
+    save('Unit',NS+'.Columns',body,'A cubic consequence of the seven projected quadrics')
 
 
 if __name__ == '__main__':
     P,A,D,rows = data()
     cs = entries(P,A,D)
-    probes(P,A,D,rows,cs)
+    free = probes(P,A,D,rows,cs)
+    if SHORT:
+        unit(P,free)
