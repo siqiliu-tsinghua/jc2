@@ -76,8 +76,8 @@ theorem pure (hw : 0 < w 0) (ha : l*w 0 < w 1)
   have hh := Nat.le_of_dvd ((rootMultiplicity_pos hn).mpr hz) (h.step _ h₁ h₂ h₃)
   exact ⟨z,full_multiplicity hn hd (le_antisymm ((order_le_degree _ _).trans_eq hd) hh)⟩
 
-theorem lower (A : Plane K → Plane K → Prop)
-    (next : ∀ {F G : Plane K} {j : ℕ} (z : K), l < j → A F G →
+theorem lower_rows (A : Plane K → Plane K → Prop)
+    (next : ∀ {F G : Plane K} {j : ℕ} (z : K), l < j → PureRow (dir 1 j) F (r*B) z → A F G →
       A (subst (x K) (shiftY j z) F) (subst (x K) (shiftY j z) G))
     (init : A P Q) (hk : l ≤ k) (hp : Level (dir 1 k) P (r*B)) :
     ∃ U V, Exterior r s D c B i l U V f J ∧ A U V ∧
@@ -93,13 +93,21 @@ theorem lower (A : Plane K → Plane K → Prop)
     obtain ⟨z,hz⟩ := h.pure (by simp) (by rw [dir_zero,dir_one,mul_one]; omega) hp
     obtain ⟨hb,hm⟩ := hz.translate hp (by simp) (n := u+1) (by simp)
     have hh := h.shift (by omega : 0 < u+1) z
-    refine ih hh (next z (by omega) init) (advance hb hm h.positive.1 (by simp) rfl (by simp) ?_)
+    refine ih hh (next z (by omega) hz init) (advance hb hm h.positive.1 (by simp) rfl (by simp) ?_)
     intro a b h₁ h₂ h₃
     apply hh.pure _ _ h₃
     · simp [blend]; omega
     · simp only [blend,dir_zero,dir_one,Nat.cast_add,Nat.cast_one]
       have hle : (l:ℤ) ≤ u := by omega
       nlinarith
+
+theorem lower (A : Plane K → Plane K → Prop)
+    (next : ∀ {F G : Plane K} {j : ℕ} (z : K), l < j → A F G →
+      A (subst (x K) (shiftY j z) F) (subst (x K) (shiftY j z) G))
+    (init : A P Q) (hk : l ≤ k) (hp : Level (dir 1 k) P (r*B)) :
+    ∃ U V, Exterior r s D c B i l U V f J ∧ A U V ∧
+      Level (dir 1 l) U (r*B) ∧ Level (dir 1 l) V (s*B) := by
+  exact h.lower_rows A (fun z hj _ => next z hj) init hk hp
 
 end Exterior
 

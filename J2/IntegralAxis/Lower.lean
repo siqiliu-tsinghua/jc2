@@ -35,21 +35,22 @@ theorem Arc.shift (h : Arc u E P) (hl : 1 < l) (z : K) :
       linear_combination -C z*he]
   exact hT
 
-theorem grid (h : Bound (mixed u p) P E) (he : p ∣ u+(p-1)) (a : K) :
-    Grid (C a*reindex (mixed u p) E 1 P) (p-1) p E := by
+theorem grid_mod {q : ℕ} (h : Bound (mixed u p) P E) (he : p ∣ u+q) (a : K) :
+    Grid (C a*reindex (mixed u p) E 1 P) q p E := by
   rw [← zero_add (E:ℤ)]
   apply (grid_C a _ _).mul
   rw [zero_add]
   intro m hm
   obtain ⟨d,hd,rfl⟩ := reindex_hit hm
   rw [idx_left,idx_right,Int.toNat_of_nonneg (sub_nonneg.mpr (h _ hd)),wt_mixed]
-  have ht : (p:ℤ) ∣ u+((p-1:ℕ):ℤ) := by exact_mod_cast he
+  have ht : (p:ℤ) ∣ u+(q:ℤ) := by exact_mod_cast he
   convert dvd_sub (dvd_mul_right (p:ℤ) (d 0:ℤ)) (dvd_mul_of_dvd_left ht (d 1:ℤ)) using 1
   ring
 
-theorem aligned [CharZero K] (h : Grid P (p-1) p m)
-    (hr : PureRow (dir 1 l) P m z) (hz : z ≠ 0) (hm : 0 < m) (hp : 0 < p) :
-    p ∣ l+(p-1) := by
+theorem aligned_mod {q : ℕ} {t : ℤ} [CharZero K] (h : Grid P q p t)
+    (hr : PureRow (dir 1 l) P m z) (hz : z ≠ 0) (hm : 0 < m)
+    (hdm : (p:ℤ) ∣ q*(m:ℤ)+t) :
+    p ∣ l+q := by
   obtain ⟨b,hb,he⟩ := hr
   have hh := coeff_second_power hz hm hb
   rw [← he,faceCol] at hh
@@ -58,11 +59,21 @@ theorem aligned [CharZero K] (h : Grid P (p-1) p m)
   rw [wt_dir,dir_one,hy,Nat.cast_sub hm,Nat.cast_one,mul_one,sub_mul,one_mul] at hw
   have h₁ := h _ hd
   rw [hy,Nat.cast_sub hm,Nat.cast_one] at h₁
-  have h₂ : (p:ℤ) ∣ (l:ℤ)+((p-1:ℕ):ℤ) := by
-    convert dvd_add h₁ (dvd_mul_right (p:ℤ) (m:ℤ)) using 1
-    rw [Nat.cast_sub hp,Nat.cast_one]
+  have h₂ : (p:ℤ) ∣ (l:ℤ)+(q:ℤ) := by
+    convert dvd_add h₁ hdm using 1
     linear_combination -hw
   exact_mod_cast h₂
+
+theorem grid (h : Bound (mixed u p) P E) (he : p ∣ u+(p-1)) (a : K) :
+    Grid (C a*reindex (mixed u p) E 1 P) (p-1) p E :=
+  grid_mod h he a
+
+theorem aligned [CharZero K] (h : Grid P (p-1) p m)
+    (hr : PureRow (dir 1 l) P m z) (hz : z ≠ 0) (hm : 0 < m) (hp : 0 < p) :
+    p ∣ l+(p-1) :=
+  aligned_mod h hr hz hm (by
+    rw [Nat.cast_sub hp,Nat.cast_one,sub_mul,one_mul,sub_add_cancel]
+    exact dvd_mul_right _ _)
 
 structure Side (u p m : ℕ) (P : Plane K) : Prop where
   grid : Grid P (p-1) p m

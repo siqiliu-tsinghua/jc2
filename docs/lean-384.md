@@ -17,6 +17,8 @@
 
 尚余第 3–7、9、11、17–20、24–30 条。
 
+第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。下一步用第 40、165 格比较四个四重根，子分裂在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。
+
 第 1、2 条共用 [Origin.input](../J2/ThreeEightyFour/Origin.lean)。中间边的公共指标为 150，原方程和[修正公共行](../J2/CommonRow/Exterior.lean)给出外侧重数同时是 9、12 的倍数。用 [Exterior.lower](../J2/CommonRow/Lower.lean) 逐次平移将外侧斜率从 10 降到 2，保留原点在第 30、125 格的 `TwinLaw`。第 1 条的[四重根局部比较](../J2/ThreeEightyFour/Quartet.lean)已通过，公共指标只允许三种整数分裂。[Triangle](../J2/ThreeEightyFour/Triangle.lean) 从 `Clock 8 24` 得出非零根满足 $a^2-ab+b^2=0$。第 30 格的零次权和一次权使三处首幅的立方相同。由第 125 格的零次权，三个反向幅的平方必须两两不同，却都满足同一个二次式。
 
 第 2 条在深度 2 的八次式上已有[三重根角方程](../J2/ThreeEightyFour/Angle.lean)。[Ratio](../J2/ThreeEightyFour/Ratio.lean) 从第 7–9 格消去辅助系数，得到第 10 格首幅与雅可比常数的关系 `Half.triple`。[Numbers](../J2/ThreeEightyFour/Numbers.lean) 验证该比值只能取一个二次式或一个五次式的根，并证明任意两根 $j,k$ 都不满足 $j^2+98jk+k^2=0$。[Pair](../J2/ThreeEightyFour/Pair.lean) 用四个矩证明两处首幅相消会导致此式。[Half.impossible](../J2/ThreeEightyFour/Octave.lean) 已证明，八次式只有单根和三重根且两者都有时，第 10 格不为零。[SplitEight](../J2/ThreeEightyFour/SplitEight.lean) 用 `parent_of_order` 把原点的重数 4 带到八重根处，排除斜率 $1/2$，其余六种分裂都在斜率 2 处。此时第 28 格降为第 10 格，故八重根的贡献不为零。四重根处第 28 格降为第 3 格，单根由权重界排除，三重根由下一次分裂排除。两点的贡献不能相消，与 `above_level` 矛盾。

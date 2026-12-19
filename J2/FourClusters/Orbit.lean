@@ -58,31 +58,41 @@ theorem Wheel.ne (h : Wheel f a b l) : a ≠ 0 := by
   simp [he] at hh
 
 omit [CharZero K] [IsAlgClosed K] in
-theorem Wheel.traces {r s t : ℕ} (h : Wheel f a b l) (hf : f.Monic) (hd : f.natDegree = 16)
+theorem Wheel.traces_mod {r s t A d e : ℕ} (h : Wheel f a b l) (hf : f.Monic) (hd : f.natDegree = 16)
     (hp : border P = f^r) (hr : 0 < r)
-    (hg : Grid P 2 3 s) (hg' : Grid Q 2 3 t)
-    (he : s+i ≡ t+1 [MOD 3]) (hi : i < 400)
-    (hv : AtIndex P Q (r*16) 400 i v) :
-    ∃ u w, v = u+3*w ∧ Value (center 0 P) (center 0 Q) (r*4) 400 i u ∧
-        Value (center a P) (center a Q) (r*4) 400 i w := by
+    (hg : Grid P A 3 s) (hg' : Grid Q A 3 t)
+    (hu : 3 ∣ A+d) (hd' : e*d ≡ 1 [MOD 3]) (he : s+i ≡ t+d [MOD 3]) (hi : i < N)
+    (hv : AtIndex P Q (r*16) N i v) :
+    ∃ u w, v = u+3*w ∧ Value (center 0 P) (center 0 Q) (r*4) N i u ∧
+        Value (center a P) (center a Q) (r*4) N i w := by
   have ht : ∀ z ∈ [0,a,b,l], 0 < f.rootMultiplicity z := by intro z hz; rw [h.orders z hz]; decide
   have hh : ([0,a,b,l].map (fun z => f.rootMultiplicity z)).sum = 16 := by
     simp [h.orders 0 (by simp),h.orders a (by simp),h.orders b (by simp),h.orders l (by simp)]
   obtain ⟨p,hv',hw⟩ := hv.all_roots (c := 1) (r := r) (by simpa using hp) one_ne_zero
     hf hd hr (by decide) hi h.distinct ht hh
   have hm (z : K) (hz : z ∈ [0,a,b,l]) :
-      Value (center z P) (center z Q) (r*4) 400 i (p z) := by
+      Value (center z P) (center z Q) (r*4) N i (p z) := by
     simpa only [h.orders z hz] using hw z hz
   have hu (z : K) (hz : z ∈ [0,a,b,l]) (hc : z^3 = a^3) : p z = p a :=
-    (Cover.agree (hg.character (E := s) (by decide) (by decide : 3 ∣ 2+1)
+    (Cover.agree (hg.character (E := s) (by decide) hu
       (by rw [sub_self]; exact dvd_zero _))
-      (hg'.character (E := t) (by decide) (by decide : 3 ∣ 2+1)
+      (hg'.character (E := t) (by decide) hu
         (by rw [sub_self]; exact dvd_zero _))
-      (by decide) (a := 1) (by decide) he (by omega) hi h.ne hc (hm a (by simp)) (hm z hz)).symm
+      (by decide) hd' he (by omega) hi h.ne hc (hm a (by simp)) (hm z hz)).symm
   refine ⟨_,_,?_,hm 0 (by simp),hm a (by simp)⟩
   simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,
     hu b (by simp) h.cubeB,hu l (by simp) h.cubeL] at hv'
   linear_combination -hv'
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Wheel.traces {r s t : ℕ} (h : Wheel f a b l) (hf : f.Monic) (hd : f.natDegree = 16)
+    (hp : border P = f^r) (hr : 0 < r)
+    (hg : Grid P 2 3 s) (hg' : Grid Q 2 3 t)
+    (he : s+i ≡ t+1 [MOD 3]) (hi : i < 400)
+    (hv : AtIndex P Q (r*16) 400 i v) :
+    ∃ u w, v = u+3*w ∧ Value (center 0 P) (center 0 Q) (r*4) 400 i u ∧
+        Value (center a P) (center a Q) (r*4) 400 i w :=
+  h.traces_mod hf hd hp hr hg hg' (by decide : 3 ∣ 2+1) (e := 1) (by decide) he hi hv
 
 omit [IsAlgClosed K] in
 theorem conflict (hn : J ≠ 0) (h₀ : TwinLaw J (-3*v) (-3*w)) (h : TwinLaw J v w) : False := by

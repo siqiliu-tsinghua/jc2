@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [`ThreeEightyFour.track1` 等九条](lean-384.md)已验证。第 2 条的 [track2](../J2/ThreeEightyFour/Second.lean) 已用第 28 格的两点比较闭合。继续核对第 3、9、18 条的三重根和中间边。第 19、27 条也有重数 23，但参数不同，现有的第 22、23 条定理不能直接套用。
+另有 [`ThreeEightyFour.track1` 等九条](lean-384.md)已验证。第 2 条的 [track2](../J2/ThreeEightyFour/Second.lean) 已用第 28 格的两点比较闭合。第 3 条从 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 继续，用第 40、165 格比较四个四重根。再核对第 9、18 条的三重根和中间边。第 19、27 条也有重数 23，但参数不同，现有的第 22、23 条定理不能直接套用。
 
 ## 复核范围和命令
 
