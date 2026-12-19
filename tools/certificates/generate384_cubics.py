@@ -159,5 +159,86 @@ def windows():
              chart(m,eq,xyz,target,name!="Project"),name)
 
 
+def times(r, m):
+    return tuple(x+y for x,y in zip(r,m))
+
+
+def ideal(gg, w, extra=False):
+    """All monomial multiples of the generators up to weight w."""
+    ms = mons(w)[::-1]
+    idx = {m:i for i,m in enumerate(ms)}
+    rows = [(j,m) for j,t in enumerate(gg) for m in mons(w-degree(t))]
+    A = nmod_mat(len(rows), len(ms)+(len(rows) if extra else 0), p)
+    for i,(j,m) in enumerate(rows):
+        for r,c in gg[j].terms():
+            A[i,idx[times(m,r)]] = c
+        if extra:
+            A[i,len(ms)+i] = 1
+    return ms, rows, A
+
+
+def aspol(ms, u):
+    return ctx.from_dict({m:int(x) for m,x in zip(ms,u) if x})
+
+
+def colon(gs, x, w):
+    """Read the x-column of syzygies first, in descending weight order."""
+    ms,rows,A = ideal(gs+[x],w)
+    dim = len(rows)
+    xs = mons(w-degree(x))
+    N,h = A.transpose().nullspace()
+    ker = nmod_mat(h,dim,p)
+    for i in range(h):
+        for j in range(dim):
+            ker[i,dim-j-1] = N[j,i]
+    rr, rank = ker.rref()
+    cert = []
+    for i in range(rank):
+        q = aspol(xs[::-1], [rr[i,k] for k in range(len(xs))])
+        if not q:
+            break
+        rel = [{} for _ in gs]
+        for j,(t,m) in enumerate(rows[:-len(xs)]):
+            z = int(rr[i,dim-j-1])
+            if z:
+                rel[t][m] = (-z)%p
+        u = list(map(ctx.from_dict,rel))
+        assert sum(c*r for c,r in zip(u,gs)) == x*q
+        cert.append((q,u))
+    return cert[::-1]
+
+
+def rows_def(name, cert, encode=data):
+    lines = [f'({q},['+','.join(encode(u) for u in us)+'])' for q,us in cert]
+    return 'def '+name+' : Rows := [\n  '+',\n  '.join(lines)+']\n\n'
+
+
+def saturate(eq):
+    cert = colon(eq[:4],eq[4],20)
+    # The final pivot duplicates the leading monomial of the first equation.
+    assert max(cert[-1][0].monoms(), key=ordw) == max(eq[0].monoms(), key=ordw)
+    cert.pop()
+    assert len(cert) == 7
+    body = 'def source : List Form := [g13,g14,g15,g16]\n\n'
+    body += rows_def('small', [(data(q),us) for q,us in cert])
+    body += """theorem small_test : batch (21,11,7) 31 18000 source g17 small = true := by
+  decide +kernel
+
+def initial := source ++ small.map Prod.fst
+
+theorem saturated {a b d v : K}
+    (h : System31 (cubic a b d) (cubic (a+1) b (d+v))) :
+    Zeroes (⟨a,b,d,v⟩ : Env K) initial := by
+  obtain ⟨h₁,h₂,h₃,h₄,hn⟩ := necessary h
+  have hg : Zeroes (⟨a,b,d,v⟩ : Env K) source := ⟨h₁,h₂,h₃,h₄,trivial⟩
+  exact hg.append (hg.infer_batch (by decide) (by decide) hn small_test)
+"""
+    emit("Saturated", "Seven equations after cancelling the nonzero constant",
+         "ThreeEightyFour.TwelveProject Check.BoxBatch", body)
+    return eq[:4]+[q for q,_ in cert]
+
+
 if __name__ == "__main__":
     windows()
+    _,eq = cells([one,a+1,b,d+v])
+    gg = saturate(eq)
