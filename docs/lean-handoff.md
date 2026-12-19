@@ -37,6 +37,7 @@
 - [EightHorizontal](../J2/ThreeEightyNine/EightHorizontal.lean) 排除了三组参数的所有后继外边。[EightCentral](../J2/ThreeEightyNine/EightCentral.lean) 的 `Three.vertex` 和 `Three.right_bound` 给出 `P` 的横向次数恰为 `6*n`，`Q` 的上界为 `9*n`。[EightRead](../J2/ThreeEightyNine/EightRead.lean) 的 `Three.support` 已证明任意非零 `entry (T j) (3+r) 65` 都满足 `p*r+2 ≤ j`，使用通用引理 `Residue.Table.exterior_moment`。
 - [EightTwentyFour](../J2/ThreeEightyNine/EightTwentyFour.lean) 的 `Three.twenty_four` 处理 (2,4) 的外根重数 24。斜率小于 1 的后继靠负极点整除使子重数均不超过 18，故第 723 行加一个在该点消失的因子后读数为零。`Three.outer_pair` 保留了非零雅可比常数。模块及两条公理检查通过。
 - [EightEdge](../J2/ThreeEightyNine/EightEdge.lean) 的 `Three.orbit` 给边界列唯一的大重数轨道。`Three.geometric` 和 [EightMoments](../J2/ThreeEightyNine/EightMoments.lean) 的 `Three.diagonal`、`Three.moment_degree` 给出同一个非零 A，使第 `p*r+2` 个矩恰有次数 `3+r`，首项为 `A^r * entry (T 2) 3 65 ≠ 0`。三组参数均从 r=0 开始。以上各模块增量构建和主要结论公理检查通过。接下来取正端第四、五行的真分式及其在八重根上最高两阶极点的系数。
+- [EightNumerator](../J2/ThreeEightyNine/EightNumerator.lean) 把第 i 行系数延拓为多项式上的线性泛函 `row T i`。由 [Cauchy](../J2/Univariate/Cauchy.lean) 的多项式部分运算得到 `numer T F r`，候选分母为 `F^(1+3*r)`。`Three.degrees` 已核验分子次数 `(9-p)*r` 和非零首项，`read_row` 给任意插入多项式的局部读数接口。下一步分别在三个八重根取值。
 
 ## 384 次的合并结果
 
