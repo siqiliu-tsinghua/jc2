@@ -2,6 +2,7 @@ module
 
 public import J2.SevenEight.Model
 public import J2.Cluster.Forced
+public import J2.Residue.Directional
 public import J2.ThreeEightyFour.Table
 
 /-! # A single cubic coordinate at the three centres of width eleven thirds -/
@@ -86,8 +87,10 @@ theorem chart_at_three (h : Bound (dir 1 1) P e) (g : Grid P 2 3 e) (a t b c : K
 
 theorem tilted [CharZero K] (ha : a ≠ 0) (h : Level (dir 1 1) P (e*16))
     (g : Grid P 2 3 (e*16))
-    (ht : Bound (inward 11 3) (subst (x K) (shift3 a t b c) P) (-((11:ℤ)*↑(e*4:ℕ)))) :
-    Bound (dir 3 (-2)) (model e a t b c P) ↑(4*e:ℕ) := by
+    (ht : Bound (inward 11 3) (subst (x K) (shift3 a t b c) P) (-((11:ℤ)*↑(e*4:ℕ))))
+    (hs : Starts (subst (x K) (shift3 a t b c) P) (e*4)) :
+    Bound (dir 3 (-2)) (model e a t b c P) ↑(4*e:ℕ) ∧
+      entry (model e a t b c P) (4*e) (4*e) ≠ 0 := by
   have hh := chart_at_three (e := e*16) (by simpa [Level] using h) g a t b c
   have hx := sx_ne K
   have hi : Cover.readRat (dir 3 (-2)) (model e a t b c P)
@@ -102,17 +105,32 @@ theorem tilted [CharZero K] (ha : a ≠ 0) (h : Level (dir 1 1) P (e*16))
   have hw : border (track a b c) = Polynomial.C a := by simp [track]
   rw [show (11:ℤ)*↑(e*4:ℕ) = ↑(11*(e*4):ℕ) by simp] at ht
   have hz := zoom_eq (a := 11) (b := 3) ht
-  refine Cover.OnAxis.bound (by decide) ha (neg_ne_zero.mpr (mul_ne_zero (by norm_num) (inv_ne_zero ha)))
-    (hw ▸ Cover.OnAxis.poly _) (hv ▸ Cover.OnAxis.poly _) (p := border (reindex (inward 11 3) (-↑(11*(e*4):ℕ)) 1 (subst (x K) (shift3 a t b c) P))) ?_
-  rw [hi,hz,map_mul,map_pow,zpow_natCast,← pow_mul]
-  rw [show 3*(e*16) = 4*e+11*(e*4) by omega,pow_add,inv_pow,inv_pow]
-  convert Cover.OnAxis.poly _ using 1
-  unfold X₀
-  field_simp
-  rfl
+  let p := border (reindex (inward 11 3) (-↑(11*(e*4):ℕ)) 1 (subst (x K) (shift3 a t b c) P))
+  have hval : Cover.OnAxis (embed K (x K)^((4*e:ℕ):ℤ)*Cover.readRat (dir 3 (-2))
+      (model e a t b c P) (embed K (track a b c)) (embed K (ray a b c))) p := by
+    rw [hi,hz,map_mul,map_pow,zpow_natCast,← pow_mul]
+    rw [show 3*(e*16) = 4*e+11*(e*4) by omega,pow_add,inv_pow,inv_pow]
+    convert Cover.OnAxis.poly _ using 1
+    unfold X₀
+    field_simp
+    rfl
+  have h₁ : Cover.OnAxis (embed K (track a b c)) (Polynomial.C a) := hw ▸ Cover.OnAxis.poly _
+  have h₂ : Cover.OnAxis (embed K (ray a b c)) (Polynomial.C (-(3*a⁻¹))*Polynomial.X) :=
+    hv ▸ Cover.OnAxis.poly _
+  have hb := Cover.OnAxis.bound (by decide) ha (neg_ne_zero.mpr (mul_ne_zero (by norm_num) (inv_ne_zero ha)))
+    h₁ h₂ hval
+  refine ⟨hb,fun hzero => ?_⟩
+  have hv' := Cover.OnAxis.leading hb (by decide) h₁ h₂ hval (i := 4*e) (j := 4*e)
+    (by rw [wt_dir,idx_left,idx_right]; omega)
+  rw [hzero,zero_mul,zero_mul,show 4*e = e*4 by omega] at hv'
+  unfold p at hv'
+  rw [border_coeff] at hv'
+  have he := Bound.dir_entry ht (by decide) (i := 0) (j := e*4) (u := 0) (by omega)
+  exact (mem_support_iff.mp hs.mem) (he.symm.trans hv')
 
 structure Shape (P : Plane K) (e : ℕ) : Prop where
   tilt : Bound (dir 3 (-2)) P ↑(4*e:ℕ)
+  corner : entry P (4*e) (4*e) ≠ 0
   top : Bound (dir 1 3) P ↑(e*16:ℕ)
   high : Bound (axis 1) P ↑(e*5:ℕ)
   lead : entry P e (e*5) ≠ 0
@@ -170,12 +188,14 @@ variable [CharZero K]
 theorem folded (ha : a ≠ 0) (h : Level (dir 1 1) P (e*16))
     (g : Side 16 3 (e*16) P)
     (ht : Bound (inward 11 3) (subst (x K) (shift3 a t b c) P) (-((11:ℤ)*↑(e*4:ℕ))))
+    (hs : Starts (subst (x K) (shift3 a t b c) P) (e*4))
     (hf : border P = f^e) (hu : f ≠ 0) (ho : f.rootMultiplicity 0 = 1) :
     Shape (model e a t b c P) e := by
   have hl : Bound (dir 1 1) P ↑(e*16:ℕ) := by simpa [Level] using h
   have hm := chart_rim (n := e*5) g (by decide) hl (by decide) (by omega) hf hu ho
   obtain ⟨hd,hne⟩ := rim hm t (cub a t b c)
-  exact ⟨tilted ha h g.grid ht,upper hl g.grid a t b c,hd,hne⟩
+  obtain ⟨h₁,h₂⟩ := tilted ha h g.grid ht hs
+  exact ⟨h₁,h₂,upper hl g.grid a t b c,hd,hne⟩
 
 theorem model_jac (h : UnitFace 3 4 16 13 3 P Q f J) (ha : a ≠ 0) (t b c : K) :
     ∃ j k l v : K, j ≠ 0 ∧ k ≠ 0 ∧
@@ -205,12 +225,12 @@ theorem input [IsAlgClosed K] (h : Branch P Q H z 96 3 4 80 16 16 3 16 13 4) :
   obtain ⟨a,hz,hr,_⟩ := Cover.orbit h
   have hp : Cluster.Parent (center a U) 3 16 1 :=
     Cluster.parent_of_order (by decide) g.monic.ne_zero g.first (dvd_of_eq ho) a
-  obtain ⟨_,_,path,_,tie⟩ := (g.toFace.chart (hr a rfl) (by decide)).forced_grid hp
+  obtain ⟨_,_,path,hc,tie⟩ := (g.toFace.chart (hr a rfl) (by decide)).forced_grid hp
     (grid_one _) (grid_one _)
     (by decide +kernel) (by decide : Nat.Coprime 11 3) (by decide)
   obtain ⟨t,b,c,rfl,rfl⟩ := prefixes path tie
   refine ⟨_,_,?_,?_,model_jac g hz t b c⟩
-  · exact folded hz g.low g.a tie.first g.first g.monic.ne_zero ho
-  exact folded hz g.high g.b tie.second g.second g.monic.ne_zero ho
+  · exact folded hz g.low g.a tie.first hc.first g.first g.monic.ne_zero ho
+  exact folded hz g.high g.b tie.second hc.second g.second g.monic.ne_zero ho
 
 end J2.ThreeEightyFour.FourOrbit
