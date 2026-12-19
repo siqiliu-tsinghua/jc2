@@ -117,11 +117,14 @@ structure Model (n : ℕ) (A H L T : K[X]) (c J : K) : Prop extends Mother n A H
   jn : J ≠ 0
   angle : A ∣ equation J (color A H T)
 
-theorem collect (h : Face 3 4 4 3 20 P Q f J) (hs : SimpleOrTriple f)
+theorem locate (h : Face 3 4 4 3 20 P Q f J) (hs : SimpleOrTriple f)
     (hm : InitialMoments (group f 3) w 4)
     (hv : ∀ z ∈ group f 3, Value (center z P) (center z Q) 9 40 5 (w z))
     (hp : (group f 3).Nonempty) (h₀ : f.rootMultiplicity 0 = 1) :
-    ∃ (n : ℕ) (A H L T : K[X]) (c : K), (n = 5 ∨ n = 6) ∧ Model n A H L T c J := by
+    ∃ (H L T : K[X]) (c : K), ((group f 3).card = 5 ∨ (group f 3).card = 6) ∧
+      f = nodes (group f 3)^3*H ∧
+      (∀ z ∈ group f 3, T.eval z = w z*(derivative (nodes (group f 3))).eval z) ∧
+      Model (group f 3).card (nodes (group f 3)) H L T c J := by
   have eq (z : K) (hz : z ∈ group f 3) :=
     TripleSixteen.weights h ((mem_group (by decide : 0 < 3)).mp hz) (hv z hz)
   have hw (z : K) (hz : z ∈ group f 3) := (eq z hz).ne h.jn
@@ -145,7 +148,7 @@ theorem collect (h : Face 3 4 4 3 20 P Q f J) (hs : SimpleOrTriple f)
   change Relation (core xs) H L c at hr
   rw [ha] at hf hr
   rw [Finset.length_toList] at dh dl
-  refine ⟨_,_,_,_,_,c,?_,⟨nodes_monic _,hH,hL,nodes_degree _,dh,dl,hc,hr⟩,?_,hn,hd,h.jn,?_⟩
+  refine ⟨_,_,_,c,?_,hf,ht,⟨nodes_monic _,hH,hL,nodes_degree _,dh,dl,hc,hr⟩,?_,hn,hd,h.jn,?_⟩
   · omega
   · have ht : f.IsRoot 0 := (rootMultiplicity_pos h.monic.ne_zero).mp (by omega)
     rw [IsRoot,hf,eval_mul,eval_pow] at ht
@@ -160,6 +163,13 @@ theorem collect (h : Face 3 4 4 3 20 P Q f J) (hs : SimpleOrTriple f)
   simp only [equation,color,eval_add,eval_mul,eval_pow,eval_ofNat,eval_C,ht z hz]
   linear_combination he
 
+theorem collect (h : Face 3 4 4 3 20 P Q f J) (hs : SimpleOrTriple f)
+    (hm : InitialMoments (group f 3) w 4)
+    (hv : ∀ z ∈ group f 3, Value (center z P) (center z Q) 9 40 5 (w z))
+    (hp : (group f 3).Nonempty) (h₀ : f.rootMultiplicity 0 = 1) :
+    ∃ (n : ℕ) (A H L T : K[X]) (c : K), (n = 5 ∨ n = 6) ∧ Model n A H L T c J := by
+  obtain ⟨H,L,T,c,hd,_,_,he⟩ := locate h hs hm hv hp h₀
+  exact ⟨_,_,H,L,T,c,hd,he⟩
 
 variable {Z : Plane K} in
 theorem multiplicities (h : Branch P Q Z z g 3 4 76 20 4 1 4 3 3) :
