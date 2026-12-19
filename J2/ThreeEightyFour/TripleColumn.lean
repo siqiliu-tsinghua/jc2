@@ -76,8 +76,8 @@ theorem factors (h : Clock 3 4 f S 1)
   exact relation hh
 
 omit [IsAlgClosed K] in
-theorem Mother.primitive (h : Mother n A H L c) :
-    ∃ D : K[X], D.natDegree+14 = 5*n ∧ A*derivative D-5*derivative A*D = L^3 := by
+theorem Mother.gap (h : Mother n A H L c) :
+    A^5-H*L^4 ≠ 0 ∧ (A^5-H*L^4).natDegree+14 = 5*n := by
   have hm := (h.ma.pow 3).mul h.mh
   have hn := (h.ma.mul h.mh).mul h.ml
   have he := h.clock
@@ -102,6 +102,13 @@ theorem Mother.primitive (h : Mother n A H L c) :
     contradiction
   rw [natDegree_neg,natDegree_mul ((h.ma.pow 4).mul (h.mh.pow 3)).ne_zero hz,
     (h.ma.pow 4).natDegree_mul (h.mh.pow 3),natDegree_pow,natDegree_pow] at deg
+  exact ⟨hz,by omega⟩
+
+omit [IsAlgClosed K] in
+theorem Mother.primitive (h : Mother n A H L c) :
+    ∃ D : K[X], D.natDegree+14 = 5*n ∧ A*derivative D-5*derivative A*D = L^3 := by
+  obtain ⟨_,deg⟩ := h.gap
+  have he := h.clock
   refine ⟨C c⁻¹*(A^5-H*L^4),by rw [natDegree_C_mul (inv_ne_zero h.cn)]; omega,?_⟩
   rw [derivative_C_mul,derivative_sub,derivative_pow,derivative_mul,derivative_pow]
   norm_num [map_ofNat]
