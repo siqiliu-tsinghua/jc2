@@ -31,7 +31,7 @@
 
 [第 27 条](lean-384.md#第-27-条的二十三重半步终角) 的 `ThreeEightyFour.track27` 已通过单独构建及公理依赖检查。新增通用 `Residue.AtIndex.second`，可直接读取分母一阶扰动非零时的二阶留数。
 
-第 7 条从 [TriadReverse](../J2/ThreeEightyFour/TriadReverse.lean) 继续。已编译 `Triad.reverse_bound`（命名空间 `Triad`）及 `Triad.Reverse.steep`。覆盖图斜率 2 的外面高 456、608。设 V 为 Y 加关于 x³ 的平移，使第 47 行在 x⁹ 前消失。反图小输出第 48 行首项非零时，原 8 步经 `Arc.focus` 给所有正高的内面重数被 24 整除。真分裂要求 `2(9b−a) ∣ 3b+a`，与三格性矛盾，遂有宽五界。下一步由两个水平根构造 V 和共同三次坐标，仍未排除此条。
+第 7 条从 [TriadReverse](../J2/ThreeEightyFour/TriadReverse.lean) 继续。已编译 `Triad.reverse_bound`（命名空间 `Triad`）及 `Triad.Reverse.steep`。覆盖图斜率 2 的外面高 456、608。设 V 为 Y 加关于 x³ 的平移，使第 47 行在 x⁹ 前消失。反图小输出第 48 行首项非零时，原 8 步经 `Arc.focus` 给所有正高的内面重数被 24 整除。真分裂要求 `2(9b−a) ∣ 3b+a`，与三格性矛盾，遂有宽五界。[TriadSite](../J2/ThreeEightyFour/TriadSite.lean) 和 [TriadRows](../J2/ThreeEightyFour/TriadRows.lean) 也已编译。令 D=X(X−b)，小输出两行为 cD¹²⁰ 和 −48cD¹¹⁸φ，deg φ≤2。下一步构造反图平移 V，位置变量为 t，近似原 Y=φ/D² 至 t⁵，再构造共同三次坐标。仍未排除此条。
 
 ## 复核范围和命令
 
