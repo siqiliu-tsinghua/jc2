@@ -39,8 +39,8 @@ theorem row_three (h : localJac 2 5 P Q = x K^0*vertical (C J))
 
 variable [CharZero K]
 
-theorem first_terms (ha : A.natDegree = 26) (h₀ : A.coeff 0 = 0)
-    (h₁ : U.coeff 0 = 0) (h₂ : U.natDegree < 26)
+theorem first_terms (ha : 2 ≤ A.natDegree) (h₀ : A.coeff 0 = 0)
+    (h₁ : U.coeff 0 = 0) (h₂ : U.natDegree < A.natDegree)
     (hn : J ≠ 0) (he : 2*A*derivative D-5*derivative A*D = C J)
     (hl : (2-↑(1:ℕ):K[X])*U*derivative D-5*derivative U*D+
       2*A*derivative W-(5-↑(1:ℕ):K[X])*derivative A*W = 0) :
@@ -73,8 +73,8 @@ theorem first_terms (ha : A.natDegree = 26) (h₀ : A.coeff 0 = 0)
     rw [← map_ofNat C,← map_mul,show 2*(-c/2) = -c by ring,map_neg]
   linear_combination -hk-A^3*hh
 
-theorem third_terms (ha : A.natDegree = 26) (h₀ : A.coeff 0 = 0)
-    (h₁ : X^2 ∣ U) (h₂ : U.natDegree ≤ 27) (h₃ : W.coeff 0 = 0)
+theorem third_terms (ha : 2 ≤ A.natDegree) (h₀ : A.coeff 0 = 0)
+    (h₁ : X^2 ∣ U) (h₂ : U.natDegree ≤ A.natDegree+1) (h₃ : W.coeff 0 = 0)
     (he : 2*A*derivative D-5*derivative A*D = C J)
     (hl : (2-↑(3:ℕ):K[X])*U*derivative D-5*derivative U*D+
       2*A*derivative W-(5-↑(3:ℕ):K[X])*derivative A*W = 0) :
@@ -107,18 +107,18 @@ theorem proper (h : Amplitude A U 0) (ha : 2 ≤ A.natDegree) : NoResidue A U :=
   rw [hh,natDegree_zero] at hn
   omega
 
-theorem obstruction (ha : A.natDegree = 26) (hn : J ≠ 0)
+theorem obstruction (ha : 2 ≤ A.natDegree) (hn : J ≠ 0)
     (he : 2*A*derivative D-5*derivative A*D = C J)
     (hs : 5*D*U-2*A*W = C p*X^2+C q*A^2)
     (ht : C J*U = -C p*(X^2*derivative A-X*A))
     (hr : Amplitude ((A^2)^2) (A^2*W-(A*U+U*A)*D) 0)
     (hv : ¬ NoResidue (A^2) (X*D)) : U = 0 := by
-  have hd : 2 ≤ (A^2).natDegree := by rw [natDegree_pow,ha];decide
+  have hd : 2 ≤ (A^2).natDegree := by rw [natDegree_pow];omega
   have h₀ := ((proper hr (by rw [natDegree_pow];omega)).scale (2*J)).sub
     ((NoResidue.differential hd (X^2*D)).scale (-2*p))
   have h₁ : NoResidue ((A^2)^2) (C (5*p)*(A^2*(X*D))) := by
     have hd' : NoResidue ((A^2)^2) (A^3) :=
-      ⟨A^3,by rw [natDegree_pow,natDegree_pow,natDegree_pow,ha];decide,by simp⟩
+      ⟨A^3,by rw [natDegree_pow,natDegree_pow,natDegree_pow];omega,by simp⟩
     apply (h₀.sub (hd'.scale (-q*J))).congr
     refine ⟨0,?_⟩
     simp only [map_neg,map_mul,map_ofNat,derivative_mul,derivative_pow,derivative_X]
