@@ -12,15 +12,17 @@ open Polynomial GD Good
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {H T S : K[X]} {c : ℕ}
 
-theorem first_of_clock (h : Clock 1 4 H S 1) (ht : H = X^23*T) (hz : T.eval 0 ≠ 0)
+theorem normalize_clock (h : Clock 1 4 H S 1) (ht : H = X^23*T) (hz : T.eval 0 ≠ 0)
     (hl : ∀ z : K, z ≠ 0 → H.rootMultiplicity z ≤ 3)
-    (hd : 23 < H.natDegree) (hb : H.natDegree ≤ 32) :
-    T.coeff 1 ≠ 0 := by
+    (hd : 23 < H.natDegree) :
+    let f := C (T.eval 0)⁻¹*T
+    ∃ g : K[X], f.coeff 0 = 1 ∧ g.coeff 0 = 1 ∧ 4*g.natDegree+4 ≤ H.natDegree ∧
+      f.natDegree ≠ 0 ∧ f ∣ g^3 ∧ bracket 1 4 f g = 19*(f-f*g) := by
   have nt : T ≠ 0 := fun e => hz (by rw [e,eval_zero])
   have hs := (h.at_root (z := 0) (by simp [IsRoot,ht])).1
   obtain ⟨G,hg⟩ := X_dvd_iff.mpr ((coeff_zero_eq_eval_zero S).trans hs)
   have ng : G ≠ 0 := fun e => h.nonzero (by rw [hg,e,mul_zero])
-  have hg' : G.natDegree ≤ 7 := by
+  have hg' : 4*G.natDegree+4 ≤ H.natDegree := by
     by_contra! he
     have de := h.degree (by omega) (by rw [hg,natDegree_mul X_ne_zero ng,natDegree_X]; omega)
     rw [hg,natDegree_mul X_ne_zero ng,natDegree_X] at de
@@ -80,10 +82,16 @@ theorem first_of_clock (h : Clock 1 4 H S 1) (ht : H = X^23*T) (hz : T.eval 0 �
     simp only [bracket,derivative_C_mul,Nat.cast_one,Nat.cast_ofNat] at he ⊢
     rw [map_ofNat]
     linear_combination 19*C (T.eval 0)⁻¹*he
-  have hn := clock_first hf h₀ (natDegree_C_mul_le .. |>.trans hg') df hv' he'
+  exact ⟨g,hf,h₀,by have : g.natDegree ≤ G.natDegree := natDegree_C_mul_le ..; omega,df,hv',he'⟩
+
+theorem first_of_clock (h : Clock 1 4 H S 1) (ht : H = X^23*T) (hz : T.eval 0 ≠ 0)
+    (hl : ∀ z : K, z ≠ 0 → H.rootMultiplicity z ≤ 3)
+    (hd : 23 < H.natDegree) (hb : H.natDegree ≤ 32) :
+    T.coeff 1 ≠ 0 := by
+  obtain ⟨g,hf,h₀,hg,df,hv,he⟩ := normalize_clock h ht hz hl hd
+  have hn := clock_first hf h₀ (by omega) df hv he
   intro e
   apply hn
-  unfold f
   rw [coeff_C_mul,e,mul_zero]
 
 theorem mother (h : Clock c (4*c) H S 1) (hr : H.rootMultiplicity 0 = 23)
