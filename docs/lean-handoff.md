@@ -10,7 +10,7 @@
 | --- | ---: | ---: | --- |
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
-| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [25 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–10、12–16、18–24、26、28–30 条，余 5 条 |
+| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [26 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–6、8–10、12–24、26、28–30 条，余 4 条 |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [0 / 5](../J2/ThreeEightyNine/Table.lean) | 表已核验，路径待排除 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
@@ -25,9 +25,9 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 22 条路径](lean-384.md)已验证。[第 17 条](lean-384.md#第-17-条的十八重根) 已在 [WheelInner](../J2/ThreeEightyFour/WheelInner.lean) 证明首行变分非零。已通过子表分裂、各外根留数消失、首行形状、商的一阶有理原函数和中点关系。后续外侧终角的次数论证写在分支笔记末。 [WheelLinear](../J2/ThreeEightyFour/WheelLinear.lean) 已证明变分次数界及 `Variation.vanish`、`Variation.fourth`，后续需在终角验证这些引理的前提。 [WheelResidue](../J2/ThreeEightyFour/WheelResidue.lean) 证明第四层公式与零留数矛盾。[Coefficients.Change](../J2/Coefficients/Change.lean) 提供间隔内的行乘积和雅可比线性化。 [WheelEnd](../J2/ThreeEightyFour/WheelEnd.lean) 的 `Angle.exclude` 已合并四层与留数矛盾。还需从 `Stage` 构造 `Angle`。 [WheelLink](../J2/ThreeEightyFour/WheelLink.lean) 已验证外根位移非零及第九项比例。 [WheelMove](../J2/ThreeEightyFour/WheelMove.lean) 及 [WheelPlace](../J2/ThreeEightyFour/WheelPlace.lean) 从 `Stage` 得到二次平移后的 `Placed`。下一步将它缩放为 `Angle`。
+另有 [ThreeEightyFour 的 23 条路径](lean-384.md)已验证。[第 17 条](lean-384.md#第-17-条的十八重根) 的第四层变分和第八矩已接入 `track17` 并单独通过构建。
 
-接下来推进第 17 条的十八重根。另余第 7、11、25、27 条。
+接下来推进第 11 条的单五重根。另余第 7、25、27 条。
 
 ## 复核范围和命令
 
@@ -36,7 +36,7 @@
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.High384.End J2.FourOhFour.Last
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.High384.End J2.FourOhFour.Last
 ```
 
 复核 380 至 383 次的四条分支和主定理时，依次运行以下命令。

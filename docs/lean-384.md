@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 25 行，余 5 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 26 行，余 4 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -16,6 +16,7 @@
 | 14 | (288,384) | [Eleven](../J2/ThreeEightyFour/Eleven.lean)。在十八重根和二重根上检查两层共同指标，候选列表为空。 |
 | 15 | (288,384) | [Twenty](../J2/ThreeEightyFour/Twenty.lean)。二十重根在 $1/2$ 处分裂，两个轻水平根仍允许用 `ThreeSixty.controlled`。逐阶证明第 13 格及以前各点的矩都为零，再读第 14 格二次权。经双覆盖降到 [TripleTwenty](../J2/TripleTwenty/Read.lean) 的第 5 格零次权和二次权。 |
 | 16 | (288,384) | [Double](../J2/ThreeEightyFour/Double.lean)。一个十一重根时用 `ElevenLink.frame_direct`。两个时平移并伸缩到 0 和 1，复用 [372 次的局部比较](../J2/Eleven372/End.lean) 得到第三格非零。水平平移给出横向次数界 9、12，`Moment.Box.cutoff` 把零至六次权的第四格全部截掉。两点上以 $Y^3(Y-1)^3$ 为权的值相反，与特征 19 的比较矛盾。 |
+| 17 | (288,384) | [Seventeen](../J2/ThreeEightyFour/Seventeen.lean)。十八重根先分裂为四个外侧三重根和原点六重根，再在外侧终角用第四行变分排除。 |
 | 18 | (288,384) | [Eighteen](../J2/ThreeEightyFour/Eighteen.lean)。双值等号情形给出五或六个三重根。分别由母钟分解和十四阶消元排除。 |
 | 19 | (256,384) | [Nineteen](../J2/ThreeEightyFour/Nineteen.lean)。[SideRead](../J2/ThreeEightyFour/SideRead.lean) 读出前三行权的平移量 58、60、62，[SideDet](../J2/ThreeEightyFour/SideDet.lean) 把二阶主子式第 17 格的非零性传到第 137 格，违反 [侧边界](../J2/RationalMinors/Side.lean)。 |
 | 20 | (288,384) | [FourOrbitEnd](../J2/ThreeEightyFour/FourOrbitEnd.lean)。三处四重共用三次坐标，反向四个轻点给出四组负幂矩，公共行和雅可比变分迫使第十一行的非零源消失。 |
@@ -34,7 +35,7 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 7、11、17、25、27 条。
+尚余第 7、11、25、27 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 
@@ -73,7 +74,7 @@
 [TwelveTrio](../J2/ThreeEightyFour/TwelveTrio.lean) 和 [TwelveRemainder](../J2/ThreeEightyFour/TwelveRemainder.lean) 把平方整除式转成两个齐次二次式，把方向整除式转成关于非零方向的三列齐次线性方程。其行列式是 $B$ 三个系数的齐次三次式，必为零。[TwelveRows31](../J2/ThreeEightyFour/TwelveRows31.lean) 核验坐标代入后模 $G$ 的余式，[TwelveMacaulay](../J2/ThreeEightyFour/TwelveMacaulay.lean) 分别把三个系数的五次幂写成这三个齐次式与 $G$ 的组合。[TwelveResolve](../J2/ThreeEightyFour/TwelveResolve.lean) 的 `Project.exclude` 由 $B\ne0$ 得到矛盾，排除最后一张图。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.High384.End
 ```
 
 ## 第 17 条的十八重根
@@ -82,15 +83,15 @@ python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.Three
 
 [WheelApprox](../J2/ThreeEightyFour/WheelApprox.lean) 证明存在 $b$ 使 $x^{12}\mid(Q-bx^6P)^3-P^4$。由 [WheelFirst](../J2/ThreeEightyFour/WheelFirst.lean) 和 [WheelInner](../J2/ThreeEightyFour/WheelInner.lean)，
 
-$$P_1=Y^{15}(Y^4-\theta)^8(s+uY^4)\ne0,\qquad 3Q_1=4fP_1.$$
+$P_1=Y^{15}(Y^4-\theta)^8(s+uY^4)\ne0,\qquad 3Q_1=4fP_1.$
 
 [FirstQuotient](../J2/Residue/FirstQuotient.lean) 把局部雅可比方程乘以 $2P/Q$ 后清分母，取径向项消失的第 36 行。得到 $P/Q$ 的一阶系数有有理原函数。[WheelExact](../J2/ThreeEightyFour/WheelExact.lean) 用有理导数在各极点的阶数界推出 $5s+2u\theta=0$。
 
-### 外侧终角的待验证推导
+### 外侧终角与第四行矛盾
 
-对 $z$ 取 $x=t^4,\ Y=z+cx+hx^2+t^7W$。设 $p=P/t^{63},\ q=(Q-bx^6P)/t^{84}$，用下标表示 $t$ 的行。拟取 $h$ 消去 $p_1$ 的八次项。由第一个非零变分的行号 $n\le4$，写 $A=p_0,B=q_0,R=p_n,S=q_n$，$U=9AS-12BR$。常雅可比项为 $J_*=9AB'-12A'B$。线性化预期给
+对 $z$ 取 $x=t^4,\ Y=z+cx+hx^2+t^7W$。设 $p=P/t^{63},\ q=(Q-bx^6P)/t^{84}$，用下标表示 $t$ 的行。[WheelPlace](../J2/ThreeEightyFour/WheelPlace.lean) 选 $h$ 消去 $p_1$ 的八次项。由第一个非零变分的行号 $n\le4$，写 $A=p_0,B=q_0,R=p_n,S=q_n$，$U=9AS-12BR$。常雅可比项为 $J_*=9AB'-12A'B$。[WheelLinear](../J2/ThreeEightyFour/WheelLinear.lean) 线性化得
 
-$$(21-n)J_*R=(21-n)A'U-9AU',\qquad
-(21-n)J_*S=(21-n)B'U-12BU'.$$
+$(21-n)J_*R=(21-n)A'U-9AU',\qquad
+(21-n)J_*S=(21-n)B'U-12BU'.$
 
-由上述十二阶整除，$q^3-p^4$ 前五行的 $W$ 次数至多 29。对 $B^2U=3A(3B^2S-4A^3R)-12R(B^3-A^4)$ 取次数，得 $\deg U\le14$。用 GD.theta_degree 排除 $\deg U\ge2$，从而前三层全零，第四层只剩一次项。再由 $Y=z$ 处 $P_1+cP_0'$ 的八、九次项预计可得 $c=-u/(60z^2)\ne0$ 及 $z[W^9]p_4=12c[W^9]A$。最后用 $YQ/P$ 的第 8 格留数应为零，预期得到 $(-2c/3)[W^{-1}](B/A)=0$，与终角常雅可比矛盾。这一段尚未作为排除结论。
+由上述十二阶整除，$q^3-p^4$ 前五行的 $W$ 次数至多 29。对 $B^2U=3A(3B^2S-4A^3R)-12R(B^3-A^4)$ 取次数，得 $\deg U\le14$。用 GD.theta_degree 排除 $\deg U\ge2$，从而前三层全零，第四层只剩一次项。[WheelLink](../J2/ThreeEightyFour/WheelLink.lean) 由 $Y=z$ 处 $P_1+cP_0'$ 的八、九次项得 $c=-u/(60z^2)\ne0$ 及 $z[W^9]p_4=12c[W^9]A$。[WheelResidue](../J2/ThreeEightyFour/WheelResidue.lean) 利用 $YQ/P$ 的第 8 格留数为零，得到 $(-2c/3)[W^{-1}](B/A)=0$，与终角常雅可比矛盾。[WheelZoom](../J2/ThreeEightyFour/WheelZoom.lean) 完成缩放、次数界和留数的传递，[WheelEnd](../J2/ThreeEightyFour/WheelEnd.lean) 的 `Angle.exclude` 给出矛盾。
