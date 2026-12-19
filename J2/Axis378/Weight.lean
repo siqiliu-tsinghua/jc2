@@ -1,6 +1,7 @@
 module
 
 public import J2.Axis378.Arc
+public import J2.IntegralAxis.Power
 
 /-! # The 3:1 filtration on the folded pair -/
 
@@ -15,16 +16,6 @@ variable {K : Type*} [Field K] {P Q H U V F G T : Plane K} {f g A B R : Polynomi
     {z a b c d u v w J : K} {i j m n k e : ℕ}
 
 open Cover
-
-theorem value (hp : Bound (dir 1 1) P n) (hg : Grid P 3 4 n) (W : Plane K) :
-    atPair (base K) (((X₀ K)⁻¹^3)^4) ((X₀ K)⁻¹^3*embed K W) (chart 4 n P) =
-      ((X₀ K)⁻¹^3)^n * embed K (subst (x K^3) W P) := by
-  have hx := pow_ne_zero 3 (sx_ne K)
-  have he := congrArg (atPair (base K) ((X₀ K)⁻¹^3) ((X₀ K)⁻¹^3*embed K W))
-    (stretch hg (by decide))
-  rw [inflateX,at_subst,map_pow,at_x,at_y,at_reindex hp _ (pow_ne_zero 3 (inv_ne_zero (sx_ne K))),
-    dir_zero,dir_one,zpow_neg_one,inv_pow,inv_inv,mul_inv_cancel_left₀ hx,zpow_natCast] at he
-  rw [inv_pow,he,map_subst,map_pow]
 
 theorem ramified (F : Plane K) (A : Polynomial K) :
     subst (x K^3) F (along A) = along (Polynomial.expand K 3 A) := by
@@ -49,7 +40,7 @@ theorem weight (hp : Level (dir 1 1) P n) (hg : Grid P 3 4 n)
     rw [zpow_neg,inv_pow]; rfl
   unfold Ψ at hr
   rw [readRat,dir_zero,dir_one,hd,zpow_neg_one,fold,at_subst,at_x,map_add,at_y,hr,
-    value (by simpa [Level] using hp) hg,hu,map_mul,map_pow,← pow_mul,he,pow_add,zpow_natCast]
+    chart_at_power 3 (by decide : 0 < 4) (by simpa [Level] using hp) hg,hu,map_mul,map_pow,← pow_mul,he,pow_add,zpow_natCast]
   convert OnAxis.poly U using 1
   unfold X₀
   have hx := sx_ne K
