@@ -100,7 +100,7 @@
 
 ### 三个四次式的试算路线
 
-[AtlasRim](../J2/ThreeEightyFour/AtlasRim.lean) 的 `tables` 已证两表总次界及精确雅可比式。[AtlasOrbitMap](../J2/ThreeEightyFour/AtlasOrbitMap.lean) 已证 $T(xy,y^4)=y^E B(x,y)$，其中 $B$ 是 `focus` 表，$T$ 为 `recast`。[AtlasPlaces](../J2/ThreeEightyFour/AtlasPlaces.lean) 核验首列母式的两轨分解。[AtlasForkFour](../J2/ThreeEightyFour/AtlasForkFour.lean) 以二重父的重数给出 `Parent` 指标 2，`Stage.four` 与 `terminal_three` 已核验四重父宽 1 的三加一分裂和三重子再宽 1 的终角。下接商坐标中的两个局部次数界。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
+[AtlasRim](../J2/ThreeEightyFour/AtlasRim.lean) 的 `tables` 已证两表总次界及精确雅可比式。[AtlasOrbitMap](../J2/ThreeEightyFour/AtlasOrbitMap.lean) 已证 $T(xy,y^4)=y^E B(x,y)$，其中 $B$ 是 `focus` 表，$T$ 为 `recast`。[AtlasPlaces](../J2/ThreeEightyFour/AtlasPlaces.lean) 核验首列母式的两轨分解。[AtlasForkFour](../J2/ThreeEightyFour/AtlasForkFour.lean) 以二重父的重数给出 `Parent` 指标 2，`Stage.four` 与 `terminal_three` 已核验四重父宽 1 的三加一分裂和三重子再宽 1 的终角。[AtlasTangentMap](../J2/ThreeEightyFour/AtlasTangentMap.lean)、[AtlasDiskPoint](../J2/ThreeEightyFour/AtlasDiskPoint.lean) 用一阶可逆性反推两种局部界。若四重父在 $z$，三重子在 $t$，平移前两格取 $z^4,4z^2t$，覆盖盘里的线性系数为 $z,4z^3$。下一步把两层的 `Tie` 转成具体支撑界及首行。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 
 $
  s=1/F,\qquad t=t_*(s)+s^3z,\qquad
