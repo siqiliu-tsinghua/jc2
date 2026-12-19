@@ -10,8 +10,10 @@
 | 15 | (288,384) | [Twenty](../J2/ThreeEightyFour/Twenty.lean)。二十重根在 $1/2$ 处分裂，两个轻水平根仍允许用 `ThreeSixty.controlled`。逐阶证明第 13 格及以前各点的矩都为零，再读第 14 格二次权。经双覆盖降到 [TripleTwenty](../J2/TripleTwenty/Read.lean) 的第 5 格零次权和二次权。 |
 | 21–23 | (256,384) | [High384](../J2/High384/End.lean)。额外水平根上第二个主子式无极点。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应同一个 `Routed` 命题。 |
 
-下一步处理第 16 条。正向列可能有一个或两个十一重根。单根组可以直接使用 `ElevenLink.frame_direct`。双根组需要把 [372 次](../J2/Eleven372/End.lean) 的两个幅值检验推广到额外水平质量为 3 的情形，先证明零至六次权在该轻点都正规。
+下一步处理第 16 条。正向列可能有一个或两个十一重根。单根组可以直接使用 `ElevenLink.frame_direct`。双根组需要把 [372 次](../J2/Eleven372/End.lean) 的两个幅值检验推广到额外水平质量为 3 的情形，已由 [Light.regular](../J2/ThreeEightyFour/Light.lean) 证明零至六次权在该轻点都正规。用到 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean)，其余非零极点重数至多 9，高度比为 8。
+
+接下来把 `Eleven372.Pair` 的第三、第四格比较拆到 `Poles.Face` 和局部 `Piece` 上。第三格非零后，依照 `ElevenLink.frame_direct` 用 `Horizontal.crossing_shift` 取得横向次数界 9、12。沿 `X³Y` 代换把上面的正规性搬到角列，证明平移、伸缩后六次权仍有多项式留数，再用横向次数界推出第四格为零。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Light J2.High384.End
 ```
