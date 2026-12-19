@@ -22,6 +22,8 @@ structure Reduction (m n p d e w v : ℕ) [Fact (Nat.Prime p)] [CharP E p]
   dg : g.natDegree ≤ e
   dl : l.natDegree ≤ w
   active : f ≠ 1 ∨ g ≠ 1 ∨ l ≠ 1
+  contraction : contract p (f^(m-1)*g^v) + contract p (X*derivative g*l*g^v) =
+    contract p (l*g^(v+1)) + X*derivative (contract p (l*g^(v+1)))
   test : ∀ t, l*(Good.linear t)^p = g^n →
     contract p (f^(m-1)*g^v)*((Good.linear t).map (frobenius E p))^2 = g.map (frobenius E p)
 
@@ -61,7 +63,7 @@ theorem reduce [CharZero K] [IsAlgClosed K] [CharP E p]
     exact hu.dilation a
   refine ⟨a,F 0,F 1,(F 2).map φ,ha,hF 0,hF 1,ht.map φ,
     (Good.degree_reduce φ (hF 0)).trans df,(Good.degree_reduce φ (hF 1)).trans dg,
-    (Good.degree_reduce φ (hF 2)).trans dl,?_,?_⟩
+    (Good.degree_reduce φ (hF 2)).trans dl,?_,ht.contract_eq φ hp,?_⟩
   · by_contra! h
     have hh : (F i).map φ = 1 := by
       fin_cases i
