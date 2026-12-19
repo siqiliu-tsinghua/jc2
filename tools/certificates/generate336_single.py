@@ -1,34 +1,41 @@
-"""The two angular systems of 336-224-322 in the normalized companion coordinates.
+"""Normalized companion systems for 336-224-322 and the thirteenfold orbit at 384.
+
+Run with --atlas for the latter branch.
 
 The first two polynomials are integral at the chosen prime. They keep
 their actual residues when the positive-weight variables are rescaled.
 All row combinations and nonzero conditions are rechecked in Lean.
 """
+import sys
 from math import isqrt
 from pathlib import Path
 
 from fifteen import Algebra, base, variables, rows, key, labels
-from linear import expand, form, literal, lean_list, split_check
+from linear import expand, form, grouped_cuts, literal, lean_list, split_check
 from modular import clean, echelon, split_mod_stage
 from projective import power_combo, groups
 
-OUT = Path(__file__).resolve().parents[2] / 'J2' / 'Single21'
+atlas = __name__ == '__main__' and '--atlas' in sys.argv
+width = 8 if atlas else 7
+root = 'ThreeEightyFour.Atlas.Thirteen' if atlas else 'Single21'
+OUT = Path(__file__).resolve().parents[2] / 'J2' / root.replace('.', '/')
 angles = {2: 'Four', 4: 'Eight'}
 order = [5,1,0,2,3,4]
 
 
 def selected(q):
-    return [(t,i) for t in order for i in range(1 if t==5 else 35)
-            if rows(q,t,i,width=7)]
+    return [(t,i) for t in order for i in range(1 if t==5 else (42 if atlas else 35))
+            if rows(q,t,i,width=width)]
 
 
 def band(q,*ts):
-    return [x for x in variables(q,*ts,width=7)
-            if x not in [key(5,0),key(8,0)]]
+    offsets = (6,10) if atlas else (5,8)
+    return [x for x in variables(q,*ts,width=width)
+            if x not in [key(t,0) for t in offsets]]
 
 
 def leading(q,emit=None):
-    s=Algebra(q,7)
+    s=Algebra(q,width)
     base(s,emit or (lambda *args: None))
     return s
 
@@ -64,13 +71,13 @@ def modular(q,p,r,verb=False,*,cubics=None):
         vs=band(q,*ts)
         vs.sort(key=lambda m:(m<key(ts[0],0),m))
         if j==0:
-            keep=[key(3,i) for i in range(7+q,2*q-2,-1)]
+            keep=[key(3,i) for i in range(width+q,2*q-2,-1)]
             vs=[v for v in vs if v not in keep]
             free+=keep
         ls,es=[],[]
         for t,i in selected(q):
             if t not in group:continue
-            d,raw=expand(db,rows(q,t,i,width=7))
+            d,raw=expand(db,rows(q,t,i,width=width))
             assert d==1
             f=clean(raw,p)
             if f:
@@ -104,13 +111,15 @@ marks = {2:[37], 4:[10,16,22,30,33]}
 
 
 def save(q,name,deps,title,body,sub='',*,helper=None):
-    namespace='J2.Single21.'+angles[q]+('.'+sub if sub else '')
+    namespace='J2.'+root+'.'+angles[q]+('.'+sub if sub else '')
     folder=OUT/angles[q]
     folder.mkdir(exist_ok=True)
     if sub:
         folder=folder/sub
         folder.mkdir(exist_ok=True)
     imports='\n'.join('public import J2.'+dep for dep in deps.split())
+    if helper == 'GroupedCheck':
+        imports += '\nmeta import J2.' + deps
     if helper:
         imports += '\nimport J2.Check.' + helper
     sync = '\nset_option Elab.async false' if helper else ''
@@ -138,7 +147,7 @@ end {namespace}
 
 def write_base(q):
     def emit(q,name,dep,title,body):
-        save(q,name,'Single21.Table Check.ProjectBook',title,
+        save(q,name,root+'.Table Check.ProjectBook',title,
              '\nvariable [CharZero K]\n'+body)
     s=leading(q,emit)
     l1=band(q,3,4)
@@ -210,7 +219,7 @@ theorem transfer [CharZero K] [IsAlgClosed K] {{O : ValuationSubring K}}
     (by decide +kernel) (by rw [ht]; exact List.all_eq_true.mp grades)
     ⟨_,by decide +kernel,h.top⟩
 """
-    save(q,'Project',f'Single21.{angles[q]}.Base',
+    save(q,'Project',f'{root}.{angles[q]}.Base',
          f'Integral leading terms and specialization at {p}',body,helper='ProjectBlocks')
 
 def piece(q,r,j,stage,*,expanded=None):
@@ -251,7 +260,7 @@ def write_stages(q,r):
     cubics=[]
     stages,ps,free=modular(q,p,r,cubics=cubics)
     sub='At'+str(r)
-    ns='Single21.'+angles[q]
+    ns=root+'.'+angles[q]
     body=f"""
 def values : Specials := {lean_list(vals)}
 
@@ -287,26 +296,32 @@ def write_powers(r):
     q=4
     p=primes[q]
     ps,vs=write_stages(q,r)
-    stem=f'Single21.Eight.At{r}.'
+    stem=f'{root}.Eight.At{r}.'
     header="""
 def constraints0 := residual db4
 """
     last='  have r0 : Zeroes σ constraints0 := h\n'
     n=len(vs)
     for j in range(n):
-        w={x:1 for x in vs}
-        for d in (3,4,5):
+        w={x:2 if atlas and x>=key(4,0) else 1 for x in vs}
+        for d in (3,4,5,6):
             result=power_combo(ps,vs,w,p,d)
             if result:
                 break
         _,_,x,c=result
+        d //= w[x]
+        step = "  decide +kernel"
+        if atlas:
+            cuts = grouped_cuts([len(f) for f in ps], groups(c), 12500)
+            if cuts:
+                step = f"  unfold modPower\n  verify_grouped constraints{j} witness{j} {literal(cuts)}"
         vs.remove(x)
         ps=[{m:v for m,v in f.items() if m%x} for f in ps]
         header+=f"""
 def witness{j} : Groups := {lean_list(groups(c))}
 
 theorem power{j} : modPower {p} constraints{j} {x} {d} witness{j} = true := by
-  decide +kernel
+{step}
 """
         last+=f"  have h{j} := r{j}.modPower power{j}\n"
         if j+1<n:
@@ -321,14 +336,16 @@ theorem excluded [CharP K {p}] (ht : Solution σ trial) (hd : Holds σ db0)
   simp only [parameters,List.mem_cons,List.not_mem_nil,or_false] at hm
   rcases hm with {'|'.join(['rfl']*n)} <;> assumption
 """
-    save(q,'Power',stem+'Fourth',f'Power memberships in the five free slots at {r}',header,'At'+str(r))
+    count = 'eight' if atlas else 'five'
+    save(q,'Power',stem+'Fourth',f'Power memberships in the {count} free slots at {r}',header,'At'+str(r),
+         helper='GroupedCheck' if atlas else None)
 
 
 def close(q):
     p=primes[q]
     rs=marks[q]
     y=labels[32+q-2]
-    deps=' '.join(f'Single21.{angles[q]}.At{r}.Power' for r in rs)
+    deps=' '.join(f'{root}.{angles[q]}.At{r}.Power' for r in rs)
     first='  rcases split hv with '+'|'.join(['rfl']*len(rs))+'\n'
     if q==2:
         first='  have he := split hv\n  subst z\n'
@@ -344,9 +361,10 @@ theorem exclude [CharZero K] [IsAlgClosed K] (h : Data {q} σ) : False := by
 {first}{end}""")
 
 if __name__ == '__main__':
-    for q in (4,2):
+    for q in ((4,) if atlas else (4,2)):
         write_base(q)
     for r in marks[4]:
         write_powers(r)
     close(4)
-    write_stages(2,37)
+    if not atlas:
+        write_stages(2,37)

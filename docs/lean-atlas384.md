@@ -10,7 +10,7 @@
 | 9–11 | 四旋，一个二重轨与一个四重轨，四重分三与单 | 在 `Remaining`，已核验 `four_list` |
 | 12 | 四旋与零二十重 | `System 7` |
 | 13 | 七旋与零十七重 | `System 6` |
-| 14 | 十三旋与零十一重 | `System 4` |
+| 14 | 十三旋与零十一重 | [AtlasFour](../J2/ThreeEightyFour/AtlasFour.lean) 的 `four` 已排除 |
 
 ## 二三次折回
 
@@ -21,9 +21,13 @@
 \]
 `System.middle` 给出 $\deg B=q+8$。$A,D$ 的次数为 $2q,3q$，判别式 $4AC-B^2$ 在 $q=8,7,6,4$ 分别至多 16、14、14、15 次。$q=8$ 由 `System.model` 接到 `Discriminant.Sixteen.exclude`，十六次判别式及二十四次同伴的证书由 `tools/certificates/discriminant.py` 的 `generate(8)` 产生，按系数分块。
 
+## 十三旋
+
+[Atlas/Thirteen](../J2/ThreeEightyFour/Atlas/Thirteen) 把 `System 4` 归一为角及八个自由参数的消元问题。用 `python3 tools/certificates/generate336_single.py --atlas` 生成。模 97 的五组角标为 10、16、22、30、33。各组按权重逐层恢复系数，再对自由参数的幂逐个给出理想成员证书。`verify_grouped` 对长组合分段核验。解释器只给出候选和，每段仍由内核重算。`Thirteen.Eight.exclude` 和 `four` 已通过构建和公理检查。
+
 ## 两个长角
 
-以下到第一次长除的结论已经 Lean 核验。[AtlasPrime](../J2/ThreeEightyFour/AtlasPrime.lean) 的 `specialize_angle` 在 $6q<p$ 时，用倒序齐次欧拉方程和 `Good.specialize` 取得同一伸缩后的首一 $A,D$ 的整模型。剩余域的 `Apex` 保留次数、共同单零和 $\deg(A^3-D^2)\le q+2$。下列次数证明用 $p>40$。
+以下到第二次长除和斜率的结论已经 Lean 核验。[AtlasPrime](../J2/ThreeEightyFour/AtlasPrime.lean) 的 `specialize_angle` 在 $6q<p$ 时，用倒序齐次欧拉方程和 `Good.specialize` 取得同一伸缩后的首一 $A,D$ 的整模型。剩余域的 `Apex` 保留次数、共同单零和 $\deg(A^3-D^2)\le q+2$。下列次数证明用 $p>40$。
 
 在 [AtlasBlocks](../J2/ThreeEightyFour/AtlasBlocks.lean) 中，$L$ 是 $D$ 除以 $A$ 的商。记
 \[
@@ -42,4 +46,4 @@
 \]
 两式对 $U,V$ 有公根也成立。`Pivot.short` 排掉短余式，故 $\deg Z=q-4$。
 
-接下来从这两式恢复 $\deg w=q-5,\ \deg c=q-6$，再作 $Z=gw+R$，取常数 $d$ 使 $U=8g^2w+16gR+d,\ H=dw-8R^2$。用 $g-g(0)$ 作坐标。仍需在各自剩余角上核验共同源的低层系数条件。
+[AtlasLadder](../J2/ThreeEightyFour/AtlasLadder.lean) 从这两式恢复 $\deg w=q-5,\ \deg c=q-6$，再作 $Z=gw+R$，取常数 $d,t$ 使 $w=gc+t$ 且 $U=8g^2w+16gR+d,\ H=dw-8R^2$。[AtlasSlope](../J2/ThreeEightyFour/AtlasSlope.lean) 在 $q=7$ 先证 $\deg(27U-32He^2)\le3$，再与长除后的方程相消得到 $4e_1(R_1-g_1t)=81g_1^2$。下一步确认 $L(0)$ 非零，并用 $g-g(0)$ 作坐标。仍需在各自剩余角上核验共同源的低层系数条件。

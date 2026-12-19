@@ -32,6 +32,8 @@ def slot(q,t,i,width=5):
         return 0
     if t<=2 and i==d:
         return 1
+    if width == 8 and t >= 5:
+        return key(2*t-4,i)
     # At width seven the last two polynomials each occupy two blocks.
     return key(8 if t == 7 and width == 7 else t,i)
 
