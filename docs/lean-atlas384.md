@@ -75,4 +75,4 @@
 
 [AtlasThree](../J2/ThreeEightyFour/AtlasThree.lean) 的 `Seventeen.constant_ne` 利用 $A$ 的真次数为 12 排除 $c_0=0$，否则 $\deg L\le5$。由 $b=r=0$，折叠式的前三项分别消去 $y,1,c_0$，得到三个方程。用 `tools/certificates/generate384_atlas.py --seventeen` 生成四步线性消元与 42 次幂表。`Seventeen.representation` 已核验一元方程及 $u,y$ 的一元表示。
 
-接续图 13 的角恢复和低层。低层有十个二次单项和 39 个线性列，试算提示还要用秩一条件。
+[Seventeen.restore](../J2/ThreeEightyFour/Atlas/Seventeen/Restore.lean) 由上述一元表示恢复 $A,D$。重生用 `tools/certificates/generate384_restore.py --seventeen`。低层有十个二次单项和 39 个线性列，接续用 $p_1p_3,p_2p_3,p_3^2$ 表示前 46 列，再利用三个自由量都含 $p_3$。
