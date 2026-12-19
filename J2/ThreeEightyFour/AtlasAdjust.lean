@@ -63,4 +63,16 @@ theorem Sweep.corrected [CharZero K] (h : Sweep P Q f g d) :
   exact (hh.add ((((hx.pow 32).mul hp).mono (by decide)).C_mul _)).add
     (((hx.pow 48).mono (by decide)).C_mul _)
 
+theorem Light.adjust (h : Light R G v) (t e l : K) :
+    Light (adjustP t R) (adjustQ e l R G) v := by
+  obtain ⟨c,W,hc,hw,hr,hg⟩ := h
+  have hx : Bound light (x K*W) (-3) :=
+    (bound_x K light).mul (show Bound light W 0 from nonpos W 11 3)
+  refine ⟨c,W,hc,hw,?_,?_⟩
+  · rw [adjustP,map_add,map_mul,map_pow,subst_C,subst_x]
+    exact hr.add (((hx.pow 16).C_mul _).mono (by decide))
+  · simp only [adjustQ,map_sub,map_mul,map_pow,subst_C,subst_x]
+    exact (hg.sub ((((hx.pow 8).mul hr).C_mul _).mono (by decide))).sub
+      (((hx.pow 24).C_mul _).mono (by decide))
+
 end J2.ThreeEightyFour.Atlas

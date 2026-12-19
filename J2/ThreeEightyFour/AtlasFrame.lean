@@ -1,6 +1,6 @@
 module
 
-public import J2.ThreeEightyFour.AtlasNineLift
+public import J2.ThreeEightyFour.AtlasLight
 import J2.Double.Normalize
 import J2.Sixfold.Shift
 
@@ -30,6 +30,7 @@ structure Frame (R G S : Plane K) (a b c z v w d J : K) : Prop where
   jn : J ≠ 0
   left : Bound (inward 4 1) R (-16)
   right : Bound (inward 4 1) G (-24)
+  far : Light R G v
   edge : border R = seed z v^2
   mate : border G = seed z v^3
   equation : localJac 16 24 R G = MvPolynomial.C J*x K^33*y K
@@ -92,7 +93,7 @@ theorem Remaining.frame (h : Remaining P Q f a b J) :
   rw [p.shape] at hb hm
   refine ⟨R,G,S,c,z^4,v^4,w,4*z^2*d,α*β*J,h.an,h.bn,pow_ne_zero _ p.zn,
     pow_ne_zero _ p.vn,p.diff,mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero _ p.zn)) hd,
-    mul_ne_zero (mul_ne_zero hα hβ) h.face.jn,hl,hr,hb,hm,?_,small,large,
+    mul_ne_zero (mul_ne_zero hα hβ) h.face.jn,hl,hr,s.light p hp' hq',hb,hm,?_,small,large,
     disk_lift hs hp' p.zn a b c,disk_lift ht hq' p.zn a b c,hbS,hS,hP⟩
   unfold R G
   rw [localJac_scale,

@@ -52,7 +52,7 @@ theorem Frame.adjust (h : Frame R G S a b c z v w d J) (t e l : K) :
   have hy := bound_x K (dir 1 1)
   refine ⟨h.an,h.bn,h.zn,h.vn,h.diff,h.dn,h.jn,h.left.add ((hx.pow 16).C_mul _),
     (h.right.sub (((hx.pow 8).mul h.left).C_mul _)).sub ((hx.pow 24).C_mul _),
-    by rw [border_adjustP,h.edge],by rw [border_adjustQ,h.mate],
+    h.far.adjust t e l,by rw [border_adjustP,h.edge],by rw [border_adjustQ,h.mate],
     by rw [adjust_jac,h.equation],?_,?_,?_,?_,h.root,h.start,?_⟩
   · rw [fold_adjustP]
     exact h.small.add ((hy.pow 16).C_mul _)

@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。图 6–8 已由 `Stage.one_double`、`two_doubles`、`three_doubles` 排除。`Remaining.last_four` 构建和公理检查通过。仅余图 9–11 的 [4,2] 四旋分支。整条尚未排除。[AtlasFrame](../J2/ThreeEightyFour/AtlasFrame.lean) 的 `Remaining.frame` 已核验末三图的共同有界表、雅可比、两层支撑界及总次八的九行平方根。`Sweep.correct` 已将范数横次降到 10，`Frame.normal` 已核验配方、范数横次 10 和总次 20 及两个首式。`Frame.pieces` 已构造三个低次余式并核验首列关系。`Pieces.aligned` 已核验横向和总次两个方向的同一非零比例。接续第二方向的局部界。四次式的消元试算见同页，尚未形式化。
+第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。图 6–8 已由 `Stage.one_double`、`two_doubles`、`three_doubles` 排除。`Remaining.last_four` 构建和公理检查通过。仅余图 9–11 的 [4,2] 四旋分支。整条尚未排除。[AtlasFrame](../J2/ThreeEightyFour/AtlasFrame.lean) 的 `Remaining.frame` 已核验末三图的共同有界表、雅可比、两层支撑界及总次八的九行平方根。`Sweep.correct` 已将范数横次降到 10，`Frame.normal` 已核验配方、范数横次 10 和总次 20 及两个首式。`Frame.pieces` 已构造三个低次余式并核验首列关系。`Pieces.aligned` 已核验横向和总次两个方向的同一非零比例。`Frame.far`、`Pieces.s_slant` 和 `Cut.bound_s` 已核验二重窗口、第二方向和四次恒等式。接续两处的降次。四次式的消元试算见同页，尚未形式化。
 
 ## 复核范围和命令
 
