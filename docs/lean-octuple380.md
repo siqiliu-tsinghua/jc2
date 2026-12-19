@@ -1,6 +1,6 @@
 # 380 次第 1 条路径的三行方程
 
-[交接总表](lean-handoff.md)中的第 1 条对应[正文 §4.8](jc2d_1_404.md#L8752) 的 `380-228-001` 步 19 序 1。次数对为 $(228,380)$。正文给出了排除思路，Lean 在 `932b1fd` 只证明到了 `System.low`。**下一步要从三行方程推出矛盾。**
+[交接总表](lean-handoff.md)中的第 1 条对应[正文 §4.8](jc2d_1_404.md#L8752) 的 `380-228-001` 步 19 序 1。次数对为 $(228,380)$。正文给出了排除思路，Lean 已从三行方程推出三个二阶子式为零，还须证明与角方程不相容。
 
 ## 已证的归约
 
@@ -55,11 +55,36 @@ $$
 
 `System.first_bound` 给出 $\deg Z\le21$。[`System.low`](../J2/Octuple380/Low.lean) 给出某个 $u\in K$ 及 $L=M-uA^3$ 满足 $\deg L\le11$。这里的 $L$ 只按次数选取，和正文长除所定义的同名多项式之间的关系有待证明。
 
+## 修正项和倒读后的三个子式
+
+[`System.cube` 和 `System.corrected_degree`](../J2/Octuple380/Correct.lean) 已证明
+$T^3\mid Z-JbT^2$ 且差的次数为 21。因而有 $Z=JT^2U$，$U(0)=b$，$\deg U=19$。
+[商恒等式](../J2/Octuple380/Quotient.lean)给出 $T^3\mid L$ 和 $AV=L+JT^2 A'U^2$。这里直接使用原三行消元所得的 $L$，不需预设其十一次项。
+[`System.normal`](../J2/Octuple380/Normalized.lean) 同时把 $A,D,U$ 首一化，吸收第二变分中的 $J$，并同步缩放 $B,W,a,b$。
+
+将首一化的 $A,D,U,B,W,L,V$ 分别按 $9,15,19,7,5,11,39$ [倒读](../J2/Octuple380/Reverse.lean)，记为 $f,g,u,E,w,S,v$。记 $\delta f=Xf'$。有
+$\theta_{5,3}(f,g)=kX^{21}$，$k\ne0$，$u^3\equiv f^7\bmod X^{19}$，$u_{19}=b$，$v_{38}=b^2$，$v_{39}=0$。令
+
+$$
+fH\equiv (\delta f)u\pmod{X^{41}},\qquad
+V_*=9u^2-uH,\qquad v-V_*=X^{37}P .
+$$
+
+[第一变分和商式](../J2/Octuple380/Division.lean) 给出 $9b=H_{19}$，$E_0=-H_{20}$，$E_1=-H_{21}-f_1H_{20}$ 及 $S\equiv fP\bmod X^4$。
+代入[第二变分](../J2/Octuple380/Third.lean)，得到 $t=2P_0$ 满足
+
+$$
+\begin{aligned}
+f_1t&=b^2+17P_1,\\
+2f_2t&=f_1(b^2+15P_1)+18P_2-4bE_0,\\
+9f_3t&=3(f_2(b^2+13P_1)+16f_1P_2+19P_3-4bE_1)+7E_0^2 .
+\end{aligned}
+$$
+
+[`System.obstruction`](../J2/Octuple380/Minors.lean) 用 $P_1=b^2-(V_*)_{38}$，$P_2=-(V_*)_{39}$，$P_3=-(V_*)_{40}$ 消去 $t$，得到 `Compatible f U H`。这三个齐次二阶子式权为 40、41、42，未除以 $f_1,f_2,f_3$ 中的任何一个。以上模块均已增量构建通过。
+
 ## 待证步骤
 
-1. 令 $Z_0=Z-JbT^2$。从 `Equations.one` 改写出 $[A,Z_0]_{3,7}=-7JT^2(B-bA')$。先用 `foot` 消掉右侧的二次项，再用 `linear` 逐项比较左侧的零、一次和二次项，目标是 $T^3\mid Z_0$。
-2. 若 $Z_0=0$，上式会要求 $B=bA'$，与 $\deg B=7$ 及 $\deg A=9$ 冲突。对非零 $Z_0$，尝试用 [`br_degree`](../J2/IntegralAxis/Degree.lean) 和右侧次数至多 10 证明 $\deg Z_0=21$。
-3. 对照[正文的倒读与长除](jc2d_1_404.md#L8779)，考虑 $f=X^9A(1/X)/A_9$、$g=X^{15}D(1/X)/D_{15}$。目标是把角方程化为 $f(0)=g(0)=1$、次数为 $8,13$ 的 [GD 截断条件](lean-gd.md)。再由 $Z_0,L$ 推出正文对第三行高次系数的相容条件。定标时要同时追踪 $J,B,W$。
-4. 最后仍要证明这些条件矛盾。若采用模素数消元，可参考[特化](../J2/Good/Specialize.lean)和[截断非零性](../J2/GD/JetNonzero.lean)。此分支还没有验证可用的素数或消元证书。
+将角方程和三个子式一起在 7 处特化，须处理次数下降和 $f^5=g^3$ 的情形。拟利用 [`Good.Balance`](../J2/Good/Balance.lean) 的辅助多项式，在特征零先除去 7，再看 7 的倍数位置。其余情形可利用 $5i\equiv3j\pmod 7$ 将剩余域中两表写成 $f=A^2BD^7$、$g=AB^4C^7$，按四个次数的界处理。
 
 得到 `False` 后，按[交接总表](lean-handoff.md)合并四条路径。

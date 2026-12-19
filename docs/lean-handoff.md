@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**下个任务是排除 380 次第 1 条路径。** 在 [`J2.Octuple380.Low`](../J2/Octuple380/Low.lean) 的基础上，从 `h : System A D B I W H J a b` 继续消元。[三行方程笔记](lean-octuple380.md)列出了已证引理、符号对照和下一步待证的等式。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**下个任务是排除 380 次第 1 条路径。** 从 [`J2.Octuple380.System.obstruction`](../J2/Octuple380/Minors.lean) 的角方程和三个二阶子式继续消元。[三行方程笔记](lean-octuple380.md)列出了已证引理、符号对照和下一步待证的等式。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -20,7 +20,7 @@
 
 | 序号 | 次数对 | 重数 | 当前入口 |
 | --- | --- | ---: | --- |
-| 1 | $(228,380)$ | 8 | `g.toBranch` 给出 [`Octuple380.Input`](../J2/Octuple380/Central.lean)。已推出三行方程和次数界，尚缺矛盾 |
+| 1 | $(228,380)$ | 8 | `g.toBranch` 给出 [`Octuple380.Input`](../J2/Octuple380/Central.lean)。已推出角方程和三个二阶子式，尚缺矛盾 |
 | 2 | $(152,380)$ | 3 | [`Nineteen380.second g.toBranch`](../J2/Nineteen380/Second.lean)，六旋三重根的[共振证书生成器](../tools/certificates/generate380_resonance.py)只用于重建证书 |
 | 3 | $(304,380)$ | 5 | [`Sixteen380.third g`](../J2/Sixteen380/Third.lean) |
 | 4 | $(228,380)$ | 11 | [`Sixteen380.fourth g`](../J2/Sixteen380/Fourth.lean) |
@@ -44,7 +44,7 @@
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.Octuple380.Low
+python3 tools/lean_memory.py --wait lake build J2.Octuple380.Minors
 ```
 
 如需复核已完成的其余分支和现有 379 次主线，依次运行以下命令。将来合并到 383 次后，再把独立题面换成新文件。
