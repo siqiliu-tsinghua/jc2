@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。[AtlasInput](../J2/ThreeEightyFour/AtlasInput.lean) 的 `Atlas.input` 已取得反向的非零平移、宽 3 的两侧次数界和原源。[AtlasChoices](../J2/ThreeEightyFour/AtlasChoices.lean) 已核验 11 种首次分裂选择，十二重和四重各有 3 种下一级选择。`first_list`、`dozen_list`、`four_list` 和 `input` 的公理检查已通过。这些是筛选表，仍须从正角得到各图实方程并排除。
+第 25 条是 (256,384) 的二十四重正角。[AtlasInput](../J2/ThreeEightyFour/AtlasInput.lean) 的 `Atlas.input` 已取得反向的非零平移、宽 3 的两侧次数界和原源。[AtlasChoices](../J2/ThreeEightyFour/AtlasChoices.lean) 已核验 11 种首次分裂选择，十二重和四重各有 3 种下一级选择。`first_list`、`dozen_list`、`four_list` 和 `input` 的公理检查已通过。[AtlasPositive](../J2/ThreeEightyFour/AtlasPositive.lean) 的 `separate` 把原路径分成六张整中心图与 `Remaining`（半步和四旋的五种首分）。二十重终角使用同层的单根和 `forced_grid`，另三种重数直接迫出 1/3 终角。整中心的 23、20、17、11 重分别给 `Atlas.System n` 的 n=8、7、6、4。二三次折回、`System.middle` 和 `System.model` 已构建并核对公理。下一步处理 n=8 的 `Discriminant.Model 16 24` 及其余三个次数，之后处理 `Remaining`。尚未排除此条。
 
 ## 复核范围和命令
 
