@@ -101,4 +101,60 @@ theorem Reads.equal [Infinite K] [CharP K p] (hf : Reads k f A) (hg : Reads k g 
   rwa [Form.eval_sub,Form.eval_sub,Form.eval_mul,hf x,hg x,hd x,eval_zero,
     zero_mul,sub_zero,sub_eq_zero] at hx
 
+@[simp] theorem scalar_zero (k : K) (n : ℕ) : scalar k n 0 = 0 := by
+  simpa [poly] using (poly_coeff k n [] 0).symm
+
+@[simp] theorem scalar_one (k : K) (n : ℕ) : scalar k (n+1) 1 = 1 := by
+  have hz := scalar_zero k n
+  unfold scalar at hz ⊢
+  rw [Form.series,Form.eval_add,Form.eval_mul,Form.eval_int]
+  norm_num [hz]
+
+theorem poly_degree (k : K) {l : List ℕ} (hl : l.length ≤ m+1) (n : ℕ) :
+    (poly k n l).natDegree ≤ m := by
+  apply natDegree_le_iff_coeff_eq_zero.mpr
+  intro j hj
+  rw [poly_coeff,List.getElem?_eq_none (by omega),Option.getD_none,scalar_zero]
+
+def dtape (n : ℕ) : ℕ → List ℕ → Form
+  | _, [] => 0
+  | j, i::l => .int j*Form.series n i+.snd*dtape n (j+1) l
+
+theorem Reads.weight (k : K) (n j : ℕ) (l : List ℕ) :
+    Reads k (dtape n j l) ((j:K[X])*poly k n l+X*derivative (poly k n l)) := by
+  induction l generalizing j with
+  | nil => simpa [dtape,poly] using Reads.zero k
+  | cons i l ih =>
+    have h := ((Reads.nat k j).mul (Reads.series k n i)).add ((Reads.var k).mul (ih (j+1)))
+    rw [dtape,poly,derivative_add,derivative_C,derivative_mul,derivative_X]
+    convert h using 1
+    push_cast
+    ring
+
+theorem Reads.diff (k : K) (n : ℕ) (l : List ℕ) :
+    Reads k (dtape n 1 l.tail) (derivative (poly k n l)) := by
+  cases l with
+  | nil => simpa [dtape,poly] using Reads.zero k
+  | cons i l => simpa [poly,derivative_mul] using Reads.weight k n 1 l
+
+/-- Extract a single coefficient of a product of two tables. -/
+def conv (n : ℕ) (r : List ℕ) : ℕ → List ℕ → Form
+  | _, [] => 0
+  | 0, i::_ => Form.series n i*Form.series n (r[0]?.getD 0)
+  | j+1, i::l => Form.series n i*Form.series n (r[j+1]?.getD 0)+conv n r j l
+
+theorem Reads.convolution (k : K) (n : ℕ) (l r : List ℕ) (j : ℕ) :
+    Reads k (conv n r j l) (C ((poly k n l*poly k n r).coeff j)) := by
+  induction l generalizing j with
+  | nil => simpa [conv,poly] using Reads.zero k
+  | cons i l ih =>
+    rw [poly,add_mul,coeff_add,coeff_C_mul,poly_coeff,mul_assoc]
+    cases j with
+    | zero =>
+      rw [coeff_X_mul_zero,add_zero,map_mul]
+      exact (Reads.series k n i).mul (Reads.series k n _)
+    | succ j =>
+      rw [coeff_X_mul,map_add,map_mul]
+      exact ((Reads.series k n i).mul (Reads.series k n _)).add (ih j)
+
 end J2.Check.Box

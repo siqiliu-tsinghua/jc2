@@ -67,4 +67,6 @@
 
 [Twenty.restore](../J2/ThreeEightyFour/Atlas/Twenty/Restore.lean) 已从 132 次一元表示还原图 12 的 $A,D$。[Strips](../J2/Check/Strips.lean) 用两变量复核系数表的 16 个关系，第一变量取参数，第二变量任意，利用剩余域无限性得多项式恒等式。重生表格用 `tools/certificates/generate384_restore.py`。
 
+[AtlasDual](../J2/ThreeEightyFour/AtlasDual.lean) 的 `Lower.project` 取两个乘子 $a,b$，次数分别不超过 21、35，对上述两式加权取 36 次系数。将导数转移到乘子，得到两个乘积的 37 次系数以及关于 $p$ 的二次型。[AtlasWindow](../J2/ThreeEightyFour/AtlasWindow.lean) 的 `Lower.read` 验证两个乘积的系数窗口，可分别提取 $T_i,F_j$，下标 37 表示该项消失。`System.candidate` 也已保留 $A$ 的真次数。
+
 下一步核验 $\deg p\le2$ 的六个二次单项及 $T_1,\dots,T_{16},F_0,\dots,F_{23}$ 共 46 列的满秩。图 13 则是十个二次单项和 39 个线性列，必要时还要用秩一条件。
