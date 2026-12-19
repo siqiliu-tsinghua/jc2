@@ -444,9 +444,26 @@ theorem const_ok : Form.test (334,3,1) 61 1002
 """
     emit('Bezout','ThreeEightyNine.Quartic.RootTables','The two cross products cannot both vanish',body)
 
+def coefficients():
+    body = "variable {K : Type*} [Field K] [CharP K 61] {e : Env K} {w : ℕ → K}\n"
+    for a, name, goal in [(1,'normal','equations'), (0,'exceptional','degenerate')]:
+        body += f"""
+def {name}Cells : List Form := {forms(cells(a)[1:18])} ++ {goal}
+
+theorem {name}_check : check {a} 0 1 0 0 0 {name}Cells = true := by decide +kernel
+
+theorem Row.{name} (r : Row e {a} w) : Zeroes e {goal} := by
+  have hr : Row e (Form.eval e {a}) w := by simpa [Form.eval_ofNat e {a}] using r
+  exact hr.final {name}_check (by decide)
+"""
+    emit('Cells','ThreeEightyNine.Quartic.Recurrence ThreeEightyNine.Quartic.Readback',
+         'Verification of both sets of coefficients in characteristic 61', body)
+
+
 if __name__ == '__main__':
     result=action_data()
     walk(*result)
     readback(*result)
     local_checks(result[-1])
     congruence(result[-1])
+    coefficients()
