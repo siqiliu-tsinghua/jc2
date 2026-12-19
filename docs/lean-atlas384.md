@@ -1,0 +1,45 @@
+# 384 次第 25 条的十五张图
+
+原路径在 [表](../J2/ThreeEightyFour/Table.lean) 中的次数为 (256,384)。本文用 [AtlasPositive](../J2/ThreeEightyFour/AtlasPositive.lean) 的分支次序。所有子图排完才能给出整条路径的矛盾。
+
+| 图号 | 正角首分及后继 | 已有结果 |
+|---|---|---|
+| 0–2 | 整宽 1，二十三重与单根 | [AtlasEight](../J2/ThreeEightyFour/AtlasEight.lean) 的 `eight` 已排除 |
+| 3–5 | 半步的两个十二重，同轨子钟再分十一与单 | 在 `Remaining`，已核验 `dozen_list` |
+| 6–8 | 四旋，分别含一、二、三个二重轨，余为单根轨 | 在 `Remaining` |
+| 9–11 | 四旋，一个二重轨与一个四重轨，四重分三与单 | 在 `Remaining`，已核验 `four_list` |
+| 12 | 四旋与零二十重 | `System 7` |
+| 13 | 七旋与零十七重 | `System 6` |
+| 14 | 十三旋与零十一重 | `System 4` |
+
+## 二三次折回
+
+`Atlas.input` 给出反向的非零平移，宽 3 的两侧次数界和原源。`separate` 分出六张可在整数中心折回的图，得到
+\[
+ P=A s^2+B s+C,\qquad Q=D s^3+E s^2+F s+G,\qquad
+ [P,Q]_{s,X}=J(Xs^4+ws^3+zs^2+vs+u).
+\]
+`System.middle` 给出 $\deg B=q+8$。$A,D$ 的次数为 $2q,3q$，判别式 $4AC-B^2$ 在 $q=8,7,6,4$ 分别至多 16、14、14、15 次。$q=8$ 由 `System.model` 接到 `Discriminant.Sixteen.exclude`，十六次判别式及二十四次同伴的证书由 `tools/certificates/discriminant.py` 的 `generate(8)` 产生，按系数分块。
+
+## 两个长角
+
+以下到第一次长除的结论已经 Lean 核验。[AtlasPrime](../J2/ThreeEightyFour/AtlasPrime.lean) 的 `specialize_angle` 在 $6q<p$ 时，用倒序齐次欧拉方程和 `Good.specialize` 取得同一伸缩后的首一 $A,D$ 的整模型。剩余域的 `Apex` 保留次数、共同单零和 $\deg(A^3-D^2)\le q+2$。下列次数证明用 $p>40$。
+
+在 [AtlasBlocks](../J2/ThreeEightyFour/AtlasBlocks.lean) 中，$L$ 是 $D$ 除以 $A$ 的商。记
+\[
+ A=L^2+f,\quad 2D=2L^3+3Lf+V,\quad
+ U=4LV-3f^2,\quad H=-9fU-8V^2 .
+\]
+`Blocks.sizes` 给 $\deg V=2\deg f-q,\ \deg U=3\deg f-2q$。[AtlasCeiling](../J2/ThreeEightyFour/AtlasCeiling.lean) 以 $256 V^2(A^3-D^2)$ 的展开限制 $H$，在 $q=7$ 还给 $\deg(27U^3-32HV^2)\le11$。原点值 $U(0),V(0),H(0)$ 为 $L(0)$ 的四、三、六次幂。[AtlasLarge](../J2/ThreeEightyFour/AtlasLarge.lean) 用 $V\mid H^2+27U^3$ 及原点值同时排掉两种低次，故 $\deg f=q-1$。
+
+[AtlasPivot](../J2/ThreeEightyFour/AtlasPivot.lean) 取 $V=eU+Z$，直接写
+\[
+ s=-9f,\qquad w=s-8e(V+Z),\qquad c=108L-16es+64e^2 V-8ew.
+\]
+由 $s^2+27U=108LV$ 立即得到
+\[
+ wU=8Z^2+H,\qquad cV=w^2+8weZ-8e^2 H+27U .
+\]
+两式对 $U,V$ 有公根也成立。`Pivot.short` 排掉短余式，故 $\deg Z=q-4$。
+
+接下来从这两式恢复 $\deg w=q-5,\ \deg c=q-6$，再作 $Z=gw+R$，取常数 $d$ 使 $U=8g^2w+16gR+d,\ H=dw-8R^2$。用 $g-g(0)$ 作坐标。仍需在各自剩余角上核验共同源的低层系数条件。

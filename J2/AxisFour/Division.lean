@@ -15,9 +15,9 @@ open Polynomial
 variable {K : Type*} [Field K] [CharZero K] {p q T r A B D w : K[X]} {c : K} {k : ℕ}
 
 omit [CharZero K] in
-theorem division (hp : p.natDegree = 2*k) (hq : q.natDegree = 3*k) (hk : 0 < k)
-    (hc : (q^2-p^3-C c*p).natDegree ≤ k) :
-    ∃ T r : K[X], T.natDegree = k ∧ r.natDegree < k ∧ p = T^2+r := by
+theorem division_with_remainder (hp : p.natDegree = 2*k) (hq : q.natDegree = 3*k) (hk : 0 < k)
+    (hc : (q^2-p^3-C c*p).natDegree < 5*k) :
+    ∃ T r : K[X], T.natDegree = k ∧ r.natDegree < k ∧ p = T^2+r ∧ (q-p*T).natDegree < 2*k := by
   let T := q/p
   let S := q%p
   have hs : S.natDegree < 2*k := by
@@ -33,7 +33,7 @@ theorem division (hp : p.natDegree = 2*k) (hq : q.natDegree = 3*k) (hk : 0 < k)
     (ne_zero_of_natDegree_gt (show 0 < (p*T).natDegree by omega))
   rw [natDegree_mul h₁ h₂] at hh
   have ht : T.natDegree = k := by omega
-  refine ⟨T,p-T^2,ht,?_,by ring⟩
+  refine ⟨T,p-T^2,ht,?_,by ring,by rwa [he,sub_sub_cancel]⟩
   have hl : (p^2*(p-T^2)).natDegree ≤ 5*k-1 := by
     rw [show p^2*(p-T^2) = S*(q+p*T)-(q^2-p^3-C c*p)-C c*p by
       linear_combination -(q+p*T)*he]
@@ -45,6 +45,13 @@ theorem division (hp : p.natDegree = 2*k) (hq : q.natDegree = 3*k) (hk : 0 < k)
   · rw [hz,natDegree_zero]; exact hk
   rw [natDegree_mul (pow_ne_zero _ h₁) hz,natDegree_pow,hp] at hl
   omega
+
+omit [CharZero K] in
+theorem division (hp : p.natDegree = 2*k) (hq : q.natDegree = 3*k) (hk : 0 < k)
+    (hc : (q^2-p^3-C c*p).natDegree ≤ k) :
+    ∃ T r : K[X], T.natDegree = k ∧ r.natDegree < k ∧ p = T^2+r := by
+  obtain ⟨T,r,ht,hr,he,_⟩ := division_with_remainder (c := c) hp hq hk (by omega)
+  exact ⟨T,r,ht,hr,he⟩
 
 def error (T r A B : K[X]) (c : K) :=
   -(16*T^2*(3*B+4*C c)) + 8*r^3 - 72*r*B + 9*A^2 - 64*C c*r
