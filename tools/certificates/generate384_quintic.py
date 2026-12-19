@@ -167,3 +167,112 @@ def solve_head():
 emit("Gaps","The gaps at indices six, seven and eight","ThreeEightyFour.QuinticFit",gaps())
 emit("Coordinates","Solving the three gaps in the two leading charts",
      "ThreeEightyFour.QuinticGaps",solve_head())
+
+
+def uni(f):
+    v = nmod_poly([],p)
+    for (i,j,k),r in f.terms():
+        assert j==k==0
+        v[i]=int(r)
+    return v
+
+
+modulus = uni(H)
+unit = uni(one)
+zero = uni(ctx.constant(0))
+small = list(map(uni,[one,one,b,C,D]))
+large = [uni(reduce(f)) for f in coeffs(1,6,5)]
+root1 = list(map(uni,coeffs(1,1,1)))
+root2 = list(map(uni,coeffs(1,2,2)))
+
+
+def slot(f,i):
+    return f[i//3] if 0 <= i < 3*len(f) and i%3==0 else zero
+
+
+def valid(n,i):
+    if i>=35:
+        return True
+    d,j = (5,i) if i<16 else (6,i-16)
+    return n<=3*j and 2*j<=5*d+n and (n,i) not in [(5,15),(1,19)]
+
+
+def matrix(n):
+    """All 46 columns: p, q, and the two auxiliary odd rows."""
+    m = [[zero]*46 for _ in range(100)]
+    for j in range(34):
+        for i in range(16):
+            m[j][i] = slot(large,j-i)*(6*(i-15)-(5-n)*(j-i-18))
+        for i in range(19):
+            m[j][16+i] = slot(small,j-i)*((6-n)*(j-i-15)-5*(i-18))
+    for a,T,row,col in [(1,root1,34,35),(2,root2,43,39)]:
+        for j in range((n+8*(a+1)+2)//3):
+            for i in range(16):
+                m[row+j][i]=slot(T,j-i)*a
+            for i in range(3*a+1):
+                m[row+j][col+i]=slot(small,j-i)*(-5)
+    for i in range(46):
+        if not valid(n,i):
+            m[54+i][i]=unit
+    return m
+
+
+def inverse(m):
+    """Row operations over the quotient by the degree-fourteen relation."""
+    rows = [(v[:],{i:unit}) for i,v in enumerate(m) if any(v)]
+    for k in range(46):
+        j = next(j for j in range(k,len(rows)) if rows[j][0][k].gcd(modulus)==unit)
+        rows[j],rows[k] = rows[k],rows[j]
+        u,co = rows[k]
+        d = u[k].xgcd(modulus)[1]
+        u[:] = [v*d%modulus for v in u]
+        for i in co:
+            co[i] = co[i]*d%modulus
+        for j,(w,t) in enumerate(rows):
+            if j==k or not w[k]:
+                continue
+            a = w[k]
+            w[:] = [(v-a*r)%modulus for v,r in zip(w,u)]
+            for i,f in co.items():
+                t[i] = (t.get(i,zero)-a*f)%modulus
+    for k,(u,t) in enumerate(rows[:46]):
+        assert u==[unit if k==i else zero for i in range(46)]
+        diffs = [sum((m[j][i]*v for j,v in t.items()),zero)-u[i] for i in range(46)]
+        assert all(not a%modulus for a in diffs)
+        yield [(i,x) for i,x in sorted(t.items()) if x], [a//modulus for a in diffs]
+
+
+def num(v):
+    return sum(int(c) << (6*i) for i,c in enumerate(v))
+
+
+def codes(t):
+    return '['+','.join('(%d,%d)'%(i,num(v)) for i,v in t if v)+']'
+
+
+def cert(u):
+    co,v = u
+    return codes(co), codes((65536*i,f) for i,f in enumerate(v))
+
+
+def witness(n):
+    body = ''
+    for i,u in enumerate(inverse(matrix(n))):
+        co,v = cert(u)
+        body += f"""def mix{i} : Mix := {co}
+def rem{i} : Check.Packed.Codes := {v}
+theorem unit{i} : check {n} {i} mix{i} rem{i} = true := by decide +kernel
+
+"""
+    body += f"""theorem full : ∀ i : Fin 46, ∃ l q, check {n} i.val l q = true := by
+  intro i
+  fin_cases i
+"""
+    for i in range(46):
+        body += f"  · exact ⟨_,_,unit{i}⟩\n"
+    return body
+
+
+for n in range(1,10,2):
+    emit("Matrix"+str(n),f"A left inverse for the variation of order {n}",
+         "ThreeEightyFour.QuinticMatrix",witness(n),"Linear.Order"+str(n))
