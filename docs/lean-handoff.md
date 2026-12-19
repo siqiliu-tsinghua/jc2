@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。先核对十五种分裂图和原反端整 32，再按图排除。
+第 25 条是 (256,384) 的二十四重正角。[AtlasInput](../J2/ThreeEightyFour/AtlasInput.lean) 的 `Atlas.input` 已取得反向的非零平移、宽 3 的两侧次数界和原源。[AtlasChoices](../J2/ThreeEightyFour/AtlasChoices.lean) 已核验 11 种首次分裂选择，十二重和四重各有 3 种下一级选择。`first_list`、`dozen_list`、`four_list` 和 `input` 的公理检查已通过。这些是筛选表，仍须从正角得到各图实方程并排除。
 
 ## 复核范围和命令
 
