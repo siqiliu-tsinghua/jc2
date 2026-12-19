@@ -71,4 +71,8 @@
 
 图 12 的 $p$ 次数至多 2，六个二次单项及 $T_1,\dots,T_{16},F_0,\dots,F_{23}$ 共 46 列。用 `tools/certificates/generate384_dual.py` 生出六列和四对乘子。[Twenty.columns](../J2/ThreeEightyFour/Atlas/Twenty/Evaluation.lean) 和 `Twenty.isolate0` 至 `isolate3` 逐对核验，分别得到 $p_0^2=p_1^2=p_2^2=F_7=0$。于是 $p=0$，第一次数界和 $T_0=0$ 给出 $T=0$。若 $F\ne0$，第二式的最高项要求 $\deg F=7$，与 $F_7=0$ 矛盾。见 [Lower.vanish](../J2/ThreeEightyFour/AtlasVanish.lean)。[AtlasSeven](../J2/ThreeEightyFour/AtlasSeven.lean) 的 `seven` 已排除图 12，公理核验通过。
 
-图 13 接续 $q=6$ 的三参数消元。低层有十个二次单项和 39 个线性列，试算提示还要用秩一条件。
+## 图 13 的三个参数
+
+[AtlasThree](../J2/ThreeEightyFour/AtlasThree.lean) 的 `Seventeen.constant_ne` 利用 $A$ 的真次数为 12 排除 $c_0=0$，否则 $\deg L\le5$。由 $b=r=0$，折叠式的前三项分别消去 $y,1,c_0$，得到三个方程。用 `tools/certificates/generate384_atlas.py --seventeen` 生成四步线性消元与 42 次幂表。`Seventeen.representation` 已核验一元方程及 $u,y$ 的一元表示。
+
+接续图 13 的角恢复和低层。低层有十个二次单项和 39 个线性列，试算提示还要用秩一条件。
