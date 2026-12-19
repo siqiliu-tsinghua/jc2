@@ -21,6 +21,7 @@ structure Model (F G : Plane K) (a b J : K) : Prop where
   f0 : entry F 0 0 = 0
   g0 : entry G 0 0 = 0
   g1 : entry G 0 1 = 0
+  foot : entry F 1 0 = b*entry F 0 1
 
 theorem skip (h : Bound side P n) (a b : K) (hj : 3*j < n) :
     entry (layer a b n P) 0 j = 0 := by
@@ -32,6 +33,28 @@ theorem skip (h : Bound side P n) (a b : K) (hj : 3*j < n) :
   rw [side,wt_dir] at hh
   omega
 
+theorem foot (P : Plane K) (a b : K) :
+    entry (layer a b 3 P) 1 0 = b*entry (layer a b 3 P) 0 1 := by
+  have hh : entry (turn 3 P) 1 0 = 0 := by
+    by_contra he
+    obtain ⟨d,hd,he'⟩ := reindex_hit (mem_support_iff.mpr he :
+      idx 1 0 ∈ (reindex side (↑(3:ℕ)) 1 P).support)
+    obtain ⟨h₁,h₂⟩ := idx_eq_iff.mp he'
+    rw [side,wt_dir] at h₁
+    omega
+  have hb : border (line a b) = Polynomial.X := by simp [line]
+  have hc : border (pderiv 0 (line a b)) = Polynomial.C b := by
+    simp [line,x,y]
+  have hd := entry_dx (layer a b 3 P) 0 0
+  norm_num at hd
+  rw [← hd,layer,pderiv_subst,show pderiv 0 (x K) = 1 by simp [x],mul_one,
+    entry,entry,← border_coeff,← border_coeff,map_add,map_mul,border_subst,
+    border_subst,border_subst,hb,hc,Polynomial.comp_X,Polynomial.comp_X,Polynomial.comp_X,
+    Polynomial.coeff_add,Polynomial.coeff_mul_C,border_coeff,border_coeff,border_coeff]
+  change entry (pderiv 0 (turn 3 P)) 0 0 + entry (pderiv 1 (turn 3 P)) 0 0*b =
+    b*entry (turn 3 P) 0 1
+  simp [entry_dx,entry_dy,hh,mul_comm]
+
 theorem model [CharZero K] [IsAlgClosed K] (h : Input P Q H z) :
     ∃ (F G : Plane K) (u v J : K), Model F G u v J := by
   obtain ⟨U,V,a,b,c,J,p,q,r,hp,hq,hr,hs⟩ := ready h
@@ -40,7 +63,7 @@ theorem model [CharZero K] [IsAlgClosed K] (h : Input P Q H z) :
   have hb := edge hs.point (n := 95) hs.second hs.gridQ (m := 280) (k := 5)
     (b := b) (c := c) (by decide) (by simpa using hs.last.second)
   obtain ⟨u,v,hh⟩ := head hp hq hr hs.first hs.gridP hs.position ha
-  refine ⟨_,_,_,_,_,hh,?_,source ha hb (chartJac hs _ _) u v,?_,?_,?_⟩
+  refine ⟨_,_,_,_,_,hh,?_,source ha hb (chartJac hs _ _) u v,?_,?_,?_,foot _ u v⟩
   · exact neg_ne_zero.mpr (mul_ne_zero (div_ne_zero hs.jn (by norm_num))
       (inv_ne_zero (pow_ne_zero _ hs.point)))
   · exact skip ha _ _ (by decide)
