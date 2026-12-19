@@ -96,11 +96,11 @@
 
 接续 `Remaining.last_four`。二重轨道在 $11/3$ 终止，四重轨道在宽 1 后分为三重与单份。两条轨道均须保留实际落点和原输出的尺度。
 
-[AtlasRecast](../J2/ThreeEightyFour/AtlasRecast.lean) 的 `recast_pair` 已核验前两次换指标的源项为 $J x^{33} y$。下一步接五次平移，原表的两个半平面应分别给出清分母时指数非负、结果的总次上界。
+[AtlasRecast](../J2/ThreeEightyFour/AtlasRecast.lean) 的 `recast_pair` 已核验前两次换指标的源项为 $J x^{33} y$。[AtlasQuint](../J2/ThreeEightyFour/AtlasQuint.lean) 与 [AtlasClear](../J2/ThreeEightyFour/AtlasClear.lean) 已核验 `recast_bound`。五次平移 $L$ 满足 $\deg(\beta L^2+x^4 L(x+\eta)+b x^8)\le6$，故原有限轴两变量权重至多 $-1,-4$。代入 `Side.low` 直接给出两个总次界。
 
 ### 三个四次式的试算路线
 
-下文是待形式化的数学草稿。首个未证步骤是五次平移后两张表的次数界。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
+下文是待形式化的数学草稿。接续倒回到两张有界表后的雅可比式。设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 
 $
  s=1/F,\qquad t=t_*(s)+s^3z,\qquad

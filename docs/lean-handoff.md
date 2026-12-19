@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。图 6–8 已由 `Stage.one_double`、`two_doubles`、`three_doubles` 排除。`Remaining.last_four` 构建和公理检查通过。仅余图 9–11 的 [4,2] 四旋分支。整条尚未排除。 同页已存三张四次表的消元试算，`recast_pair` 已核验前两次换指标，接续五次平移后的次数界。
+第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。图 6–8 已由 `Stage.one_double`、`two_doubles`、`three_doubles` 排除。`Remaining.last_four` 构建和公理检查通过。仅余图 9–11 的 [4,2] 四旋分支。整条尚未排除。 同页已存三张四次表的消元试算，`recast_pair`、`recast_bound` 已核验前两次换指标及五次平移后的次数界，接续倒回后的雅可比式。
 
 ## 复核范围和命令
 
