@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 20 行，余 10 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 21 行，余 9 行，尚未合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -20,12 +20,13 @@
 | 19 | (256,384) | [Nineteen](../J2/ThreeEightyFour/Nineteen.lean)。[SideRead](../J2/ThreeEightyFour/SideRead.lean) 读出前三行权的平移量 58、60、62，[SideDet](../J2/ThreeEightyFour/SideDet.lean) 把二阶主子式第 17 格的非零性传到第 137 格，违反 [侧边界](../J2/RationalMinors/Side.lean)。 |
 | 21–23 | (256,384) | [High384](../J2/High384/End.lean)。额外水平根上第二个主子式无极点。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应同一个 `Routed` 命题。 |
 | 24 | (256,384) | [TwentyFour](../J2/ThreeEightyFour/TwentyFour.lean)。公共指标使斜率降为 1。第 35 格一次权降至二十重根 $3/2$ 分裂的第 4 格。[Twins](../J2/ThreeEightyFour/Twins.lean) 证明六处单根没有贡献，两处七重根贡献相同且非零。 |
+| 29 | (256,384) | [TwentyNine](../J2/ThreeEightyFour/TwentyNine.lean)。公共指标只有 8，除八重根外只有四个双根。四次根首个误差行在各轻根处至少三重，合计次数后在重根处至少十二重，故可提升至 $x^{14}$。斜率 $13/7$ 处的第九项与此矛盾。 |
 
 第 18 条的 [TripleColumn.input](../J2/ThreeEightyFour/TripleColumn.lean) 已由四个零矩归约到两种情形。令 $A$ 为三重根的首一位置多项式，次数 $n$ 只能为 5 或 6，轻根多项式 $H$ 的次数为 $20-3n$。插值分子 $T$ 非零且次数小于 $n-4$。`Model` 给出角的二次关系与原母钟，`Mother.primitive` 给出额外的原函数关系。[TripleVariation](../J2/ThreeEightyFour/TripleVariation.lean) 的 `Face.flat` 已核验。一次整体修正使 $x^5∣Q^3-P^4$ 后，末角第一变分两项都为零。[TripleCorrection.corrected](../J2/ThreeEightyFour/TripleCorrection.lean) 已在原点为单根时用 $Q-\lambda x^4P$ 实现整体修正，保留 `Poles.Data`。[TripleFlat.terminal](../J2/ThreeEightyFour/TripleFlat.lean) 已将 `Face.flat` 接到三重根。[TripleSquare](../J2/ThreeEightyFour/TripleSquare.lean) 的 `Terminal.early` 消掉平方商第 0 至 9 格，`Terminal.tenth` 将在节点处取零的权归约到导数与末角二阶系数的乘积。[TripleShade](../J2/ThreeEightyFour/TripleShade.lean) 已核验二阶系数 $tv^2$，其中 $3t^2-6t+1=0$，$J=-10tu^2v^5$，$u$ 为三重根处的首系数，$v$ 为一次商的第 5 格。[TripleDoubleMoments.derivative_moments](../J2/ThreeEightyFour/TripleDoubleMoments.lean) 已证明次数至多 8、在全部三重根处消失的首一权给出第 10 格的导数零矩。[TripleUniform.uniform](../J2/ThreeEightyFour/TripleUniform.lean) 已用三个导数零矩和最初四个零矩证明所有角值相同。`TripleColumn.locate` 现在保留节点分解和插值等式。[TripleSystem.system](../J2/ThreeEightyFour/TripleSystem.lean) 给出 $HT^5=\alpha L+A R$，其中 $T$ 首一，$\alpha\ne0$，$\deg T,\deg R\le n-5$。`Mother.gap` 独立给出 $A^5-HL^4$ 非零且次数为 $5n-14$。[TripleFive.System.five](../J2/ThreeEightyFour/TripleFive.lean) 已排除五节点。常数余式使母钟分解，从而四次的导数 $A'$ 整除非零常数。六节点的 [TripleDirection](../J2/ThreeEightyFour/TripleDirection.lean) 和 [TripleContact](../J2/ThreeEightyFour/TripleContact.lean) 已核验。令 $r=A/L$、$w=rT$，则 $w^5-\alpha-rR=T^5(A^5-HL^4)/L^5$ 与 $r^6A-r^2H$ 在无穷远至少消失 14 阶。用一次式和非零常数作齐次基，把 $A,H$ 展成六次和二次二元齐次式，归约为 14 个系数等式。[TripleCertificate](../J2/ThreeEightyFour/TripleCertificate.lean) 由 [生成器](../tools/certificates/generate384_triple.py) 写出两份分离泛函，Lean 逐列验证。$T=1$ 时以 $w$ 作参数，$T$ 一次时以 $w-1$ 作参数，两种情形都迫使六次式的非零首系数为零，见 [TripleSix](../J2/ThreeEightyFour/TripleSix.lean)。
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 7、11、17、20、25–30 条。
+尚余第 7、11、17、20、25–28、30 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 
@@ -34,5 +35,5 @@
 第 2 条在深度 2 的八次式上已有[三重根角方程](../J2/ThreeEightyFour/Angle.lean)。[Ratio](../J2/ThreeEightyFour/Ratio.lean) 从第 7–9 格消去辅助系数，得到第 10 格首幅与雅可比常数的关系 `Half.triple`。[Numbers](../J2/ThreeEightyFour/Numbers.lean) 验证该比值只能取一个二次式或一个五次式的根，并证明任意两根 $j,k$ 都不满足 $j^2+98jk+k^2=0$。[Pair](../J2/ThreeEightyFour/Pair.lean) 用四个矩证明两处首幅相消会导致此式。[Half.impossible](../J2/ThreeEightyFour/Octave.lean) 已证明，八次式只有单根和三重根且两者都有时，第 10 格不为零。[SplitEight](../J2/ThreeEightyFour/SplitEight.lean) 用 `parent_of_order` 把原点的重数 4 带到八重根处，排除斜率 $1/2$，其余六种分裂都在斜率 2 处。此时第 28 格降为第 10 格，故八重根的贡献不为零。四重根处第 28 格降为第 3 格，单根由权重界排除，三重根由下一次分裂排除。两点的贡献不能相消，与 `above_level` 矛盾。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.ThreeEightyFour.Second J2.ThreeEightyFour.Third J2.ThreeEightyFour.TripleColumn J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.High384.End
 ```
