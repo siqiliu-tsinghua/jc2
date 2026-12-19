@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 17 条路径](lean-384.md)已验证。第 18 条的五节点和六节点均已排除，详见 [Eighteen](../J2/ThreeEightyFour/Eighteen.lean)。接下来处理第 29 条，尝试把四次根提升至第十四行，利用八重根处斜率 $13/7$ 的第九项得到矛盾。
+另有 [ThreeEightyFour 的 17 条路径](lean-384.md)已验证。第 18 条的五节点和六节点均已排除，详见 [Eighteen](../J2/ThreeEightyFour/Eighteen.lean)。第 29 条正在处理。已核验 [Index.light_power](../J2/CommonRow/Power.lean) 给出轻双处四次根首个误差行的阶数，以及 [Split.no_lift](../J2/Approx/FirstOrbit.lean) 给出八重根处的障碍。下一步对 $q<14$ 合计各根的阶数，套 `Approx.lift`，以 $13/7$ 处第九项非零排除。
 
 ## 复核范围和命令
 
