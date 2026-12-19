@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 18 条路径](lean-384.md)已验证。第 29 条已核验。第 28 条已证明 [clock_conflict](../J2/ThreeEightyFour/SeventhClock.lean)。令 $f=g^2$ 为首一十六次列，$V$ 为指标 40 的公共行，$R$ 为四次根提升的第 11 行误差。$D=VR^3$ 次数至多 119，在双根处至少十六重。还需通过每个四重根的 $11/3$ 分面证明 $D$ 的 29 次局部系数等于同一非零常数 $\beta$ 乘 $f$ 的四次局部系数的七次方。如此即可证明 $g^{15}$ 整除 $D-12\beta S f^7$，再与双根处阶数冲突。
+另有 [ThreeEightyFour 的 18 条路径](lean-384.md)已验证。第 29 条已核验。第 26、28 条共用 $m=8,4$ 的 [clock_conflict](../J2/ThreeEightyFour/SeventhClock.lean) 及 [三分支源方程](../J2/ThreeEightyFour/ThirdSource.lean)。令 $f=g^2$ 为首一 $4m$ 次列，$V$ 为指标 $10m$ 的公共行，$R$ 为四次根提升的第 $3m-1$ 行误差。$D=VR^3$ 次数至多 $29m+3$，在双根处至少十六重。需通过四重根处的 $(3m-1)/3$ 分面证明 $D$ 的 29 次局部系数等于 $-32J/3$ 乘 $f$ 的四次局部系数的七次方，由此 $g^{15}$ 整除 $D+128J S f^7$，与双根处阶数冲突。接 `ThirdOrbit`。
 
 ## 复核范围和命令
 
