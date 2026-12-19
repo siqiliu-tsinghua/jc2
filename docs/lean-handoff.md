@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 384 次。** 接下来处理 [385–389 次的 5 条路径](../J2/ThreeEightyNine/Table.lean)。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 384 次。** 接下来处理 [385–389 次表](../J2/ThreeEightyNine/Table.lean)的第 2 条。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -11,7 +11,7 @@
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
-| 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [0 / 5](../J2/ThreeEightyNine/Table.lean) | 表已核验，路径待排除 |
+| 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [1 / 5](../J2/ThreeEightyNine/Table.lean) | [已排除第 1 条](../J2/ThreeEightyNine/Doubles.lean) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
@@ -19,7 +19,12 @@
 | 400 | [52](../J2/FourHundred/Cases.lean) | [2 / 35](../J2/FourHundred/Table.lean) | [已排除第 30、32 条](../J2/FourHundred/Index.lean) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 385–400 次共 124 条路径，已排除 3 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 385–400 次共 124 条路径，已排除 4 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+
+## 385–389 次的进度
+
+- 第 1 条 (220,385) 已由 [Doubles.track1](../J2/ThreeEightyNine/Doubles.lean) 排除。用 `DoubleTests.roots` 限制根型，`MomentOrder.top_test` 给出三个零矩，`DoubleTests.Roots.exclude` 导出矛盾。已单独通过 `J2.ThreeEightyNine.Doubles` 构建和 `J2.ThreeEightyNine.track1` 公理检查。
+- 第 2 条 (275,385) 正在尝试用 Q³/P⁴ 的第 7、8 格。若三重根集为 S，F 为它的首一节点多项式，目标是由插值得到 |S|=3 和 v(z)F′(z)² 为常量，再把两处的 t(z)z⁵F′(z) 归约到特征 337 比较。此处 v 为局部留数，t 为终角参数。
 
 ## 384 次的合并结果
 
