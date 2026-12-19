@@ -244,3 +244,110 @@ theorem EightRows.regular {assume} : den v w ≠ 0 := by
 
 
 special()
+
+def product(powers, names, scale, form):
+    c0=int(scale)
+    assert c0==scale
+    items=[]
+    if c0!=1 or not any(powers):
+        items.append(f"(Form.int ({c0}))" if form else f"({c0})")
+    for name,pow0 in zip(names,powers):
+        if pow0==0:
+            continue
+        if pow0>1:
+            name=f"(Form.power {name} {pow0})" if form else f"{name}^{pow0}"
+        items.append(name)
+    return "*".join(items)
+
+
+def encode(expr, form, *, scalars=False):
+    coords=[v,w] if scalars else unknowns+[v,w]
+    names=["Form.third","Form.fst"] if form else ["v","w"]
+    if not scalars:
+        names=[f"form{key}" if form else f"(num{key} v w)" for key in codes]+names
+        names.append("formD" if form else "(den v w)")
+    lines=[]
+    for powers,cf in S.Poly(expr,*coords).terms():
+        if not scalars:
+            powers=(*powers,2-sum(powers[:6]))
+            assert powers[-1]>=0
+        lines.append(product(powers,names,cf,form))
+    return " +\n    ".join(lines)
+
+
+def hom():
+    body=basic+params
+    for ii,expr in enumerate(equations):
+        keys=[key for key,k in zip(codes,unknowns) if expr.has(k)]
+        rewrites=", ".join(f"← p.value{key}" for key in keys)
+        body+=f"""
+def obstruction{ii} (v w : K) :=
+    {encode(expr,False)}
+
+set_option maxHeartbeats 1400000 in
+theorem EightRows.obstruction{ii} {assume} : obstruction{ii} v w = 0 := by
+  unfold Grid.obstruction{ii}
+  rw [{rewrites}]
+"""
+        if ii==0:
+            body+="  ring\n"
+        else:
+            qq,_=rems[ii-1]
+            scale=rco[ii-1]
+            lab=labels[ii+5]
+            body+=f"""  linear_combination (den v w)^2*{scale}*p.{lab}-
+    (den v w)^2*({plain((qq*scale).expand())})*p.r54
+"""
+    write("Homogenized","Exceptional","Substitute the six numerators in the last three equations",
+          body)
+
+
+def encodings():
+    body="open Check.Exact\n\n"+basic
+    for key,expr in zip(codes+["D"],list(vals)+[den]):
+        name="num"+key if key!="D" else "den"
+        body+=f"""
+def form{key} : Form :=
+    {encode(4*expr,True,scalars=True)}
+
+theorem eval_{key} (v w : K) : Form.eval w 0 v form{key} = {name} v w := by
+  norm_num [form{key},{name}]
+  ring
+"""
+    write("Numerators","Cramer Obstructions","Integer encodings of the numerators",
+          body,"Grid.Endgame")
+
+
+hom()
+encodings()
+
+def bridges():
+    body="open Check.Exact\n\n"+basic
+    targets=["poly0","Form.int 8*poly1",
+             "Form.int 64*Form.fst*Form.third*(Form.third-Form.int 1)*\n    (Form.third.power 2-Form.int 4*Form.fst-Form.int 1).power 2*poly2"]
+    outputs=["poly0","poly1","poly2"]
+    coeffs=["", "8*", "64*w*v*(v-1)*(v^2-4*w-1)^2*"]
+    for ii,expr in enumerate(equations):
+        needed=[key for key,k in zip(codes,unknowns) if expr.has(k)]+["D"]
+        revals=",".join("eval_"+k0 for k0 in needed)
+        body+=f"""
+def expanded{ii} : Form :=
+    {encode(expr,True)}
+
+set_option maxHeartbeats 1600000 in
+set_option maxRecDepth 8000 in
+theorem check{ii} : (expanded{ii}-({targets[ii]})).test = true := by decide +kernel
+
+set_option maxHeartbeats 1600000 in
+theorem bridge{ii} (v w : K) :
+    obstruction{ii} v w = {coeffs[ii]}Form.eval w 0 v {outputs[ii]} := by
+  have he := Form.sound w 0 v check{ii}
+  rw [Form.eval_sub,sub_eq_zero] at he
+  norm_num [expanded{ii},obstruction{ii},{revals}] at he ⊢
+  exact he
+"""
+    write("Bridges","Homogenized Numerators","The last three equations as bivariate polynomials",
+          body,"Grid.Endgame")
+
+
+bridges()

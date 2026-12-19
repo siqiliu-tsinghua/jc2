@@ -1,6 +1,6 @@
 # 384 次的分支证明
 
-[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证 29 行，余 1 行，尚未合并次数定理。
+[路径表](../J2/ThreeEightyFour/Table.lean)以 `Sieve.to384` 核验 `afterNine 384 384` 的 30 行。以下行号从 1 开始。已逐条验证全部 30 行，待合并次数定理。
 
 | 行号 | 次数对 | 排除证明 |
 | --- | --- | --- |
@@ -24,6 +24,7 @@
 | 20 | (288,384) | [FourOrbitEnd](../J2/ThreeEightyFour/FourOrbitEnd.lean)。三处四重共用三次坐标，反向四个轻点给出四组负幂矩，公共行和雅可比变分迫使第十一行的非零源消失。 |
 | 21–23 | (256,384) | [High384](../J2/High384/End.lean)。额外水平根上第二个主子式无极点。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应同一个 `Routed` 命题。 |
 | 24 | (256,384) | [TwentyFour](../J2/ThreeEightyFour/TwentyFour.lean)。公共指标使斜率降为 1。第 35 格一次权降至二十重根 $3/2$ 分裂的第 4 格。[Twins](../J2/ThreeEightyFour/Twins.lean) 证明六处单根没有贡献，两处七重根贡献相同且非零。 |
+| 25 | (256,384) | [Atlas](../J2/ThreeEightyFour/Atlas.lean)。分为[十五张图](lean-atlas384.md)。最后三图经两次降次与平移，化为八个标量方程，用整系数恒等式排除。 |
 | 26 | (256,384) | [TwentySix](../J2/ThreeEightyFour/TwentySix.lean)。指标 80，五个四重根处均分出斜率 $23/3$ 的三旋单根。公共行乘四次根误差的立方，与母钟插值矛盾。 |
 | 27 | (256,384) | [Half](../J2/ThreeEightyFour/Half.lean)。二十三重根的两次变分、四个主行列式与模 19 的抽取方程矛盾。 |
 | 28 | (256,384) | [TwentySix](../J2/ThreeEightyFour/TwentySix.lean)。指标 40，四重根处斜率 $11/3$。与第 26 条共用 [ThirdOrbit](../J2/ThreeEightyFour/ThirdOrbit.lean)、[ThirdLift](../J2/ThreeEightyFour/ThirdLift.lean) 和 [SeventhClock](../J2/ThreeEightyFour/SeventhClock.lean)。 |
@@ -37,8 +38,6 @@
 第 18 条的 [TripleColumn.input](../J2/ThreeEightyFour/TripleColumn.lean) 已由四个零矩归约到两种情形。令 $A$ 为三重根的首一位置多项式，次数 $n$ 只能为 5 或 6，轻根多项式 $H$ 的次数为 $20-3n$。插值分子 $T$ 非零且次数小于 $n-4$。`Model` 给出角的二次关系与原母钟，`Mother.primitive` 给出额外的原函数关系。[TripleVariation](../J2/ThreeEightyFour/TripleVariation.lean) 的 `Face.flat` 已核验。一次整体修正使 $x^5∣Q^3-P^4$ 后，末角第一变分两项都为零。[TripleCorrection.corrected](../J2/ThreeEightyFour/TripleCorrection.lean) 已在原点为单根时用 $Q-\lambda x^4P$ 实现整体修正，保留 `Poles.Data`。[TripleFlat.terminal](../J2/ThreeEightyFour/TripleFlat.lean) 已将 `Face.flat` 接到三重根。[TripleSquare](../J2/ThreeEightyFour/TripleSquare.lean) 的 `Terminal.early` 消掉平方商第 0 至 9 格，`Terminal.tenth` 将在节点处取零的权归约到导数与末角二阶系数的乘积。[TripleShade](../J2/ThreeEightyFour/TripleShade.lean) 已核验二阶系数 $tv^2$，其中 $3t^2-6t+1=0$，$J=-10tu^2v^5$，$u$ 为三重根处的首系数，$v$ 为一次商的第 5 格。[TripleDoubleMoments.derivative_moments](../J2/ThreeEightyFour/TripleDoubleMoments.lean) 已证明次数至多 8、在全部三重根处消失的首一权给出第 10 格的导数零矩。[TripleUniform.uniform](../J2/ThreeEightyFour/TripleUniform.lean) 已用三个导数零矩和最初四个零矩证明所有角值相同。`TripleColumn.locate` 现在保留节点分解和插值等式。[TripleSystem.system](../J2/ThreeEightyFour/TripleSystem.lean) 给出 $HT^5=\alpha L+A R$，其中 $T$ 首一，$\alpha\ne0$，$\deg T,\deg R\le n-5$。`Mother.gap` 独立给出 $A^5-HL^4$ 非零且次数为 $5n-14$。[TripleFive.System.five](../J2/ThreeEightyFour/TripleFive.lean) 已排除五节点。常数余式使母钟分解，从而四次的导数 $A'$ 整除非零常数。六节点的 [TripleDirection](../J2/ThreeEightyFour/TripleDirection.lean) 和 [TripleContact](../J2/ThreeEightyFour/TripleContact.lean) 已核验。令 $r=A/L$、$w=rT$，则 $w^5-\alpha-rR=T^5(A^5-HL^4)/L^5$ 与 $r^6A-r^2H$ 在无穷远至少消失 14 阶。用一次式和非零常数作齐次基，把 $A,H$ 展成六次和二次二元齐次式，归约为 14 个系数等式。[TripleCertificate](../J2/ThreeEightyFour/TripleCertificate.lean) 由 [生成器](../tools/certificates/generate384_triple.py) 写出两份分离泛函，Lean 逐列验证。$T=1$ 时以 $w$ 作参数，$T$ 一次时以 $w-1$ 作参数，两种情形都迫使六次式的非零首系数为零，见 [TripleSix](../J2/ThreeEightyFour/TripleSix.lean)。
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
-
-尚余第 25 条。
 
 第 3 条的 [Cycle.input](../J2/ThreeEightyFour/Cycle.lean) 已核验。从方向 $(17,3)$ 到 $(4,1)$ 的间距为 5。推广 `Index.ramified_four` 后得到公共指标 200，用 `Exterior.lower_rows` 将外侧斜率从 20 降到 2，并保留模 3 的格点条件。四处子分裂都在斜率 5 处，末角与 [FourClusters.Site](../J2/FourClusters/Site.lean) 相同。第 40、165 格降至末角的第 15、60 格。[Wheel.traces_mod](../J2/FourClusters/Orbit.lean) 给出原点两项的值分别为同轨非零根的 $-3$ 倍，代入 `TwinLaw` 与 `FourClusters.conflict` 矛盾。
 

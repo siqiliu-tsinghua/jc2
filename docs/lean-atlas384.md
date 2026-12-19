@@ -1,13 +1,13 @@
 # 384 次第 25 条的十五张图
 
-原路径在 [表](../J2/ThreeEightyFour/Table.lean) 中的次数为 (256,384)。本文用 [AtlasPositive](../J2/ThreeEightyFour/AtlasPositive.lean) 的分支次序。所有子图排完才能给出整条路径的矛盾。
+原路径在 [表](../J2/ThreeEightyFour/Table.lean) 中的次数为 (256,384)。本文用 [AtlasPositive](../J2/ThreeEightyFour/AtlasPositive.lean) 的分支次序。[track25](../J2/ThreeEightyFour/Atlas.lean) 已排除全部十五张图。
 
 | 图号 | 正角首分及后继 | 已有结果 |
 |---|---|---|
 | 0–2 | 整宽 1，二十三重与单根 | [AtlasEight](../J2/ThreeEightyFour/AtlasEight.lean) 的 `eight` 已排除 |
 | 3–5 | 半步的两个十二重，同轨子钟再分十一与单 | [AtlasDozen](../J2/ThreeEightyFour/AtlasDozen.lean) 的 `no_pair` 已排除 |
 | 6–8 | 四旋，分别含一、二、三个二重轨，余为单根轨 | 在 `Remaining` |
-| 9–11 | 四旋，一个二重轨与一个四重轨，四重分三与单 | 在 `Remaining`，已核验 `four_list` |
+| 9–11 | 四旋，一个二重轨与一个四重轨，四重分三与单 | [EightRows.impossible](../J2/ThreeEightyFour/Atlas.lean) 已排除 |
 | 12 | 四旋与零二十重 | [AtlasSeven](../J2/ThreeEightyFour/AtlasSeven.lean) 的 `seven` 已排除 |
 | 13 | 七旋与零十七重 | [AtlasSix](../J2/ThreeEightyFour/AtlasSix.lean) 的 `six` 已排除 |
 | 14 | 十三旋与零十一重 | [AtlasFour](../J2/ThreeEightyFour/AtlasFour.lean) 的 `four` 已排除 |
@@ -150,4 +150,4 @@ $$
 
 [AtlasCramer](../J2/ThreeEightyFour/AtlasCramer.lean) 以 $U=u^2$ 为新变量，把两对角和四个第五行系数化为六个分子恒等式，共同分母为 $80v(v-1)(v^2-4w-1)^2$。所有等式均不要求分母非零。[EightRows.regular](../J2/ThreeEightyFour/AtlasExceptional.lean) 排除两个特例。若 $v=0$，有 $w=5/52$，其余方程化为 $U$ 的三个二次式。若 $v=1$，有 $w=-32/35$，余下三个二次式改用 $q$。两种情形均由常数线性组合得 $1=0$。若 $v^2-4w-1=0$，第二个对角方程迫使 $v=0$。
 
-**待证部分。** 以六个分子公式代入 $(4,3),(4,2)$ 及 $U=u^2$，连接三个二元式。
+[AtlasHomogenized](../J2/ThreeEightyFour/AtlasHomogenized.lean) 先将 $(4,3),(4,2)$ 和 $U=u^2$ 齐次化，再由 [AtlasBridges](../J2/ThreeEightyFour/AtlasBridges.lean) 代入六个分子。分母非零时可消去公共因子，得到三个二元式。整系数恒等式与非零条件一起推出矛盾。[Atlas](../J2/ThreeEightyFour/Atlas.lean) 将这个结论应用于图 9–11，再合并已经排除的其余十二图。两条定理 `EightRows.impossible` 与 `track25` 的公理检查均只给出 `propext`、`Classical.choice`、`Quot.sound`。

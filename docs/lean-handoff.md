@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 383 次。** 继续处理 [384 次的 30 条路径](../J2/ThreeEightyFour/Table.lean)。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 383 次。** [384 次的 30 条路径](../J2/ThreeEightyFour/Table.lean)均已验证，接下来合并 `J2.Degree384`。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -10,7 +10,7 @@
 | --- | ---: | ---: | --- |
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
-| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [29 / 30](../J2/ThreeEightyFour/Table.lean) | 已排除第 1–24、26–30 条，余 1 条 |
+| 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 全部排除，待合并 |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [0 / 5](../J2/ThreeEightyNine/Table.lean) | 表已核验，路径待排除 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
@@ -25,11 +25,11 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 26 条路径](lean-384.md)已验证。第 7 条的[两个四十重水平](lean-384.md#第-7-条的两个四十重水平)已排除。384 次只余第 25 条。
+另有 [ThreeEightyFour 的 27 条路径](lean-384.md)已验证。第 7 条的[两个四十重水平](lean-384.md#第-7-条的两个四十重水平)已排除。
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。图 0–2 及 12–14 已分别由 `Atlas.eight`、`seven`、`six`、`four` 排除，`System.impossible`、`Atlas.remaining` 构建及公理检查通过。图 3–5 已由 `Atlas.no_pair` 排除。图 6–8 已由 `Stage.one_double`、`two_doubles`、`three_doubles` 排除。`Remaining.last_four` 构建和公理检查通过。仅余图 9–11 的 [4,2] 四旋分支。整条尚未排除。已从末三图推出统一的 [Remaining.quartics](../J2/ThreeEightyFour/AtlasQuartics.lean)，含四次式、归一化首式与雅可比界。已通过增量构建和公理检查。`Remaining.grid` 已平移并列出 24 个标量，已验十二个行列式系数和十三个雅可比方程，`Grid.Valid.eight` 已验，`Grid.Endgame.impossible` 已核验末端整系数恒等式，`EightRows.regular` 已排除退化分母。接续代入六个分子公式导出三个二元式。试算脚本及具体参数见十五图页。
+第 25 条是 (256,384) 的二十四重正角。[十五张图](lean-atlas384.md)均已排除，最后三图由 `Grid.EightRows.impossible` 关闭。`J2.ThreeEightyFour.track25` 的构建及公理检查已通过。
 
 ## 复核范围和命令
 
@@ -38,6 +38,7 @@
 - 新会话在仓库根目录使用[受限构建命令](lean-memory.md)。先编译正在修改的模块。新增文件按库内惯例使用 `module`，导入需要的上游模块。尚未合并的路径需要显式指定构建目标。
 
 ```sh
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Atlas
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.First J2.ThreeEightyFour.Second J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Third J2.ThreeEightyFour.Fourth J2.ThreeEightyFour.Fifth J2.ThreeEightyFour.Sixth J2.ThreeEightyFour.Ninth J2.ThreeEightyFour.Nineteen J2.ThreeEightyFour.TwentyFour J2.ThreeEightyFour.Eighteen J2.ThreeEightyFour.TwentyNine J2.ThreeEightyFour.TwentySix J2.ThreeEightyFour.FourOrbitEnd J2.ThreeEightyFour.Thirty J2.ThreeEightyFour.Seventeen J2.ThreeEightyFour.Quintic J2.ThreeEightyFour.Half J2.ThreeEightyFour.Triad J2.High384.End J2.FourOhFour.Last
 ```
 
