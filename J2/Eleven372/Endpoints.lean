@@ -18,7 +18,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {i j k d n : ℕ}
 
 namespace Pair
-variable (h : Pair P Q R f J a b)
+variable (h : Pair P Q f J a b)
 include h
 
 omit [CharZero K] [IsAlgClosed K] in
@@ -27,7 +27,7 @@ theorem left_site :
       g.eval 0 = -b ∧ g.coeff 1 = 11*b-a+1 := by
   let g := (X-1)^11 * light a b
   have he : g.eval 0 = -b := by simp [g,light,base];ring
-  refine ⟨g,⟨(h.translate 0).toFace,by simpa using h.zero,?_,he.trans_ne (neg_ne_zero.mpr h.nz)⟩,
+  refine ⟨g,⟨h.translate 0,by simpa using h.zero,?_,he.trans_ne (neg_ne_zero.mpr h.nz)⟩,
     he,?_⟩
   · rw [h.factor,map_zero,add_zero,comp_X]
     unfold g base
@@ -43,7 +43,7 @@ theorem right_site :
       g.eval 0 = a+b ∧ g.coeff 1 = 11*(a+b)+a+1 := by
   let g := (X+1)^11 * ((light a b).comp (X+1))
   have he : g.eval 0 = a+b := by simp [g,light,base]
-  refine ⟨g,⟨(h.translate 1).toFace,?_,?_,he.trans_ne h.unit⟩,he,?_⟩
+  refine ⟨g,⟨h.translate 1,?_,?_,he.trans_ne h.unit⟩,he,?_⟩
   · rw [order_comp h.monic.ne_zero (by simp),eval_add,eval_X,eval_C,zero_add,h.one]
   · rw [h.factor,map_one,mul_comp,pow_comp,base,sub_comp,pow_comp,X_comp]
     unfold g
@@ -55,20 +55,20 @@ theorem right_site :
 
 variable (D : ValuationSubring K) [CharP (ResidueField D) 19]
 
-theorem third (he : entry R 3 71 = 0) :
+theorem third (hr : Piece P Q T R 72 40) (he : entry R 3 71 = 0) :
     ∃ m n : ResidueField D, (m = 3 ∨ m = -1) ∧ (n = 3 ∨ n = -1) ∧
       ∃ v : K, Red D (v^19*(-b)^2/(J/19)^3) m ∧
         Red D ((-v)^19*(a+b)^2/(J/19)^3) n := by
   obtain ⟨g,hg,hg',_⟩ := h.left_site
   obtain ⟨l,hl,hl',_⟩ := h.right_site
-  obtain ⟨v,h₁,h₂⟩ := h.unweighted he
+  obtain ⟨v,h₁,h₂⟩ := h.unweighted hr he
   obtain ⟨m,hm,hv⟩ := hg.third D h₁
   obtain ⟨n,hn,hw⟩ := hl.third D h₂
   rw [hg'] at hv
   rw [hl'] at hw
   exact ⟨m,n,hm,hn,v,hv,hw⟩
 
-theorem fourth (hp : Bound (axis 0) P 9) :
+theorem fourth (hp : Vanishing P (y K^3*(y K-1)^3*Q)) :
     ∃ v w₀ w₁ : K, Red D (w₀^19*(-b)^9/(J/19)^4) (-3) ∧
       Red D (w₁^19*(a+b)^9/(J/19)^4) (-3) ∧
       2*(-b)*v = (5*b-a+1)*w₀ ∧ 2*(a+b)*(-v) = -(5*(a+b)+a+1)*w₁ := by

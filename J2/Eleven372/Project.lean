@@ -50,7 +50,7 @@ theorem Rows.project (h : Rows 1 a t u v w y z) :
 
 end Mother
 
-theorem Pair.project [CharZero K] (h : Pair P Q R f J a b) :
+theorem Pair.project [CharZero K] (h : Pair P Q f J a b) :
     ∃ (p q : ResidueField A), Red A a p ∧ Red A b q ∧ p ≠ 0 ∧ q ≠ 0 ∧
       p+q ≠ 0 ∧ (p+q)^7+q^7 = 0 := by
   obtain ⟨t,u,v,w,y,z,hb,H⟩ := Mother.collect h

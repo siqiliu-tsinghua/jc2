@@ -12,7 +12,7 @@
 
 下一步处理第 16 条。正向列可能有一个或两个十一重根。单根组可以直接使用 `ElevenLink.frame_direct`。双根组需要把 [372 次](../J2/Eleven372/End.lean) 的两个幅值检验推广到额外水平质量为 3 的情形，已由 [Light.regular](../J2/ThreeEightyFour/Light.lean) 证明零至六次权在该轻点都正规。用到 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean)，其余非零极点重数至多 9，高度比为 8。
 
-接下来把 `Eleven372.Pair` 的第三、第四格比较拆到 `Poles.Face` 和局部 `Piece` 上。第三格非零后，依照 `ElevenLink.frame_direct` 用 `Horizontal.crossing_shift` 取得横向次数界 9、12。沿 `X³Y` 代换把上面的正规性搬到角列，证明平移、伸缩后六次权仍有多项式留数，再用横向次数界推出第四格为零。
+[Eleven372.Pair](../J2/Eleven372/End.lean) 的第三、第四格比较已经拆到 `Poles.Face` 和局部 `Piece` 上，原 372 次分支仍通过。接下来平移、伸缩两个根到 0 和 1，用 `Pair.survives` 取得第三格非零，依照 `ElevenLink.frame_direct` 用 `Horizontal.crossing_shift` 取得横向次数界 9、12。可直接用 `Moment.Box.cutoff` 检验各幂次的第四格，再用 `Vanishing.cubic`、`Pair.incompatible`。这条较短的路线无需先搬运轻点的正规性。
 
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Light J2.High384.End

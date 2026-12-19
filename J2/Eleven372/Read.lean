@@ -86,7 +86,7 @@ theorem read (hd : G.natDegree ≤ 5)
     linear_combination H
   exact hh
 
-theorem collect (h : Pair P Q R f J a b) :
+theorem collect (h : Pair P Q f J a b) :
     ∃ t u v w y z, b = a*t ∧ Rows 1 a t u v w y z := by
   obtain ⟨G,hd,he⟩ := h.reduced
   obtain ⟨D,c,hD,hc⟩ := short_clock hd he

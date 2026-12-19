@@ -20,7 +20,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 def operator (F M G : K[X]) :=
   19*derivative F*M*G-F*derivative M*G-3*F*M*derivative G
 
-theorem Pair.reduced (h : Pair P Q R f J a b) :
+theorem Pair.reduced (h : Pair P Q f J a b) :
     ∃ G : K[X], G.natDegree = 12 ∧ operator (base K) (light a b) G = 1 := by
   have hs : nodes {0,1} = base K := by simp [nodes,base]; ring
   have hm : (base K).Monic := hs ▸ nodes_monic {0,1}

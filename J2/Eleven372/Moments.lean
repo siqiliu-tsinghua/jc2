@@ -16,53 +16,55 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q R H T U V W : Plane K} {z w a b J u L v t : K} {f g M F A B G : K[X]}
     {i j k d n : ℕ}
 
-def Vanishing (P T : Plane K) := ∃ U, Piece P T P U 72 40 ∧ entry U 4 71 = 0
+def Vanishing (P T : Plane K) := ∃ B U, Piece P T B U 72 40 ∧ border B = border P ∧ entry U 4 71 = 0
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem Vanishing.plus (h : Vanishing P T) (k : Vanishing P U) : Vanishing P (T+U) := by
-  obtain ⟨S,hs,he⟩ := h
-  obtain ⟨W,hw,hf⟩ := k
-  exact ⟨_,hs.plus hw rfl,by rw [entry_add,he,hf,add_zero]⟩
+  obtain ⟨B,S,hs,hB,he⟩ := h
+  obtain ⟨D,W,hw,hD,hf⟩ := k
+  exact ⟨_,_,hs.plus hw (hB.trans hD.symm),hB,by rw [entry_add,he,hf,add_zero]⟩
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem Vanishing.scale (h : Vanishing P T) (c : K) : Vanishing P (MvPolynomial.C c*T) := by
-  obtain ⟨S,hs,he⟩ := h
+  obtain ⟨B,S,hs,hB,he⟩ := h
   have ht := hs.scale 1 (one_ne_zero : (1:K) ≠ 0) one_ne_zero c
   simp [dilate] at ht
-  exact ⟨_,ht,by rw [entry_scale,he,mul_zero]⟩
+  exact ⟨_,_,ht,hB,by rw [entry_scale,he,mul_zero]⟩
+
+omit [CharZero K] [IsAlgClosed K] in
+theorem Vanishing.cubic (h : ∀ j : ℕ, j ≤ 6 → Vanishing P (y K^j*Q)) :
+    Vanishing P (y K^3*(y K-1)^3*Q) := by
+  have ht := (((h 6 (by decide)).plus ((h 5 (by decide)).scale (-3))).plus
+    ((h 4 (by decide)).scale 3)).plus ((h 3 (by decide)).scale (-1))
+  convert ht using 1
+  simp only [map_neg,map_ofNat,map_one]
+  ring
 
 namespace Pair
-variable (h : Pair P Q R f J a b)
+variable (h : Pair P Q f J a b)
 include h
 
-theorem test (hp : Bound (axis 0) P 9) (hj : j ≤ 6) : Vanishing P (y K^j*Q) := by
+theorem test (d : Poles.Data 3 4 3 2 24 4 P Q R f J) (hp : Bound (axis 0) P 9) (hj : j ≤ 6) : Vanishing P (y K^j*Q) := by
   have hz := h.zero
-  have ho := (h.outer_orders (z := 0) (by decide) (by decide) (by decide)
+  have ho := (d.outer_orders (z := 0) (by decide) (by decide) (by decide)
     (by omega) (by omega)).2
-  obtain ⟨S,hs⟩ := table h.table.monic (by decide) (by decide : 0 < 4) h.table.first
+  obtain ⟨S,hs⟩ := table d.table.monic (by decide) (by decide : 0 < 4) d.table.first
     (n := j+4*24) (Q := y K^j*Q) (by
       rw [Nat.cast_add,add_mul]
-      exact ((bound_y K _).pow j).mul h.table.second)
-  have he := ho.capped_moment hp (t := 8) rfl h.table h.source
+      exact ((bound_y K _).pow j).mul d.table.second)
+  have he := ho.capped_moment hp (t := 8) rfl d.table h.source
     (by decide) (G := 279) rfl (H := 372) rfl (by decide) (by decide)
     (by decide) hs (by omega) (i := 4) (by decide)
-  exact ⟨S,hs.forward 40,he⟩
+  exact ⟨_,S,hs.forward 40,rfl,he⟩
 
-theorem weighted (hp : Bound (axis 0) P 9) :
+theorem weighted (hv : Vanishing P (y K^3*(y K-1)^3*Q)) :
     ∃ v, Value (center 0 P) (y K^3*(y K+MvPolynomial.C (-1))^3*center 0 Q) 33 40 4 v ∧
       Value (center 1 P) (y K^3*(y K+MvPolynomial.C 1)^3*center 1 Q) 33 40 4 (-v) := by
   let X := y K
   let D := X^3*(X-1)^3
-  have hv : Vanishing P (D*Q) := by
-    have ht := (((h.test hp (by decide : 6 ≤ 6)).plus
-      ((h.test hp (by decide : 5 ≤ 6)).scale (-3))).plus
-      ((h.test hp (by decide : 4 ≤ 6)).scale 3)).plus ((h.test hp (by decide : 3 ≤ 6)).scale (-1))
-    convert ht using 1
-    simp only [D,X,map_neg,map_ofNat,map_one]
-    ring
-  obtain ⟨S,hs,he⟩ := hv
+  obtain ⟨B,S,hs,hB,he⟩ := hv
   obtain ⟨g,U,V,u,hg,_,hn,h₀,hU,h₁,hv,h₂⟩ :=
-    hs.at_root h.first h.monic h.degree h.one (by decide) (by decide) (by decide)
+    hs.at_root (hB.trans h.first) h.monic h.degree h.one (by decide) (by decide) (by decide)
       (by decide : 4 < 40)
   have ho (t : K) (ht : t ≠ 1) : f.rootMultiplicity t = g.rootMultiplicity t := by
     rw [h₀,rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hg.ne_zero),
@@ -87,10 +89,11 @@ theorem weighted (hp : Bound (axis 0) P 9) :
   rw [map_neg,map_one,← sub_eq_add_neg]
   exact ⟨_,hv',hv⟩
 
-theorem unweighted (he : entry R 3 71 = 0) :
+theorem unweighted (hr : Piece P Q T R 72 40) (he : entry R 3 71 = 0) :
     ∃ v, Value (center 0 P) (center 0 Q) 33 40 3 v ∧
       Value (center 1 P) (center 1 Q) 33 40 3 (-v) :=
-  (h.table.forward 40).opposing h.first h.monic h.degree h.zero h.one zero_ne_one
+  hr.opposing (hr.border_of_degree (by decide) (h.monic.pow 3)
+    (by rw [natDegree_pow,h.degree]) (one_ne_zero (α := K)) (by simpa using h.first)) h.monic h.degree h.zero h.one zero_ne_one
     h.simple (by decide) (by decide) (by decide) (by decide)
     h.source (by decide) (by decide) he
 

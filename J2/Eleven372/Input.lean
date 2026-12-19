@@ -21,8 +21,8 @@ def base (K : Type*) [Field K] : K[X] := X^2-X
 
 def light (a b : K) : K[X] := base K+C a*X+C b
 
-structure Pair (P Q R : Plane K) (f : K[X]) (J a b : K) : Prop
-    extends Poles.Data 3 4 3 2 24 4 P Q R f J where
+structure Pair (P Q : Plane K) (f : K[X]) (J a b : K) : Prop
+    extends Face 3 4 3 2 24 P Q f J where
   zero : f.rootMultiplicity 0 = 11
   one : f.rootMultiplicity 1 = 11
   simple : ∀ t : K, t ≠ 0 → t ≠ 1 → f.rootMultiplicity t ≤ 1
@@ -30,7 +30,7 @@ structure Pair (P Q R : Plane K) (f : K[X]) (J a b : K) : Prop
   nz : b ≠ 0
   unit : a+b ≠ 0
 
-theorem pattern (h : Branch P Q H z 93 3 4 69 24 3 1 3 2 11) :
+theorem pattern {d : ℕ} (h : Branch P Q H z d 3 4 69 24 3 1 3 2 11) :
     (GD.unitLeading (col H)).rootMultiplicity (z^3) = 11 ∧
     ∀ y : K, (GD.unitLeading (col H)).rootMultiplicity y ≤ 1 ∨
       (GD.unitLeading (col H)).rootMultiplicity y = 11 := by
@@ -52,10 +52,10 @@ theorem pattern (h : Branch P Q H z 93 3 4 69 24 3 1 3 2 11) :
   exact of_decide_eq_true (List.all_eq_true.mp hp _ hm)
 
 omit [CharZero K] in
-theorem normalized (h : Poles.Data 3 4 3 2 24 4 P Q R f J)
+theorem normalized (h : Face 3 4 3 2 24 P Q f J)
     (hz : f.rootMultiplicity 0 = 11) (hw : f.rootMultiplicity 1 = 11)
     (hu : ∀ y, f.rootMultiplicity y ≤ 1 ∨ f.rootMultiplicity y = 11) :
-    ∃ a b, Pair P Q R f J a b := by
+    ∃ a b, Pair P Q f J a b := by
   obtain ⟨M,hm,hf,hn⟩ := group_factor h.monic (by decide : 0 < 11)
   have hd := h.degree
   rw [hf,natDegree_mul ((nodes_monic _).pow _).ne_zero hm.ne_zero,natDegree_pow,
@@ -91,7 +91,7 @@ theorem normalized (h : Poles.Data 3 4 3 2 24 4 P Q R f J)
   simpa [light,base] using h₁
 
 theorem input (g : Routed P Q H z 3 4 69 24 69 24 3 1 3 2 11 ⟨69,3,[]⟩) :
-    ∃ U V W : Plane K, ∃ f J a b, Pair U V W f J a b := by
+    ∃ U V W : Plane K, ∃ f J a b, Pair U V f J a b ∧ Poles.Data 3 4 3 2 24 4 U V W f J := by
   obtain ⟨_,_,_,_,h,_,_⟩ := Cover.full g.toBranch (γ := 4) rfl rfl
   obtain ⟨hz,hu⟩ := pattern g.toBranch
   let f := (GD.unitLeading (col H)).comp (X+C (z^3))
@@ -104,8 +104,9 @@ theorem input (g : Routed P Q H z 3 4 69 24 69 24 3 1 3 2 11 ⟨69,3,[]⟩) :
     obtain ⟨U,V,W,J,h''⟩ := h'.rescale hw (by decide) (by decide)
     have h₂ (y : K) : (scaled w 24 f).rootMultiplicity y = f.rootMultiplicity (w*y) :=
       scaled_order_at hw h'.monic.ne_zero y
-    exact ⟨_,_,_,_,_,normalized h'' (by rw [h₂,mul_zero,h₀]) (by rw [h₂,mul_one,h₁])
-      (fun y => by rw [h₂,ho]; exact hu _)⟩
+    obtain ⟨a,b,ht⟩ := normalized h''.toFace (by rw [h₂,mul_zero,h₀]) (by rw [h₂,mul_one,h₁])
+      (fun y => by rw [h₂,ho]; exact hu _)
+    exact ⟨_,_,_,_,_,_,_,ht,h''⟩
   exfalso
   refine TwoTwentyEight.Full.impossible (p := 7) ⟨h',by decide,h₀,?_⟩ (by decide)
   intro w hw
