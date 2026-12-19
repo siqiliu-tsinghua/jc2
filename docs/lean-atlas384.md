@@ -106,7 +106,9 @@
 
 [AtlasCut](../J2/ThreeEightyFour/AtlasCut.lean)、[AtlasPieces](../J2/ThreeEightyFour/AtlasPieces.lean) 的 `Frame.pieces` 已验。未归一化时写 $P=S^2+2x^9U,\ 2Q=2S^3+6x^9SU+3x^{18}V,\ U^2-SV=x^9D$。总次至多 $8,7,6,5$。利用
 $4(Q^2-P^3)=x^{27}\{4U^3-12S^2D+x^9(9V^2-36UD)\}$
-得 $x=0$ 的首列满足 $U_0^2=S_0V_0,\ U_0^3=3 S_0^2 D_0$，花括号的横向消失阶至少 11。下一步证明四式沿 $i+j$ 消失阶至少 $4,3,2,1$。
+得 $x=0$ 的首列满足 $U_0^2=S_0V_0,\ U_0^3=3 S_0^2 D_0$，花括号的横向消失阶至少 11。
+
+[AtlasBand](../J2/ThreeEightyFour/AtlasBand.lean)、[AtlasOrders](../J2/ThreeEightyFour/AtlasOrders.lean)、[AtlasCore](../J2/ThreeEightyFour/AtlasCore.lean) 证明四式沿 $i+j$ 消失阶至少 $4,3,2,1$。若 $U_3=0$，则 $D$ 消失阶至少 3，范数的十次首式将被 $X^6$ 整除，与显式解矛盾。[AtlasRatioRows](../J2/ThreeEightyFour/AtlasRatioRows.lean)、[AtlasAligned](../J2/ThreeEightyFour/AtlasAligned.lean) 的 `Pieces.aligned` 已验。横向首行和总次首列都有 $XU=eS,\ XV=eU,\ 3XD=eV$。由立方关系，非零根的重数足以迫使 $S\mid XU$。比较相交系数可知两组的 $e\ne0$ 相同。接续 $i+2j$ 界和次行。
 
 设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 

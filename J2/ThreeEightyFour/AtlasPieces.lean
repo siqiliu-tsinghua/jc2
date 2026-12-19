@@ -14,6 +14,7 @@ variable {K : Type*} [Field K] {P Q H U V R G W : Plane K} {f L : K[X]} {a b c J
 
 structure Pieces (P Q S U V D : Plane K) (z v d : K) : Prop where
   zn : z ≠ 0
+  vn : v ≠ 0
   diff : z ≠ v
   dn : d ≠ 0
   first : RayData P 2 d
@@ -85,7 +86,7 @@ theorem Frame.pieces (h : Frame R G S a b c z v w d J)
   obtain ⟨U,hu⟩ := cut_one h.square
   obtain ⟨V,hv⟩ := cut_two hu hs (by rw [h.start,border_fold h.mate]) hn.divides
   obtain ⟨D,he⟩ := cut_three hu hv hs hn.divides
-  exact ⟨U,V,D,h.zn,h.diff,h.dn,h.first,h.second,h.start,h.small,h.large,h.root,
+  exact ⟨U,V,D,h.zn,h.vn,h.diff,h.dn,h.first,h.second,h.start,h.small,h.large,h.root,
     hu,hv,he,hn⟩
 
 end J2.ThreeEightyFour.Atlas
