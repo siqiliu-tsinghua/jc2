@@ -44,3 +44,4 @@ $$
 - [TwelveJac](../J2/ThreeEightyFour/TwelveJac.lean) 的 `EvenPair.rows` 读取所有三行，其中 `lastFactor B D E` 为 $2F$。已由 [TwelveFactors](../J2/ThreeEightyFour/TwelveFactors.lean) 的 `EvenPair.at_root` 和 `EvenPair.differential` 证明 $D\mid 2CD''+3C'D'$。
 - [TwelveDepth](../J2/ThreeEightyFour/TwelveDepth.lean) 已证 `depth_degree` 和 `step_depth`。[TwelveInvariant](../J2/ThreeEightyFour/TwelveInvariant.lean) 的 `Attached.invariants` 取平移后各格的 384 倍，证明两个不变量的次数分别不超过 54 和 72。
 - [TwelveBounds](../J2/ThreeEightyFour/TwelveBounds.lean) 的 `Column.factors` 已核验 `Factors T D R`。这里 $R=D(2F)$ 恰为 14 次，$D$ 为 6 次，$D\mid R$，且两式 $7T'R-2TR'=c\ne0$ 和 $D\mid 2TD''+3T'D'$ 均已证明。
+- [TwelveAffine](../J2/ThreeEightyFour/TwelveAffine.lean) 的 `Column.special` 已得 $h^2+14h-19=0$ 和 `Factors (special h) D R`，其中 `special h` 为 $(X^2+h)^2+40(1-h)(X+1)$。
