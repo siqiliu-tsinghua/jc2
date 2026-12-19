@@ -17,10 +17,11 @@ variable [CharZero K] [IsAlgClosed K]
 
 /-- A linear estimate for a union of small poles, using the largest
 individual multiplicity instead of the total size of the group. -/
-theorem Table.cost (t : Table P Q B m N d M) (hm : 0 < m)
+theorem Table.cost_with_rounding (t : Table P Q B m N d M) (hm : 0 < m)
     (hs : Ratio P Q E F c) (hc : c*m ≤ E) (hi : i+2*E < N)
     (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (ha : (block M I J).det.coeff i ≠ 0)
-    (hl : ∀ z, 0 < (border B).rootMultiplicity z → n*(border P).rootMultiplicity z ≤ E) :
+    (hl : ∀ z, 0 < (border B).rootMultiplicity z → n*(border P).rootMultiplicity z ≤
+      E + ((border P).rootMultiplicity z - 1)) :
     h*(F+n-E) ≤ i := by
   have hd : X^(h*min (F+n-E) (i+1)) ∣ (block M I J).det := by
     apply det_dvd
@@ -36,9 +37,11 @@ theorem Table.cost (t : Table P Q B m N d M) (hm : 0 < m)
       ((hs.multiply _).centered z) (less_count hc hkm)
     have ht := hl z (by omega)
     rw [hp] at ht
-    have hlt : ((E:ℤ)+j-F)*k < (n:ℤ)*k :=
-      mul_lt_mul_of_pos_right (by omega) (Int.natCast_pos.mpr hk)
-    exact hlt.not_ge ((show (n:ℤ)*k ≤ E by exact_mod_cast ht).trans hle)
+    have hlt : ((E:ℤ)+j-F)*k ≤ ((n:ℤ)-1)*k :=
+      mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)
+    rw [sub_mul (n:ℤ),one_mul] at hlt
+    have ht' : (n:ℤ)*k ≤ (E:ℤ)+↑(k-1 : ℕ) := by exact_mod_cast ht
+    omega
   have hle : h*min (F+n-E) (i+1) ≤ i := le_of_not_gt fun ht => ha (X_pow_dvd_iff.mp hd _ ht)
   rcases le_total (F+n-E) (i+1) with h|g
   · rwa [min_eq_left h] at hle
@@ -47,6 +50,16 @@ theorem Table.cost (t : Table P Q B m N d M) (hm : 0 < m)
   · simp [h₀]
   have := Nat.le_mul_of_pos_left (i+1) (Nat.pos_of_ne_zero h₀)
   omega
+
+/-- A linear estimate for a union of small poles, using the largest
+individual multiplicity instead of the total size of the group. -/
+theorem Table.cost (t : Table P Q B m N d M) (hm : 0 < m)
+    (hs : Ratio P Q E F c) (hc : c*m ≤ E) (hi : i+2*E < N)
+    (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (ha : (block M I J).det.coeff i ≠ 0)
+    (hl : ∀ z, 0 < (border B).rootMultiplicity z → n*(border P).rootMultiplicity z ≤ E) :
+    h*(F+n-E) ≤ i := by
+  apply t.cost_with_rounding hm hs hc hi hI hJ ha
+  exact fun z hz => (hl z hz).trans (Nat.le_add_right ..)
 
 /-- When the light poles cost at least the last increment 2h−1, equality
 is attained on the main pole. In a tie one row may come from elsewhere. -/
