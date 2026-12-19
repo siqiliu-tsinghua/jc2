@@ -13,8 +13,10 @@
 
 另有独立引理 [Light.regular](../J2/ThreeEightyFour/Light.lean)，用 [Fraction.regular_below_ratio](../J2/RationalMoment/BelowRatio.lean) 证明第 16 条零至六次权在水平轻点正规。上述排除直接用横向次数界，未依赖这一引理。
 
-尚余第 1–7、9、11、17–20、24–30 条。下一步核对第 1–3、9、18 条的三重根及中间边。
+尚余第 1–7、9、11、17–20、24–30 条。
+
+第 1、2 条共用 [Origin.input](../J2/ThreeEightyFour/Origin.lean)。中间边的公共指标为 150，原方程和[修正公共行](../J2/CommonRow/Exterior.lean)给出外侧重数同时是 9、12 的倍数。用 [Exterior.lower](../J2/CommonRow/Lower.lean) 逐次平移将外侧斜率从 10 降到 2，保留原点在第 30、125 格的 `TwinLaw`。第 1 条的[四重根局部比较](../J2/ThreeEightyFour/Quartet.lean)已通过，公共指标只允许三种整数分裂。下一步从 `Clock 8 24` 得出非零根满足 $a^2-ab+b^2=0$，再以三个零矩排除。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.High384.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeEightyFour.Quartet J2.ThreeEightyFour.Eleven J2.ThreeEightyFour.Eight J2.ThreeEightyFour.Twenty J2.ThreeEightyFour.Double J2.ThreeEightyFour.Light J2.High384.End
 ```
