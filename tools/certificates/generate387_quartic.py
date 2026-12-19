@@ -247,8 +247,206 @@ theorem degenerate_ok : Form.test (28,18,14) 61 7056
 """
     emit("Readback","ThreeEightyNine.Quartic.Steps","Projection from the quartic and the chart at infinity",body)
 
+from math import comb
+
+def ux(a):
+    return ctx.from_dict({(i,0,0,0):int(c) for i,c in enumerate(a.coeffs()) if c})
+
+def unis(g):
+    coeff={}
+    for (a,b,c,d),v in g.terms():
+        assert not c and not d
+        coeff.setdefault(b,nmod_poly([],p))[a]=int(v)
+    return [coeff.get(i,nmod_poly([],p)) for i in range(max(coeff,default=-1)+1)]
+
+def polys(gg):
+    return sum((ux(g)*y**i for i,g in enumerate(gg)),zero)
+
+def at_roots(coords):
+    a,b,c=coords
+    u=ux(a)
+    f=y**4+y**3+x*y**2+ux(b)*y+ux(c)
+    H=y**2*(4*y**3+3*y**2+2*x*y+ux(b))**3
+    def reduce(g):
+        P=unis(g)
+        v=zero
+        while len(P)>4:
+            h=P.pop()%a
+            v+=ux(h)*y**(len(P)-4)
+            P[-1]-=h
+            P[-2]-=h*nmod_poly([0,1],p)
+            P[-3]-=h*b
+            P[-4]-=h*c
+        q=polys([r%a for r in P])
+        t=g-f*v-q
+        w=polys([r//a for r in unis(t)])
+        assert g==f*v+u*w+q
+        return q,v,w
+    def table(g,n):
+        rs=[reduce(g)]
+        for j in range(n):
+            rs.append(reduce(y*rs[-1][0]))
+        return rs
+    h=table(H,13)
+    k=table(h[0][0]**2,26)
+    def co(rs):
+        powers=[unis(g) for g,_,_ in rs]
+        n=len(rs)-1
+        return [sum(comb(n,i)*ux(g[j])*y**(n-i) for i,g in enumerate(powers))
+                for j in range(4)]
+    return h,k,co(h),co(k),reduce
+
+def vectors(coords):
+    h,k,r,t,_=at_roots(coords)
+    return [r[i]*t[j]-r[j]*t[i] for i,j in [(1,2),(1,3),(2,3)]]
+
+def bezout(g,h,a):
+    """A univariate Euclidean calculation modulo a. All identities are lifted back."""
+    def red(poly):
+        return polys([v%a for v in unis(poly)])
+    def inv(t):
+        k,w,_=t.xgcd(a)
+        if k.degree()!=0:raise ValueError(k.degree())
+        return ux(w)
+    A,B=red(g),red(h)
+    r,s,t,u=one,zero,zero,one
+    while B:
+        T=unis(B)
+        deg=len(T)-1
+        v=inv(T[-1])
+        q=zero
+        while A and len(unis(A))>deg:
+            S=unis(A)
+            w=red(ux(S[-1])*v)*y**(len(S)-len(T))
+            q+=w
+            A=red(A-B*w)
+        A,B=B,A
+        r,s,t,u=t,u,red(r-t*q),red(s-u*q)
+    if len(unis(A))!=1:raise ValueError('bad gcd '+str(len(unis(A))-1))
+    d=inv(unis(A)[0])
+    return red(r*d),red(s*d)
+
+def bulky(g):
+    """Split the first variable into blocks of 110 base-64 digits."""
+    if not g:return '0'
+    ts=g.to_dict()
+    terms=[]
+    for lo in range(0,max(i for i,_,_,_ in ts)+1,110):
+        poly=ctx.from_dict({(i-lo,j,k,l):c for (i,j,k,l),c in ts.items()
+                            if lo<=i<lo+110})
+        terms.append((f'Form.power .fst {lo} * ' if lo else '')+data(poly))
+    return '('+' + '.join(terms)+')'
+
+def tt(g):
+    return ctx.from_dict({(i,0,j,k):c for (i,j,k,l),c in g.terms()})
+
+def quotient_data(coords):
+    h,k,r,t,reduce=at_roots(coords)
+    def coeffs(A):
+        return [ux(f) for f in unis(A)]
+    def total(g,n):
+        q,v,w=zero,zero,zero
+        for j in range(n+1):
+            f,u,a=reduce((g*comb(n,j))*y**j)
+            q+=tt(f)*y**(n-j)
+            v+=tt(u)*y**(n-j)
+            w+=tt(a)*y**(n-j)
+        return q,v,w
+    f0,u0,v0=h[0]
+    g0,w0,l0=k[0]
+    def combined(g):
+        q,v,w=zero,zero,zero
+        for j in range(27):
+            xz=ctx.from_dict({(i,k,0,0):c for (i,l,k,_),c in g.terms() if l==j})
+            f,u,a=reduce(xz)
+            q+=tt(f)*y**j
+            v+=tt(u)*y**j
+            w+=tt(a)*y**j
+        return q,v,w
+    a,b,c=coords
+    F=z**4+z**3+x*z**2+ux(b)*z+ux(c)
+    G=z**2*(4*z**3+3*z**2+2*x*z+ux(b))**3
+    v=tt(f0)
+    lin=sum(g*z**i for i,g in enumerate(r))
+    for i,g,ans,(q,u,w) in [
+            ('base',G,coeffs(f0),tuple(map(tt,h[0]))),
+            ('square',v**2,coeffs(g0),tuple(map(tt,k[0]))),
+            ('direction',v*(z+y)**13,r,total(f0,13)),
+            ('doubled',lin**2,t,combined(lin**2))]:
+        assert g==q+u*F+w*ux(a)
+        assert q==sum(r*z**j for j,r in enumerate(ans))
+        yield i,ans,u,w
+
+def key(f):
+    return '['+','.join(str(digits(a)) for a in unis(f))+']'
+
+def local_checks(coords):
+    body="""def line : List ℕ → Form
+  | [] => 0
+  | h::t => Form.series 110 h + Form.snd * line t
+
+def value (a b c d : List ℕ) : Form :=
+  line a + .third * (line b + .third * (line c + .third * line d))
+
+def quartic : Form :=
+  Form.power .third 4 + Form.power .third 3 + .fst * Form.power .third 2 +
+    second * .third + third
+
+def amplitude : Form := Form.power .third 2 *
+  Form.power (4 * Form.power .third 3 + 3 * Form.power .third 2 + 2 * .fst * .third + second) 3
+
+"""
+    inputs=['amplitude','baseVal*baseVal','baseVal * Form.power (.third+.snd) 13',
+            'directionVal*directionVal']
+    shapes=[(336,2,12),(224,3,7),(224,16,17),(224,30,7)]
+    for (i,coeffs,u,w),g,(d,e,n) in zip(quotient_data(coords),inputs,shapes):
+        for j,coef in enumerate(coeffs):
+            body+=f'def {i}{j} : List ℕ := {key(coef)}\n'
+        names=' '.join(f'{i}{j}' for j in range(4))
+        body+=f"""
+def {i}Val := value {names}
+def {i}X : Form := {bulky(u)}
+def {i}Y : Form := {bulky(w)}
+
+theorem {i}_reduction : Form.test ({d},{e},{n}) 61 {d*e*n}
+    ({g} - {i}Val - {i}X * quartic - {i}Y * rel) = true := by decide +kernel
+
+"""
+    emit('RootTables','ThreeEightyNine.Quartic.Projection','Evaluating the two powers at any root of the quartic',body)
+
+def congruence(coords):
+    a=coords[0]
+    A,_,B=vectors(coords)
+    u,v=bezout(A,B,a)
+    def div_rel(g):
+        q=polys([r//a for r in unis(g)])
+        assert g==ux(a)*q
+        return q
+    w=div_rel(one-u*A-v*B)
+    C=ux(unis(A)[39])
+    _,d,_=unis(C)[0].xgcd(a)
+    w0=div_rel(one-C*ux(d))
+    body="""def cross (i j r s : List ℕ) : Form := line i * line s - line j * line r
+
+def det12 := cross direction1 direction2 doubled1 doubled2
+def det23 := cross direction2 direction3 doubled2 doubled3
+def detConst := cross base1 base2 square1 square2
+
+"""
+    for name,g in zip(['mulA','mulB','mulT','mulConst','mulTop'],[u,v,w,ux(d),w0]):
+        body+=f'def {name} : Form := {bulky(g)}\n'
+    body+="""
+theorem det_ok : Form.test (334,81,1) 61 27054
+    (1 - mulA * det12 - mulB * det23 - mulT * rel) = true := by decide +kernel
+
+theorem const_ok : Form.test (334,3,1) 61 1002
+    (1 - mulConst * detConst - mulTop * rel) = true := by decide +kernel
+"""
+    emit('Bezout','ThreeEightyNine.Quartic.RootTables','The two cross products cannot both vanish',body)
 
 if __name__ == '__main__':
     result=action_data()
     walk(*result)
     readback(*result)
+    local_checks(result[-1])
+    congruence(result[-1])
