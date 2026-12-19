@@ -83,8 +83,27 @@ $$
 
 [`System.obstruction`](../J2/Octuple380/Minors.lean) 用 $P_1=b^2-(V_*)_{38}$，$P_2=-(V_*)_{39}$，$P_3=-(V_*)_{40}$ 消去 $t$，得到 `Compatible f U H`。这三个齐次二阶子式权为 40、41、42，未除以 $f_1,f_2,f_3$ 中的任何一个。以上模块均已增量构建通过。
 
+## 7 处特化与纯幂情形
+
+[伸缩](../J2/Octuple380/Dilation.lean)和[降模](../J2/Octuple380/Reduction.lean)保留三个子式。
+[收缩引理](../J2/Good/Multiple.lean)将间隙写成 $21=3\cdot7$，先除去 7，再提取 7 的倍数项。记这个提取运算为 $[P]_7=\sum_i P_{7i}X^i$，上划线表示系数的七次幂。
+[特化定理](../J2/Octuple380/Special.lean)给出剩余域中的三表 $f,g,L$，常数项为 1，次数至多为 $8,13,19$，不全为 1。此处 $L$ 是两幂差的商。写 $f^5-g^3=cX^{21}L$，$W=[Lg^4]_7$，则
+
+$
+(3W+\delta W)\bar g-(\delta\bar g)W=3[f^4g^3]_7\bar g .
+$
+
+[纯幂排除](../J2/Octuple380/Pure.lean)已证明 $c\ne0$。若 $c=0$，则 $f=A^3,g=A^5$，$\deg A\le2$。
+取 $D=\bar A$，$V=[LA^6]_7$，$B=[A^6]_7$，得到
+$(3V+\delta V)D-3V\delta D=3BD^2$。
+最高两项给出 $B=1$，前四项给出 $D_1^2=4D_2$。于是 $A$ 是一次式的平方，代回 $B=1$ 得 $A=1$。再由辅助方程推出 $L=1$，矛盾。
+
+[四因子分解](../J2/Octuple380/Factors.lean)已利用 $5i\equiv3j\pmod 7$ 得到
+$f=A^2BD^7$、$g=AB^4E^7$，四个常数项为 1，且
+$2\deg A+\deg B+7\deg D\le8$，$\deg A+4\deg B+7\deg E\le13$。
+
 ## 待证步骤
 
-将角方程和三个子式一起在 7 处特化，须处理次数下降和 $f^5=g^3$ 的情形。拟利用 [`Good.Balance`](../J2/Good/Balance.lean) 的辅助多项式，在特征零先除去 7，再看 7 的倍数位置。其余情形可利用 $5i\equiv3j\pmod 7$ 将剩余域中两表写成 $f=A^2BD^7$、$g=AB^4C^7$，按四个次数的界处理。
+令 $N=AD^5$，$M=BE^3$，$R=AB^3E^4$。将两幂差乘 $g^4$ 后收缩，利用 $(RN)^7=f^5g^4$ 和 $RM=g$ 提取 $N-M$ 的前三项，再将收缩方程及三个子式按四因子的次数界消元。
 
 得到 `False` 后，按[交接总表](lean-handoff.md)合并四条路径。
