@@ -42,7 +42,8 @@ structure Pivot (q : ℕ) (U V H e Z w c : K[X]) : Prop where
 variable [CharP K p]
 
 theorem Blocks.pivot [IsAlgClosed K] (h : Blocks q A D L f U V H) (hp : 40 < p) :
-    ∃ e Z w c, Pivot q U V H e Z w c ∧ -9*f = w+8*e*V+8*e*Z := by
+    ∃ e Z w c, Pivot q U V H e Z w c ∧ -9*f = w+8*e*V+8*e*Z ∧
+      c = 108*L+144*e*f+64*e^2*V-8*e*w := by
   have df := h.large hp
   have hq := h.range
   obtain ⟨_,dv,_,du⟩ := h.sizes hp
@@ -60,10 +61,11 @@ theorem Blocks.pivot [IsAlgClosed K] (h : Blocks q A D L f U V H) (hp : 40 < p) 
       dsimp only [w,s,c]
       linear_combination 27*h.square
     linear_combination -h₁ - 8*e*w*he - 8*e^2*hw
-  refine ⟨e,Z,w,c,⟨hq,by omega,by omega,by omega,?_,de,by omega,he,hw,hc⟩,?_⟩
+  refine ⟨e,Z,w,c,⟨hq,by omega,by omega,by omega,?_,de,by omega,he,hw,hc⟩,?_,?_⟩
   · rintro rfl
     exact h.highest hp (by omega)
-  dsimp only [w,s]
+  · dsimp only [w,s]; ring
+  dsimp only [c,s]
   ring
 
 namespace Pivot
