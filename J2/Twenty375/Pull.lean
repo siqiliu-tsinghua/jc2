@@ -27,11 +27,11 @@ private theorem raw_bound (hs : Bound (dir (-1) 1) R n) (hx : Bound (axis 0) R i
   rw [wt_dir,idx_left,idx_right,Int.toNat_of_nonneg (sub_nonneg.mpr (hs _ hu)),wt_dir]
   omega
 
-private theorem pull_bound (hs : Bound (dir (-1) 1) R n) (hx : Bound (axis 0) R i) (z : K) :
+theorem pull_bound (hs : Bound (dir (-1) 1) R n) (hx : Bound (axis 0) R i) (z : K) :
     Bound (dir 1 1) (pull z n R) (↑(i+n:ℕ)) :=
   (raw_bound hs hx).subst (bound_x K _) (bound_center (by decide) _)
 
-private theorem raw_zoom (hs : Bound (dir (-1) 1) R n) :
+theorem raw_zoom (hs : Bound (dir (-1) 1) R n) :
     zoom 1 1 (reindex (dir (-1) 1) n 1 R) = x K^n*R := by
   rw [R.as_sum,map_sum,map_sum,Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -44,7 +44,7 @@ private theorem raw_zoom (hs : Bound (dir (-1) 1) R n) :
     mul_pow,← mul_assoc (x K ^ _),← pow_add,he,pow_add,monomial_pair]
   ring
 
-private theorem pull_chart (hs : Bound (dir (-1) 1) R n) (z : K) :
+theorem pull_chart (hs : Bound (dir (-1) 1) R n) (z : K) :
     chart z (pull z n R) = x K^n*R := by
   have hu (W : Plane K) : center z (center (-z) W) = W := by
     simp [center,subst_subst,add_assoc]

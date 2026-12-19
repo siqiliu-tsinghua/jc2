@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。第 30 条有一个十二重根和两个轻双根，公共指标只可能为 56 或 72。[CommonRow.Quartic](../J2/CommonRow/Quartic.lean) 已证缩放后公共行次数为 3 或 5 时，六次式除以四次式的余式必有三次项。[LightSixteen](../J2/ThreeEightyFour/LightSixteen.lean) 的 `Twelve.response` 已在两指标下证明，任一总次数至多 5 且首行是 `X*(X-C z)^4` 的权，乘 `Q/P` 后在十二重根 `z` 处第 24 格留数非零。[FiveTwelve](../J2/ThreeEightyFour/FiveTwelve.lean) 的 `Twelve.five` 已取四次平移权排除指标 72。还需排除指标 56 的整数分裂，宽 7 的十二重首行分出二、三或四个三重根，其余均为单根。
+另有 [ThreeEightyFour 的 21 条路径](lean-384.md)已验证。第 20 条已核验。第 30 条有一个十二重根和两个轻双根，公共指标只可能为 56 或 72。[CommonRow.Quartic](../J2/CommonRow/Quartic.lean) 已证缩放后公共行次数为 3 或 5 时，六次式除以四次式的余式必有三次项。[LightSixteen](../J2/ThreeEightyFour/LightSixteen.lean) 的 `Twelve.response` 已在两指标下证明，任一总次数至多 5 且首行是 `X*(X-C z)^4` 的权，乘 `Q/P` 后在十二重根 `z` 处第 24 格留数非零。[FiveTwelve](../J2/ThreeEightyFour/FiveTwelve.lean) 的 `Twelve.five` 已取四次平移权排除指标 72。[IntegralTwelve.integral](../J2/ThreeEightyFour/IntegralTwelve.lean) 已把指标 56 的八个整数分裂归一到 `Twelve.Column`。十二次首行只含二至四个三重根及单根。对 `i>4` 且 `i+deg A≤10`，多项式权 `A` 乘 `Q/P` 的第 i 格留数为零。下一步以在三重根处取零的权读取第 5、6 格。
 
 接下来推进第 30 条指标 56，另余第 7、11、17、25、27 条。
 
