@@ -40,6 +40,7 @@ theorem raise_entry (hp : Bound (dir 3 (-2)) P ↑(4*e:ℕ)) (he : 4*e + 2*j = m
 structure Table (P : Plane K) (e : ℕ) : Prop where
   monic : MonicY P (4*e)
   top : Bound (dir 3 11) P ↑(44*e:ℕ)
+  side : Bound (dir 1 3) P ↑(14*e:ℕ)
   low : ∀ i j, i+3*j < 4*e → entry P i j = 0
   parity : ∀ i j, entry P i j ≠ 0 → 2 ∣ i+j
   lead : entry P (11*e) e ≠ 0
@@ -47,16 +48,18 @@ structure Table (P : Plane K) (e : ℕ) : Prop where
 theorem Shape.grid (h : Shape P e) :
     ∃ d : K, d ≠ 0 ∧ Table (C d*raise e P) e := by
   have hs (n : Exponent) (hn : n ∈ (raise e P).support) :
-      4*e ≤ n 0+3*n 1 ∧ 3*n 0+11*n 1 ≤ 44*e ∧ 2 ∣ n 0+n 1 := by
+      4*e ≤ n 0+3*n 1 ∧ 3*n 0+11*n 1 ≤ 44*e ∧ n 0+3*n 1 ≤ 14*e ∧ 2 ∣ n 0+n 1 := by
     obtain ⟨v,hv,rfl⟩ := reindex_hit hn
     have hx := h.tilt v hv
     have hy := h.top v hv
+    have hz := h.high v hv
+    rw [wt_axis] at hz
     rw [wt_dir] at hx hy ⊢
     simp only [idx_left,idx_right]
     omega
   let u := entry P (4*e) (4*e)
   have hu : u ≠ 0 := h.corner
-  refine ⟨u⁻¹,inv_ne_zero hu,⟨?_,?_⟩,?_,?_,?_,?_⟩
+  refine ⟨u⁻¹,inv_ne_zero hu,⟨?_,?_⟩,?_,?_,?_,?_,?_⟩
   · apply Bound.C_mul
     intro n hn
     have := hs n hn
@@ -78,6 +81,11 @@ theorem Shape.grid (h : Shape P e) :
     have := hs n hn
     rw [wt_dir]
     omega
+  · apply Bound.C_mul
+    intro n hn
+    have := hs n hn
+    rw [wt_dir]
+    omega
   · intro i j hl
     rw [entry_scale]
     suffices entry (raise e P) i j = 0 by simp [this]
@@ -87,7 +95,7 @@ theorem Shape.grid (h : Shape P e) :
     omega
   · intro i j hn
     rw [entry_scale] at hn
-    simpa using (hs _ (mem_support_iff.mpr (right_ne_zero_of_mul hn))).2.2
+    simpa using (hs _ (mem_support_iff.mpr (right_ne_zero_of_mul hn))).2.2.2
   rw [entry_scale,raise_entry h.tilt (j := e*5) (by omega)]
   exact mul_ne_zero (inv_ne_zero hu) h.lead
 
