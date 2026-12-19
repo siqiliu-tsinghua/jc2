@@ -105,7 +105,9 @@
 [AtlasDegree](../J2/ThreeEightyFour/AtlasDegree.lean) 以首列在 $0$ 的重数和横次上界推出范数总次至多 20。[AtlasNormRow](../J2/ThreeEightyFour/AtlasNormRow.lean)、[AtlasExactRow](../J2/ThreeEightyFour/AtlasExactRow.lean)、[AtlasNorm](../J2/ThreeEightyFour/AtlasNorm.lean) 证明等号。记 $D=X^3(X-d)$，横次 10 行满足 $8D^2g'-10g(D^2)'=k D^3$，其中 $k\ne0$。齐次解在 $d$ 处阶数将为 $5/2$，故解唯一。显式解正比于 $X^4(X-d)^2(128X^4-64dX^3-16d^2X^2-8d^3X-5d^4)$。其次数 10 强制范数总次达到 20，首式正比于 $\{X^2(X+c_T)(X+c_T-c_D)\}^5$。`Frame.normal` 构建与公理检查通过。
 
 [AtlasCut](../J2/ThreeEightyFour/AtlasCut.lean)、[AtlasPieces](../J2/ThreeEightyFour/AtlasPieces.lean) 的 `Frame.pieces` 已验。未归一化时写 $P=S^2+2x^9U,\ 2Q=2S^3+6x^9SU+3x^{18}V,\ U^2-SV=x^9D$。总次至多 $8,7,6,5$。利用
-$4(Q^2-P^3)=x^{27}\{4U^3-12S^2D+x^9(9V^2-36UD)\}$
+$$
+4(Q^2-P^3)=x^{27}\{4U^3-12S^2D+x^9(9V^2-36UD)\}
+$$
 得 $x=0$ 的首列满足 $U_0^2=S_0V_0,\ U_0^3=3 S_0^2 D_0$，花括号的横向消失阶至少 11。
 
 [AtlasBand](../J2/ThreeEightyFour/AtlasBand.lean)、[AtlasOrders](../J2/ThreeEightyFour/AtlasOrders.lean)、[AtlasCore](../J2/ThreeEightyFour/AtlasCore.lean) 证明四式沿 $i+j$ 消失阶至少 $4,3,2,1$。若 $U_3=0$，则 $D$ 消失阶至少 3，范数的十次首式将被 $X^6$ 整除，与显式解矛盾。[AtlasRatioRows](../J2/ThreeEightyFour/AtlasRatioRows.lean)、[AtlasAligned](../J2/ThreeEightyFour/AtlasAligned.lean) 的 `Pieces.aligned` 已验。横向首行和总次首列都有 $XU=eS,\ XV=eU,\ 3XD=eV$。由立方关系，非零根的重数足以迫使 $S\mid XU$。比较相交系数可知两组的 $e\ne0$ 相同。
@@ -115,14 +117,18 @@ $4(Q^2-P^3)=x^{27}\{4U^3-12S^2D+x^9(9V^2-36UD)\}$
 [AtlasSpot](../J2/ThreeEightyFour/AtlasSpot.lean)、[AtlasSites](../J2/ThreeEightyFour/AtlasSites.lean) 用局部坐标的雅可比单位把两处换元接回折叠表。`Frame.axis` 给出原轴权 $(1,4)$，`Frame.double` 给出二重父权 $(3,11)$。[AtlasSiteOrders](../J2/ThreeEightyFour/AtlasSiteOrders.lean)、[AtlasTwelfth](../J2/ThreeEightyFour/AtlasTwelfth.lean) 分别给出 $S,U,V$ 下界 $7,5,3$ 和 $21,15,9$。二重处雅可比单位迫使范数真阶 132。若 $V$ 阶至少 13，则 $S,U$ 阶至少 $22,17$，故 $D$ 阶至少 7。由于 $7\notin 3\mathbb N+11\mathbb N$，$D,U$ 阶至少 $8,18$，从而范数阶至少 133，矛盾。`Pieces.nonvanishing` 已验。
 
 [AtlasChainData](../J2/ThreeEightyFour/AtlasChainData.lean) 归一化 $U=eI,V=e^2 M$，以下 $D$ 也除以 $e^2$，即 $I^2-SM=x^9D$。记 $Z=S-yI$。[AtlasDifference](../J2/ThreeEightyFour/AtlasDifference.lean) 说明 $Z=xR$，且 $R$ 总次至多 7、沿 $i+j$ 阶至少 4。[AtlasAxisOrder](../J2/ThreeEightyFour/AtlasAxisOrder.lean) 和 [AtlasSecondPower](../J2/ThreeEightyFour/AtlasSecondPower.lean) 得 $R$ 首列有 $0,-c_T,c_D-c_T$ 三个零点，阶数至少 $4,2,2$。在原轴的临界等号情形，$S_7^2=-2U_5$ 而右侧次数至多一，迫使两者都是常数。于是 $x^2\mid Z$，用两次行列式关系可写
-$ I-yM=x^2T,\qquad S-2yI+y^2M=x^4X_0,\qquad T^2-X_0 M=x^5D .$
+$$
+ I-yM=x^2T,\qquad S-2yI+y^2M=x^4X_0,\qquad T^2-X_0 M=x^5D .
+$$
 `ChainData.descend` 构建和公理检查通过。
 
 [AtlasReduced](../J2/ThreeEightyFour/AtlasReduced.lean)、[AtlasTwoEnds](../J2/ThreeEightyFour/AtlasTwoEnds.lean)、[AtlasQuarticHead](../J2/ThreeEightyFour/AtlasQuarticHead.lean) 的 `Frame.reduced` 和 `Reduced.heads` 已验。以下用 $z=c_T,v=c_D$ 表示常数，$F=X_0,N=T$ 表示所得四次和五次余式。两者沿 $i+j$ 阶至少 2，首列在 $x=0$ 满足
-$
+$$
  F_0=k^2 X^2(X+z)^2,\quad N_0=kX^2(X+z)^2(X+z-v),\quad M_0=X^2(X+z)^2(X+z-v)^2.
-$
+$$
 由二重处 $V$ 不能到 13 阶得 $F_0(v-z)\ne0$，故 $k\ne0$。原轴上 $S,I,M,F$ 各至少 $8,7,6,2$ 阶。
+
+原轴上的五次项和四次余式的精确阶已由 `Reduced.axial_f_exact` 核验。`Reduced.quadratic` 给出三个二次行的公因子 $X(X-d)$。`Reduced.bend` 取 $R=-(y+z-v)/\kappa+\rho x$，构造 $xY=N+RF$ 和 $x^2 V=M+2RN+R^2F$。`Bend.det` 给出 $Y^2-FV=x^3D$，`Bend.shift` 仍允许变动 $\rho$。
 
 **余下的计算草稿。** 令 $R=-(y+z-v)/k+r x$，令 $xY=N+RF,\ x^2V=M+2RN+R^2F$，则 $Y^2-FV=x^3 D$。用 $N^2-FM=x^5 D$ 的横向首行及 $M_2=z^2(z-v)^2 X(X-d)$ 可知 $F_2=k^2z^2 X(X-d)$，$N_2=k z^2(z-v)X(X-d)$。调 $r$ 使 $Y_2$ 次数至多一。由 $D_1=(e/3)z^2(z-v)^2(X-d)$ 得 $Y_2=\lambda(X-d),V_2=\lambda^2/(k^2z^2),-d\lambda^2=(e/3)z^2(z-v)^2$。若 $Y$ 首列为零，则 $x^2\mid V$，$(Y/x)^2-F(V/x^2)=xD$ 在原轴使 $Y/x$ 消失，于是 $F$ 阶至少 3，$M$ 阶至少 7。此时原轴首式 $D_5=I_7^2$ 次数至多 1，故为常数，与范数第 48 阶的五次项矛盾。
 
@@ -130,27 +136,27 @@ $
 
 设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 
-$
+$$
  s=1/F,\qquad t=t_*(s)+s^3z,\qquad
  t_*=-1/(\beta s)-\eta/\beta+bs-b\eta s^2+a_3s^3+c_Ts^4 .
-$
+$$
 
 前三处低格由有限轴校准，$s^3$ 取三重的中心。由原轴恢复，$s=0$ 没有极。由四旋支撑 $4i-j\le16,24$ 可得小、大输出 $p,Q$ 总次至多 $16,24$。固定 $z$ 时 $s$ 次至多 $8,12$，固定 $sz$ 至多 $2,3$。源为 $J(st_*+s^4 z)$。调尺度使单份在 $z=1$、三重在 $sz=1$（三重角的中心非零须证）。写 $w$ 为此六次角参数，$m=3w^2$。大输出剪去小输出的线性组合，小输出允许减常数，使 $Q-p^{3/2}$ 的总次至多负四。沿 $s$ 降幂的同一差至多负二。这两项要用同一首标。
 
 目标是得到四个多项式 $H,A,B,D$ 满足
 
-$
+$$
  p=H^2+2m A,\quad Q=H^3+3m HA+\tfrac32 m^2 B,\quad
  A^2-HB=w^2 D,\quad [H,D]-3[A,B]=-[p,Q]/(3m^2w^2).
-$
+$$
 
 $H$ 取关于 $z$ 的平方根的多项式部。预期四式总次至多 $8,7,6,5$，$s$ 次至多 4。第 4 行分别为 $z^3,z^2,z,1$ 乘 $(1-z)$。总次顶层是这四个幂分别乘 $-z(s+Pz)^2(s+(P+q)z)^2$，其中 $s+Pz$ 来自原 $F=0$ 父，$q\ne0$。固定 $sz$ 时令 $y=sz-1$，首行分别为 $s(y^3+2wy),s^2(y^2+w),s^3y,s^4$。三处父的局部展开已给出 $p-H^2$ 总次至多 7，待用 $Q^2-p^3$ 总次 20 控制 $B,D$。
 
 记 $T=A-zB$，$X=H-2zA+z^2B$。由 $T^2-XB=w^2D$ 和有向矩，预期 $X,T$ 的总次至多 $4,5$，顶层分别是 $-z^2(s+Pz)^2$ 及 $z^2(s+Pz)^2(s+(P+q)z)$。令 $R=s+(P+q)z+e_0$，取
 
-$
+$$
  Y=T+RX,\qquad V=B+2RT+R^2X .
-$
+$$
 
 于是 $Y^2-XV=w^2D$。由首项相消和此行列式，$Y,V$ 总次至多四，$s$ 次至多二。取 $e_0$ 使第 2 行分别为 $z(1-z),-w(1-z),-w^2$。以下 $s$ 改记原 $s+Pz$ 再加常数，该常数消去 $X$ 的 $sz^2$ 格。最高齐次行给 $X_4=-s^2 z^2,Y_4=l s z^3,V_4=-l^2 z^4$。还需证明 $l\ne0$。一个检验是原 $F=0$ 时 $p,Q$ 关于 $t$ 各为四、六次，$Q^2-p^3$ 真五次，故 $H,A,B$ 各为二、一次、非零常数。在 $t$ 有限、$F=0$ 的方向，新的 $s$ 有界，$z$ 无界。故 $Y=T+RX$ 的 $z^3$ 首项非零。若 $l=0$，由 $Y^2-XV$ 总次至多五，依次得 $V_3=0$、$sz$ 整除 $Y_3$，矛盾。
 
