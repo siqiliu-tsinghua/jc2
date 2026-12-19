@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 22 条路径](lean-384.md)已验证。[第 17 条](lean-384.md#第-17-条的十八重根) 已在 [WheelInner](../J2/ThreeEightyFour/WheelInner.lean) 证明首行变分非零。已通过子表分裂、各外根留数消失、首行形状、商的一阶有理原函数和中点关系。后续外侧终角的次数论证写在分支笔记末。
+另有 [ThreeEightyFour 的 22 条路径](lean-384.md)已验证。[第 17 条](lean-384.md#第-17-条的十八重根) 已在 [WheelInner](../J2/ThreeEightyFour/WheelInner.lean) 证明首行变分非零。已通过子表分裂、各外根留数消失、首行形状、商的一阶有理原函数和中点关系。后续外侧终角的次数论证写在分支笔记末。 [WheelLinear](../J2/ThreeEightyFour/WheelLinear.lean) 已证明变分次数界及 `Variation.vanish`、`Variation.fourth`，后续需在终角验证这些引理的前提。
 
 接下来推进第 17 条的十八重根。另余第 7、11、25、27 条。
 
