@@ -27,7 +27,7 @@
 
 另有 [ThreeEightyFour 的 23 条路径](lean-384.md)已验证。[第 17 条](lean-384.md#第-17-条的十八重根) 的第四层变分和第八矩已接入 `track17` 并单独通过构建。
 
-[第 11 条](lean-384.md#第-11-条的单五重根) 的 [QuinticStart](../J2/ThreeEightyFour/QuinticStart.lean) 已得到 `Quintic.Parent`。`QuinticLift` 的 `Parent.lift` 完成四种带权五次根提升，[QuinticMap](../J2/ThreeEightyFour/QuinticMap.lean) 将 $x^iy^j$ 换到 $(2i+3j-3m,i+j-m)$，$m=25,30$。[QuinticJac](../J2/ThreeEightyFour/QuinticJac.lean) 验证新括号右端为 $J Y^{27}$。[QuinticBalance](../J2/ThreeEightyFour/QuinticBalance.lean) 做两处归零，[QuinticAnchor](../J2/ThreeEightyFour/QuinticAnchor.lean) 证明只要第 3、9 行的第 1、3 项为零就矛盾。[QuinticBoard](../J2/ThreeEightyFour/QuinticBoard.lean) 已将这些条件归一为 `Board`，下一步推首行只含三倍次。另余第 7、25、27 条。
+[第 11 条](lean-384.md#第-11-条的单五重根) 的 [QuinticStart](../J2/ThreeEightyFour/QuinticStart.lean) 已得到 `Quintic.Parent`。`QuinticLift` 的 `Parent.lift` 完成四种带权五次根提升，[QuinticMap](../J2/ThreeEightyFour/QuinticMap.lean) 将 $x^iy^j$ 换到 $(2i+3j-3m,i+j-m)$，$m=25,30$。[QuinticJac](../J2/ThreeEightyFour/QuinticJac.lean) 验证新括号右端为 $J Y^{27}$。[QuinticBalance](../J2/ThreeEightyFour/QuinticBalance.lean) 做两处归零，[QuinticAnchor](../J2/ThreeEightyFour/QuinticAnchor.lean) 证明只要第 3、9 行的第 1、3 项为零就矛盾。[QuinticBoard](../J2/ThreeEightyFour/QuinticBoard.lean) 已将这些条件归一为 `Board`，[QuinticHead](../J2/ThreeEightyFour/QuinticHead.lean) 验证 `Board.seed` 的首行次数、27 阶逼近和五个空格。下一步证明 `Seed` 强制三倍次。另余第 7、25、27 条。
 
 ## 复核范围和命令
 
