@@ -132,7 +132,9 @@ $$
 
 [AtlasBendRows](../J2/ThreeEightyFour/AtlasBendRows.lean) 已核验 $Y,V$ 总次至多 4 且阶至少 2。若 $Y$ 首列为零，则 $x^2\mid V$，$(Y/x)^2-F(V/x^2)=xD$ 在原轴使 $Y/x$ 消失，迫使 $F$ 阶至少 3，与精确阶矛盾。`Bend.nonzero` 对所有平移均成立。`Reduced.trim` 消去 $Y_2$ 的二次项，`Bend.forms` 给出 $Y_0=lX^3(X+z),\ V_0=(l/\kappa)^2X^4,\ l\ne0$。
 
-**余下的计算草稿。** 令 $R=-(y+z-v)/k+r x$，令 $xY=N+RF,\ x^2V=M+2RN+R^2F$，则 $Y^2-FV=x^3 D$。用 $N^2-FM=x^5 D$ 的横向首行及 $M_2=z^2(z-v)^2 X(X-d)$ 可知 $F_2=k^2z^2 X(X-d)$，$N_2=k z^2(z-v)X(X-d)$。调 $r$ 使 $Y_2$ 次数至多一。由 $D_1=(e/3)z^2(z-v)^2(X-d)$ 得 $Y_2=\lambda(X-d),V_2=\lambda^2/(k^2z^2),-d\lambda^2=(e/3)z^2(z-v)^2$。若 $Y$ 首列为零，则 $x^2\mid V$，$(Y/x)^2-F(V/x^2)=xD$ 在原轴使 $Y/x$ 消失，于是 $F$ 阶至少 3，$M$ 阶至少 7。此时原轴首式 $D_5=I_7^2$ 次数至多 1，故为常数，与范数第 48 阶的五次项矛盾。
+[AtlasDetEdges](../J2/ThreeEightyFour/AtlasDetEdges.lean) 已用同一个三次关系确定 $D_0=(e/3)X(X+z)^2(X+z-v)^2$ 和 $D_1=(e/3)z^2(z-v)^2(X-d)$。由 $F_2=\kappa^2 z^2 X(X-d)$ 和 $Y_2$ 次数至多一，[Bend.rows](../J2/ThreeEightyFour/AtlasDetRows.lean) 得到 $Y_2=t(X-d),V_2=t^2/(\kappa^2z^2),-dt^2=(e/3)z^2(z-v)^2$，其中 $t\ne0$。
+
+**余下的计算草稿。** 下文 $k=\kappa,\lambda=t$。
 
 以 $(s,Z)=(1/x,y/x)$ 恢复通常坐标，取 $s=A s',Z=d z'$，其中 $A=-k/(d(z-v))$。记 $c=-(z-v)^2/(k^4 z^2)$，按 $c,d c,d^2 c,d$ 缩放 $F,Y,V,R$，按 $c,d c,d^2 c,d^2 c^2$ 缩放 $S,I,M,D$。则 $w=-\lambda/(k^2z^2),\ 3w^2=e c/d$。先做线性切变和常数平移，使新 $s$ 的二次项为 $z'(1-z')$，最高次为 $-s^2 z'^2$ 且 $s z'^2$ 项为零。试算脚本中若把 $X$ 的 $s$ 项常数改成自由参数 $a$，则雅可比 $(6,1)$ 格等于 $13 w^2(a+2w+1)$，可免去三重角的另外一次局部求解。
 
