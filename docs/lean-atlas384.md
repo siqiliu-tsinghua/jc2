@@ -116,7 +116,17 @@ $4(Q^2-P^3)=x^{27}\{4U^3-12S^2D+x^9(9V^2-36UD)\}$
 
 [AtlasChainData](../J2/ThreeEightyFour/AtlasChainData.lean) 归一化 $U=eI,V=e^2 M$，以下 $D$ 也除以 $e^2$，即 $I^2-SM=x^9D$。记 $Z=S-yI$。[AtlasDifference](../J2/ThreeEightyFour/AtlasDifference.lean) 说明 $Z=xR$，且 $R$ 总次至多 7、沿 $i+j$ 阶至少 4。[AtlasAxisOrder](../J2/ThreeEightyFour/AtlasAxisOrder.lean) 和 [AtlasSecondPower](../J2/ThreeEightyFour/AtlasSecondPower.lean) 得 $R$ 首列有 $0,-c_T,c_D-c_T$ 三个零点，阶数至少 $4,2,2$。在原轴的临界等号情形，$S_7^2=-2U_5$ 而右侧次数至多一，迫使两者都是常数。于是 $x^2\mid Z$，用两次行列式关系可写
 $ I-yM=x^2T,\qquad S-2yI+y^2M=x^4X_0,\qquad T^2-X_0 M=x^5D .$
-`ChainData.descend` 构建和公理检查通过。接续 $T,X_0$ 的首列。
+`ChainData.descend` 构建和公理检查通过。
+
+[AtlasReduced](../J2/ThreeEightyFour/AtlasReduced.lean)、[AtlasTwoEnds](../J2/ThreeEightyFour/AtlasTwoEnds.lean)、[AtlasQuarticHead](../J2/ThreeEightyFour/AtlasQuarticHead.lean) 的 `Frame.reduced` 和 `Reduced.heads` 已验。以下用 $z=c_T,v=c_D$ 表示常数，$F=X_0,N=T$ 表示所得四次和五次余式。两者沿 $i+j$ 阶至少 2，首列在 $x=0$ 满足
+$
+ F_0=k^2 X^2(X+z)^2,\quad N_0=kX^2(X+z)^2(X+z-v),\quad M_0=X^2(X+z)^2(X+z-v)^2.
+$
+由二重处 $V$ 不能到 13 阶得 $F_0(v-z)\ne0$，故 $k\ne0$。原轴上 $S,I,M,F$ 各至少 $8,7,6,2$ 阶。
+
+**余下的计算草稿。** 令 $R=-(y+z-v)/k+r x$，令 $xY=N+RF,\ x^2V=M+2RN+R^2F$，则 $Y^2-FV=x^3 D$。用 $N^2-FM=x^5 D$ 的横向首行及 $M_2=z^2(z-v)^2 X(X-d)$ 可知 $F_2=k^2z^2 X(X-d)$，$N_2=k z^2(z-v)X(X-d)$。调 $r$ 使 $Y_2$ 次数至多一。由 $D_1=(e/3)z^2(z-v)^2(X-d)$ 得 $Y_2=\lambda(X-d),V_2=\lambda^2/(k^2z^2),-d\lambda^2=(e/3)z^2(z-v)^2$。若 $Y$ 首列为零，则 $x^2\mid V$，$(Y/x)^2-F(V/x^2)=xD$ 在原轴使 $Y/x$ 消失，于是 $F$ 阶至少 3，$M$ 阶至少 7。此时原轴首式 $D_5=I_7^2$ 次数至多 1，故为常数，与范数第 48 阶的五次项矛盾。
+
+以 $(s,Z)=(1/x,y/x)$ 恢复通常坐标，取 $s=A s',Z=d z'$，其中 $A=-k/(d(z-v))$。记 $c=-(z-v)^2/(k^4 z^2)$，按 $c,d c,d^2 c,d$ 缩放 $F,Y,V,R$，按 $c,d c,d^2 c,d^2 c^2$ 缩放 $S,I,M,D$。则 $w=-\lambda/(k^2z^2),\ 3w^2=e c/d$。先做线性切变和常数平移，使新 $s$ 的二次项为 $z'(1-z')$，最高次为 $-s^2 z'^2$ 且 $s z'^2$ 项为零。试算脚本中若把 $X$ 的 $s$ 项常数改成自由参数 $a$，则雅可比 $(6,1)$ 格等于 $13 w^2(a+2w+1)$，可免去三重角的另外一次局部求解。
 
 设 $t$ 是原横坐标差的倒数，$F=(Y-bt^2)/t^3-\beta t-\eta$。在四旋盘取三重子对应的四次位置 $c_T$、二重父的 $c_D$、三重和单份的首移差 $d$，均非零。令
 
