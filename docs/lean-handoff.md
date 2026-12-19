@@ -27,6 +27,8 @@
 
 另有 [ThreeEightyFour 的 20 条路径](lean-384.md)已验证。第 26、28 条已核验。第 30 条有一个十二重根和两个轻双根，公共指标只可能为 56 或 72。[CommonRow.Quartic](../J2/CommonRow/Quartic.lean) 已证缩放后公共行次数为 3 或 5 时，六次式除以四次式的余式必有三次项。[LightSixteen](../J2/ThreeEightyFour/LightSixteen.lean) 的 `Twelve.response` 已在两指标下证明，任一总次数至多 5 且首行是 `X*(X-C z)^4` 的权，乘 `Q/P` 后在十二重根 `z` 处第 24 格留数非零。[FiveTwelve](../J2/ThreeEightyFour/FiveTwelve.lean) 的 `Twelve.five` 已取四次平移权排除指标 72。还需排除指标 56 的整数分裂，宽 7 的十二重首行分出二、三或四个三重根，其余均为单根。
 
+现推进第 20 条。[FourOrbit.input](../J2/ThreeEightyFour/FourOrbit.lean) 由原点单根强制末端斜率 11/3，合并三处四重根，得到有三侧次数界和已知角点的两张表，雅可比是非零常数乘三次坐标的立方。下一步取 `E=s^12 M(Y/s^3,s^2)`、`G=s^16 N(Y/s^3,s^2)`，核对新源和四个轻点。
+
 ## 复核范围和命令
 
 - 已通过 `J2.Degree383`、`J2` 构建、383 次独立题面和 1,336 条 `#print axioms` 检查，公理依赖限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。380 次第 1 条证明见[分支笔记](lean-octuple380.md)。
