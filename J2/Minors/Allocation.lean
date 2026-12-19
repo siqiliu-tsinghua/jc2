@@ -28,12 +28,12 @@ theorem Order.proportional (hk : 0 < k) (hl : 0 < l) (he : 0 < E)
   have hx : p*l = q*k := by exact_mod_cast hh
   rw [add_mul,← hx,mul_comm _ p,mul_add]
 
-theorem Table.select (t : Table P Q B (k+l) N d M) (hk : 0 < k) (hl : 0 < l)
+theorem Table.select_factor (t : Table P Q B (k+l) N d M) (hk : 0 < k) (hl : 0 < l)
     (hz : (border B).rootMultiplicity z = k) (hi : i < N)
     (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (ha : (block M I J).det.coeff i ≠ 0) :
     ∃ (p q j n : ℕ) (r s : Fin p → Fin h) (w x : Fin q → Fin h) (D G : Plane K) (A H : ℕ → K[X]),
       p+q = h ∧ j+n = i ∧ Table P Q D k N d A ∧ Table P Q G l N d H ∧
-      border D = (X-C z)^k ∧ (border G).eval z ≠ 0 ∧
+      border D = (X-C z)^k ∧ (border G).eval z ≠ 0 ∧ border G ∣ border B ∧
       (block A (I ∘ r) (J ∘ s)).det.coeff j ≠ 0 ∧
       (block H (I ∘ w) (J ∘ x)).det.coeff n ≠ 0 := by
   obtain ⟨_,tr,_⟩ := t 0 (by omega)
@@ -50,7 +50,19 @@ theorem Table.select (t : Table P Q B (k+l) N d M) (hk : 0 < k) (hl : 0 < l)
     hsum (I r+J s) (by specialize hI r; specialize hJ s; omega)
   rw [coeff_congr hsum' hi] at ha
   obtain ⟨p,q,j,n,r,s,w,x,hp,hj,ha,hb⟩ := split ha
-  exact ⟨p,q,j,n,r,s,w,x,D,G,A,H,hp,hj,td,tg,ea,by rwa [eb],ha,hb⟩
+  exact ⟨p,q,j,n,r,s,w,x,D,G,A,H,hp,hj,td,tg,ea,by rwa [eb],by rw [eb,hv]; exact dvd_mul_left _ _,ha,hb⟩
+
+theorem Table.select (t : Table P Q B (k+l) N d M) (hk : 0 < k) (hl : 0 < l)
+    (hz : (border B).rootMultiplicity z = k) (hi : i < N)
+    (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (ha : (block M I J).det.coeff i ≠ 0) :
+    ∃ (p q j n : ℕ) (r s : Fin p → Fin h) (w x : Fin q → Fin h) (D G : Plane K) (A H : ℕ → K[X]),
+      p+q = h ∧ j+n = i ∧ Table P Q D k N d A ∧ Table P Q G l N d H ∧
+      border D = (X-C z)^k ∧ (border G).eval z ≠ 0 ∧
+      (block A (I ∘ r) (J ∘ s)).det.coeff j ≠ 0 ∧
+      (block H (I ∘ w) (J ∘ x)).det.coeff n ≠ 0 := by
+  obtain ⟨p,q,j,n,r,s,w,x,D,G,A,H,hp,hj,td,tg,ea,eb,_,ha,hb⟩ :=
+    t.select_factor hk hl hz hi hI hJ ha
+  exact ⟨p,q,j,n,r,s,w,x,D,G,A,H,hp,hj,td,tg,ea,eb,ha,hb⟩
 
 variable [CharZero K] [IsAlgClosed K]
 
