@@ -152,7 +152,6 @@ theorem diagonal (hi : i ≤ 15) (he : j+69 = 2*i+45) :
   a.diagonal (h i hi j) le_rfl (by omega) he
 
 omit [CharZero K] [IsAlgClosed K] in
-omit [IsAlgClosed K] in
 theorem early (hi : i ≤ 15) (hj : j ≤ 12) (hl : 2*i+45 < j+69) : (M j).coeff i = 0 := by
   have hw : Bound (inward 1 2) (y K^j*Q) (-((1:ℕ)*↑(j+69:ℕ):ℤ)) := by
     simpa only [Nat.cast_one,one_mul,Nat.cast_add,Nat.cast_ofNat,neg_add] using
