@@ -25,7 +25,7 @@
 
 [`Sieve.to384`](../J2/ThreeEightyFour/Table.lean) 核验的是 `afterNine 384 384`。导入 [`J2.High384.End`](../J2/High384/End.lean) 后可用 [`High384.track21 g`](../J2/High384/TwentySix.lean) 和 [`High384.track22 g`、`High384.track23 g`](../J2/High384/TwentyThree.lean)。这三条的次数对均为 $(256,384)$。第 22、23 条的水平重数列分别为 `[88,4,4]` 和 `[88,8]`，对应的 `Routed` 参数相同，故可共用排除证明。
 
-另有 [ThreeEightyFour 的 16 条路径](lean-384.md)已验证。第 24 条已核验。第 18 条的 [TripleColumn.input](../J2/ThreeEightyFour/TripleColumn.lean) 已由四个零矩归约到两种情形。令 $A$ 为三重根的首一位置多项式，次数 $n$ 只能为 5 或 6，轻根多项式 $H$ 的次数为 $20-3n$。插值分子 $T$ 非零且次数小于 $n-4$。`Model` 给出角的二次关系与原母钟，`Mother.primitive` 给出额外的原函数关系。下一步还需排除两种情形。
+另有 [ThreeEightyFour 的 16 条路径](lean-384.md)已验证。第 24 条已核验。第 18 条的 [TripleColumn.input](../J2/ThreeEightyFour/TripleColumn.lean) 已由四个零矩归约到两种情形。令 $A$ 为三重根的首一位置多项式，次数 $n$ 只能为 5 或 6，轻根多项式 $H$ 的次数为 $20-3n$。插值分子 $T$ 非零且次数小于 $n-4$。`Model` 给出角的二次关系与原母钟，`Mother.primitive` 给出额外的原函数关系。[TripleVariation](../J2/ThreeEightyFour/TripleVariation.lean) 的 `Face.flat` 已核验。一次整体修正使 $x^5∣Q^3-P^4$ 后，末角第一变分两项都为零。下一步构造这次修正，在平方商上读第 9 和第 10 格。
 
 ## 复核范围和命令
 
