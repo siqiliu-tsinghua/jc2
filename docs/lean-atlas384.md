@@ -54,3 +54,15 @@
 [generate384_atlas.py](../tools/certificates/generate384_atlas.py) 的 `rows` 取折叠式的四个正次系数。18 批消元中只约去 $y$ 或 $b$，保留任意退化情形。最后核验乘 $k$ 的边界等式，由 [BoxSpan](../J2/Check/BoxSpan.lean) 逐次核验从 $1$ 到 $k^{132}$ 的低次表示，再线性组合读出上述四式。行约化和选基不作证明依据。
 
 [AtlasReadings](../J2/ThreeEightyFour/AtlasReadings.lean) 的 `Marked.samples_zero` 已由折叠式读出四个正次系数。[AtlasEncode](../J2/ThreeEightyFour/AtlasEncode.lean) 的 `Twenty.inputs`、`Twenty.representation` 将其接入上述证书。下一步由一元表示恢复 $A,D$，在低两层方程中核验满秩。
+
+## 两个长角共用的低层约束
+
+[AtlasVariation](../J2/ThreeEightyFour/AtlasVariation.lean) 在特征零以 $Q$ 减常倍 $P$ 消去 $N=2AE-3BD$ 的 $4q$ 次项。由角方程和第一变分得
+\[
+ \theta_{2,1}(A,N)=X(2JXB-JwA).
+\]
+左边不共振，因此 $\deg N\le10-q$。取 $N=4JX p$，则 $\deg p\le9-q$，且 $B=V_2(A,p),E=V_3(D,p)$，其中 $V_j(A,p)=4p A'-jA(p'+(p-p(0))/X)$。
+
+[AtlasLower](../J2/ThreeEightyFour/AtlasLower.lean) 以 $T=C-C(0)$ 消常数。保留 $4AT-B^2$ 的 14 次界及 $B E'-2B'E+2AF'-A'F-3T'D$ 的全部正次系数为零。[AtlasRescale](../J2/ThreeEightyFour/AtlasRescale.lean) 核验伸缩，[AtlasReduction](../J2/ThreeEightyFour/AtlasReduction.lean) 按 $p,T,F$ 权重 $1,2,2$ 同时约化，至少有一项非零。与原角的归一合并为 [AtlasCandidate](../J2/ThreeEightyFour/AtlasCandidate.lean) 的 `System.candidate`。
+
+下一步在图 12 由 132 次一元表示还原 $A,D$，核验 $\deg p\le2$ 的六个二次单项及 $T_1,\dots,T_{16},F_0,\dots,F_{23}$ 共 46 列的满秩。图 13 则是十个二次单项和 39 个线性列，必要时还要用秩一条件。

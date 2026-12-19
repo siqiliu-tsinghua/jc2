@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。`Atlas.separate` 已给六张整中心图及 `Remaining`，图 0–2 由 `Atlas.eight` 排除，图 14 由 `Atlas.four` 排除。图 12、13 的 `specialize_angle`、`Blocks.large`、`Blocks.pivot`、`Pivot.ladder`、`Ladder.slope`、`Ladder.marked` 均通过构建和公理检查，已得到两次长除和原点非零（图 12 排除特征 257）。图 12 的 `Twenty.representation` 已从 `Marked` 推出 132 次一元表示，接续恢复原角与核验共同源低层。还需图 13 和 `Remaining`。整条尚未排除。
+第 25 条是 (256,384) 的二十四重正角。见[十五图进度与长角公式](lean-atlas384.md)。`Atlas.separate` 已给六张整中心图及 `Remaining`，图 0–2 由 `Atlas.eight` 排除，图 14 由 `Atlas.four` 排除。图 12、13 的 `specialize_angle`、`Blocks.large`、`Blocks.pivot`、`Pivot.ladder`、`Ladder.slope`、`Ladder.marked` 均通过构建和公理检查，已得到两次长除和原点非零（图 12 排除特征 257）。`System.candidate` 已将两个角的低层方程和非零条件接入同一剩余域。图 12 的 `Twenty.representation` 已从 `Marked` 推出 132 次一元表示，接续恢复原角与核验共同源低层。还需图 13 和 `Remaining`。整条尚未排除。
 
 ## 复核范围和命令
 
