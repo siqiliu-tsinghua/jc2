@@ -29,6 +29,8 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
+第 27 条的二十三重终角在模 19 约化后有 [HalfContract](../J2/ThreeEightyFour/HalfContract.lean) 的整张抽取方程和 [HalfFactors](../J2/ThreeEightyFour/HalfFactors.lean) 的三次因子分解，均已编译。下一步在两类因子中验证平方根第 12 格非零，且第 12–15 格 $(x,y,z,t)$ 不能同时满足 $xz=16y^2$ 和 $x^2t=5y^3$。这些是试算目标。尚须连接特征零终角、母钟和前四个 Hankel 行列式。
+
 ## 复核范围和命令
 
 - 已通过 `J2.Degree383`、`J2` 构建、383 次独立题面和 1,336 条 `#print axioms` 检查，公理依赖限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。380 次第 1 条证明见[分支笔记](lean-octuple380.md)。
