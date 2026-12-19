@@ -83,9 +83,15 @@
 
 [AtlasMoment](../J2/ThreeEightyFour/AtlasMoment.lean) 保留零根至少八重，以总次数和二十四重根推出恰好八重。上侧次数界给第 34 格为零，原轴恢复平移后须至少在第 36 格，故二十四重根贡献为零。[AtlasDozen](../J2/ThreeEightyFour/AtlasDozen.lean) 以 `Chart.half_zero` 将首分的第 43 格传给其中一个十二重父。在其宽 3 的分裂后第 4 格，轻单无贡献，十一重终角则由 `no_sparse_gap` 给出非零，矛盾。
 
-[AtlasQuarters](../J2/ThreeEightyFour/AtlasQuarters.lean) 的 `Remaining.quarters` 将余下图 6–11 归为四组，`first_site` 给出四旋父的第 11 格为零。整条路径尚未排除。
+[AtlasQuarters](../J2/ThreeEightyFour/AtlasQuarters.lean) 的 `Remaining.quarters` 将余下图 6–11 归为四组，`first_site` 给出四旋父的第 11 格为零。
 
 
 [AtlasFourStage](../J2/ThreeEightyFour/AtlasFourStage.lean) 的 `stage` 归一化四旋父。由旋转特征，第 11 格留数只依赖于 $z^4$，且在商多项式 $L$ 的根上和为零。重数至多二时恰在二重根上非零。若 $f=(X-z)^2 T$，则 $6v_z^3T(z)^2=-J$。图 6 只有一个二重轨道，故由 `Stage.one_double` 排除。
 
 [AtlasFifth](../J2/ThreeEightyFour/AtlasFifth.lean) 直接使用单个五次权。记 $F=y-a-cx$，取 $F^2(yF^2-abx^2F+abcx^3)$。代入 $y=x^4Y-bx^2$ 后二、三次项均消失。在另一端代入 $x=t^4,y=a+ct^4+t^5Y$ 后第 20 次项为 $aY^4$。因此原第 39 格在四旋父上成为第 11 格的带权矩。[AtlasDirected](../J2/ThreeEightyFour/AtlasDirected.lean) 由 `Stage.directed` 得 $\sum t u(t)=0$，与原矩联立，`Stage.two_doubles` 排除图 7。
+
+图 8 可省去带权矩。[AtlasTripleOrbit](../J2/ThreeEightyFour/AtlasTripleOrbit.lean) 先令 $L=B^2$、$f=A^2$，其中 $A=B(X^4)$。时钟由 $7/8$ 化为 $7/4$，上面的立方律成为 $v_z^3 A'(z)^4=-J/6$。这正是 `GD.OrbitCubic.impossible` 的输入。至此 `Remaining.last_four` 只留下图 9–11 的 $[4,2]$。
+
+## 图 9–11
+
+接续 `Remaining.last_four`。二重轨道在 $11/3$ 终止，四重轨道在宽 1 后分为三重与单份。两条轨道均须保留实际落点和原输出的尺度。
