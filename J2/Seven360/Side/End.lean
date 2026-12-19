@@ -29,8 +29,8 @@ theorem track40 (g : Side.Route P Q H z) : False := by
   have hi := index102 g p ha hb t hz
   have hq : Quiet (outer P 48 a) (outer Q 72 b) 12 35 := quiet t hi hz ho hl
   obtain ⟨u,v,J',hu,hv,hf⟩ := Cover.face_coordinates g.toBranch
-  obtain ⟨hp',h₁⟩ := gap p.first.bound g.leading_left.bound rfl rfl a (B := 12)
-  obtain ⟨hq',h₂⟩ := gap p.second.bound g.leading_right.bound rfl rfl b (B := 12)
+  obtain ⟨hp',h₁⟩ := gap (a := 1) p.first.bound g.leading_left.bound rfl rfl a (B := 12)
+  obtain ⟨hq',h₂⟩ := gap (a := 1) p.second.bound g.leading_right.bound rfl rfl b (B := 12)
   have h : Passage (outer P 48 a) (outer Q 72 b)
       (MvPolynomial.C u*columnAt 4 8 P) (MvPolynomial.C v*columnAt 4 12 Q)
       12 3 35 (u/a) (v/b) := by

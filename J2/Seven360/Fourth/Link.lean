@@ -42,8 +42,8 @@ theorem index102 {α β : K} (g : Route P Q H z) (p : ParentFace P Q L)
     Index 2 3 24 116 (outer P 48 α) (outer Q 72 β) f 102 := by
   obtain ⟨i,hi⟩ := CommonRow.index h (z := 0) (by omega) (by omega)
   suffices i = 102 by rwa [← this]
-  obtain ⟨hp,hu⟩ := gap p.first.bound g.leading_left.bound rfl rfl α (B := 20)
-  obtain ⟨hq,hw⟩ := gap p.second.bound g.leading_right.bound rfl rfl β (B := 20)
+  obtain ⟨hp,hu⟩ := gap (a := 1) p.first.bound g.leading_left.bound rfl rfl α (B := 20)
+  obtain ⟨hq,hw⟩ := gap (a := 1) p.second.bound g.leading_right.bound rfl rfl β (B := 20)
   obtain ⟨_,_,_,he,hl,⟨u,hu₀,h₁⟩,⟨v,hv₀,h₂⟩,_⟩ := original g.toBranch ha hb
   have hh : Column 2 3 4 17 (focus 1 1 40 (outer P 48 α))
       (focus 1 1 60 (outer Q 72 β)) (col H) := by

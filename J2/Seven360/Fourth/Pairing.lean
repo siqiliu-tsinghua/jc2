@@ -64,8 +64,8 @@ theorem paired (g : Route P Q H z) :
   have hi := index102 g p ha hb t hz
   obtain ⟨A,hA⟩ := satellite t hi hz ho hl
   obtain ⟨u,v,J',hu,hv,hf⟩ := Cover.face_coordinates g.toBranch
-  obtain ⟨hp',h₁⟩ := gap p.first.bound g.leading_left.bound rfl rfl a (B := 20)
-  obtain ⟨hq',h₂⟩ := gap p.second.bound g.leading_right.bound rfl rfl b (B := 20)
+  obtain ⟨hp',h₁⟩ := gap (a := 1) p.first.bound g.leading_left.bound rfl rfl a (B := 20)
+  obtain ⟨hq',h₂⟩ := gap (a := 1) p.second.bound g.leading_right.bound rfl rfl b (B := 20)
   have h : Side.Passage (outer P 48 a) (outer Q 72 b)
       (MvPolynomial.C u*columnAt 4 8 P) (MvPolynomial.C v*columnAt 4 12 Q)
       20 1 29 (u/a) (v/b) := by
