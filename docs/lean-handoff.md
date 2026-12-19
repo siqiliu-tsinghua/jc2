@@ -33,6 +33,7 @@
 - [Quartic.Reduction](../J2/ThreeEightyNine/Quartic/Reduction.lean) 的 `Layout.impossible` 已单独构建并核验公理。特征零下，22 个位置（零点权 −1、四个重点权 13、其余权 −3）有带权母方程时，重点上的 `r² F′(r)³(a r+b)^13` 不可能最多取两个值，其中 a、b 不全零。证明先按系数归一化一次式，再用特征 61 的良约化和数值相等关系。
 - [EightFour](../J2/ThreeEightyNine/EightFour.lean) 的 `Eights.four` 已构建并且公理仅标准三项，四个八重根完全排除。用 [Octuple.Moments](../J2/Octuple/Moments.lean) 的 `signals` 和 `leading_sum` 读前两个主子式，得到两个零矩。[Quartic.Weights](../J2/ThreeEightyNine/Quartic/Weights.lean) 的 `moments` 用插值和角标方程得到至多两个值并导出矛盾。第 5 条只剩三个八重根，下一步在 `Board.outside` 后应用 `Octuple.three_lead` 和 `Split.tilt`，按负面的位置数和整数代价缩减分裂。
 - 三点分支入口是 [EightThree](../J2/ThreeEightyNine/EightThree.lean) 的 `Eights.Board.three`，已构建并核验公理。`Three P Q R T f J p n` 有 `lead : Lead T 3`、前两个首项为零及 `remaining`。由 [Minors.Short](../J2/Minors/Short.lean) 的 `Table.third_site`，非零位置至少有一个重数不小于径向次数的三分之一，只余 (p,n) 为 (2,3)、(2,4)、(2,5)、(5,2)。[Minors.Capacity](../J2/Minors/Capacity.lean) 证明达到统一下界时每行要占不同的最大重数位置。[EightCapacity](../J2/ThreeEightyNine/EightCapacity.lean) 的 `Three.cases` 排除 (2,5)（只有两处达到 18），已与 `Eights.four` 一起重新核验公理，余 (2,3)、(2,4)、(5,2)。
+- [EightMother](../J2/ThreeEightyNine/EightMother.lean) 的 `Three.mother` 把三点的正面归结为首一三次 F、九次 L 和十次 W。`f=F^8*L`，`(13 F′ L − F L′)W − 3 F L W′ = r ≠ 0`。`Mother.squares` 给出三个重根 u 上 `d*W(u)^2 = k_u*F′(u)`，公共 d 非零，`k_u^2−20 k_u+343=0`。[EightPositive](../J2/ThreeEightyNine/EightPositive.lean) 的 `Three.common` 还保留原微元值 v 及 `F′(u)*v=q ≠ 0`。与重用 `Board.values` 的四点分支一同构建并核验公理。尚需接入负端矩的高阶信息。
 
 ## 384 次的合并结果
 
