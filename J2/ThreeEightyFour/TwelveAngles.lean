@@ -75,19 +75,24 @@ theorem centered (h : EndForm 2 3 3 1 A B u J) (hu : u ≠ 0) (hj : J ≠ 0)
 abbrev lower (P : Plane K) (z : K) := initialCol (center z P) 1 1 6
 abbrev upper (Q : Plane K) (z : K) := initialCol (center z Q) 1 1 9
 
-theorem Column.angle (h : Column P Q f J) (hz : z ∈ group f 3) :
+theorem angle_of_face (h : Face 2 3 4 6 12 P Q f J) (hz : z ∈ group f 3) :
     Tie (center z P) (center z Q) 2 3 3 1 1 ∧ amplitude f 3 z ≠ 0 ∧
     EndForm 2 3 3 1 (lower P z) (upper Q z) (amplitude f 3 z) J := by
   have hr := (mem_group (by decide : 0 < 3)).mp hz
-  have hc := h.toFace.chart hr (by decide)
+  have hc := h.chart hr (by decide)
   obtain ⟨U,V,path,h',t⟩ := hc.forced (a := 1) (b := 1) (by decide +kernel) (by decide) rfl
   obtain ⟨rfl,rfl⟩ := Sixfold.same path t le_rfl
   obtain ⟨g,hg,hn⟩ := order_factor h.monic.ne_zero z
   rw [hr] at hg
   rw [amplitude_factor hg]
   refine ⟨t,hn,?_⟩
-  simpa using t.endForm h' path h.first h.second (h.toFace.centered z) hg
+  simpa using t.endForm h' path h.first h.second (h.centered z) hg
     (d := 1) rfl (by decide) rfl
+
+theorem Column.angle (h : Column P Q f J) (hz : z ∈ group f 3) :
+    Tie (center z P) (center z Q) 2 3 3 1 1 ∧ amplitude f 3 z ≠ 0 ∧
+    EndForm 2 3 3 1 (lower P z) (upper Q z) (amplitude f 3 z) J :=
+  angle_of_face h.toFace hz
 
 theorem Column.read (h : Column P Q f J) (hz : z ∈ group f 3) (hj : j ≤ 2)
     (he : A = (X-C z)^j*R)
