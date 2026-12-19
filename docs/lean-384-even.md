@@ -40,3 +40,4 @@ $$
 ## 已核验
 
 - `Column.odd_rows` 给出前四个奇数行消失。[TwelveEven](../J2/ThreeEightyFour/TwelveEven.lean) 的 `Attached.ends` 和 `Column.even_table` 已证明两表的行号上限为 8、12 且所有奇数行均为零。
+- [TwelveAdjust](../J2/ThreeEightyFour/TwelveAdjust.lean)、[TwelvePack](../J2/ThreeEightyFour/TwelvePack.lean)、[TwelveSix](../J2/ThreeEightyFour/TwelveSix.lean) 已证 `Column.even_pair`，包括归一、四次表的多项式因子和完整的六次表。代码以 `T` 表示节点多项式，`squarePart` 和 `tailPart` 分别表示乘 $Cx^4$ 后的 $A$ 和乘 $C^2x^2$ 后的 $L$。
