@@ -1,6 +1,6 @@
 # 第 30 条的四个三重根
 
-本页接续[第 30 条的十二重根](lean-384.md#第-30-条的十二重根)。符号限于指标 56、四个三重根这一支。下列计算列出准备在 Lean 中证明的等式。已通过的条目单列在最后。
+本页接续[第 30 条的十二重根](lean-384.md#第-30-条的十二重根)。符号限于指标 56、四个三重根这一支。这支已由 `Column.three` 排除。对应的 Lean 模块列在最后。
 
 ## 偶数行与分解
 
@@ -46,3 +46,5 @@ $$
 - [TwelveBounds](../J2/ThreeEightyFour/TwelveBounds.lean) 的 `Column.factors` 已核验 `Factors T D R`。这里 $R=D(2F)$ 恰为 14 次，$D$ 为 6 次，$D\mid R$，且两式 $7T'R-2TR'=c\ne0$ 和 $D\mid 2TD''+3T'D'$ 均已证明。
 - [TwelveAffine](../J2/ThreeEightyFour/TwelveAffine.lean) 的 `Column.special` 已得 $h^2+14h-19=0$ 和 `Factors (special h) D R`，其中 `special h` 为 $(X^2+h)^2+40(1-h)(X+1)$。
 - [TwelveQuotient](../J2/ThreeEightyFour/TwelveQuotient.lean) 与 [TwelveLinear](../J2/ThreeEightyFour/TwelveLinear.lean) 已证 `Factors.normal`、`quotient`、`second_at`、`first_at`、`prod_at`，二阶式的商恰为 $132X^2+xX+y$。
+- [TwelveRecurrence](../J2/ThreeEightyFour/TwelveRecurrence.lean) 核验六次因子、十四次母和八次商的系数方程。[TwelveDivision](../J2/ThreeEightyFour/TwelveDivision.lean) 用指定首项清除分母。[TwelveIdentity](../J2/ThreeEightyFour/TwelveIdentity.lean) 用二阶式的两格、乘积式的四格及参数二次式组成非零整数。证书由[生成脚本](../tools/certificates/generate384_factors.py)给出，Lean 内核核验所有恒等式。
+- [TwelveFinish](../J2/ThreeEightyFour/TwelveFinish.lean) 的 `Finite.exclude` 已得矛盾。[TwelveThree](../J2/ThreeEightyFour/TwelveThree.lean) 的 `Column.three` 合并前面的两点情形，证明指标 56 只余三个三重根和三个单根。
