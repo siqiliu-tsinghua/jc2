@@ -29,7 +29,7 @@
 
 [第 11 条](lean-384.md#第-11-条的单五重根) 的 `ThreeEightyFour.track11` 已通过单独构建及公理依赖检查。
 
-第 27 条的二十三重终角在模 19 约化后有 [HalfContract](../J2/ThreeEightyFour/HalfContract.lean) 的整张抽取方程和 [HalfFactors](../J2/ThreeEightyFour/HalfFactors.lean) 的三次因子分解，均已编译。[HalfExtract](../J2/ThreeEightyFour/HalfExtract.lean) 给出两类因子的抽取式。[HalfBoxes](../J2/ThreeEightyFour/HalfBoxes.lean) 和 `HalfChart0` 到 `HalfChart6` 七组证书均已通过，使用 [BoxLayers](../J2/Check/BoxLayers.lean) 读取齐次部分，脚本为 `tools/certificates/generate384_half.py`。下一步将七组证书连回两类因子，推出平方根第 12 格非零，且第 12–15 格 $(x,y,z,t)$ 不能同时满足 $xz=16y^2$ 和 $x^2t=5y^3$。尚须连接特征零终角、母钟和前四个 Hankel 行列式。
+第 27 条的二十三重终角在模 19 约化后有 [HalfContract](../J2/ThreeEightyFour/HalfContract.lean) 的整张抽取方程和 [HalfFactors](../J2/ThreeEightyFour/HalfFactors.lean) 的三次因子分解，均已编译。[HalfExtract](../J2/ThreeEightyFour/HalfExtract.lean) 给出两类因子的抽取式。[HalfBoxes](../J2/ThreeEightyFour/HalfBoxes.lean) 和 `HalfChart0` 到 `HalfChart6` 七组证书均已通过，使用 [BoxLayers](../J2/Check/BoxLayers.lean) 读取齐次部分，脚本为 `tools/certificates/generate384_half.py`。[HalfSplit](../J2/ThreeEightyFour/HalfSplit.lean) 的 `Model.not_bad` 已在特征 19 证明 $f^{10}$ 第 12 格非零，且第 12–15 格 $(x,y,z,t)$ 不能同时满足 $xz=16y^2$ 和 $x^2t=5y^3$。下一步通过同一赋值环的终角与母钟把这个结论用于特征零。还须核验两次变分和前四个 Hankel 行列式。
 
 ## 复核范围和命令
 
