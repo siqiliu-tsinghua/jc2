@@ -53,4 +53,4 @@
 
 [generate384_atlas.py](../tools/certificates/generate384_atlas.py) 的 `rows` 取折叠式的四个正次系数。18 批消元中只约去 $y$ 或 $b$，保留任意退化情形。最后核验乘 $k$ 的边界等式，由 [BoxSpan](../J2/Check/BoxSpan.lean) 逐次核验从 $1$ 到 $k^{132}$ 的低次表示，再线性组合读出上述四式。行约化和选基不作证明依据。
 
-尚需从归一后的 `Ladder` 证明 `db0`，并用这些坐标核验低层共同源的约束。
+[AtlasReadings](../J2/ThreeEightyFour/AtlasReadings.lean) 的 `Marked.samples_zero` 已由折叠式读出四个正次系数。[AtlasEncode](../J2/ThreeEightyFour/AtlasEncode.lean) 的 `Twenty.inputs`、`Twenty.representation` 将其接入上述证书。下一步由一元表示恢复 $A,D$，在低两层方程中核验满秩。
