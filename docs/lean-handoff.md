@@ -109,6 +109,7 @@
 - [Conjugate](../J2/ThreeNinetyFive/Conjugate.lean) 第 1 条已接入此前独立完成的 `TripleSeven.at392`，含普通角和偶角两种情形。指定模块和三公理检查均通过。
 
 - [幂商零矩](../J2/Poles/DirectCover.lean) `Poles.Direct.witness` 由公共直达斜率、轻根界和反端次数界提取 `Q^n/P^m` 的零矩，`Witness.complete` 在重数总和达到上界时给出位置多项式与各点权重。四个公共模块已单编并验公理。第 4 条先用 `m=6,n=4,i=17` 和两个零矩。
+- [CubicPrime.Factor](../J2/CubicPrime/Factor.lean) 为本表第 11 条和 396–398 次第 34 条证明 4∶3 终角在素数 23、37 的统一分解。`factors` 提取两个一次因子，`different` 用收缩后重数上升排除重合，`model`、`shrink` 把候选压到低次共同因子 H。已单独构建并检查公理。后续要证 23 下三次根第 4、5 项和 37 下第 6、7 项分别非零，再接三阶子式。
 
 ## 390–391 次的进度
 
