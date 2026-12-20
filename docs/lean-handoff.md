@@ -59,6 +59,7 @@
 - [Eleven/Critical](../J2/ThreeNinetyOne/Eleven/Critical.lean) `System.sharp` 利用 `6×22=4×33` 压掉第三变分第 24 项，两个修正行的次数均至多 23。编译并验公理通过。需要把 `System.even` 与 `System.odd` 用于两个修正行的低阶项。
 - [Eleven/Root](../J2/ThreeNinetyOne/Eleven/Root.lean) 与 `Drive` 的 `System.power`、`System.driven` 已单编并核验公理。取 `h⁴ ≡ f (mod X^49)`，令 `d = drift 6 1 u v h`。模 `X^12` 前四行分别是 `h⁴,4h³d,6h²d²,4hd³`，两修正行分别是 `-4h³ drive₂`、`4h³ drive₃`。下一步用 `resonant` 把 `r,l` 超出次数上界的系数换成 `h⁷,h⁶` 的尾项。
 - [Eleven/Tail](../J2/ThreeNinetyOne/Eleven/Tail.lean) `System.tails` 已单编并核验公理。`g ≡ h⁵ (mod X^49)`，二、三阶各得到 `Tail 7 37 38`、`Tail 6 31 33`，即十二格径向方程和超出界的全部尾系数约束。尚缺用这些条件做特征零消元。
+- [Eleven/Root](../J2/ThreeNinetyOne/Eleven/Root.lean) `System.coupled` 从第三中心矩再提取第 12–17 项，得 `7h E₃ + 9 drift 12 0 u v (h E₂) ≡ 0 (mod X^18)`，单编和公理检查通过。详见[第 11 条的尾项笔记](lean-eleven390.md)，保留待解的特征零消元。
 
 ## 385–389 次的合并结果
 

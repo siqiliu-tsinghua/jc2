@@ -27,10 +27,10 @@ theorem drift_power (h : K[X]) (u v : K) :
   norm_num [drift,GD.radial,derivative_pow,map_ofNat]
   ring
 
-theorem fourth_root (hf : f.eval 0 = β^4) (hn : β ≠ 0) :
-    ∃ h : K[X], h.eval 0 = β ∧ Agree 49 f (h^4) := by
+theorem fourth_root (k : ℕ) (hk : 0 < k) (hf : f.eval 0 = β^4) (hn : β ≠ 0) :
+    ∃ h : K[X], h.eval 0 = β ∧ Agree k f (h^4) := by
   have hu : (C (β^4)⁻¹*f).eval 0 = 1 := by simp [hf,hn]
-  obtain ⟨r,hr,_⟩ := jet_truncate (q:=49) 1 (by decide : 0 < 4) (by decide) hu
+  obtain ⟨r,hr,_⟩ := jet_truncate (q:=k) 1 (by decide : 0 < 4) hk hu
   refine ⟨C β*r,by simp [hr.value],?_⟩
   have ha := (Agree.refl (C (β^4))).mul hr.congr.symm
   rw [pow_one,← mul_assoc,← map_mul,mul_inv_cancel₀ (pow_ne_zero 4 hn),map_one,one_mul] at ha

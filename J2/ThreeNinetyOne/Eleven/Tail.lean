@@ -61,29 +61,38 @@ structure Tail (m i k : ℕ) (h d : K[X]) (c : K) (w : K[X]) : Prop where
   eqn : Agree 12 (shifted m i h w) d
   values : ∀ j, k < i+j → w.coeff j = -c*(h^m).coeff (i+j)
 
-theorem tail_of_equation [CharZero K] {k : ℕ} (hh : h.eval 0 ≠ 0)
-    (hf : Agree 49 f (h^4)) (hi : i+12 ≤ 49) (hk : r.natDegree ≤ k)
-    (he : theta m 4 f r = X^i*l) (hl : Agree 12 l (-4*h^3*d)) :
-    ∃ (c : K) (w : K[X]), Tail m i k h d c w := by
+theorem raw_tail [CharZero K] {b k : ℕ} (hh : h.eval 0 ≠ 0)
+    (hf : Agree b f (h^4)) (hi : i+n ≤ b) (hk : r.natDegree ≤ k)
+    (he : theta m 4 f r = X^i*l) :
+    ∃ (c : K) (w : K[X]), Agree n (-4*h^3*shifted m i h w) l ∧
+      ∀ j, k < i+j → w.coeff j = -c*(h^m).coeff (i+j) := by
   have ht := (left_theta_congr hf.symm m r).lower hi
   rw [he] at ht
   obtain ⟨c,w,hw⟩ := homogeneous hh
-    ((ht.lower (by omega : i ≤ i+12)).dvd (dvd_mul_right _ _))
+    ((ht.lower (by omega : i ≤ i+n)).dvd (dvd_mul_right _ _))
   refine ⟨c,w,?_,?_⟩
   · have hp : theta m 4 (h^4) r = X^i*(-4*h^3*shifted m i h w) := by
       rw [← theta_shifted,← hw,theta_sub,theta_scale,theta_root,mul_zero,sub_zero]
     rw [hp] at ht
-    unfold Agree at ht hl ⊢
+    unfold Agree at ht ⊢
     rw [← mul_sub,pow_add] at ht
-    have hn := (mul_dvd_mul_iff_left (pow_ne_zero i (X_ne_zero (R:=K)))).mp ht
-    have ha := dvd_add hn hl
-    rw [sub_add_sub_cancel,← mul_sub] at ha
-    exact (xpow_cancel (by simp [hh])).mp ha
+    exact (mul_dvd_mul_iff_left (pow_ne_zero i (X_ne_zero (R:=K)))).mp ht
   · intro j hj
     have hx := congrArg (fun u : K[X] => u.coeff (j+i)) hw
     rw [coeff_X_pow_mul,add_comm j,coeff_sub,coeff_C_mul,
       coeff_eq_zero_of_natDegree_lt (hk.trans_lt hj),zero_sub,← neg_mul] at hx
     exact hx.symm
+
+theorem tail_of_equation [CharZero K] {k : ℕ} (hh : h.eval 0 ≠ 0)
+    (hf : Agree 49 f (h^4)) (hi : i+12 ≤ 49) (hk : r.natDegree ≤ k)
+    (he : theta m 4 f r = X^i*l) (hl : Agree 12 l (-4*h^3*d)) :
+    ∃ (c : K) (w : K[X]), Tail m i k h d c w := by
+  obtain ⟨c,w,hw,hc⟩ := raw_tail hh hf hi hk he
+  refine ⟨c,w,?_,hc⟩
+  have ha := hw.trans hl
+  unfold Agree at ha
+  rw [← mul_sub] at ha
+  exact (xpow_cancel (by simp [hh])).mp ha
 
 theorem System.tails [CharZero K] (e : System f g a b p q t s β z J) :
     ∃ (h : K[X]) (u v c c' : K) (w w' : K[X]),
@@ -91,7 +100,7 @@ theorem System.tails [CharZero K] (e : System f g a b p q t s β z J) :
       43*β*u = -1 ∧ a = drift 24 4 u v f ∧
       Tail 7 37 38 h (7*C J*drive₂ h (drift 6 1 u v h) u v z) c w ∧
       Tail 6 31 33 h (-6*C J*drive₃ h (drift 6 1 u v h) u v z) c' w' := by
-  obtain ⟨h,hh,hf⟩ := fourth_root e.fe e.nz
+  obtain ⟨h,hh,hf⟩ := fourth_root 49 (by decide) e.fe e.nz
   obtain ⟨u,v,r,l,hu,ha,hr,hl,he,he',_⟩ := e.sharp
   obtain ⟨h₂,h₃⟩ := e.driven hf ha rfl
   have hn : h.eval 0 ≠ 0 := by rw [hh]; exact e.nz
