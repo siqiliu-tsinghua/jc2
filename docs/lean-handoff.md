@@ -16,16 +16,17 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [4 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 3–5、8 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [0 / 5](../J2/ThreeNinetyNine/Table.lean) | 表已核验，路径待排除 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [6 / 35](../J2/FourHundred/Table.lean) | 已排除第 7–9、15、30、32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [7 / 35](../J2/FourHundred/Table.lean) | 已排除第 7–9、15、19、30、32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 25 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 26 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
 - [FourSide](../J2/FourHundred/FourSide.lean) 第 15 条已排除。`side_series_custom` 允许逐根验证中间层的留数消失。第 23 格在四重根分裂后落到第 3 格或第 1 格，两者都早于首项，传到内层第 5 格后与 `TwoTwentyFour.eighth_local` 矛盾。`track15` 和两个分裂引理单独构建与公理检查通过。
 - [DoubleCovers](../J2/FourHundred/DoubleCovers.lean) 第 7、9 条已排除。共同的斜率 5 中间层上非零根均轻，水平零值从第 123、43 格传至二重覆盖的第 16、6 格，分别用双轨三重根与 4:5 四重根定律完成。两条单独构建与公理检查通过。
-- [SixteenMoments](../J2/FourHundred/SixteenMoments.lean) 第 19 条已核验外层第 22–24 格传至内层第 5 格后给出前三个零矩，见 `Sixteen.Step.test`。`Nineteen` 仍在等待 `TripleSixteen` 的有限域证书重新编译，暂未计入已排除路径。
+- [SixteenMoments](../J2/FourHundred/SixteenMoments.lean) 第 19 条已核验外层第 22–24 格传至内层第 5 格后给出前三个零矩，见 `Sixteen.Step.test`。用 `TripleSixteen.early` 控制较低的格。
+- [Nineteen](../J2/FourHundred/Nineteen.lean) 第 19 条已排除。由三个零矩得到 `TripleSixteen.Model`，四组和五组的三种情形都与原来的有限域证书冲突。依赖的证书已重编，`track19` 和 `Sixteen.Step.test` 公理检查通过。
 
 ## 392–395 次的进度
 - [DoubleAngle](../J2/ThreeNinetyFive/DoubleAngle.lean) 第 4 条已排除，`track4` 单独构建和公理检查通过。`Q⁴/P⁶` 第 17 格给出两个零矩，三个二重根的 `x³ F'(x)` 互异，终角的二次关系至多允许两个值。
