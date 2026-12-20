@@ -48,6 +48,7 @@
 - [FiveChart](../J2/ThreeEightyNine/FiveChart.lean) 等三个模块的 `Three.five`、`Five.initial`、`Five.depth` 已证明零点重数 6，五个外点各 12。选取 `selector z` 隔离每个外点后，可依次剪切两次至 `Y=z+cT+dT²+T³Y`。`Five.short_zero` 判定 1905 格之前的零矩。构建和公理检查通过。下一步由 1902–1904 三个零矩在各外点推出三阶整除。
 - [FivePower](../J2/ThreeEightyNine/FivePower.lean) 及其三个前置文件的构建、公理检查通过。`Five.choose` 用前五个矩构造首一二次 M，使 H=FM 满足 `Balanced T A H`。`Five.third_order` 证明五个外点的各个剪切图上 `mark A H` 被 T³ 整除，`Five.power` 读取其幂的矩差。下一步处理中心重数 6 的点并汇总零矩。
 - [FiveReverse](../J2/ThreeEightyNine/FiveReverse.lean) 及 `FiveSix`、`FiveParity` 已通过构建和公理检查。反转横轴后，六重点在斜率 1 之前的分裂与重数偶性和整除式矛盾。`Five.central` 给出一个平移量 z 使中心在 `Y=zT+T⁶Y` 下有六阶界。现在可连同五个外点一起读取高次幂矩。
+- [FiveTests](../J2/ThreeEightyNine/FiveTests.lean) 的 `Five.tests` 已构建并检查公理。存在中心 z 和首一二次 M，H=FM。对 r≤2、k≤3+r、j+2k<2+5r、k≤j+r，`difference T A H k (3+r) ((X-C z)^j) = 0`。含 r=2、k=4、j=2,3 这两条较强条件。下一步将这些等式化为正端分子系数约束，同 `Three.polar`、`Three.derivatives` 联立。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
