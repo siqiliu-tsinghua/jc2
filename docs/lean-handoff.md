@@ -97,6 +97,7 @@
 - [Twelve400.Double](../J2/Twelve400/Double.lean) 第 33 条的 `Scene.doubles` 排除 3/2 下的三对双重。`Axis.quiet` 逐格消去两处可能的轻根，`Axis.vanish` 得前八个矩通过第 29 格的零值。在第 23、26、29 格取偶次矩，`orbit_sums` 迫三组双重的首幅全零，与半斜率再分后的单根公式冲突。`J2.Twelve400.Double` 增量构建通过。只剩 `Scene … 1 28 7 [6]`，还未计入路径完成数。
 - [Twelve400.End](../J2/Twelve400/End.lean) 已完成第 33 条。相对斜率 $1/2$ 下的一对六重再于 $9/2$ 分裂。全单用三组立方和，中央四重用交换后的第 43 格。五种分裂归并为 `J2.FourHundred.track33`。分支构建 2966 项通过，独立公理检查仅三项标准公理。400 次余第 1、16、35 条。
 - [Sixteen400.Split](../J2/Sixteen400/Split.lean) 第 35 条的 `Sixteen400.reduce` 只余相对斜率 $6/5$ 的三个五旋单轨及一个零单。九种整数分裂都可平移到某个单根，再接第 19 条的三组矩和 `TripleSixteen`。单编 2939 项和 `integer`、`reduce` 三公理检查通过。余支在交换后的第 41 格恰取等，不能直接用 `power_top` 强制消失。
+- [Sixteen400.Correction](../J2/Sixteen400/Correction.lean) 第 35 条余支的 `correction` 已核验。子面全单，末角 $7/3$ 给出 $P=T^3+x^5 U$，修正四次式的第 14 层迫 $U=T^2 A+x^2 B$。设 $p$ 为 $B$ 的首列，$3Q/P$ 的第 7 层极部为 $p/f^2$，同一个 $p$ 满足 $f^2\mid 2p^2+W$ 和 $6(2f W'-5f'W)=9J$。单编 2304 项、三公理检查通过。下一步将一次权的第 23 格移到这里，求值与求导后排除五旋。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
