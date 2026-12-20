@@ -175,6 +175,7 @@
 - [TriplePair392.Compare](../J2/TriplePair392/Compare.lean) 第 6 条的三组线性系统 `Lin1`、`Lin2`、`Lin3` 已逐行验证有理多项式证书。`EndData.first/next/flat/diff` 核验它们在两端及两端之差上的应用。下一步用 `ratio` 和第三层两格的结式证明两端同根。
 - [TriplePair392.Mirror](../J2/TriplePair392/Mirror.lean) 第 6 条 `Edge.symmetry` 已由内核核验，仅三公理。特征零直接给出多项式证书，证明同根、同尺度并比较最后三对系数。还缺从原分支构造有限表，以及由对称性导出矛盾。
 - [TriplePair392.Jac](../J2/TriplePair392/Jac.lean) 第 6 条从 `Sixfold392.Input 5` 已核验第一次分裂、两处 3/5 斜率、双根整除界、清分母的坐标和新雅可比等式。`coord f` 中 `f` 为笔记里 $-N$。待由 `Sixfold.Last.Test` 取得另一端次数界，展开有限表并取系数。
+- [TriplePair392.Shape](../J2/TriplePair392/Shape.lean) 第 6 条 `TriplePair392.system` 已核验到两行首一多项式的 `Shape` 和雅可比 `op` 等式，仅三公理。远端 `Test 0` 使用平移后的首项比较，取得两行第 i 列次数上界 20+i、28+i。下一步在 $(X+1)^m(X-1)^n$ 基底展开并和 `Edge.symmetry` 对接。
 
 ## 390–391 次的进度
 
