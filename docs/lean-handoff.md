@@ -27,6 +27,7 @@
 - [TriplePair](../J2/ThreeNinetyFive/TriplePair.lean) 第 8 条已证明若三个三重根上 `W/L` 只取 `u` 与 `6u` 两值，选择两个同值点，从母方程的两次求导得到七次方程，交换两点后用 Bézout 恒等式排除。`Triples.pair` 单编和公理检查通过，仍须从零矩和时钟方程导出比值条件。
 - [Triples](../J2/ThreeNinetyFive/Triples.lean) 第 8 条已排除。由直达幂商第 9 格的两个零矩得到三个三重根，另有三个单根。`TripleClock` 从时钟及 5:7 的终角定律推出两个比值，接上 `pair`。`track8` 单编和公理检查通过。
 - [SevenRows](../J2/ThreeNinetyFive/SevenRows.lean) 第 5 条复用 320 次 `SevenEight` 的 7:8 终角表。特征 47 下，已证一次项非零，归一化源项被第 42 次 Frobenius 迭代固定，而四次式 `5r⁴−22r³+44r²−22r+5` 的根的四次幂不被固定。`Seventh.separate`、`fixed_lead`、`nonzero` 单编和公理通过。仍须代入母钟及零矩并提升。
+- [SevenSource](../J2/ThreeNinetyFive/SevenSource.lean) 第 5 条的位置二次式 `X²+aX+b` 满足 `5a⁴−42a²b+98b²=0`。在共同的 47 进赋值下 `J/(u⁴(7v)¹¹)` 约化为非零不动点。`Seventh.point`、`conflict`、`equations` 单编及公理检查通过，待用零矩连接两点。
 
 - [幂商零矩](../J2/Poles/DirectCover.lean) `Poles.Direct.witness` 由公共直达斜率、轻根界和反端次数界提取 `Q^n/P^m` 的零矩，`Witness.complete` 在重数总和达到上界时给出位置多项式与各点权重。四个公共模块已单编并验公理。第 4 条先用 `m=6,n=4,i=17` 和两个零矩。
 
