@@ -42,6 +42,7 @@
 - [EightDerivative](../J2/ThreeEightyNine/EightDerivative.lean) 的 `Three.derivatives` 已构建并检查公理。对三个八重根 z 同时有 `5F′Lv′=−(2F″L+3F′L′)v` 和 `2F′Lw′=−(F″L+2F′L′)w`。`Eightfold.First` 由十七次格确定 `15aH=H′`，`H=f/(X−z)^8`。`Eightfold.FirstRead` 把第一行余式换成对应零阶式。下一步把导数条件用于三点消元。
 - [EightThin](../J2/ThreeEightyNine/EightThin.lean) 的 `Three.fourth` 已构建并检查公理。二旋 n=4 若非零点重数至多 18，则指标和至多 15 的任意四阶子式第 13 格为零。通用 `Minors.Table.two_rates` 从每个主要位置只能取一次最小阶推出这一下界。下一步取首行 F、首列 F X^j（j≤3）得 `row T 4 (F² X^j)=0`。
 - [EightSquare](../J2/ThreeEightyNine/EightSquare.lean) 的 `Three.affine` 已通过构建和公理检查。把四阶子式的首行、首列换为 `F`、`F X^j`，消掉 `j ≤ 3` 的四个平方矩。`p=2,n=4,Thin P` 时第一行分子在 `F²` 下的一次余式与原分子在三点同值、同导。下一步结合 `Three.polar`、`Three.derivatives` 和母方程消元。
+- [EightFrames](../J2/ThreeEightyNine/EightFrames.lean) 的 `Three.frames` 已构建并检查公理。`Eightfold.InverseSums` 给出两个倒数和，第一次矩分子的一次余式必非常数，用它平移并缩放使第三点为 1。`Eightfold.Frame` 与 `Coordinate` 把 `Thin P` 的正端归为 `X³−1` 或 `mixed e`（`e²+e+7=0`）。各有九次 `L` 和十次 `W`，时钟为 13，三处 `z³ L(z)=1`，一阶导数也已确定。接下来取 `L,W` 模 `F²` 的余式，时钟在 `F²`、`F³` 两层将给六条线性式。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
 ## 384 次的合并结果
