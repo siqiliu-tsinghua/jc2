@@ -79,6 +79,7 @@
 - [FifteenThreeJet](../J2/FourHundred/FifteenThreeJet.lean) 、`FifteenThreeOuterShift` 给第 23 条外根处的两个新坐标消去前三项。记 $r=w(0)$，三次平移首项为 $r^{-4}$，余项除以 $x^{11}$ 后保留 $-4r^4y$。`FifteenThreePole.arc_bound` 已验证用这类首项从分母阶数恢复权界。还须验证换元在外根上的恒等式。
 - [FifteenThreeBoard](../J2/FourHundred/FifteenThreeBoard.lean) 的 `board` 直接从第 23 条原路径给出首一六次、十次式及四次源项。已核验共同平移后的权 $(5,4)$ 上界 24、40，六次式的五次项为零，公理检查仅三项。接下来按 [§5.97](lean-fifteen-three.md) 推出高行次数限制并消去两个负奇数格。
 - [FifteenThreeEdgeSolve](../J2/FourHundred/FifteenThreeEdgeSolve.lean) 在第 23 条六次式上核验 15 条最高权附近的系数关系。`System.sharp` 给 $[x^4w]p$ 非零，`gap_one`、`gap_two`、`gap_four`、`gap_seven` 给四处零。下一步用倒序括号及有限二项式取负一次、负三次两格。
+- [FifteenThreeNegative](../J2/FourHundred/FifteenThreeNegative.lean) 的 `Mirror.minus_one` 和 `minus_three` 已通过。第 23 条有限二项展开式的第 11 格为非零常数，第 13 格真为六次。见[反向坐标方案](lean-fifteen-three.md)。还需计算这两格并按次数消元。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度

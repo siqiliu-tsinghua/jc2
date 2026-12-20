@@ -119,5 +119,10 @@ $(p,j)=(2,6),(7,9)$ 的中心项非零。前者没有外根贡献。
 5. [EdgeRows](../J2/FourHundred/FifteenThreeEdgeRows.lean) 和 [EdgeSolve](../J2/FourHundred/FifteenThreeEdgeSolve.lean) 已核验。
    权差 0 给 $[x^4w]p\ne0$，差 1、2、4、7 依次给 $[x^3w^2]p,[x^2w^3]p,[x^4]p,[xw^3]p$ 为零。
    这些结论只用顶端 15 条系数关系，无须回到九根和六根表的共同系数。
-6. 待核验。
-   最后按[原文 §5.97](jc2d_1_404.md#597-d400-四旋二重的二次余表和负三格排尽四百次六十三号)用两条负奇数行消元。
+6. [Sextic](../J2/FourHundred/FifteenThreeSextic.lean) 把 $p$ 写成 $T^3+(hw+s)T+jw+b$，$T=w^2+\tau$。
+   [Reverse](../J2/FourHundred/FifteenThreeReverse.lean) 取 $A=t^6p(x,1/t),B=t^{10}q(x,1/t)$，
+   [Binomial](../J2/FourHundred/FifteenThreeBinomial.lean) 只保留 $(A-1)^n$ 的 $0\le n\le6$ 项，误差在括号中被 $t^{14}$ 整除。
+   [Match](../J2/FourHundred/FifteenThreeMatch.lean) 已核验存在 $a_0=1,a_1,\dots,a_5$ 使
+   $D=\sum a_i(t^2x)^i A^{(5-i)/3}$ 按上述截断后满足 $t^{11}\mid B-D$。
+   [Negative](../J2/FourHundred/FifteenThreeNegative.lean) 得 $[t^{11}]D$ 是非零常数，$[t^{13}]D$ 真为六次。
+7. 待核验。算出这两格后，按[原文 §5.97](jc2d_1_404.md#597-d400-四旋二重的二次余表和负三格排尽四百次六十三号)用两条负奇数行消元。
