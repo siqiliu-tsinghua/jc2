@@ -42,12 +42,15 @@ structure Mother (f F L W : K[X]) (r : K) : Prop where
   angles : ∃ c, ∀ i ∈ group f 8, ∃ k, TripleClock.label k ∧
     k*((derivative F).eval i)^3*(L.eval i)^2 = c
 
-theorem Three.mother (g : Three P Q R T f J p n) :
-    ∃ F L W r, Mother f F L W r := by
+theorem Three.mother_sites (g : Three P Q R T f J p n) :
+    ∃ (s : Finset K) (m : K → ℕ) (r : K), s.card = 22 ∧ Each s m ∧
+      num s m 0 = 10 ∧ num s m 1 = 9 ∧ fibre s m 8 = group f 8 ∧
+      Signed s id (sign m) r (C 1) ∧
+      Mother f (part s id m 8) (part s id m 1) (part s id m 0) r := by
   obtain ⟨s,m,r,hr,hs,he,h0,h1,h8,hf,hw,c,hc⟩ := g.positive
   have hn := hw.numerator_eq (Set.injOn_id _) (by omega)
   have h₈ : num s m 8 = 3 := by rw [num,h8,g.sites]
-  refine ⟨part s id m 8,part s id m 1,part s id m 0,r,?_,hf.trans (factor he),
+  refine ⟨s,m,r,hs,he,h0,h1,h8,hw,?_,hf.trans (factor he),
     part_monic ..,part_monic ..,part_monic ..,(part_degree ..).trans h₈,
     (part_degree ..).trans h1,(part_degree ..).trans h0,hr,
     (factored id he).2.symm.trans hn,c,?_⟩
@@ -57,6 +60,11 @@ theorem Three.mother (g : Three P Q R T f J p n) :
   obtain ⟨k,hk,hv⟩ := hc i hi.1 hi.2
   rw [phase_at he id hi.1 hi.2,← mul_assoc] at hv
   exact ⟨k,hk,hv⟩
+
+theorem Three.mother (g : Three P Q R T f J p n) :
+    ∃ F L W r, Mother f F L W r := by
+  obtain ⟨_,_,_,_,_,_,_,_,_,h⟩ := g.mother_sites
+  exact ⟨_,_,_,_,h⟩
 
 namespace Mother
 

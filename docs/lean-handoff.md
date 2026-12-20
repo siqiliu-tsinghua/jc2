@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 384 次。** 接下来处理 [385–389 次表](../J2/ThreeEightyNine/Table.lean)的第 5 条，只剩三个八重根的情况。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 384 次。** [385–389 次表](../J2/ThreeEightyNine/Table.lean)五条路径都已排除，正在合并次数定理。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -11,7 +11,7 @@
 | 378–379 | [38](../J2/ThreeSeventyNine/Cases.lean) | [32 / 32](../J2/ThreeSeventyNine/Table.lean) | 均在 378 次，已并入 [379 次定理](lean-379.md) |
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
-| 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [4 / 5](../J2/ThreeEightyNine/Table.lean) | 已排除第 1–4 条，见下文 |
+| 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 分支已完成，待合并次数定理 |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [0 / 15](../J2/ThreeNinetyOne/Table.lean) | 表已核验，路径待排除 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
@@ -19,7 +19,7 @@
 | 400 | [52](../J2/FourHundred/Cases.lean) | [2 / 35](../J2/FourHundred/Table.lean) | [已排除第 30、32 条](../J2/FourHundred/Index.lean) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 385–400 次共 124 条路径，已排除 7 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 385–400 次共 124 条路径，已排除 8 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 385–389 次的进度
 
@@ -77,6 +77,7 @@
 - [三点消元](lean-387-jet.md) 最后一份 `Case724` 六段核验已通过，三种 `Case*.impossible` 都只依赖标准三公理。`Packet` 已构建，用 xᵢ = dᵢ / fᵢ 作齐次坐标。下一步在剩余域统一仿射归一，随后接良约化和 `ShortJet`。
 - [三点消元](lean-387-jet.md) 已合并到任意特征 1789 域的 `Jet.Source.impossible`，分支及标准三公理检查通过。`Packet.affine` 同时变换 xᵢ 和 Yᵢ。下一步用 `Signed.good` 得到带良约化的配置，归一 x₀=1，由三次式和母方程证明其余坐标为单位并约化。
 - [三点消元](lean-387-jet.md) 已完成特征零桥梁 `Jet.Layout.impossible`，在二十二点配置上用 1789 处的良约化，分支构建和标准三公理检查通过。尚需从 `Three.short_jet` 推出三条交叉乘积，再由 `Three.polar` 与 `Three.derivatives` 得到 `Packet` 的其余条件。
+- [三点消元](lean-387-jet.md) 已由 `Jet.offsets` 和 `Jet.assemble` 给出全部齐次条件，`Three.mother_sites` 保留良约化所需的二十二点。`Three.no_two_three` 和 [`track5`](../J2/ThreeEightyNine/Eights.lean) 已通过分支构建与标准三公理检查，387 次第 5 条完整排除。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
