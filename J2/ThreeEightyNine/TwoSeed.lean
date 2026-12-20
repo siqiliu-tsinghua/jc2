@@ -43,7 +43,8 @@ theorem select (g : Twin P Q R T f J A n) (hz : z^2 = A) :
   rw [hz]
   ring
 
-theorem initial (g : Twin P Q R T f J A n) (hn : n = 3 ∨ n = 4) (hz : z^2 = A) :
+theorem site_initial (g : Twin P Q R T f J A n) (hn : n = 3 ∨ n = 4) (hz : z^2 = A) :
+    (border (left2 P)).rootMultiplicity z = 6*n ∧
     ∃ v ≠ (0:K), Value (center z (left2 P)) (center z (select2 z * right2 Q)) (6*n)
       3000 723 v := by
   have hs : Sample (left2 P) (select2 z * right2 Q) 66 3000 723
@@ -91,8 +92,12 @@ theorem initial (g : Twin P Q R T f J A n) (hn : n = 3 ∨ n = 4) (hz : z^2 = A)
       (by decide : 0 < 2) (by omega) h1 hd
     omega
   subst w
-  refine ⟨_,hv',B,D,?_,hb,rfl⟩
+  refine ⟨h6,_,hv',B,D,?_,hb,rfl⟩
   rwa [map_mul]
+
+theorem initial (g : Twin P Q R T f J A n) (hn : n = 3 ∨ n = 4) (hz : z^2 = A) :
+    ∃ v ≠ (0:K), Value (center z (left2 P)) (center z (select2 z * right2 Q)) (6*n)
+      3000 723 v := (g.site_initial hn hz).2
 
 end Twin
 
