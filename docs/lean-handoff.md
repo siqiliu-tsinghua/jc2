@@ -14,12 +14,12 @@
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [7 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8、11 条 |
-| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [47 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–41、44–49、51–52 条 |
+| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [49 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [24 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–21、25–27、30–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 96 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 98 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -85,6 +85,7 @@
 - [ElevenLeading](../J2/ThreeNinetyEight/ElevenLeading.lean) 已证明首个矩为零时的 `Input.degenerate`。在第 13、14、15 项用反对角主子式和首一四次权递推，到第 16 项得到二次权 `y²G²` 的留数为零。前提是相应局部低阶项消失，后续由轨道求和和终角公式提供。首个矩非零时还需七阶、十二阶子式。
 - [ElevenSingular](../J2/ThreeNinetyEight/ElevenSingular.lean) `Input.seven` 和 `Input.twelve` 已核验。四次权的首项矩阵按列换序后为下三角矩阵，首项阶数分别为 96 和 192，超出极点上界。下一步证明 `Early`、`Skew`，并把两条主子式结论接到 `Orbit363.Polar` 或 `Orbit363.Mixed`。
 - [ElevenPhase](../J2/ThreeNinetyEight/ElevenPhase.lean) 第 42、43 条的四旋相位、单轨道求和与终角公式已核验。`weight_at` 给出任意平移量的移动四次权，`Input.early`、`Input.amplitude`、`Input.transfer` 控制第 12 至 20 项，二重根可在第 16 项起贡献。下一步分首个矩是否为零建立 `Polar` 和二次权为零，再分别接合无二重根与有二重根的矛盾。
+- [ElevenMixed](../J2/ThreeNinetyEight/ElevenMixed.lean) 第 42、43 条均已排除。`ExtraEleven.routes` 的公理检查只有 `propext`、`Classical.choice`、`Quot.sound`。`Input.stage` 由零阶矩分支和七阶子式给出平移后的首阶矩为零及总二次权留数为零。无二重根时由十二阶子式和 `Polar.impossible` 收尾，有二重根时保留两个轨道的第 16 项，由 `Mixed.incompatible` 得矛盾。396–398 次仅余第 9、30、50 条。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。

@@ -74,10 +74,14 @@ theorem Input.degenerate (s : Input P Q B f J M) (hg : Rank G 4)
     (h₀ : ∀ j i v, i ≤ 12 → Mark P Q (y K^j) i v → v = 0)
     (h₁ : ∀ j v, Mark P Q (y K^j*G^1) 13 v → v = 0)
     (h₂ : ∀ j i v, i ≤ 15 → Mark P Q (y K^j*G^2) i v → v = 0) :
-    Mark P Q (y K^2*G^2) 16 0 := by
+    Mark P Q (y K^0*G^1) 14 0 ∧ Mark P Q (y K^2*G^2) 16 0 := by
   have b : Before M 13 := fun j hj => X_pow_dvd_iff.mpr fun i hi =>
     h₀ j i _ (by omega) (mark (s.tab j hj) i)
   have b' := s.advance hg b (by decide) (p := 1) (by decide) (by decide) h₁
+  constructor
+  · have ht := s.read_leading b' (hg.weight 0 1) (by decide)
+      (fun k hk => s.small (by decide) b' (by omega) (by omega))
+    rwa [s.small (by decide) b' (by decide : 0+4*1 ≤ 11) (by decide)] at ht
   have c := s.advance hg b' (by decide) (p := 2) (by decide) (by decide)
     (fun j => fun v => h₂ j _ v (by decide))
   have d := s.advance hg c (by decide) (p := 2) (by decide) (by decide)
