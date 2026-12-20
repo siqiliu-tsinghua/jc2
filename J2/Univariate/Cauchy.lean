@@ -103,4 +103,27 @@ theorem numerator_second (u : K) (F : K[X]) :
   rw [pow_succ',mul_assoc,numerator_linear,derivative_add,derivative_mul]
   simp [derivative_mul,numerator_derivative,two_mul]
 
+theorem numerator_mul (F G : K[X]) :
+    numerator μ (F*G) = F*numerator μ G +
+      numerator (μ.comp (LinearMap.mul K K[X] G)) F := by
+  let ν := μ.comp (LinearMap.mul K K[X] G)
+  have hp (j : ℕ) : numerator μ (X^j*G) = X^j*numerator μ G + numerator ν (X^j) := by
+    induction j with
+    | zero =>
+      have hz : numerator ν (X^0) = 0 := (functional_pow _ _).trans rfl
+      rw [hz,pow_zero,one_mul,one_mul,add_zero]
+    | succ j hj =>
+      rw [pow_succ',mul_assoc,numerator_X_mul,hj,numerator_X_mul]
+      change _ = _ + (X * numerator ν (X^j) + C (μ (G*X^j)))
+      rw [mul_comm G]
+      ring
+  induction F using Polynomial.induction_on' with
+  | add U V hu hv =>
+    rw [add_mul,map_add,hu,hv,add_mul,map_add]
+    ring
+  | monomial j a =>
+    rw [← C_mul_X_pow_eq_monomial,mul_assoc,← smul_eq_C_mul,map_smul,hp,
+      smul_eq_C_mul,← smul_eq_C_mul (p := X^j),map_smul,smul_eq_C_mul,smul_eq_C_mul]
+    ring
+
 end J2.Moment
