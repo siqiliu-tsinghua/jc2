@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 389 次。** 继续排除 [390–391 次表](../J2/ThreeNinetyOne/Table.lean)的路径。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。同时推进不依赖这一条的 [392–395 次表](../J2/ThreeNinetyFive/Table.lean)。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -20,6 +20,10 @@
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
 **404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 17 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+
+## 392–395 次的进度
+
+- [幂商零矩](../J2/Poles/DirectCover.lean) `Poles.Direct.witness` 由公共直达斜率、轻根界和反端次数界提取 `Q^n/P^m` 的零矩，`Witness.complete` 在重数总和达到上界时给出位置多项式与各点权重。四个公共模块已单编并验公理。第 4 条先用 `m=6,n=4,i=17` 和两个零矩。
 
 ## 390–391 次的进度
 
