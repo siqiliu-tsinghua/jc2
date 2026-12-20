@@ -85,6 +85,7 @@
 - [NineSixteen.Input](../J2/NineSixteen/Input.lean) 第 5 条已由 `NineSixteen.input` 从原路径得到斜率 11/9 的支撑界、共同的 5 阶轻根弧及 `turn` 后的平方源。构建与三公理检查通过。下一步用权 (2,11) 反射到 9 次和 16 次多项式，再处理 §5.90 的八层。
 - [NineSixteen.Low](../J2/NineSixteen/Low.lean) 第 5 条 `Side.reduced`、`Input.source` 给出 9、16 次界和平方源。`Side.leading` 给出首列最高系数非零，`Side.low_rows` 从原轴提取小表第 1、3、5 层的低端等式。指定构建与三公理检查通过。下一步归一化并消去第 1 到 8 层。
 - [NineSixteen.Model](../J2/NineSixteen/Model.lean) 第 5 条的 `Input.model` 已把两表首项系数定为 1，剪切消去 `Q[7,1]`，保持三条低阶条件且雅可比为平移坐标平方的两倍。已单编并查公理。下一步核验母方程和后继各层的消元。
+- [NineSixteen.Reduce](../J2/NineSixteen/Reduce.lean) 第 5 条的 `Model.reduce` 已把原式逐项编码并通过 `Zeroes.biproject` 约到特征 107。首层和第 1–15 层各保留一个非零系数，已单编并查公理。试算得到 30 维首层商，后续第 6–8 层四条余式在权 12 满秩。还需核验首层归一、所有消元式和结尾矛盾。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
