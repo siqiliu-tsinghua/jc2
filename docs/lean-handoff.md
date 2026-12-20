@@ -168,6 +168,7 @@
 - [CubicPrime.Lift](../J2/CubicPrime/Lift.lean) 的 `both23` 已证明十重根所需的两项振幅非零。`Shape.small` 和 `Shape.large` 分别给出模 23、37 的模型；前者由 `PairTest` 中四条二元证书覆盖，`lift` 提升到特征零。`no_first` 同时覆盖了模 37 的第一个一次因子为常数的情形。生成器 `tools/certificates/cubic_prime.py`，已构建并核验关键引理公理。
 - [CubicPrime.Quadratic](../J2/CubicPrime/Quadratic.lean) 为 396–398 次表第 34 条处理第二个一次因子为常数的情形。模 37 在第 6、7 项分别解出二次余因子的最高系数，代回收缩方程的第 37、74 项。`pair37_rows` 和 `quad6/7` 通过构建及公理检查。三个一次因子的情形待接。
 - [Sixfold392.Table](../J2/Sixfold392/Table.lean) 第 6、7 条已共用二次换元入口。第 7 条的六重根在 11/5 分为固定单根与五个共轭单根，固定端立即到达 19/6。`Input.table` 给出上界 24、28 的两行，平移固定端后每个单项满足 5i+19j≥19e，并保留从 x³⁸ 起的雅可比源。下一步在另一端提取根的前三项，再做消元。两条均未关闭。
+- [Sixfold392.Balance](../J2/Sixfold392/Balance.lean) 第 7 条的两行首项均为二次式 y(y−a) 的幂乘非零标量。另一根处用 `Perturbed.reach` 得共同三次平移后的 6i+19j≥19e。`Wedge.layers` 控制第一非零层在两端的阶，`balance` 由第 3 层的 y 次数界证明两处三次平移相消。`Band.trim` 选择二次式 V 的常数，使首一 P−V⁶ 从 x⁵ 起。下一步将两行余项写成 V 和 y 的线性组合，直接比较雅可比系数。
 
 ## 390–391 次的进度
 
