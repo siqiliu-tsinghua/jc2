@@ -63,6 +63,7 @@
 - [TwoCharts](../J2/ThreeEightyNine/TwoCharts.lean) 的 `Twin.charts`、`Twin.vanish` 及其依赖已构建并核验三公理。中心需 `x^(i+1-723)`，外侧需 `Arc.Clear`。任取 `z²=A`，`Twin.site_initial` 也给该点重数。下一步在 723+r 格用 `Z+z` 选择外点，比较 `x^r Z²`，再提升三次及五次权。
 - [TwoCompare](../J2/ThreeEightyNine/TwoCompare.lean) 的 `Twin.compare_term` 已构建并核验三公理。若 G 和 `line2 b*G` 的 723+r 格都为零，中心及两外达到所需阶数，则各外点 2r 次首项系数为零。`Term i k` 约定余项阶至少 i+k，`Arc.gap` 在零子点是 2，非零子点是 1。下一步对三次权、修正平方及五次权分别应用。
 - [TwoExpand](../J2/ThreeEightyNine/TwoExpand.lean) 的 `Twin.calibrate` 已构建和检查公理。由 724 格得每个外点 `m.drift (a z) = 0`，即 `2*(c-b)+B=0`，`Forms.third_H` 与 `third_q` 给三次首项。`Forms.square t` 使用 t=KA，读 726 格时取 t=μ₁(F²Z)/m。
+- [TwoActive](../J2/ThreeEightyNine/TwoActive.lean) 的 `Twin.active` 及依赖均已通过构建和公理检查。726 格比较得 `(z*(2*z*w))²=t*z`。若 `t=0`，由 `q²,Zq²,Hq²,ZHq²` 的一次格排除。因此 t 非零，两个外点都有成对非零的 12 重子点。下一步证明 `Forms.Q₅ p t` 从七阶升到九阶。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
