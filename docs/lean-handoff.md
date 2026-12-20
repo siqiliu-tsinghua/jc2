@@ -204,6 +204,7 @@
 - [Fourteen392.Amplitudes](../J2/Fourteen392/Amplitudes.lean) 第 12 条已证明前八坐标的无除法消元 `solve_ok`，以及最后一行的必要条件 `Amps.zero`。三个幅的立方在位置三次商中取初等对称式，先消掉原幅的第二对称式，再按原幅乘积的立方关系取范数。单点直接取立方。两项公理检查通过。接下来把 `Chord.simple` 和 `Joined` 分别接到这两个引理。
 - [Fourteen392.Actual](../J2/Fourteen392/Actual.lean) `Place.positions` 将位置证书还原为实际首一多项式。`amps_one`、`amps_three` 分别由 `Chord.simple` 推出 `Amps`，其中实际幅是 `Y⁻⁴ R`。三项公理检查通过。
 - [Fourteen392.LocalRows](../J2/Fourteen392/LocalRows.lean) 末行的 `OnShape.residue` 已核验。`Mix` 保留八个待消坐标、齐次坐标和五个带系数的矩。`LocalRows` 从 `Laws` 生成特征 29 下的局部方程，证明原式化简、线性组合和商运算代入。`read_u`、`mix_u`、`rep_u` 等的公理检查通过。下一步用移位系数与卷积构造九行矩阵。
+- [Fourteen392.System](../J2/Fourteen392/System.lean) 第 12 条的 `Joined_rows` 将两处 `AtRoot` 和五行矩条件转成九行，并已证明对任意非零解，主元乘积非零时有 `Joined_block` 给出的末行关系。两者独立构建与公理检查通过。用 `system p u z w h h⁻¹ η` 计算，其中 `u=p.c⁻¹`。下一步验证此矩阵在商中的值。
 
 ## 390–391 次的进度
 
