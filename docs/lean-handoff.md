@@ -99,6 +99,7 @@
 - [Sixteen400.Split](../J2/Sixteen400/Split.lean) 第 35 条的 `Sixteen400.reduce` 只余相对斜率 $6/5$ 的三个五旋单轨及一个零单。九种整数分裂都可平移到某个单根，再接第 19 条的三组矩和 `TripleSixteen`。单编 2939 项和 `integer`、`reduce` 三公理检查通过。余支在交换后的第 41 格恰取等，不能直接用 `power_top` 强制消失。
 - [Sixteen400.Correction](../J2/Sixteen400/Correction.lean) 第 35 条余支的 `correction` 已核验。子面全单，末角 $7/3$ 给出 $P=T^3+x^5 U$，修正四次式的第 14 层迫 $U=T^2 A+x^2 B$。设 $p$ 为 $B$ 的首列，$3Q/P$ 的第 7 层极部为 $p/f^2$，同一个 $p$ 满足 $f^2\mid 2p^2+W$ 和 $6(2f W'-5f'W)=9J$。单编 2304 项、三公理检查通过。下一步将一次权的第 23 格移到这里，求值与求导后排除五旋。
 - [Sixteen400.Balance](../J2/Sixteen400/Balance.lean) 已由修正项读取二阶极点的加权留数，证明在三个五旋轨道上，归一化振幅和为 −1，平方由轨道位置与一、二阶导数确定。`Sixteen400.balance` 通过 2900 项构建和三公理检查。下一步在特征 199 排除这组等式，并从母边传递一次矩。
+- [Sixteen400.Exclude](../J2/Sixteen400/Exclude.lean) 已排除最后一组五旋振幅方程。轨道位置缩放后在特征 199 分别约化到 63、106、189，振幅平方为 140、144、40。和为 −1 的必要多项式却取值 73。`Sixteen400.impossible` 通过 2989 项构建和三公理检查，三个位置与平方值均由内核核验。还需从母边传递加权一次矩。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
