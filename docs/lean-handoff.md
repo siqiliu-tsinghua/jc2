@@ -73,6 +73,7 @@
 - [FifteenThreeFourthCancel](../J2/FourHundred/FifteenThreeFourthCancel.lean) 第 23 条七重子根的两处非零项已核验。借用整数分裂的两个行列式，`Pair.cancel_seven` 证明七次权在第 9 阶必须由四个外根抵消。已重编整数分裂分支，分数分裂的新定理仅用标准三项公理。
 - [FifteenThreeEleven](../J2/FourHundred/FifteenThreeEleven.lean) 已证第 23 条分数分裂下十一次权乘轻根四次权在 36 阶非零。`Pair.eleven` 构建及公理检查通过。[笔记](lean-fifteen-three.md)记录七次权、十一次权与下一步所需的矛盾。
 - [FifteenThreeTurn](../J2/FourHundred/FifteenThreeTurn.lean) 已核验第 23 条简单商的 41 阶非零及无穷远深度。`Setup.turn` 将两张混合图经公共平移后的总次数降至 60 和 100。公理检查仅三项。[笔记](lean-fifteen-three.md)给出通向六、十次方程的待验证坐标替换。
+- [FifteenThreeAssemble](../J2/FourHundred/FifteenThreeAssemble.lean) `frame` 从第 23 条原始路径得到两个有共同平移的多项式，同时保留总次数、两条支撑界、轻根深度和外根终角，已通过构建与公理检查。下一步见[反向坐标方案](lean-fifteen-three.md)。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
