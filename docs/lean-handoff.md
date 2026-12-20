@@ -14,12 +14,12 @@
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [6 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8 条 |
-| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [31 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–11、13、15–18、20–22、25–29、31–33、35–38、41 条 |
+| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [33 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–11、13、15–18、20–29、31–33、35–38、41 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [19 / 35](../J2/FourHundred/Table.lean) | 已排除第 2、4、6–9、11、13–15、17–21、27、30–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 74 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 76 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -58,6 +58,7 @@
 - [Fractional](../J2/ThreeNinetyEight/Fractional.lean) 排除第 16、33 条。[InnerSeries](../J2/CommonRow/InnerSeries.lean) 从水平次数界读出斜率为 7/2 的外层留数，再通过零点传到内层。第 16 条的第 3 项与十一重根的非零结论矛盾。第 33 条的第 4 项在权 1、Y 下均为零，由七重根至多两个做插值。`ExtraSeven.masses` 放宽总次数参数。分支构建和两项公理检查已通过，下一步继续检查第 12、19、26 条的零点传递界。
 - [Pair](../J2/ThreeNinetyEight/Pair.lean) 从公共行的二次换元得到外层的一对六重根，同时归一化内外坐标并接入 `SeventeenPair.Frame.impossible`，排除第 26 条。`J2.ThreeNinetyEight.Pair` 构建和 `track26` 三公理检查通过。
 - [TripleJet](../J2/ThreeNinetyEight/TripleJet.lean) 第 23、24 条的三重根分支在 7∶2 终角有压缩次数 7 和 9。`GD.JetSome` 支持联合非消失检验，`TripleJet.test` 已在特征 47 同时检验五次根的第 2、3 个系数，7 步消元、482 项乘子。既有单系数接口保留，`FiveJet` 复编通过。待证全局矩到第 21 格都为零。
+- [Fives](../J2/ThreeNinetyEight/Fives.lean) 第 23、24 条已排除。由二次轨道对二重以上和三重以上的位置分别计数，在两种重数可以共存时仍可证明第 0–21 格矩消失。读第 16 格排除二重根，读第 14、21 格与 `TripleJet` 联合检验矛盾。分支构建与两个 `track` 的三公理检查均通过。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。
