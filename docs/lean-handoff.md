@@ -60,6 +60,7 @@
 - [FifteenTwoReduce](../J2/FourHundred/FifteenTwoReduce.lean) 第 22 条的 9 种正向分裂已排除 8 种。`FifteenTwo.Run.fourth` 由 Q/P² 第 22 阶的常数矩与第 23 阶的一次矩消失，将整数首分的八重根传到相对 3/5 终角，应用 `FourteenSix.obstruction`。单模块构建和三公理检查通过。仍须排除相对 5/4 首分的原零三重及四旋三重，尚未计入路径数。
 - [FifteenTwoPhase](../J2/FourHundred/FifteenTwoPhase.lean) 第 22 条四旋分裂的[证明计划](lean-fifteen400.md)。`FifteenTwo.phase` 已证明四次方关系与零和不能同时成立，和式的归一化会迫使 11/2 为代数整数。`Residue.AtIndex.sparse_variation` 已给出若干不连续行消失时的线性留数公式。两模块构建通过。还须在 7/5 终角具体导出第 7 格、按五个三重根合并，并与上一步的原面取矩衔接。
 - [FifteenTwoNormalize](../J2/FourHundred/FifteenTwoNormalize.lean) 第 22 条四旋分裂的 7/5 终角。`Jet.Data.initial` 给出首列和常数 −25b⁴/4，`Jet.normalize` 由稀疏行的雅可比等式核验第 1、2、4 格的消去与第 7 格的四个所需系数。`Jet.cut_index` 保持留数。已核验构建和 `Jet.normalize` 三公理。下一步将这两列代入 `AtIndex.sparse_variation`，读出常数项和一次矩。
+- [FifteenTwoScale](../J2/FourHundred/FifteenTwoScale.lean) 对 7/5 终角，`Jet.signals` 已将归一化第 2、7 格及首列的一次矩还原到原系数。第 6 阶常数矩为零，第 7 阶常数矩为 −5km/11，一次矩为 m，并有 25(a³/b)³m⁴ = −5J/4。这里 a、b 为两列原首系数，J 为子面常数。三个模块增量构建通过。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
