@@ -14,12 +14,12 @@
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [5 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 2–5、8 条 |
-| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [24 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 3–5、7–8、10、13、15、17–18、20–22、25、27–29、31–32、35–38、41 条 |
+| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [25 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 3–5、7–8、10–11、13、15、17–18、20–22、25、27–29、31–32、35–38、41 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [10 / 35](../J2/FourHundred/Table.lean) | 已排除第 6–9、11、14–15、19、30、32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 57 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 58 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -44,6 +44,7 @@
 - [Marked](../J2/ThreeNinetyEight/Marked.lean) 第 13 条用 `rowSites` 确认同排各重中心只能是重数 33 的八重根分支，再用 `Eightfold.marked_places` 取 `n = 16` 排除，单模块和公理检查通过。
 - [Ratios](../J2/ThreeNinetyEight/Ratios.lean) 第 3、8 条均在第 7 行取局部泰勒矩，分别用二次余式和一次余式排除。第 8 条的终角余高是 2。单模块和公理检查已通过。
 - [ShortAngles](../J2/ThreeNinetyEight/ShortAngles.lean) 第 4、7 条分别在 `Q³/P⁵`、`Q⁵/P⁶` 的第 5、7 行用 4、3 次权，压缩为两个 11 阶终角。模 53 和 59 的证书均由内核复算，入口公理检查通过。
+- [Shifted](../J2/ThreeNinetyEight/Shifted.lean) 第 11 条的终斜率为 14/9。用 `RatioMoment.quiet_group` 分开计算重根与轻根，再由 `Selected.read_of_quiet` 通过平移读出第 14 行的一次权。压缩次数 3 和 7 的首项证书由 `generate250.py` 生成，已内核核验和检查公理。
 
 ## 399 次的进度
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
