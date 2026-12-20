@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [7 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8、11 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [49 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [25 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–21、25–27、29–32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [26 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–21、25–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 99 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 100 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -52,6 +52,7 @@
 - [TwentyNine](../J2/FourHundred/TwentyNine.lean) 第 29 条已排除，`track29` 单独编译及公理检查通过。`Fits.compose` 从 `l = r = 0` 读出三次右因子，`Law.step` 以差商次数 30 强制任一非零余项的次数为 3 的倍数，`Normal.share` 逐次消去首项得到第二行也含该右因子，与导数互素冲突。
 - [SixTenMinor](../J2/FourHundred/SixTenMinor.lean) 第 28 条已证 `SixTen.Bounds.fourth`。当第 12 阶的二次矩非零时，四阶主子式的第 51 项强制六次矩的第 15 项为零。否则从各阶主子式逐项递推。还需接入十二重根的局部界，读出有限轴的 `Orbit360.Quint.AxisZero`，并用 `Quint.obstruction` 排除。
 - [SixTenLocal](../J2/FourHundred/SixTenLocal.lean) 第 28 条的局部留数已由 `Scene.vanish` 核验，十二重根落在 4/5 直达角，另两根重数为 2 与 1。新引理 [RationalMinors.cap_single](../J2/RationalMinors/Fractional.lean) 保留分母，允许单水平质量比 65/15。下一步接入原坐标并应用有限轴定理。
+- [TwentyEight](../J2/FourHundred/TwentyEight.lean) 第 28 条已排除。`Setup.table` 建出以十二重根为中心的主子式表，`Setup.exclude` 在二重根处读出第 15 项消失，由此得到有限轴余式的九次项为零。单根将共同展开推到末项，调用 `Orbit360.Quint.obstruction`。`track28` 构建通过且仅用三项标准公理。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
