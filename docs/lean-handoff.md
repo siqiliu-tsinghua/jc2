@@ -140,6 +140,7 @@
 - [EightBox](../J2/ThreeEightyNine/EightBox.lean) 为第 46 条证明 `no_box_of_slice`。利用平方分解约束八重根总数，用 `X^4*W ∣ D^4` 把次数下界从 163 提到 167，允许第五片次数达到 66。保留 `shift_degree` 和 `no_box`，新增引理和旧接口已构建并核对三公理。仍需从原坐标推出低阶子式消失并处理三处八重根。
 - [EightOrbits.Select](../J2/EightOrbits/Select.lean) 第 49 条的公共指标为 110，`Sheet.lower` 给出二阶起的反向平移，使两总次数至多为 66、99。`inward_bound` 用第二个多项式加强原点 9 份的界至 38/11。`Sheet.select` 把修正后的第 35、39、43、47 格带权余式移到 24 重根处。
 - [第 30 条的八组单根](../J2/TwentyFour396/Reduce.lean) `TwentyFour396.reduce` 已把 `3:4` 的二十四重根限制到公共指标 48、斜率 `1/3` 和三旋分布 `[7,1]`。`Simple.critical` 用 `Value.pad` 复用四次分母的终端平方律，证明八个单根轨道的 `P²/Q` 在第 19 阶首次非零。`Moment.forbid` 用单中心极点界排除该情形。三模块构建和五项公理检查通过。第 30 条仍缺 `[7,1]`，未计入整条排除。
+- [DoubleThirteen.Remainders](../J2/DoubleThirteen/Remainders.lean) 第 50 条按文稿 §4.11 处理共轭十三重根。已核验 `exclude`，在 14、21 次的首行上，二至四阶主子式若全零，则有至多一次的公共分母使余式次数至多 9，与归一化后平方差立方恰为十次矛盾。只用多项式除法，公理检查通过。下一步用反向的 10、2、2 三组重数证明主子式消失。
 
 ## 399 次的进度
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
