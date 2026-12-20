@@ -33,6 +33,9 @@ structure Fourth (P Q U V : Plane K) (f L : K[X]) : Prop where
   sheet : QuarticOrbit.Layer (focus 5 4 (2*15) U) (focus 5 4 (5*15) V) f 15 5 7
   orbit : Orbits f L 4 3
   masses : Opposite.masses L = [3]
+  form : ∃ α β J : K, α ≠ 0 ∧ β ≠ 0 ∧ J ≠ 0 ∧
+    border (focus 5 4 (2*15) U) = C α*f^2 ∧ border (focus 5 4 (5*15) V) = C β*f^5 ∧
+    localJac 10 25 (focus 5 4 (2*15) U) (focus 5 4 (5*15) V) = MvPolynomial.C J * x K^28
 
 theorem resolve (h : Chart P Q 2 5 20 3 15) :
     (∃ U V f z, Integral P Q U V f z) ∨ (∃ U V f L, Fourth P Q U V f L) := by
@@ -69,6 +72,8 @@ theorem resolve (h : Chart P Q 2 5 20 3 15) :
       ⟨_,(GD.root_mem ho.ne).mpr (show 0 < _ by omega),rfl⟩)
     omega
   · rw [show (col H).rootMultiplicity 0 = 3 from h₀] at ho
-    exact .inr ⟨_,_,_,_,path,t,layer g t c s,ho,hl⟩
+    obtain ⟨_,_,⟨α,ha,hp⟩,⟨β,hb,hq⟩⟩ := s.normalized t
+    obtain ⟨J,hJ,hj⟩ := Cluster.source g t c
+    exact .inr ⟨_,_,_,_,path,t,layer g t c s,ho,hl,α,β,J,ha,hb,hJ,hp,hq,hj⟩
 
 end J2.FourHundred.FifteenTwo

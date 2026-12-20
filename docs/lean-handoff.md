@@ -62,6 +62,7 @@
 - [FifteenTwoNormalize](../J2/FourHundred/FifteenTwoNormalize.lean) 第 22 条四旋分裂的 7/5 终角。`Jet.Data.initial` 给出首列和常数 −25b⁴/4，`Jet.normalize` 由稀疏行的雅可比等式核验第 1、2、4 格的消去与第 7 格的四个所需系数。`Jet.cut_index` 保持留数。已核验构建和 `Jet.normalize` 三公理。下一步将这两列代入 `AtIndex.sparse_variation`，读出常数项和一次矩。
 - [FifteenTwoScale](../J2/FourHundred/FifteenTwoScale.lean) 对 7/5 终角，`Jet.signals` 已将归一化第 2、7 格及首列的一次矩还原到原系数。第 6 阶常数矩为零，第 7 阶常数矩为 −5km/11，一次矩为 m，并有 25(a³/b)³m⁴ = −5J/4。这里 a、b 为两列原首系数，J 为子面常数。三个模块增量构建通过。
 - [FifteenTwoCarry](../J2/FourHundred/FifteenTwoCarry.lean) 第 22 条的 `Point.read` 把终角的三个读数送回每个三重根，得到平移后振幅的四次方与因子 `11-5*z*κ`。已单独构建。待用四旋根形求出这两个参数并在五点求和。
+- [FifteenTwoPositions](../J2/FourHundred/FifteenTwoPositions.lean) 第 22 条四旋分支已保留两列的实际首系数和同一个非零雅可比常数。`Fourth.shape` 给出 `f = (X*(X^4-C δ))^3`，`at_root`、`outside` 核验五个三重根的读数，外圈的 `scale` 是中心的 `-64` 倍，平移因子也是 `-64`。待在第七格对五点求和。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
