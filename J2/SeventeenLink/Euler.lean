@@ -56,8 +56,8 @@ theorem cut_zoom (h : zoom 1 1 W = x K^m*P) (n : ℕ) :
   linear_combination -P*hh
 
 open MvPolynomial in
-theorem cut_deep {d : ℤ} (h : Bound (inward 4 1) (translateY f W) d) (n : ℕ) :
-    Bound (inward 4 1) (translateY f (cut n W)) (d+4) := by
+theorem cut_at {d : ℤ} {a b : ℕ} (hab : b ≤ a) (h : Bound (inward a b) (translateY f W) d) (n : ℕ) :
+    Bound (inward a b) (translateY f (cut n W)) (d+(a:ℤ)) := by
   have hy : translateY f (pderiv 1 W) = pderiv 1 (translateY f W) := by
     simp [translateY,pderiv_subst,along_dy,x,y]
   have hx := translateY_dx f W
@@ -65,9 +65,13 @@ theorem cut_deep {d : ℤ} (h : Bound (inward 4 1) (translateY f W) d) (n : ℕ)
   rw [cut,Approx.total,map_sub,map_mul,map_natCast,map_add,map_mul,map_mul,hy,
     eq_sub_of_add_eq hx.symm,← map_natCast (C : K →+* Plane K)]
   refine ((h.C_mul _).mono (by omega)).sub (Bound.add ?_ ?_)
-  · refine ((nonpos _ 4 1).mul (Bound.sub ((h.partial 0).mono (b := d+4) ?_)
-      (((h.partial 1).mul (nonpos _ 4 1)).mono ?_))).mono (by omega)
-    all_goals simp [inward,dir]
-  · exact ((nonpos _ 4 1).mul (h.partial 1)).mono (by simp [inward,dir])
+  · refine ((nonpos _ a b).mul (Bound.sub ((h.partial 0).mono (b := d+(a:ℤ)) ?_)
+      (((h.partial 1).mul (nonpos _ a b)).mono ?_))).mono (by omega)
+    all_goals simp [inward,dir,hab]
+  · exact ((nonpos _ a b).mul (h.partial 1)).mono (by simp [inward,dir])
+
+theorem cut_deep {d : ℤ} (h : Bound (inward 4 1) (translateY f W) d) (n : ℕ) :
+    Bound (inward 4 1) (translateY f (cut n W)) (d+4) :=
+  cut_at (a := 4) (b := 1) (by decide) h n
 
 end J2.SeventeenLink

@@ -20,7 +20,7 @@ theorem nat_bound {w : Weight} {d : ℤ} (h : Bound w W d) (n : ℕ) :
 
 def variance (A B H : Plane K) := (12:Plane K)*(A*H)-11*(B*B)
 
-private theorem variance_rows (P : Plane K) :
+theorem variance_rows (P : Plane K) :
     let R := variance P (radial 12 P) (radial 11 (radial 12 P))
     x K^2 ∣ R ∧ coeffX R 2 = 24*border P*coeffX P 2-11*(coeffX P 1)^2 := by
   intro R

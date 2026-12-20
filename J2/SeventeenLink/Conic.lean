@@ -50,15 +50,15 @@ theorem conic_zoom (a b : K) :
     pow_one,vertical_C,vertical_X]
   ring
 
-private theorem linear_row (P : Plane K) (a b : K) :
-    let T := (12:Plane K)*(y K*P)+(x K*vertical (symbol a b)-y K)*radial 12 P
-    x K^1 ∣ T ∧ coeffX T 1 = X*coeffX P 1+12*symbol a b*border P := by
+theorem linear_row (P : Plane K) (H : K[X]) :
+    let T := (12:Plane K)*(y K*P)+(x K*vertical H-y K)*radial 12 P
+    x K^1 ∣ T ∧ coeffX T 1 = X*coeffX P 1+12*H*border P := by
   intro T
   have ht : T = (12:Plane K)*(vertical X*P)+
-      (x K^1*(vertical (symbol a b)*radial 12 P)-vertical X*radial 12 P) := by
+      (x K^1*(vertical H*radial 12 P)-vertical X*radial 12 P) := by
     simp [T,sub_mul,mul_assoc]
   have ht' (i : ℕ) : coeffX T i = 12*(X*coeffX P i)+
-      (coeffX (x K^1*(vertical (symbol a b)*radial 12 P)) i-X*coeffX (radial 12 P) i) := by
+      (coeffX (x K^1*(vertical H*radial 12 P)) i-X*coeffX (radial 12 P) i) := by
     rw [ht,coeffX_add,coeffX_sub,coeffX_vertical_mul X (radial 12 P)]
     exact congrArg (· + _) ((coeffX_nat 12 _ i).trans (by rw [coeffX_vertical_mul]; rfl))
   constructor
@@ -91,7 +91,7 @@ theorem Gap.conic_degree (h : Gap 27 1 21 27 3 U V P Q)
     simp only [map_add,map_mul,map_ofNat,h₀,h₁,conic_zoom,
       show zoom 1 1 (y K) = x K*y K by simp [zoom]]
     ring
-  obtain ⟨hT,hc⟩ := linear_row P a b
+  obtain ⟨hT,hc⟩ := linear_row P (symbol a b)
   rw [← hc]
   exact window hf hw (m := 47) hw' hz hT (k := 3) (by decide) rfl
 
