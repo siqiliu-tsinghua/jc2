@@ -37,6 +37,7 @@
 - [FourBasis](../J2/ThreeNinetyOne/FourBasis.lean) 完成第 10 条。唯一的零矩迫使两处四重根留数相反，余下四个单根。以两根处的线性因子为齐次基，时钟方程化为 `System`，由 `no_pair` 排除。`track10` 单独编译并核对三公理。390–391 次尚余第 7、8、11 条，优先比较第 8 条和 `Seven360.Cubic`、`ThreeHundred.SevenGap` 的母层。
 - [SevenSide](../J2/ThreeNinetyOne/SevenSide.lean) 与 [Seven](../J2/ThreeNinetyOne/Seven.lean) 排除第 8 条。父面斜率 9/2，经过步长 3 的缩放，父面交换矩的第 47、50、53 阶分别给出子面三个第 4 阶零矩。用 `SevenGap.Isolated.exclude` 得到矛盾。`track8` 及 `Seven.SideChart.low` 已单独核对公理。剩第 7、11 条。
 - [RatioSixth](../J2/ThreeNinetyOne/RatioSixth.lean) 排除第 7 条 (60,390)。对 Q/P⁶ 取测试多项式 (X−z)⁵X。[RatioPoint](../J2/ThreeNinetyOne/RatioPoint.lean) 用原平面次数界使二重原点到第 11 阶都没有贡献。[RatioTests](../J2/ThreeNinetyOne/RatioTests.lean) 在斜率 11/13 读出七重根，[RatioAngle](../J2/ThreeNinetyOne/RatioAngle.lean) 用压缩终角平方根的一次项非零得矛盾。`track7`、`Ratio.Point.origin_zero`、`Ratio.no_gap` 已单独核对公理。剩第 11 条 (312,390)，正面一个十一重根和原点单根，终角 1/2。
+- [Eleven/Contract](../J2/ThreeNinetyOne/Eleven/Contract.lean) 及 [Pure](../J2/ThreeNinetyOne/Eleven/Pure.lean) 为第 11 条保留 49 倍格的欧拉方程，并在特征 7 排除非恒定的纯幂对 (t⁴,t⁵)。`Eleven.relation`、`Eleven.pure` 已核验公理。目标是从终角 5 f′g−4 fg′=λX⁴⁸、次数 22、27，证明 f 的四次根第 6、7 格不同时为零，用于排除反向早分裂。还要处理保持至零高和晚分裂。
 
 ## 385–389 次的合并结果
 
