@@ -47,6 +47,7 @@
 - [Eleven/Flip](../J2/ThreeNinetyOne/Eleven/Flip.lean) 和 `Interpolate`、`Mean`、`Vanish` 以 `test=(y−A(x))(y−B(x))` 同时读早分的两组。`Input.mean` 由权重 94 至 96 的三层求得 `6*(c+s)=-β`，其中 `c,s` 是两中心的常数项。`vanish` 给出 `Q/P` 第 6、7 格的零矩，`vanish_second` 给出 `test*Q/P` 第 7 格的零矩。四文件和公理核验通过。下一步在正面用单根的 `Light`、十一重的第一变分和 `nonzero` 得矛盾。
 - [Eleven/Light](../J2/ThreeNinetyOne/Eleven/Light.lean) 及 `Signal` 已由 `Input.signal` 把早分裂的三个零矩在正面拼成两式。单根处的留数到第 7 项都为零，十一重根处得到 `Q` 的第 6 项与 `(test-C(c*s))*Q` 的第 7 项。检查通过且仅依赖三条标准公理。下一步缩放到终角，取第一变分。
 - [Eleven/Site](../J2/ThreeNinetyOne/Eleven/Site.lean) 及 `Rows` 把十一重根压缩成 `Terminal 4 5 11 2 49`。`Site.moves` 给出第一变分场 `u+wX²`，`Input.quadratic` 已由原边首项证明 `43*β*w=4`。二者编译并验公理通过。
+- [Eleven/Probe](../J2/ThreeNinetyOne/Eleven/Probe.lean) 及 `Read`、`Combine` 已完成第 11 条早分裂的矛盾。`Drift.separate` 积分分部后第二个矩的系数为 `245/258`，从而四次根第 6、7 项同时消失，与 `nonzero` 冲突。`Input.late` 只留下 `Box U 24 4 δ`、`Box V 30 5 δ`，含 `δ=0` 整组未分情形。编译及三公理检查通过。下一步研究二次变换 `Five357.Pull` 下的雅可比方程与单根条件。
 
 ## 385–389 次的合并结果
 
