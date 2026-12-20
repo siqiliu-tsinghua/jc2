@@ -30,6 +30,7 @@
 - [Quint](../J2/ThreeNinetyOne/Quint.lean) 第 13 条的第 30 项在三处对称点上消失。`quintFull` 由 `Orbit363.Rows` 的次数条件证明第二余式满次，`quintResidue` 得出终角的第一留数非零。已通过分支构建和公理检查，尚余第 7–12 条。
 - [FourSplit](../J2/ThreeNinetyOne/FourSplit.lean) 第 12 条的四重根在第一步以斜率 3 分成三重根和单根。子面的第 18 项非零，回到母面是第 33 项。至多六个点的零矩与此矛盾。`Four`、`FourSplit` 构建和公理检查通过。余第 7–11 条。
 - [Seventh](../J2/ThreeNinetyOne/Seventh.lean) 为第 9、10 条的三次与四次压缩终角给出共同的五条递推和归一化。`Seventh.double` 与 `Seventh.four` 均已编译并核对三公理。两式分别把留数七次幂乘局部首系数的四次幂、二次幂与源项联系起来，参数各满足一个显式五次方程。尚须处理两个轨道之间的相容性和全局矩。
+- [DoubleRatio](../J2/ThreeNinetyOne/DoubleRatio.lean) 给出第 9 条两个双根轨道的矛盾。若母多项式为 `X*((X^3−a)*(X^3−b))^2`，则时钟方程强制 `3*a^2−7*a*b+3*b^2 = 0`。`Doubles.conflict` 用特征 11 下立方映射在候选权重上的显式逆排除二阶矩相消，编译及三公理检查通过。待接五个矩和轨道形状。
 
 ## 385–389 次的合并结果
 
