@@ -69,6 +69,7 @@
 - [TwoRoute](../J2/ThreeEightyNine/TwoRoute.lean) 在中央 30 重根上证明连续两张正高度的面都有 6 的重数整除约束，已单独构建。后续估值及矩测试见[中央笔记](lean-387-center.md)。
 - [TwoCentral](../J2/ThreeEightyNine/TwoCentral.lean) 的 `Twin.central_zero` 已排除所有满足二次式覆盖条件的中央贡献，`Twin.cover` 已构造所需首一二次式。四组早分裂由 `Central.impossible` 排除。分支构建与两个定理的三公理检查通过，下一步处理 ±z 及正端矩。
 - [TwoRemainder](../J2/ThreeEightyNine/TwoRemainder.lean) 的 `Three.short_jet` 和 `Three.shifted` 已通过分支与三公理检查。(2,3) 现在归结到一个线性分母下的二次余式，详见[中央笔记](lean-387-center.md)。尚需用母方程消元。
+- [三点消元](lean-387-jet.md) 已找到特征 1789 的三种角型及两个例外的完整组合，搜索脚本从头复跑并在未缩放矩阵回代通过。尚未计入 Lean 排除。下一步实现一元打包系数的稀疏验证器，核验插值等式、消元组合并接上良约化。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
