@@ -65,6 +65,7 @@
 - [FifteenTwoPositions](../J2/FourHundred/FifteenTwoPositions.lean) 第 22 条四旋分支已保留两列的实际首系数和同一个非零雅可比常数。`Fourth.shape` 给出 `f = (X*(X^4-C δ))^3`，`at_root`、`outside` 核验五个三重根的读数，外圈的 `scale` 是中心的 `-64` 倍，平移因子也是 `-64`。待在第七格对五点求和。
 - [TwentyTwo](../J2/FourHundred/TwentyTwo.lean) 第 22 条已全部排除。上层的第 22 阶常数矩和第 23 阶一次矩必须为零，后者落在五个三重根的第 7 阶，与 `Fourth.nonzero` 矛盾。[分支笔记](lean-fifteen400.md) 已更新。构建及 `#print axioms J2.FourHundred.track22` 通过，仅三项标准公理。下一步看第 23 条。
 - [FifteenThreeDouble](../J2/FourHundred/FifteenThreeDouble.lean) 第 23 条取得 `FifteenThree.no_double`。在权 15、25 和源项指数 38 下，同一位置不能有重数 6 和 10。`7/3` 提前分裂违反第二列的幂次同余，降到 `5/2` 后两列均为偶多项式，雅可比第一行的常数项只能为零。已单独构建，待接入整数分裂。
+- [FifteenThreeSplit](../J2/FourHundred/FifteenThreeSplit.lean) 第 23 条 `FifteenThree.resolve` 已接上二重根排除和完整分裂筛选。剩下的整数分支为一个十二重根及三个单根，`5/4` 分支为原点七重根和轨道四个二重根。两列首系数、源方程和逐点求和均已保留。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
