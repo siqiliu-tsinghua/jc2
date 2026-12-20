@@ -84,6 +84,7 @@
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 - [NineSixteen.Input](../J2/NineSixteen/Input.lean) 第 5 条已由 `NineSixteen.input` 从原路径得到斜率 11/9 的支撑界、共同的 5 阶轻根弧及 `turn` 后的平方源。构建与三公理检查通过。下一步用权 (2,11) 反射到 9 次和 16 次多项式，再处理 §5.90 的八层。
 - [NineSixteen.Low](../J2/NineSixteen/Low.lean) 第 5 条 `Side.reduced`、`Input.source` 给出 9、16 次界和平方源。`Side.leading` 给出首列最高系数非零，`Side.low_rows` 从原轴提取小表第 1、3、5 层的低端等式。指定构建与三公理检查通过。下一步归一化并消去第 1 到 8 层。
+- [NineSixteen.Model](../J2/NineSixteen/Model.lean) 第 5 条的 `Input.model` 已把两表首项系数定为 1，剪切消去 `Q[7,1]`，保持三条低阶条件且雅可比为平移坐标平方的两倍。已单编并查公理。下一步核验母方程和后继各层的消元。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
