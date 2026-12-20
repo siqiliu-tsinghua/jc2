@@ -44,6 +44,7 @@
 - [AxisWidth](../J2/FourHundred/AxisWidth.lean) 第 29 条经 `Axis.input` 把两行的外侧权界同时从 11 降到 3，保留回到原坐标的多项式平移。`Side.terminal` 核验七重根必到斜率 21/5。下一步在两根间传递留数，先消去平移的四次项，再取九次和十五次的有限轴多项式。此条尚未排除。
 - [AxisWeight](../J2/FourHundred/AxisWeight.lean) `Side.weight` 已用第 67 阶的两根留数和消去七重根平移的四次项。`AxisJet` 用模 23 的 60 个乘子核验终角 2/3 次幂的第三项不为零。下一步用所得一次权的平方读有限轴第 40、70、130 阶。
 - [AxisFiber](../J2/FourHundred/AxisFiber.lean) `WeightData.fiber` 已核验有限轴上 `p,q` 次数 9、15，导数互素，`p²/q`、`q/p`、`q²/p²` 的负一次项同时为零。下一步从 450 权逐次减去 `P^i Q^j` 的倍数，取到 219 权使轴上余式次数至多 21。
+- [AxisEquation](../J2/FourHundred/AxisEquation.lean) `Fiber.equation21` 由七重根的阶推出边界只有 30 的倍数才可能非零，逐层校正得到 `q³−p⁵−a p³q−b pq²−c p⁴−d p²q−e q²−f p³−g pq` 次数至多 21。后续只需用 `Gaps` 和导数互素排除这条一元关系。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
