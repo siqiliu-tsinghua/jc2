@@ -61,6 +61,7 @@
 - [TwoJet](../J2/ThreeEightyNine/TwoJet.lean) 的 `Jet.probe`、`Jet.beside` 和 `Jet.cube` 已构建并核验三公理。用 `Jet K d G a b c` 表示 G 的前三个同奇偶齐次分量，分别读 721+d、719+d、717+d。下一步在深度 3/2 区分两外点是否分裂。
 - [TwoMark](../J2/ThreeEightyNine/TwoMark.lean) 的 `Region.unsplit`、`Region.marked`、`Region.exhaust` 已通过构建和公理检查。深度 3/2 不分裂则能到 2，真分裂则有一个 12 重子点达到等号，剪切到子坐标深度 3。若它非零，其余只可能是相反点，若它为零，其余各 6 重。已备好局部读数的反射和提取公因子引理，下一步统一三类估值。
 - [TwoCharts](../J2/ThreeEightyNine/TwoCharts.lean) 的 `Twin.charts`、`Twin.vanish` 及其依赖已构建并核验三公理。中心需 `x^(i+1-723)`，外侧需 `Arc.Clear`。任取 `z²=A`，`Twin.site_initial` 也给该点重数。下一步在 723+r 格用 `Z+z` 选择外点，比较 `x^r Z²`，再提升三次及五次权。
+- [TwoCompare](../J2/ThreeEightyNine/TwoCompare.lean) 的 `Twin.compare_term` 已构建并核验三公理。若 G 和 `line2 b*G` 的 723+r 格都为零，中心及两外达到所需阶数，则各外点 2r 次首项系数为零。`Term i k` 约定余项阶至少 i+k，`Arc.gap` 在零子点是 2，非零子点是 1。下一步对三次权、修正平方及五次权分别应用。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
