@@ -27,7 +27,7 @@ theorem tip (h : Chart P Q 3 5 5 7 7) : Tie P Q 3 5 7 3 5 := by
 
 theorem tip_min (h : Chart P Q 3 5 5 7 7)
     (hv : Value Q (y K^p*G*P^2) 35 128 j v) (hn : v ≠ 0)
-    (hp : p ≤ 10) : 24+3*p ≤ 5*j := by
+    (hp : p ≤ 11) : 24+3*p ≤ 5*j := by
   have e := tip h
   have := power_min (by decide) e.ap e.bp e.first e.second hv hn (by omega)
   omega

@@ -54,7 +54,7 @@ theorem initial_zero (hp : p ≤ 10) (hq : q ≤ 2)
   rw [mul_comm (H^p)] at hu
   have hu' : u = 0 := by
     by_contra e
-    exact hl.not_ge (r.lower hq hu e)
+    exact hl.not_ge (r.lower (by omega) hu e)
   have hw' : w = 0 := by
     by_contra e
     exact hh.not_ge (s.lower hp (by omega) hw e)

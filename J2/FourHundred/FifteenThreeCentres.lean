@@ -30,7 +30,7 @@ structure Major (P Q : Plane K) (z : K) (H : Plane K) : Prop where
     Local P Q 75 z (H^p) i 0 → False
 
 structure Minor (P Q : Plane K) (D : Plane K) : Prop where
-  lower : ∀ {q i : ℕ} {G : Plane K} {v : K}, q ≤ 2 →
+  lower : ∀ {q i : ℕ} {G : Plane K} {v : K}, q ≤ 4 →
     Local P Q 25 0 (D^q*G) i v → v ≠ 0 → 24+4*q ≤ i
   extra : ∀ {G : Plane K} {v : K}, (border G).eval 0 = 0 →
     Local P Q 25 0 G 24 v → v = 0

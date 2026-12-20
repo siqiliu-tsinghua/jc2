@@ -44,7 +44,7 @@ theorem lower (h : Fourth P Q U V f L) (hp : p ≤ 10) (hl : l ≤ 1)
     simp [center] at hv'
     have hc := h.sheet.chart 0 h.orbit.order_zero (by decide)
     simp [center] at hc
-    have := tip_min hc hv' hn hp
+    have := tip_min hc hv' hn (by omega)
     omega
   omega
 
