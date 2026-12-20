@@ -183,6 +183,7 @@
 - [Fourteen392.Trace](../J2/Fourteen392/Trace.lean) 第 12 条已由 `Column.twelve` 归约到 `Face 3 4 2 5 12`，只可能有单根与四重根且至少有一个单根。`Twelve.trace` 得到第 0–4 个留数矩为零，`Trace.cube` 核验单根处的三次律。两模块已单独构建。下一步在全单根时模 29 约化，正权类含 11 个单根和 2 个补点。含四重根的情形仍需另证。
 - [Fourteen392.Project](../J2/Fourteen392/Project.lean) 第 12 条全单根分支的正权类已核验为 11 个单根加 2 个补点。`descend` 把五个矩及三次律传到剩余域。`Project.project` 用三条模幂余式证书给出只取中心点的多项式组合。下一步证明 11 点的规范式，并把这三步串起来。
 - [Fourteen392.Pure](../J2/Fourteen392/Pure.lean) 第 12 条的全单根情形已排除。`Twelve.four` 只依赖三条标准公理。正权类中的两个补点化为 ±12，`eleven_unique` 定出 11 个单根。对三个偶次矩取两次弗罗贝尼乌斯像，由 `Project.project` 单独取出中心点，和三次律矛盾。仍余一个或两个四重根的情形，尚不能计作整条排除。
+- [Fourteen392.Sum](../J2/Fourteen392/Sum.lean) 第 12 条若只有一个四重根，`Twelve.move` 平移到原点后，`Twelve.sum` 已证 `v i ^ 3 = (Orbit360.mass u i) ^ 4` 且 `FivePairs.Quartic (2*(∑ i ∈ u, v i)^3)`，其中 `u` 为八个单根。下一步模 29 保留近组的 5 或 7 个单根。试算表明 7 个近单根均可用域次数矛盾，5 个时一个例外需取四次弗罗贝尼乌斯的迹。
 
 ## 390–391 次的进度
 
