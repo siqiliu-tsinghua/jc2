@@ -194,6 +194,7 @@
 - [Fourteen392.Duet](../J2/Fourteen392/Duet.lean) 第 12 条双四重根。`Normal.duet` 同时给出两处角展开和五条留数方程，第一变分共用次数至多 6 的 S，第四阶共用 c。四单根的立方律及平移引入的二项式系数均已核对。模块构建通过且定理仅三公理。下一步按首角正规化两点，消元到各阶系数的线性关系。
 - [Fourteen392.Jet4](../J2/Fourteen392/Jet4.lean) 第 12 条双四重根。`Panel.normalize` 给出各自的四次角，`panel_solution` 给出不依赖 H 的输入行。`Jet.solved4` 已在特征零下用整数线性组合模四次角消到第四阶，证书分块核验通过。读取线性结果见后续 `JetRead`。
 - [Fourteen392.Joined](../J2/Fourteen392/Joined.lean) 第 12 条双四重根。`Jet.law` 已读出 0 至 4 阶线性关系，`Duet.prepare` 给出同尺度的 `Prepared`。A 在 0 处归一，h=A(1)，η 为正规化换标的比值。未知 S（次数至多 6）、d 和常数项 t 共九个坐标，两个 `LinearJet` 的四条 `first` 加上代入 `ratio` 后的五条 `moment` 对这些坐标线性。`mir` 输入是单根倒数与四次加权留数。两定理仅三公理。下一步用 `Good.projective` 统一缩放 t、d 和 S 后约到 29，接两种位置方程。消元证书及读出由 [脚本](../tools/certificates/generate392_jet.py) 生成。
+- [Fourteen392.JoinedMod](../J2/Fourteen392/JoinedMod.lean) 第 12 条双四重根。`Joined.project` 已证明可以把九个坐标一起缩放到 29 的剩余域，仍保留非零解 `Compatible`。各局部角的 J 为单位，`uDiv` 五个分母均非零。下一步在 29 位确定两重的近单集合，证明归一化 A 和 `mir` 的特化，再对位置消元。
 
 ## 390–391 次的进度
 
