@@ -19,7 +19,7 @@ def Balanced (T : ℕ → Plane K) (A : K) (H : K[X]) : Prop :=
 namespace Five
 
 omit [CharZero K] [IsAlgClosed K] in
-private theorem extract (μ : K[X] →ₗ[K] K) (hf : F.natDegree ≤ d)
+theorem extract (μ : K[X] →ₗ[K] K) (hf : F.natDegree ≤ d)
     (h : ∀ i < d, μ (X^i) = 0) : μ F = F.coeff d * μ (X^d) := by
   conv_lhs => rw [F.as_sum_range_C_mul_X_pow' (show F.natDegree < d+1 by omega)]
   simp only [map_sum,← smul_eq_C_mul,map_smul,smul_eq_mul]
