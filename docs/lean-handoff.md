@@ -49,6 +49,7 @@
 - [Eleven/Site](../J2/ThreeNinetyOne/Eleven/Site.lean) 及 `Rows` 把十一重根压缩成 `Terminal 4 5 11 2 49`。`Site.moves` 给出第一变分场 `u+wX²`，`Input.quadratic` 已由原边首项证明 `43*β*w=4`。二者编译并验公理通过。
 - [Eleven/Probe](../J2/ThreeNinetyOne/Eleven/Probe.lean) 及 `Read`、`Combine` 已完成第 11 条早分裂的矛盾。`Drift.separate` 积分分部后第二个矩的系数为 `245/258`，从而四次根第 6、7 项同时消失，与 `nonzero` 冲突。`Input.late` 只留下 `Box U 24 4 δ`、`Box V 30 5 δ`，含 `δ=0` 整组未分情形。编译及三公理检查通过。下一步研究二次变换 `Five357.Pull` 下的雅可比方程与单根条件。
 - [Eleven/Quartic](../J2/ThreeNinetyOne/Eleven/Quartic.lean) 已推广 `Five357.Pull.scaled`，利用 `Box` 同时二次反演，再平移至两个位置的中点。`move_size` 给两表的纵次数上界 4、5 和总次数上界 26、32。`move_equation` 的右端为 `-J x^49 (y²-(δ/2)²x²)^4`，也覆盖 `δ=0`。受限编译及公理检查通过。
+- [Eleven/Evaluate](../J2/ThreeNinetyOne/Eleven/Evaluate.lean) 由 `cleared` 和 `evaluate` 得到任意代数上的反演公式，`pull_border` 证明边界变成 `(1+βX)^r`。检查通过且只用标准三公理。
 
 ## 385–389 次的合并结果
 
