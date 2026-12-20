@@ -172,6 +172,7 @@
 - [Sixfold392.Strip](../J2/Sixfold392/Strip.lean) 已化为 `System`。记 V=quad，R=P−V⁶，S=6(Q−V⁷−zx⁴P)−7VR。两行余项从 x⁵ 起，`Band.built` 证明 R 和 S 分别由 `cells6` 的 17 项、`cells7` 的 23 项线性生成。每个单项满足两端所有次数界，已核验精确雅可比等式。下一步把等式按 V 和 y 一次列投影，比较高次系数。
 - [Sixfold392.End](../J2/Sixfold392/End.lean) 第 7 条已排除。直接按二次式和 y 的一次列比较 27 次系数，消去 22 项，最后三式推出非零乘积为零。见[推导和读取方法](lean-sixfold392.md)。`ThreeNinetyFive.track7` 单模块构建通过，公理仅三项。第 6 条从 `Sixfold392.input5` 继续。
 - [TriplePair392.Corner](../J2/TriplePair392/Corner.lean) 第 6 条的[两处三重根推导](lean-triplepair392.md)。以有限表的高次项为条件，核验反射、缩放、27 条系数式与顶层归一化。`Edge.normalize` 得五次式和两端初值，只用三公理。下一步消去前三层，另须从原分支得到有限表。
+- [TriplePair392.Compare](../J2/TriplePair392/Compare.lean) 第 6 条的三组线性系统 `Lin1`、`Lin2`、`Lin3` 已逐行验证有理多项式证书。`EndData.first/next/flat/diff` 核验它们在两端及两端之差上的应用。下一步用 `ratio` 和第三层两格的结式证明两端同根。
 
 ## 390–391 次的进度
 
