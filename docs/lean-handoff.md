@@ -48,6 +48,7 @@
 - [Eleven/Light](../J2/ThreeNinetyOne/Eleven/Light.lean) 及 `Signal` 已由 `Input.signal` 把早分裂的三个零矩在正面拼成两式。单根处的留数到第 7 项都为零，十一重根处得到 `Q` 的第 6 项与 `(test-C(c*s))*Q` 的第 7 项。检查通过且仅依赖三条标准公理。下一步缩放到终角，取第一变分。
 - [Eleven/Site](../J2/ThreeNinetyOne/Eleven/Site.lean) 及 `Rows` 把十一重根压缩成 `Terminal 4 5 11 2 49`。`Site.moves` 给出第一变分场 `u+wX²`，`Input.quadratic` 已由原边首项证明 `43*β*w=4`。二者编译并验公理通过。
 - [Eleven/Probe](../J2/ThreeNinetyOne/Eleven/Probe.lean) 及 `Read`、`Combine` 已完成第 11 条早分裂的矛盾。`Drift.separate` 积分分部后第二个矩的系数为 `245/258`，从而四次根第 6、7 项同时消失，与 `nonzero` 冲突。`Input.late` 只留下 `Box U 24 4 δ`、`Box V 30 5 δ`，含 `δ=0` 整组未分情形。编译及三公理检查通过。下一步研究二次变换 `Five357.Pull` 下的雅可比方程与单根条件。
+- [Eleven/Quartic](../J2/ThreeNinetyOne/Eleven/Quartic.lean) 已推广 `Five357.Pull.scaled`，利用 `Box` 同时二次反演，再平移至两个位置的中点。`move_size` 给两表的纵次数上界 4、5 和总次数上界 26、32。`move_equation` 的右端为 `-J x^49 (y²-(δ/2)²x²)^4`，也覆盖 `δ=0`。受限编译及公理检查通过。
 
 ## 385–389 次的合并结果
 
