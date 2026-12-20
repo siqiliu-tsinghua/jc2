@@ -13,13 +13,13 @@
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
-| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [5 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 2–5、8 条 |
+| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [6 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [27 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–5、7–8、10–11、13、15、17–18、20–22、25、27–29、31–32、35–38、41 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [18 / 35](../J2/FourHundred/Table.lean) | 已排除第 4、6–9、11、13–15、17–21、27、30–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 68 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 69 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -67,6 +67,7 @@
 - [SevenSource](../J2/ThreeNinetyFive/SevenSource.lean) 第 5 条的位置二次式 `X²+aX+b` 满足 `5a⁴−42a²b+98b²=0`。在共同的 47 进赋值下 `J/(u⁴(7v)¹¹)` 约化为非零不动点。`Seventh.point`、`conflict`、`equations` 单编及公理检查通过，待用零矩连接两点。
 - [Sevens](../J2/ThreeNinetyFive/Sevens.lean) 第 5 条已排除。零矩迫使恰有两个三重根，两个权重互为相反数，归一化源项之比给出位置比的负四次幂，与 `SevenFrob` 矛盾。第 3、4、5、8 条合跑及公理检查通过。
 - [ShortAngles](../J2/ThreeNinetyFive/ShortAngles.lean) 第 2 条在第 10 行取 `Q/P³` 的二次权，迫使终角平方根的第二项消失。`ElevenJet` 由 `generate250.py` 生成，模 23 消元只需约去首项的四次幂，内核已核验。单模块和公理检查通过。
+- [Conjugate](../J2/ThreeNinetyFive/Conjugate.lean) 第 1 条已接入此前独立完成的 `TripleSeven.at392`，含普通角和偶角两种情形。指定模块和三公理检查均通过。
 
 - [幂商零矩](../J2/Poles/DirectCover.lean) `Poles.Direct.witness` 由公共直达斜率、轻根界和反端次数界提取 `Q^n/P^m` 的零矩，`Witness.complete` 在重数总和达到上界时给出位置多项式与各点权重。四个公共模块已单编并验公理。第 4 条先用 `m=6,n=4,i=17` 和两个零矩。
 
