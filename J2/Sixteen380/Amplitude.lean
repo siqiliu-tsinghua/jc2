@@ -48,7 +48,7 @@ private theorem from_signature {a k m : K} (h : Signature (t^5*a) (4*J) k m)
   rw [hv,hk,common,he]
   ring
 
-theorem Five.amplitude (h : Five P Q R f J)
+theorem Five.amplitude_of_face (h : Face 4 5 4 3 16 P Q f J)
     (hf : f = nodes (group f 5)^5*(X-C t)) (hz : z ∈ group f 5)
     (hv : Value (center z P) (center z (vertical (nodes (group f 5)^2)*Q)) 20 256 6 v) :
     ∃ d, Angle d ∧
@@ -82,5 +82,12 @@ theorem Five.amplitude (h : Five P Q R f J)
     show border G = _ from border_vertical _,eval_pow,← nodes_derivative hz,map_pow] at hd
   obtain ⟨k,m,hk,hs⟩ := leading_signature ht (Amplitude.of_lead form.da (by decide) hT hr hd)
   exact from_signature hs hk
+
+theorem Five.amplitude (h : Five P Q R f J)
+    (hf : f = nodes (group f 5)^5*(X-C t)) (hz : z ∈ group f 5)
+    (hv : Value (center z P) (center z (vertical (nodes (group f 5)^2)*Q)) 20 256 6 v) :
+    ∃ d, Angle d ∧
+      v^11*d*((derivative (nodes (group f 5))).eval z)^13*(z-t)^7 = common J :=
+  Five.amplitude_of_face h.toData.toFace hf hz hv
 
 end J2.Sixteen380

@@ -57,11 +57,14 @@ theorem test :
     (by decide : 0 < 1) (q := 1) (i := 6) (N := 256) (by decide)
     he ((nodes_monic _).pow _) (by decide) hs
 
-theorem weights :
+omit h in
+theorem weights_of_test (h : Face 4 5 4 3 16 P Q f J)
+    (hm : ∀ t, f.rootMultiplicity t ≤ 1 ∨ f.rootMultiplicity t = 5)
+    (ht : AtIndex P (vertical (nodes (group f 5)^2)*Q) 64 256 6 0) :
     ∃ W : K → K, (∑ z ∈ group f 5, W z) = 0 ∧
       ∀ z ∈ group f 5, Value (center z P)
         (center z (vertical (nodes (group f 5)^2)*Q)) 20 256 6 (W z) := by
-  obtain ⟨W,hw,hv⟩ := (test h).root_sum (c := 1) (r := 4) (m := 16)
+  obtain ⟨W,hw,hv⟩ := ht.root_sum (c := 1) (r := 4) (m := 16)
     (by rw [h.first,map_one,one_mul]) one_ne_zero h.monic h.degree
     (by decide) (by decide) (by decide)
   refine ⟨W,?_,?_⟩
@@ -69,7 +72,7 @@ theorem weights :
     apply Finset.sum_subset (Finset.filter_subset _ _)
     intro z hz hn
     have ho := (GD.root_mem h.monic.ne_zero).mp hz
-    have he := (h.masses z).resolve_right (mt (mem_group (by decide)).mpr hn)
+    have he := (hm z).resolve_right (mt (mem_group (by decide)).mpr hn)
     obtain ⟨B,R,hR,hB,hr⟩ := hv z ((rootMultiplicity_pos h.monic.ne_zero).mp ho)
     by_contra ht
     have := hR.power_weight (by omega) hB (by decide) (hr.trans_ne ht)
@@ -79,6 +82,12 @@ theorem weights :
   intro z hz
   have he := (mem_group (by decide)).mp hz
   simpa only [he] using hv z ((rootMultiplicity_pos h.monic.ne_zero).mp (by omega))
+
+theorem weights :
+    ∃ W : K → K, (∑ z ∈ group f 5, W z) = 0 ∧
+      ∀ z ∈ group f 5, Value (center z P)
+        (center z (vertical (nodes (group f 5)^2)*Q)) 20 256 6 (W z) :=
+  weights_of_test h.toData.toFace h.masses (test h)
 
 end Five
 

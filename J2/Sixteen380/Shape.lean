@@ -15,11 +15,11 @@ open scoped Classical
 
 open GD
 
-theorem Five.shape [CharZero K] [IsAlgClosed K] (h : Five P Q R f J) :
+theorem Five.shape_of_card [CharZero K] [IsAlgClosed K] (h : Face 4 5 4 3 16 P Q f J)
+    (hh : (group f 5).card = 3) :
     ∃ t : K, f = nodes (group f 5)^5*(X-C t) ∧ t ∉ group f 5 ∧
       ∃ L : K[X], L.natDegree ≤ 8 ∧ FivePair.Relation (nodes (group f 5)) (X-C t) L 1 := by
   obtain ⟨M,hm,hf,hm'⟩ := group_factor h.monic (by decide : 0 < 5)
-  have hh := Five.card h
   have hd := h.degree
   conv_lhs at hd => rw [hf,((nodes_monic _).pow 5).natDegree_mul hm,natDegree_pow,nodes_degree,hh]
   let t := -M.coeff 0
@@ -54,6 +54,11 @@ theorem Five.shape [CharZero K] [IsAlgClosed K] (h : Five P Q R f J) :
   refine ⟨t,hf,ht,L,by omega,?_⟩
   rw [hf,hl] at hV
   exact FivePair.relation hV
+
+theorem Five.shape [CharZero K] [IsAlgClosed K] (h : Five P Q R f J) :
+    ∃ t : K, f = nodes (group f 5)^5*(X-C t) ∧ t ∉ group f 5 ∧
+      ∃ L : K[X], L.natDegree ≤ 8 ∧ FivePair.Relation (nodes (group f 5)) (X-C t) L 1 :=
+  Five.shape_of_card h.toData.toFace (Five.card h)
 
 theorem translate {d t x y z : K} {L : K[X]}
     (h : FivePair.Relation f (X-C t) L 1) (hf : f.comp (X+C t) = C d * cubic x y z) :
