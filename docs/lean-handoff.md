@@ -29,6 +29,7 @@
 - [Thirteen](../J2/ThreeNinetyOne/Thirteen.lean) 第 14 条也可用 `singleVanishing`，指标改为 21。`OddAngle.thirteen` 去掉固定总重数 20 的限制后可直接用于总重数 25。分支构建及公理检查已过。
 - [Quint](../J2/ThreeNinetyOne/Quint.lean) 第 13 条的第 30 项在三处对称点上消失。`quintFull` 由 `Orbit363.Rows` 的次数条件证明第二余式满次，`quintResidue` 得出终角的第一留数非零。已通过分支构建和公理检查，尚余第 7–12 条。
 - [FourSplit](../J2/ThreeNinetyOne/FourSplit.lean) 第 12 条的四重根在第一步以斜率 3 分成三重根和单根。子面的第 18 项非零，回到母面是第 33 项。至多六个点的零矩与此矛盾。`Four`、`FourSplit` 构建和公理检查通过。余第 7–11 条。
+- [Seventh](../J2/ThreeNinetyOne/Seventh.lean) 为第 9、10 条的三次与四次压缩终角给出共同的五条递推和归一化。`Seventh.double` 与 `Seventh.four` 均已编译并核对三公理。两式分别把留数七次幂乘局部首系数的四次幂、二次幂与源项联系起来，参数各满足一个显式五次方程。尚须处理两个轨道之间的相容性和全局矩。
 
 ## 385–389 次的合并结果
 
