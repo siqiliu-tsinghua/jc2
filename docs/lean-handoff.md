@@ -171,6 +171,7 @@
 - [Sixfold392.Balance](../J2/Sixfold392/Balance.lean) 第 7 条的两行首项均为二次式 y(y−a) 的幂乘非零标量。另一根处用 `Perturbed.reach` 得共同三次平移后的 6i+19j≥19e。`Wedge.layers` 控制第一非零层在两端的阶，`balance` 由第 3 层的 y 次数界证明两处三次平移相消。`Band.trim` 选择二次式 V 的常数，使首一 P−V⁶ 从 x⁵ 起。下一步将两行余项写成 V 和 y 的线性组合，直接比较雅可比系数。
 - [Sixfold392.Strip](../J2/Sixfold392/Strip.lean) 已化为 `System`。记 V=quad，R=P−V⁶，S=6(Q−V⁷−zx⁴P)−7VR。两行余项从 x⁵ 起，`Band.built` 证明 R 和 S 分别由 `cells6` 的 17 项、`cells7` 的 23 项线性生成。每个单项满足两端所有次数界，已核验精确雅可比等式。下一步把等式按 V 和 y 一次列投影，比较高次系数。
 - [Sixfold392.End](../J2/Sixfold392/End.lean) 第 7 条已排除。直接按二次式和 y 的一次列比较 27 次系数，消去 22 项，最后三式推出非零乘积为零。见[推导和读取方法](lean-sixfold392.md)。`ThreeNinetyFive.track7` 单模块构建通过，公理仅三项。第 6 条从 `Sixfold392.input5` 继续。
+- [TriplePair392.Corner](../J2/TriplePair392/Corner.lean) 第 6 条的[两处三重根推导](lean-triplepair392.md)。以有限表的高次项为条件，核验反射、缩放、27 条系数式与顶层归一化。`Edge.normalize` 得五次式和两端初值，只用三公理。下一步消去前三层，另须从原分支得到有限表。
 
 ## 390–391 次的进度
 
