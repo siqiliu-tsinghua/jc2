@@ -12,20 +12,21 @@
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
-| 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [7 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–6、15 条 |
+| 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [8 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–6、14、15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [0 / 5](../J2/ThreeNinetyNine/Table.lean) | 表已核验，路径待排除 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [2 / 35](../J2/FourHundred/Table.lean) | [已排除第 30、32 条](../J2/FourHundred/Index.lean) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 10 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 11 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 390–391 次的进度
 
 - [Parent](../J2/ThreeNinetyOne/Parent.lean) 由内侧原点的单根强制外侧公共指标为 42，与十重根及十五重根的分裂不相容。第 2、3、5、6 条通过单独构建和公理检查。第 1、4 条的四个五重根（含原点）见下。
 - [Fives](../J2/ThreeNinetyOne/Fives.lean) 推广 [Small360](../J2/Small360/End.lean) 到 `v=1`，按外层次数的五分之一计算点数。四个点给出八阶行列式的第 116 格非零，反向次数至多 112。第 1、4 条已通过分支构建，前六条的公理检查均通过。
 - [Single](../J2/ThreeNinetyOne/Single.lean) 第 15 条在第 62 项用 `singleVanishing` 选出五重根，再由 `NineTwelve.five_test` 推出非零，已过构建及公理检查。推广五重根引理后，总入口、389 次独立题面和 1,377 项公理检查均已复跑通过。
+- [Thirteen](../J2/ThreeNinetyOne/Thirteen.lean) 第 14 条也可用 `singleVanishing`，指标改为 21。`OddAngle.thirteen` 去掉固定总重数 20 的限制后可直接用于总重数 25。分支构建及公理检查已过。
 
 ## 385–389 次的合并结果
 

@@ -51,7 +51,7 @@ theorem column (h : Branch P Q H z 100 2 3 80 20 5 1 20 4 k)
   exact e.isolate_multiple hw hz hn hk h₀ h₁ (by decide)
     (by intro j hj hj'; constructor <;> omega)
 
-theorem thirteen (h : Face 2 3 20 4 20 P Q f J) (hz : f.rootMultiplicity z = 13)
+theorem thirteen {B : ℕ} (h : Face 2 3 20 4 B P Q f J) (hz : f.rootMultiplicity z = 13)
     (hv : Value (center z P) (center z Q) 26 256 21 v) :
     v ≠ 0 ∧ ((∀ a : K, Value (center z P) (center z (square z a*Q)) 26 256 24 0) →
       False) := by
