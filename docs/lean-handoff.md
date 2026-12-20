@@ -109,6 +109,7 @@
 - [Five400.Variation](../J2/Five400/Variation.lean) 已核验第 1 条的模 $x^4$ 除法和逐层雅可比。$T$ 是 $yV/U$ 的多项式部分，其常数列是留数，首矩消失给出第 8 列的方程。下一步按模四分组消去前三层。
 - [Five400.Balance](../J2/Five400/Balance.lean) 前三层变分已全部核验，详见[五中心笔记](lean-five400.md)。已得 $x^3\mid A(x,0)$ 和 $B(x,0)$ 与 $\mu_i A_W(x,0)$ 成比例模 $x^4$。下一步通过公共行证明五个位置的比例相同。
 - [Five400.Shared](../J2/Five400/Shared.lean) 已核验五点同号。公共行给出 $5\delta D_z^2H'(z)^3=J$，从而 $(40+80h)C^5=-5\delta$。接着用插值推出两个输出对五次式的除法余式。
+- [Five400.Physical](../J2/Five400/Physical.lean) 已核验插值余式和物理坐标中的等式 $\operatorname{jac}(UH,UT+eH)=Jx^2$，其中 $U=xy+F(y)$ 且 $\deg F=5$。剩这条曲线上的一元重数论证和最后一次放大。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
