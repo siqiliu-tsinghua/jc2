@@ -49,6 +49,20 @@ structure Witness (r s D c H k b d m n t : ℕ) (f : K[X]) (J : K) (p : K → K)
   moments : InitialMoments (group f k) p t
   point : ∀ x ∈ group f k, Point r s k b d m n (amplitude f k x) J (p x)
 
+theorem witness_at (h : Branch P Q L z g₀ r s M H u₀ v₀ D c k)
+    (eq : D+v₀*g₀ = H*(u₀+v₀))
+    (e : Grid r s D c k a b d m n N i)
+    (w : Window r s D c H (u₀+v₀) m n N i l t)
+    (hk : 0 < k) (hd : D < c*(l+1))
+    (hc : ((Sieve.Edge.mk M H u₀ v₀ D c k).corners r s).all
+      (fun t => t.2.all (fun i => decide (i = k ∨ i ≤ l))) = true) :
+    ∃ (J : K) (p : K → K), Witness r s D c H k b d m n t (GD.unitLeading (col L)) J p := by
+  obtain ⟨_,_,_,J,g,_,_⟩ := Cover.full h rfl eq
+  obtain ⟨x,_,hx,_⟩ := Cover.orbit h
+  obtain ⟨h₀,h₁⟩ := Cover.positive_zero h
+  obtain ⟨p,hp,ht⟩ := e.moments w g hk (limits h hd hc)
+  exact ⟨J,p,g.monic,g.degree,g.jn,h₀,h₁,g.clock,⟨x,(mem_group hk).mpr (hx x rfl)⟩,hp,ht⟩
+
 theorem witness (h : Branch P Q L z g₀ r s M H u₀ v₀ D c k)
     (eq : D+v₀*g₀ = H*(u₀+v₀))
     (e : Grid r s D c k a b d m n N i)
@@ -57,11 +71,8 @@ theorem witness (h : Branch P Q L z g₀ r s M H u₀ v₀ D c k)
     (hc : ((Sieve.Edge.mk M H u₀ v₀ D c k).corners r s).all
       (fun t => t.2.all (fun i => decide (i = k ∨ i ≤ l))) = true) :
     ∃ (f : K[X]) (J : K) (p : K → K), Witness r s D c H k b d m n t f J p := by
-  obtain ⟨_,_,_,J,g,_,_⟩ := Cover.full h rfl eq
-  obtain ⟨x,_,hx,_⟩ := Cover.orbit h
-  obtain ⟨h₀,h₁⟩ := Cover.positive_zero h
-  obtain ⟨p,hp,ht⟩ := e.moments w g hk (limits h hd hc)
-  exact ⟨_,J,p,g.monic,g.degree,g.jn,h₀,h₁,g.clock,⟨x,(mem_group hk).mpr (hx x rfl)⟩,hp,ht⟩
+  obtain ⟨J,p,H'⟩ := witness_at h eq e w hk hd hc
+  exact ⟨_,J,p,H'⟩
 
 variable {p : K → K}
 
