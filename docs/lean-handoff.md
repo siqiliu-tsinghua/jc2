@@ -13,13 +13,13 @@
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
-| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [9 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–8、11 条 |
+| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [11 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–11 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 107 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 109 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -179,6 +179,7 @@
 - [TriplePair392.Expand](../J2/TriplePair392/Expand.lean) 第 6 条已证明 `Shape.expand`，用根重数和次数界按列展开，并由 `sites5/sites7` 核对 22、40 格精确列表及首格。待证 `op` 的系数读取和对称性的矛盾。
 - [TriplePair392.End](../J2/TriplePair392/End.lean) 第 6 条已排除。`slot_op` 通过两线性因子的齐次变换读取行列式，顶层系数为 $a/128$。`Edge.symmetry` 推出两行在同时取负下不变，强制右端一次系数为零。`ThreeNinetyFive.track6` 独立构建及三公理检查通过，见[推导](lean-triplepair392.md)。本表只余第 9、10、12 条。
 - [Fourteen392.Eight](../J2/Fourteen392/Eight.lean) 第 9、10、12 条同在 14 次首列。`input` 证明前两条的公共指标为 91，最后一条为 63，普通次数可同时降至 42、56。指标 91 时，四重根在第 16 阶无贡献，第 18 阶检测权在该根的值。八重根在第 16 阶通过三重覆盖读出五重根第 39 阶，由 `ThreeSixty.QuinticCert.pole` 检测。三模块已构建，下一步用至多二次的权隔开各点。
+- [Fourteen392.Pair](../J2/Fourteen392/Pair.lean) 第 9、10 条已排除。次数界让权为 1 的第 16 阶总留数消失，轻根到第 18 阶仍无贡献，故八重根不可能存在。每个四重根用其余四重根的一次因子之积作权，次数至多二，第 18 阶同样矛盾。`track9`、`track10` 已单独构建并通过三公理检查。表内只余第 12 条，从 `Fourteen392.input` 指标 63 的十二重根继续。
 
 ## 390–391 次的进度
 
