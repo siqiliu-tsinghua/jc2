@@ -170,6 +170,7 @@
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
 - [Ten](../J2/ThreeNinetyNine/Ten.lean) 第 4 条在 `Q³/P⁴` 的第 4 行用 3 次权，得到终角五次根的第 2 项消失，和 `SevenTen.Certificate.nonzero` 的 `nu` 矛盾。已编译并检查公理。剩下第 5 条需处理两个四旋五重根轨道或一个五重根轨道和三个双根轨道，参见 §5.89。
 - [Five399.Balance](../J2/Five399/Balance.lean) 第 5 条的母边二次权总留数在第 8 层为零，较轻各根在这一层各自为零。对五重根用终角四次方公式，得到四旋轨道振幅和为零及显式四次方。`Five399.balance` 通过构建和三公理检查。下一步由此强制恰有两个五重轨道，并将位置关系送入母边方程。
+- [Five399.Orbit](../J2/Five399/Orbit.lean) 已强制有两个五重轨道。若位置为 a,b，余下首一二次式为 L，则由第 8 层得 a²L(a)+b²L(b)=0。母边方程给出不依赖常数项的四阶展开。`Balance.position`、`orbit_jet` 通过构建与三公理检查。下一步按 L 是否有重根提取前四个系数并消元。
 
 ## 392–395 次的进度
 - [区间入口](../J2/ThreeNinetyFive/Last.lean) 汇总 12 条路径。`J2.jc2_395_of_391` 和 `J2.MinBad.le_three_hundred_ninety_one` 已构建并通过三公理检查。合入总入口还需要 391 次定理。
