@@ -201,6 +201,7 @@
 - [Fourteen392.PlaceResult](../J2/Fourteen392/PlaceResult.lean) 第 12 条双四重的位置消元完成。`Place.three` 证明三次式的一次项系数满足 81 次首一方程，并显式恢复另两个系数。`Place.single` 给出单点六次首一方程。生成脚本复跑逐文件一致，两条定理单独构建及公理检查通过。仍须排除带两个角、相对九次尺度和单根立方幅的线性系统。
 - [Check.Lanes.QuotientSeries](../J2/Check/Lanes/QuotientSeries.lean) 为第 12 条新增特征 29 商运算检验。`Rep.mul` 核验商余关系，`Rep.unit` 用逆元见证非零，`Rep.derived` 可验无重根，均只用三项标准公理。试算将另一角取为首角的四种 Frobenius 像。令 b 为 `Place` 的一元参数、z 为首角，选 `(η*(b+z))^9` 分离位置和首角。两分支分别得到 24 和 324 次首一多项式。矩方程取序 1,0,3,2,4，初步试算八组的主元和最终条件都可逆。仍待生成证书和接回 `Chord`。
 - [Fourteen392.Charts](../J2/Fourteen392/Charts.lean) 第 12 条八组一元参数都已通过内核检验。`rotation` 列出第二角，`Chart.cover` 用 `Dense.triples` 和参数式导数的逆元证明全覆盖，`chart10` 至 `chart13` 各有 24 个参数，`chart30` 至 `chart33` 各有 324 个参数。`(η*(b+z))^9` 满足相应首一式后，直接在 `D.plan 9` 核验线性方程。覆盖和最后一项证书的公理检查通过，矩阵与三次幅的核验仍待做。
+- [Fourteen392.Amplitudes](../J2/Fourteen392/Amplitudes.lean) 第 12 条已证明前八坐标的无除法消元 `solve_ok`，以及最后一行的必要条件 `Amps.zero`。三个幅的立方在位置三次商中取初等对称式，先消掉原幅的第二对称式，再按原幅乘积的立方关系取范数。单点直接取立方。两项公理检查通过。接下来把 `Chord.simple` 和 `Joined` 分别接到这两个引理。
 
 ## 390–391 次的进度
 
