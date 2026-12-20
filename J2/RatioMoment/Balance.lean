@@ -96,13 +96,16 @@ private theorem account {W D R : K[X]} {d : ℕ} (hW : W ≠ 0) (hD : D ≠ 0) (
   omega
 
 set_option maxHeartbeats 600000 in
-theorem only_of_orders {L S : Plane K} {l d : ℕ} (h : Horizontal L S T l d A B)
+theorem distributed {L S : Plane K} {l d : ℕ} (h : Horizontal L S T l d A B)
     (hK : Keller P Q) (hdeg : P.totalDegree = r*(A+B)) (hr : 0 < r)
     (h₁ : Bound (axis 1) P (↑(r*B:ℕ)))
     (orders : slice P (r*B) ≠ 0 ∧ (slice P (r*B)).natDegree = r*A ∧
       ∀ z : K, (slice P (r*B)).rootMultiplicity z = r*(row T).rootMultiplicity z)
     (ha : B ≤ A)
-    (hs : ∀ t : K, t ≠ 0 → (row T).rootMultiplicity t ≤ B)
+    (hs : ∀ t : K, t ≠ 0 → B < (row T).rootMultiplicity t →
+      (row T).rootMultiplicity t = M ∧ ∃ U' V' : Plane K,
+        Series (translateX t (P^n)) (translateX t (Q^p)) U' V' (n*(r*B)) u v e ∧
+        ∀ {D W}, Piece U' (y K^j*V') D W (n*(r*B)) N → X^i ∣ slice W (n*(r*B)-1))
     (hM : (row T).rootMultiplicity 0 = M)
     (hp : 0 < p) (hn : 0 < n) (hz : Below (P^n) (Q^p) (n*(r*B)) j)
     (ht : Series (P^n) (Q^p) U V (n*(r*B)) u v e)
@@ -148,7 +151,17 @@ theorem only_of_orders {L S : Plane K} {l d : ℕ} (h : Horizontal L S T l d A B
   obtain ⟨_,hw⟩ := h.clock
   have hh := hw.no_resonance t
   rw [one_mul] at hh
-  have hl := hs t ht₀
+  by_cases hl : B < (row T).rootMultiplicity t
+  · obtain ⟨hm',U',V',hs',hc'⟩ := hs t ht₀ hl
+    have hb := cost hs' g hv hD hR hi hc'
+    rw [hm']
+    apply Nat.le_of_lt
+    apply Nat.lt_of_mul_lt_mul_left (a := v)
+    have hh' := Nat.mul_le_mul_right B hb
+    rw [add_mul,add_mul,add_mul] at hh'
+    rw [mul_add,← mul_assoc v _ B,← mul_assoc v _ B]
+    rw [add_mul] at he
+    omega
   have hx := finite g hp hn hz h₂ hK hD hR (z := t) (by
     rw [h₃,order_pow h₀,ho]
     exact Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_left (by omega) hr) hn)
@@ -156,6 +169,22 @@ theorem only_of_orders {L S : Plane K} {l d : ℕ} (h : Horizontal L S T l d A B
   rw [h₃]
   apply Nat.le_of_mul_le_mul_left _ hnr
   convert hx using 1 <;> ring
+
+theorem only_of_orders {L S : Plane K} {l d : ℕ} (h : Horizontal L S T l d A B)
+    (hK : Keller P Q) (hdeg : P.totalDegree = r*(A+B)) (hr : 0 < r)
+    (h₁ : Bound (axis 1) P (↑(r*B:ℕ)))
+    (orders : slice P (r*B) ≠ 0 ∧ (slice P (r*B)).natDegree = r*A ∧
+      ∀ z : K, (slice P (r*B)).rootMultiplicity z = r*(row T).rootMultiplicity z)
+    (ha : B ≤ A)
+    (hs : ∀ t : K, t ≠ 0 → (row T).rootMultiplicity t ≤ B)
+    (hM : (row T).rootMultiplicity 0 = M)
+    (hp : 0 < p) (hn : 0 < n) (hz : Below (P^n) (Q^p) (n*(r*B)) j)
+    (ht : Series (P^n) (Q^p) U V (n*(r*B)) u v e)
+    (hv : 0 < v) (hi : i < N) (he : (e+u*j)*B < i*B+v*((j+1)*M))
+    (hc : ∀ {D W}, Piece U (y K^j*V) D W (n*(r*B)) N → X^i ∣ slice W (n*(r*B)-1)) :
+    NullResidue (P^n) (y K^j*Q^p) (n*(r*B)) := by
+  exact distributed h hK hdeg hr h₁ orders ha
+    (fun t ht he => False.elim (he.not_ge (hs t ht))) hM hp hn hz ht hv hi he hc
 
 theorem only (h : Horizontal P Q T r s A B) (ha : B ≤ A)
     (hs : ∀ t : K, t ≠ 0 → (row T).rootMultiplicity t ≤ B)
