@@ -51,6 +51,7 @@
 - [AxisEliminate](../J2/FourHundred/AxisEliminate.lean) 第 29 条的 `Series.flat` 用第 17–21 和 23 项消去逆幂与自由系数，得到 `l = r = 0`。还需把两个多项式都写成同一个首一三次式的复合，再用导数互素排除。
 - [TwentyNine](../J2/FourHundred/TwentyNine.lean) 第 29 条已排除，`track29` 单独编译及公理检查通过。`Fits.compose` 从 `l = r = 0` 读出三次右因子，`Law.step` 以差商次数 30 强制任一非零余项的次数为 3 的倍数，`Normal.share` 逐次消去首项得到第二行也含该右因子，与导数互素冲突。
 - [SixTenMinor](../J2/FourHundred/SixTenMinor.lean) 第 28 条已证 `SixTen.Bounds.fourth`。当第 12 阶的二次矩非零时，四阶主子式的第 51 项强制六次矩的第 15 项为零。否则从各阶主子式逐项递推。还需接入十二重根的局部界，读出有限轴的 `Orbit360.Quint.AxisZero`，并用 `Quint.obstruction` 排除。
+- [SixTenLocal](../J2/FourHundred/SixTenLocal.lean) 第 28 条的局部留数已由 `Scene.vanish` 核验，十二重根落在 4/5 直达角，另两根重数为 2 与 1。新引理 [RationalMinors.cap_single](../J2/RationalMinors/Fractional.lean) 保留分母，允许单水平质量比 65/15。下一步接入原坐标并应用有限轴定理。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
