@@ -27,7 +27,8 @@ structure Pair (P Q : Plane K) (f : K[X]) (z J : K) : Prop extends
   sites : f.roots.toFinset = {0,z}
 
 theorem setup (g : Routed P Q H z 3 5 60 20 60 20 4 1 20 3 15 ⟨60,20,[]⟩) :
-    ∃ U V : Plane K, ∃ f t J B M, Pair U V f t J ∧ Minors.Table V (U^2) B 100 512 5 M ∧
+    ∃ U V : Plane K, ∃ f t J B M, (∃ R S, Setup R S U V f J) ∧
+      Pair U V f t J ∧ Minors.Table V (U^2) B 100 512 5 M ∧
       RationalMinors.Cap 100 300 4 20 512 5 M := by
   obtain ⟨L,κ,ho,hz⟩ := g.toBranch.positions
   have ht := g.toBranch.column_positions ho
@@ -48,7 +49,7 @@ theorem setup (g : Routed P Q H z 3 5 60 20 60 20 4 1 20 3 15 ⟨60,20,[]⟩) :
     intro e
     rw [e,ht.order_zero] at h₂
     contradiction
-  refine ⟨U,V,_,t,J,B,M,⟨h.toFace,hn,ht.order_zero,h₂,?_⟩,hm,hb⟩
+  refine ⟨U,V,_,t,J,B,M,⟨_,_,h⟩,⟨h.toFace,hn,ht.order_zero,h₂,?_⟩,hm,hb⟩
   let f := GD.unitLeading (col H)
   have heq : f.roots.toFinset.card = 2 := by
     let φ : ℕ → ℕ := fun n => if 0 < n then 1 else 0

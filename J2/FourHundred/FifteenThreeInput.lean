@@ -23,6 +23,11 @@ structure Setup (P Q U V : Plane K) (f : K[X]) (J : K) : Prop
   leftU : U = reindex (J2.mixed 4 1) (↑(3*20:ℕ)) 1 P
   rightV : V = reindex (J2.mixed 4 1) (↑(5*20:ℕ)) 1 Q
   kell : Keller P Q
+  firstTop : Top (axis 1) P ↑(60:ℕ)
+  firstTotal : Bound (dir 1 1) P ↑(180+60:ℕ)
+  firstNe : slice P 60 ≠ 0
+  firstDeg : (slice P 60).natDegree = 180
+  firstOrd : (slice P 60).rootMultiplicity 0 = 180
   height : Bound (axis 1) Q ↑(100:ℕ)
   total : Bound (dir 1 1) Q ↑(300+100:ℕ)
   ne : slice Q 100 ≠ 0
@@ -36,14 +41,23 @@ theorem input (g : Routed P Q H z 3 5 60 20 60 20 4 1 20 3 15 ⟨60,20,[]⟩) :
   obtain ⟨a,b,J,ha,hb,h⟩ := Cover.face_coordinates g.toBranch
   obtain ⟨T,t⟩ := g.centered.toNormal.horizontal_data
   obtain ⟨hn,hd,ho⟩ := t.right_orders
+  obtain ⟨hn',hd',ho'⟩ := t.top_orders
   refine ⟨MvPolynomial.C a*P,MvPolynomial.C b*Q,_,_,J,h,
     g.leading_left.bound.C_mul a,g.leading_right.bound.C_mul b,
     (reindex_C_mul ..).symm,(reindex_C_mul ..).symm,?_,
+    (t.minimal.horizontal t.left).C_mul ha,(total_bound g.degrees.left).C_mul a,?_,?_,?_,
     (t.minimal.horizontal_right t.right).bound.C_mul b,
     (total_bound g.degrees.right).C_mul b,?_,?_,?_⟩
   · obtain ⟨v,hv,hj⟩ := g.minimal.keller
     exact ⟨a*(b*v),mul_ne_zero ha (mul_ne_zero hb hv),
       by rw [jac_C_mul_left,jac_C_mul_right,hj,map_mul,map_mul]⟩
+  · rw [slice_scale]
+    exact mul_ne_zero (C_ne_zero.mpr ha) hn'
+  · rw [slice_scale,natDegree_mul (C_ne_zero.mpr ha) hn',natDegree_C,zero_add]
+    exact hd'
+  · rw [slice_scale,rootMultiplicity_mul (mul_ne_zero (C_ne_zero.mpr ha) hn'),
+      rootMultiplicity_C,zero_add,ho',t.order_zero g.centered]
+    rfl
   · rw [slice_scale]
     exact mul_ne_zero (C_ne_zero.mpr hb) hn
   · rw [slice_scale,natDegree_mul (C_ne_zero.mpr hb) hn,natDegree_C,zero_add]
