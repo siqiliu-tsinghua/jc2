@@ -1,6 +1,7 @@
 module
 
 public import J2.Poles.Column
+public import J2.Poles.Face
 import J2.GD.Jet.Quotient
 import J2.Local.Improve
 
@@ -14,10 +15,7 @@ open MvPolynomial Residue Poles
 variable {K : Type*} [Field K] [CharZero K]
     {P Q R : Plane K} {J : K} {f : Polynomial K}
 
-variable (h : Data 3 4 4 3 20 5 P Q R f J)
-include h
-
-theorem correct_row (hz : f.rootMultiplicity 0 = 1) :
+theorem correct_row_face (h : Face 3 4 4 3 20 P Q f J) (hz : f.rootMultiplicity 0 = 1) :
     ∃ c : K, x K^5 ∣ Q^3-P^4-C c*(x K^4*(P*Q^2)) := by
   have hj : localJac 12 16 P Q = C J*x K^25 := h.equation
   have hw : x K^25 ∣ localJac 12 48 P (Q^3-P^4) := by
@@ -67,7 +65,9 @@ theorem correct_row (hz : f.rootMultiplicity 0 = 1) :
   rw [hU,show 3+1 = 4 by decide,mul_left_comm (C c),← mul_sub,pow_succ (x K) 4]
   exact mul_dvd_mul_left _ (x_dvd (by rw [map_sub,map_mul,border_C,hc,sub_self]))
 
-omit h in
+theorem correct_row (h : Data 3 4 4 3 20 5 P Q R f J) (hz : f.rootMultiplicity 0 = 1) :
+    ∃ c : K, x K^5 ∣ Q^3-P^4-C c*(x K^4*(P*Q^2)) := correct_row_face h.toFace hz
+
 theorem cube_shift (c : K) (hc : x K^5 ∣ Q^3-P^4-C c*(x K^4*(P*Q^2))) :
     x K^5 ∣ (Q-C (c/3)*(x K^4*P))^3-P^4 := by
   obtain ⟨D,hD⟩ := hc
@@ -78,7 +78,7 @@ theorem cube_shift (c : K) (hc : x K^5 ∣ Q^3-P^4-C c*(x K^4*(P*Q^2))) :
   rw [he] at hD
   linear_combination hD
 
-theorem corrected (hz : f.rootMultiplicity 0 = 1) :
+theorem corrected (h : Data 3 4 4 3 20 5 P Q R f J) (hz : f.rootMultiplicity 0 = 1) :
     ∃ V S, Data 3 4 4 3 20 5 P V S f J ∧ x K^5 ∣ V^3-P^4 := by
   obtain ⟨c,hc⟩ := correct_row h hz
   let V := Q-C (c/3)*(x K^4*P)

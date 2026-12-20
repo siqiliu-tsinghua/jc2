@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [5 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 2–5、8 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [27 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–5、7–8、10–11、13、15、17–18、20–22、25、27–29、31–32、35–38、41 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [15 / 35](../J2/FourHundred/Table.lean) | 已排除第 4、6–9、11、13–15、17–19、27、30、32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [16 / 35](../J2/FourHundred/Table.lean) | 已排除第 4、6–9、11、13–15、17–19、27、30–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 65 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 66 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -33,6 +33,7 @@
 - [Isolated](../J2/FourHundred/Isolated.lean) 第 4、17–18 条由新引理 `RatioMoment.Heavy.read_single` 排除。它分别估算轻根并允许重根处的整次平移。第 4 条在第 13 行取一次权，另两条在第 9 行复用 `ThreeSixty.ThirteenCert.pole`。入口和公理检查通过。
 - [SevenAngle](../J2/FourHundred/SevenAngle.lean) 第 13 条在 `Q²/P³` 的第 14 行用二次权，得到压缩次数 7、11 的五次根第二项消失。`SevenJet` 模 59 的 47 步消元、24495 个乘子由内核核验，入口公理检查通过。生成器另支持第 27 条的八重根终角，该条仍需处理提前分裂。
 - [EightAngle](../J2/FourHundred/EightAngle.lean) 第 27 条通过八重根自身的母指标和 `Chart.forced_grid` 验证所有提前分裂都不兼容。`Heavy.read_single_at` 将同一条平移路径传递到各行的零矩，第 12 行的一次权与模 17 核验的终角平方根第二项冲突。第 4、13、17、27 条入口已同时重编并查验公理。
+- [Third](../J2/FourHundred/Third.lean) 第 31 条已排除。将第 384 次的共同修正推广到局部面，用 `RatioMoment.first_test` 从原 Keller 对的剪切变换读出前四个矩和平方商的九个矩，再接五个或六个三重根的消元。该分支及原 `ThreeEightyFour.Eighteen` 重编通过，两条 `track` 均仅依赖三项标准公理。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
