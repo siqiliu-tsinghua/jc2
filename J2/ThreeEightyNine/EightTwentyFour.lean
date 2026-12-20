@@ -43,7 +43,7 @@ theorem outer_pair (g : Three P Q R T f J 2 n) (z : K) :
   simp [hj,y]
 
 omit [CharZero K] [IsAlgClosed K] in
-private theorem spacing {H : Plane K} {a b : ℕ} (h : J2.Split P P H 1 1 24 a b)
+theorem spacing {H : Plane K} {a b m : ℕ} (h : J2.Split P P H 1 1 m a b)
     (hc : Nat.Coprime a b) : Gaps b (col H) := by
   intro i j hi hj hij
   obtain ⟨u,hu,hu'⟩ := profile_hit (i := 1) hi
