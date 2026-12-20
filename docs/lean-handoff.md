@@ -12,14 +12,14 @@
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
-| 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [13 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–6、8–10、12–15 条 |
+| 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [0 / 5](../J2/ThreeNinetyNine/Table.lean) | 表已核验，路径待排除 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [2 / 35](../J2/FourHundred/Table.lean) | [已排除第 30、32 条](../J2/FourHundred/Index.lean) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 16 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 17 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 390–391 次的进度
 
@@ -36,6 +36,7 @@
 - [FourRows](../J2/ThreeNinetyOne/FourRows.lean) 从两端四次式的八条方程导出 52 次约束，整式消元未除以可能为零的中间量。`FourPair.no_pair` 在特征 883 逐一核验 25 对终角参数，排除首系数比的平方等于负权重比的情形。`System.elim`、`no_pair` 三公理检查通过。下一步对两个四重根取齐次基，把时钟方程接到 `System`。
 - [FourBasis](../J2/ThreeNinetyOne/FourBasis.lean) 完成第 10 条。唯一的零矩迫使两处四重根留数相反，余下四个单根。以两根处的线性因子为齐次基，时钟方程化为 `System`，由 `no_pair` 排除。`track10` 单独编译并核对三公理。390–391 次尚余第 7、8、11 条，优先比较第 8 条和 `Seven360.Cubic`、`ThreeHundred.SevenGap` 的母层。
 - [SevenSide](../J2/ThreeNinetyOne/SevenSide.lean) 与 [Seven](../J2/ThreeNinetyOne/Seven.lean) 排除第 8 条。父面斜率 9/2，经过步长 3 的缩放，父面交换矩的第 47、50、53 阶分别给出子面三个第 4 阶零矩。用 `SevenGap.Isolated.exclude` 得到矛盾。`track8` 及 `Seven.SideChart.low` 已单独核对公理。剩第 7、11 条。
+- [RatioSixth](../J2/ThreeNinetyOne/RatioSixth.lean) 排除第 7 条 (60,390)。对 Q/P⁶ 取测试多项式 (X−z)⁵X。[RatioPoint](../J2/ThreeNinetyOne/RatioPoint.lean) 用原平面次数界使二重原点到第 11 阶都没有贡献。[RatioTests](../J2/ThreeNinetyOne/RatioTests.lean) 在斜率 11/13 读出七重根，[RatioAngle](../J2/ThreeNinetyOne/RatioAngle.lean) 用压缩终角平方根的一次项非零得矛盾。`track7`、`Ratio.Point.origin_zero`、`Ratio.no_gap` 已单独核对公理。剩第 11 条 (312,390)，正面一个十一重根和原点单根，终角 1/2。
 
 ## 385–389 次的合并结果
 
