@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。同时推进不依赖这一条的 [392–395 次表](../J2/ThreeNinetyFive/Table.lean)和 [400 次表](../J2/FourHundred/Table.lean)。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。已有[从 391 次到 395 次的归约](lean-395.md)。另有 396–398 次第 30 条、399 次第 5 条和 400 次六条可独立推进。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -13,7 +13,7 @@
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
-| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [12 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–12 条 |
+| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [12 / 12](../J2/ThreeNinetyFive/Table.lean) | 已核验[从 391 次到 395 次的归约](lean-395.md) |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
@@ -152,6 +152,7 @@
 - [Ten](../J2/ThreeNinetyNine/Ten.lean) 第 4 条在 `Q³/P⁴` 的第 4 行用 3 次权，得到终角五次根的第 2 项消失，和 `SevenTen.Certificate.nonzero` 的 `nu` 矛盾。已编译并检查公理。剩下第 5 条需处理两个四旋五重根轨道或一个五重根轨道和三个双根轨道，参见 §5.89。
 
 ## 392–395 次的进度
+- [区间入口](../J2/ThreeNinetyFive/Last.lean) 汇总 12 条路径。`J2.jc2_395_of_391` 和 `J2.MinBad.le_three_hundred_ninety_one` 已构建并通过三公理检查。合入总入口还需要 391 次定理。
 - [DoubleAngle](../J2/ThreeNinetyFive/DoubleAngle.lean) 第 4 条已排除，`track4` 单独构建和公理检查通过。`Q⁴/P⁶` 第 17 格给出两个零矩，三个二重根的 `x³ F'(x)` 互异，终角的二次关系至多允许两个值。
 - [ThreeOrbit](../J2/ThreeNinetyFive/ThreeOrbit.lean) 第 3 条已排除。`Q⁴/P⁵` 第 26 格的三个零矩覆盖整组三旋三重根，取根式的第 2 项并用终角第 5、6 项排除零权。`track3`、`track4` 复跑和公理检查通过。
 - [TriplePair](../J2/ThreeNinetyFive/TriplePair.lean) 第 8 条已证明若三个三重根上 `W/L` 只取 `u` 与 `6u` 两值，选择两个同值点，从母方程的两次求导得到七次方程，交换两点后用 Bézout 恒等式排除。`Triples.pair` 单编和公理检查通过，仍须从零矩和时钟方程导出比值条件。
