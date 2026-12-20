@@ -14,12 +14,12 @@
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [7 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8、11 条 |
-| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [50 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–52 条 |
+| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 104 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 105 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -145,6 +145,7 @@
 - [DoubleThirteen.Board](../J2/DoubleThirteen/Board.lean) 第 50 条的 `Board.impossible` 及三公理检查通过。二次换元后用权 `(-2,4)` 和 `(2,1)` 读正反面。反向按十重和两处二重分开，二至四阶主子式的第 90、150、220 项都为零，正向的雅可比给出二次源。下一步从路径证明两个权界和反向首行的根重数。
 - [DoubleThirteen.Ready](../J2/DoubleThirteen/Ready.lean) 第 50 条原路径已导出 `ready`，两处十三重根共用一个二次式，终斜率为 5/2。`positive_bound` 核验换元后正向权界，`Ready.jacobian` 核验源项，三者都只依赖三个标准公理。仍需把最高次齐次部分代入二次式读出反向的重数。
 - [ThreeEights.Reduction](../J2/ThreeEights/Reduction.lean) 第 9 条的末端消元已核验。`no_cancel` 对三份七重角同时选特征 17 的约化，利用共同首项的五次方形式把两个射比降到五次，再用 `z = x(1+x)` 与 `w = t(1+t)` 消去位置三次式。只依赖三条标准公理。尚需从路径给出位置、共同首项和三个留数之和为零。
+- [ThreeEights.End](../J2/ThreeEights/End.lean) 第 9 条已排除。母面第 51 格同时传到三处七重加单根的第 17 格，清分母后得 `3315 * D^5 * G₁₄ = -2048 * J * u`。母面第 13 格留数和为零，单点无贡献。由位置六次式和上述五次消元得矛盾。`J2.ThreeNinetyEight.track9` 通过独立构建和三公理检查。本表只余第 30 条。
 
 ## 399 次的进度
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
