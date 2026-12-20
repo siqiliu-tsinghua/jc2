@@ -55,6 +55,7 @@
 - [Four](../J2/ThreeNinetyEight/Four.lean) 第 2 条复用了 `Four363` 的四重根消元。把证明中需要的矩界提取为 `RatioMoment.Control`，在高度 9、水平重数 24 加 3 的情形由水平行提供它。保留了 363 次的原接口。第 2 条入口、公理和原 `Four363.End` 单模块检查通过。
 - [PairedFour](../J2/ThreeNinetyEight/PairedFour.lean) 第 1 条已排除。`RatioMoment.all_places` 允许水平首项有多个重根，沿指标同步归纳，将各处的稀疏界与全局留数结合。对两个质量为 15 的中心同时检查八阶的 `Q/P³`，在唯一四重根用二次权和终角线性留数收尾。分支构建和 `track1` 三公理检查通过。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
+- [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 
 ## 399 次的进度
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。

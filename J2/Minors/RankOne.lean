@@ -44,11 +44,9 @@ theorem progression {t : K[X]} (h₀ : X^i ∣ M 0) (ht : X^k ∣ t) (j : ℕ) :
 
 /-- Subtract a multiple of the first row from each other row. Reversing the
 remaining columns makes the first discrepancy the diagonal of a triangle. -/
-theorem principal_step (ha : M 0 ≠ 0)
-    (hprev : ∀ j < n+1, M j = M 0*t^j)
-    (hd : (principalDet M (n+1)).natDegree < i+n*k)
-    (h₀ : X^i ∣ M 0) (hw : X^k ∣ M (n+1)-M 0*t^(n+1)) :
-    M (n+1) = M 0*t^(n+1) := by
+theorem principal_identity (hprev : ∀ j < n+1, M j = M 0*t^j) :
+    (Equiv.Perm.sign (Fin.revPerm (n := n)) : K[X])*principalDet M (n+1) =
+      M 0*(M (n+1)-M 0*t^(n+1))^n := by
   let A := block M (Fin.val : Fin (n+1) → ℕ) Fin.val
   let L : Matrix (Fin (n+1)) (Fin (n+1)) K[X] :=
     1 - Matrix.of (fun r s => if s = 0 ∧ r ≠ 0 then t^r.val else 0)
@@ -94,9 +92,14 @@ theorem principal_step (ha : M 0 ≠ 0)
         mul_left_comm,← pow_add,show r.val+1+(n-(r.val+1)+1) = n+1 by omega]
     simp_rw [hdiag]
     simp
-  have heq : (Equiv.Perm.sign (Fin.revPerm (n := n)) : K[X])*principalDet M (n+1) =
-      M 0*(M (n+1)-M 0*t^(n+1))^n := by
-    rw [hv,mul_left_comm,← ht',Matrix.det_permute']
+  rw [hv,mul_left_comm,← ht',Matrix.det_permute']
+
+theorem principal_step (ha : M 0 ≠ 0)
+    (hprev : ∀ j < n+1, M j = M 0*t^j)
+    (hd : (principalDet M (n+1)).natDegree < i+n*k)
+    (h₀ : X^i ∣ M 0) (hw : X^k ∣ M (n+1)-M 0*t^(n+1)) :
+    M (n+1) = M 0*t^(n+1) := by
+  have heq := principal_identity hprev
   have hh : X^(i+n*k) ∣ M 0*(M (n+1)-M 0*t^(n+1))^n := by
     rw [pow_add,mul_comm n k,pow_mul]
     exact mul_dvd_mul h₀ (pow_dvd_pow_of_dvd hw _)
