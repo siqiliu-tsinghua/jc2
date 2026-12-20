@@ -39,6 +39,7 @@
 - [RatioSixth](../J2/ThreeNinetyOne/RatioSixth.lean) 排除第 7 条 (60,390)。对 Q/P⁶ 取测试多项式 (X−z)⁵X。[RatioPoint](../J2/ThreeNinetyOne/RatioPoint.lean) 用原平面次数界使二重原点到第 11 阶都没有贡献。[RatioTests](../J2/ThreeNinetyOne/RatioTests.lean) 在斜率 11/13 读出七重根，[RatioAngle](../J2/ThreeNinetyOne/RatioAngle.lean) 用压缩终角平方根的一次项非零得矛盾。`track7`、`Ratio.Point.origin_zero`、`Ratio.no_gap` 已单独核对公理。剩第 11 条 (312,390)，正面一个十一重根和原点单根，终角 1/2。
 - [Eleven/Contract](../J2/ThreeNinetyOne/Eleven/Contract.lean) 及 [Pure](../J2/ThreeNinetyOne/Eleven/Pure.lean) 为第 11 条保留 49 倍格的欧拉方程，并在特征 7 排除非恒定的纯幂对 (t⁴,t⁵)。`Eleven.relation`、`Eleven.pure` 已核验公理。目标是从终角 5 f′g−4 fg′=λX⁴⁸、次数 22、27，证明 f 的四次根第 6、7 格不同时为零，用于排除反向早分裂。还要处理保持至零高和晚分裂。
 - [Eleven/Orders](../J2/ThreeNinetyOne/Eleven/Orders.lean) 及 [Shapes](../J2/ThreeNinetyOne/Eleven/Shapes.lean) 已核验 `Model.shape`。49 整除每处 5i−4j，正负各至多一处。写 L=1+aX，M=1+bX，余部是 t⁴、t⁵。小行的额外因子可能为 L²²、L²、L¹³、L³ 或 L¹³M³。接下来核验四次根第 6、7 格，L¹³ 需再用收缩方程。
+- [Eleven/Seventh](../J2/ThreeNinetyOne/Eleven/Seventh.lean) 及 `Quadratic`、`Plus` 合并五类，证明特征七下 `Model.detect`，即 `f^37` 的第 6、7 项不同时消失。正差 49 时两项为零给出 `t=1+4aX+2a²X²`，收缩方程的第 2 项回读原第 98 项，得 `20a^98=2a^98` 矛盾。三文件构建和关键定理公理检查通过。下一步用整化传回特征零的四次根，再处理反向分裂。
 
 ## 385–389 次的合并结果
 
