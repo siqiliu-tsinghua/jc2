@@ -41,6 +41,7 @@
 - [Eleven/Orders](../J2/ThreeNinetyOne/Eleven/Orders.lean) 及 [Shapes](../J2/ThreeNinetyOne/Eleven/Shapes.lean) 已核验 `Model.shape`。49 整除每处 5i−4j，正负各至多一处。写 L=1+aX，M=1+bX，余部是 t⁴、t⁵。小行的额外因子可能为 L²²、L²、L¹³、L³ 或 L¹³M³。接下来核验四次根第 6、7 格，L¹³ 需再用收缩方程。
 - [Eleven/Seventh](../J2/ThreeNinetyOne/Eleven/Seventh.lean) 及 `Quadratic`、`Plus` 合并五类，证明特征七下 `Model.detect`，即 `f^37` 的第 6、7 项不同时消失。正差 49 时两项为零给出 `t=1+4aX+2a²X²`，收缩方程的第 2 项回读原第 98 项，得 `20a^98=2a^98` 矛盾。三文件构建和关键定理公理检查通过。下一步用整化传回特征零的四次根，再处理反向分裂。
 - [Eleven/Nonzero](../J2/ThreeNinetyOne/Eleven/Nonzero.lean) 用 `G/F` 在八阶截断中整化四次根，传回特征零的 `nonzero`。对 `Terminal 4 5 11 2 49` 和任一 `Jet 1 4 8 f s`，有 `s.coeff 6 ≠ 0 ∨ s.coeff 7 ≠ 0`。构建及公理检查通过。要继续把这两个系数与早分裂的零矩相接，保留整组不分、宽 5 分两组两种情况。
+- [Eleven/Input](../J2/ThreeNinetyOne/Eleven/Input.lean) 和 `Support` 归一化正面为 `y^11(y+β)`，用 `Light` 跟踪原点单根。`Input.split` 把反向首分裂归为两类。晚分或整组都给 `TwoTen.Ten.Box` 一对，参数 `δ` 可以为零。早分的斜率只能是 2，首面有一个 24 重根。构建及公理检查通过。早分还需压低两组的支撑并求矩，晚分可用 `Five357.Pull` 的二次换元。
 
 ## 385–389 次的合并结果
 
