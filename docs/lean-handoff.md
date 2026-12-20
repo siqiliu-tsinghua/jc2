@@ -205,6 +205,7 @@
 - [Fourteen392.Actual](../J2/Fourteen392/Actual.lean) `Place.positions` 将位置证书还原为实际首一多项式。`amps_one`、`amps_three` 分别由 `Chord.simple` 推出 `Amps`，其中实际幅是 `Y⁻⁴ R`。三项公理检查通过。
 - [Fourteen392.LocalRows](../J2/Fourteen392/LocalRows.lean) 末行的 `OnShape.residue` 已核验。`Mix` 保留八个待消坐标、齐次坐标和五个带系数的矩。`LocalRows` 从 `Laws` 生成特征 29 下的局部方程，证明原式化简、线性组合和商运算代入。`read_u`、`mix_u`、`rep_u` 等的公理检查通过。下一步用移位系数与卷积构造九行矩阵。
 - [Fourteen392.System](../J2/Fourteen392/System.lean) 第 12 条的 `Joined_rows` 将两处 `AtRoot` 和五行矩条件转成九行，并已证明对任意非零解，主元乘积非零时有 `Joined_block` 给出的末行关系。两者独立构建与公理检查通过。用 `system p u z w h h⁻¹ η` 计算，其中 `u=p.c⁻¹`。下一步验证此矩阵在商中的值。
+- [Fourteen392.Block](../J2/Fourteen392/Block.lean) 第 12 条八份九行证书均已单独构建通过，最大一组采样约 3996 MiB。`Trial.eliminate` 已验证主元乘积和末行两份逆元足以排除 `Joined` 的非零解。该定理和末组证书公理检查通过。下一步用 `Chart.cover` 和 `Chord.joint` 给出 `Trial.eliminate` 的全部输入，再把矛盾接回 `Twelve.paired`。
 
 ## 390–391 次的进度
 
