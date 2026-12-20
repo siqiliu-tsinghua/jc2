@@ -100,12 +100,16 @@ $(p,j)=(2,6),(7,9)$ 的中心项非零。前者没有外根贡献。
 1. [Frame](../J2/FourHundred/FifteenThreeFrame.lean) 和 [Assemble](../J2/FourHundred/FifteenThreeAssemble.lean) 已核验。再加仿射平移，使合成位移和重根路径模 $x^2$ 一致。于是 $\deg U\le60$，
    $4i+5j\ge225$，原点子角 $3/5$ 给 $5i+7j\ge297$。
    轻根在 $y=d(x)$，其中 $d(0)\ne0$，使 $U(x,d(x)+x^4v)$ 被 $x^{60}$ 整除。
-2. 待核验。置 $F(t,z)=t^{60}U(1/t,z/t)$，同样得到 $G$。雅可比为非零常数乘 $t$。
+2. [Invert](../J2/FourHundred/FifteenThreeInvert.lean) 和 [Limits](../J2/FourHundred/FifteenThreeLimits.lean) 已核验。置 $F(t,z)=t^{60}U(1/t,z/t)$，同样得到 $G$。雅可比为非零常数乘 $t$。
    对 $t^kz^j$ 有 $4k-j\le15$ 和 $5k-2j\le3$。
    沿轻根反求 $t=A z+B+C/z+D/z^2+u/z^3$，其中 $A\ne0$。
    此时 $F$ 是关于 $u,1/z$ 的多项式，$1/z$ 的次数至多 6。
-3. 待核验。令 $X=u,Y=u^2/z$，则 $p=X^3F,q=X^5G$ 仍是多项式。
+   实作中取 $x=1/z,T=c(x)+x^4u$，其中 $c=A+Bx+Cx^2+Dx^3$。
+   直接证明 $U$ 的 $y$ 方向反转在代入 $T$ 后可除以 $x^{60}$，商的普通雅可比为 $JT$。
+   两条支撑线在 $(6,9)$ 交会，交点系数非零。
+3. [Exchange](../J2/FourHundred/FifteenThreeExchange.lean) 已核验。令 $X=u,Y=u^2/z$，则 $p=X^3F,q=X^5G$ 仍是多项式。
    局部括号为非零常数乘 $Y^4+DXY^3+CX^3Y^2+BX^5Y+AX^7$。
-   外根的 $11/5$ 终角应给三次平移 $Y=w+\sigma(X)$，使两多项式的 $(5,4)$ 权上界为 24 和 40。
+   首一化后关于 $Y$ 的次数为 6 和 10。
+4. 待核验。外根的 $11/5$ 终角应给三次平移 $Y=w+\sigma(X)$，使两多项式的 $(5,4)$ 权上界为 24 和 40。
    可尝试从最高几行的括号直接消掉 $p$ 中权差为 1、2、7 的系数。
    最后按[原文 §5.97](jc2d_1_404.md#597-d400-四旋二重的二次余表和负三格排尽四百次六十三号)用两条负奇数行消元。
