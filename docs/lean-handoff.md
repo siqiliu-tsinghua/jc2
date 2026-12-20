@@ -92,6 +92,7 @@
 - [Fourteen400.End](../J2/Fourteen400/End.lean) 的 `FourHundred.track34` 已排除第 34 条。十四重母面只有 $13/10$ 一种分裂，平移后前三个矩的阶至少为 22、23、25，第二个恰为 23。二阶行列式第 46 项非零，与反端上界矛盾。分支构建通过，公理检查只含 `propext`、`Classical.choice`、`Quot.sound`。400 次还余第 1、16、33、35 条。
 - [Twelve400.ElevenSignal](../J2/Twelve400/ElevenSignal.lean) 给第 33 条的 $18/11$ 分裂建立了局部矛盾。第二条雅可比方程给出修正多项式的微分式，一次矩消失会把小输出第一变分限制为模 $f^2$ 的 $a+bX^{11}$，与零根和非零根处的值及导数不容。下一步接回母面，同时处理 $13/8$。
 - [Twelve400.reduce](../J2/Twelve400/Split.lean) 第 33 条的十二重轴共五种首分，已用一次矩及二阶行列式排除 13/8 和 18/11。余 1/2 的一对六重、3/2 的三对双重和一对六重。`J2.Twelve400.Split` 增量构建通过，尚未计入已排除路径。
+- [Twelve400.Six](../J2/Twelve400/Six.lean) 第 33 条的 `Scene.six` 已排除 3/2 后的一对六重。每支再按 1/2 分成一对三重，三重末角给非零系数，经两次共轭求和得到一次矩的第 23 格非零。`J2.Twelve400.Six` 通过。余 1/2 下的六重分裂与 3/2 下的三对双重。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
