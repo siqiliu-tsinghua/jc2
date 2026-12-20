@@ -73,6 +73,7 @@
 - [FortyEight](../J2/ThreeNinetyEight/FortyEight.lean) 排除第 48 条。五、六次权的组合消除第 15 阶处四重根的等号贡献，和一、三次权一起送入 `ThirtyTwo.First.exclude`。`track48` 已通过构建和三公理检查。
 - [Forty](../J2/ThreeNinetyEight/Forty.lean) 排除第 40 条。四十二重根的第一层保留模 6 条件，第二层只会出现两处或三处八重根。二次权一次给出三个零矩。用次数和原点重数直接确定余下六份，省去完整角表计算。`track40` 已通过构建和三公理检查。
 - [TwoRows](../J2/ThreeNinetyEight/TwoRows.lean) 排除第 44、45 条。两种水平余量共用 `track44_45`，在高度 33 的方框里由 17 重根的三个留数等式推出 `2d+b=16`、`d+b+g=10` 的约化系统，复用 `Seventeen378.impossible`。分支构建和三公理检查通过。
+- [EightExtra](../J2/ThreeNinetyEight/EightExtra.lean) 第 46 条现已归约为恰有三处八重根。`Extra.input` 和 `Extra.cases` 给出原坐标和重数表，`Input.two` 用八阶子式的总次数界排除两处，`Input.vanish` 用水平余量为 3 的方框障碍排除前两个首子式取等。`Input.cancel` 给出两个首项和为零，`Input.four` 因此排除四处。分支构建和三公理检查通过，三处的消元尚待完成。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。
