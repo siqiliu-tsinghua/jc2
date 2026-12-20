@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。已有[从 391 次到 395 次的归约](lean-395.md)。另有 396–398 次第 30 条、399 次第 5 条和 400 次三条可独立推进。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。已有[从 391 次到 395 次的归约](lean-395.md)。另有 396–398 次第 30 条、399 次第 5 条和 400 次第 1、16 条可独立推进。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [12 / 12](../J2/ThreeNinetyFive/Table.lean) | 已核验[从 391 次到 395 次的归约](lean-395.md) |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [32 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–15、17–34 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [33 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–15、17–35 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 113 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 114 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -100,6 +100,7 @@
 - [Sixteen400.Correction](../J2/Sixteen400/Correction.lean) 第 35 条余支的 `correction` 已核验。子面全单，末角 $7/3$ 给出 $P=T^3+x^5 U$，修正四次式的第 14 层迫 $U=T^2 A+x^2 B$。设 $p$ 为 $B$ 的首列，$3Q/P$ 的第 7 层极部为 $p/f^2$，同一个 $p$ 满足 $f^2\mid 2p^2+W$ 和 $6(2f W'-5f'W)=9J$。单编 2304 项、三公理检查通过。下一步将一次权的第 23 格移到这里，求值与求导后排除五旋。
 - [Sixteen400.Balance](../J2/Sixteen400/Balance.lean) 已由修正项读取二阶极点的加权留数，证明在三个五旋轨道上，归一化振幅和为 −1，平方由轨道位置与一、二阶导数确定。`Sixteen400.balance` 通过 2900 项构建和三公理检查。下一步在特征 199 排除这组等式，并从母边传递一次矩。
 - [Sixteen400.Exclude](../J2/Sixteen400/Exclude.lean) 已排除最后一组五旋振幅方程。轨道位置缩放后在特征 199 分别约化到 63、106、189，振幅平方为 140、144、40。和为 −1 的必要多项式却取值 73。`Sixteen400.impossible` 通过 2989 项构建和三公理检查，三个位置与平方值均由内核核验。还需从母边传递加权一次矩。
+- [Sixteen400.End](../J2/Sixteen400/End.lean) 证明母边第 23 层加权一次矩为零，传到五旋子边第 7 层。结合前面的整数分裂与三个简单轨道矛盾，`J2.FourHundred.track35` 排除第 35 条，通过 3190 项构建和三公理检查。400 次表仅余第 1、16 条。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
