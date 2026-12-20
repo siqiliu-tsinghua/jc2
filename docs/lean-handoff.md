@@ -12,14 +12,14 @@
 | 380–383 | [12](../J2/ThreeEightyThree/Cases.lean) | [4 / 4](../J2/ThreeEightyThree/Table.lean) | 均在 380 次，已并入 [383 次定理](lean-383.md) |
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
-| 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [10 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–6、12–15 条 |
+| 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [11 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–6、9、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [0 / 12](../J2/ThreeNinetyFive/Table.lean) | 表已核验，路径待排除 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [0 / 5](../J2/ThreeNinetyNine/Table.lean) | 表已核验，路径待排除 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [2 / 35](../J2/FourHundred/Table.lean) | [已排除第 30、32 条](../J2/FourHundred/Index.lean) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 13 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 14 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 390–391 次的进度
 
@@ -31,6 +31,7 @@
 - [FourSplit](../J2/ThreeNinetyOne/FourSplit.lean) 第 12 条的四重根在第一步以斜率 3 分成三重根和单根。子面的第 18 项非零，回到母面是第 33 项。至多六个点的零矩与此矛盾。`Four`、`FourSplit` 构建和公理检查通过。余第 7–11 条。
 - [Seventh](../J2/ThreeNinetyOne/Seventh.lean) 为第 9、10 条的三次与四次压缩终角给出共同的五条递推和归一化。`Seventh.double` 与 `Seventh.four` 均已编译并核对三公理。两式分别把留数七次幂乘局部首系数的四次幂、二次幂与源项联系起来，参数各满足一个显式五次方程。尚须处理两个轨道之间的相容性和全局矩。
 - [DoubleRatio](../J2/ThreeNinetyOne/DoubleRatio.lean) 给出第 9 条两个双根轨道的矛盾。若母多项式为 `X*((X^3−a)*(X^3−b))^2`，则时钟方程强制 `3*a^2−7*a*b+3*b^2 = 0`。`Doubles.conflict` 用特征 11 下立方映射在候选权重上的显式逆排除二阶矩相消，编译及三公理检查通过。待接五个矩和轨道形状。
+- [SeventhMoments](../J2/ThreeNinetyOne/SeventhMoments.lean) 给出第 9 条的五个零矩，强制六处双根及三次轨道分解。核函数为常数，两个轨道的加权留数相消，与 `Doubles.conflict` 矛盾。`track9` 已单独核对三公理。第 10 条可沿用 `Seventh.moments` 的一个零矩及 `Seventh.four`，剩下两个四重根的母方程。
 
 ## 385–389 次的合并结果
 
