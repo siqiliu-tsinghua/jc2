@@ -32,6 +32,7 @@
 - [Seventh](../J2/ThreeNinetyOne/Seventh.lean) 为第 9、10 条的三次与四次压缩终角给出共同的五条递推和归一化。`Seventh.double` 与 `Seventh.four` 均已编译并核对三公理。两式分别把留数七次幂乘局部首系数的四次幂、二次幂与源项联系起来，参数各满足一个显式五次方程。尚须处理两个轨道之间的相容性和全局矩。
 - [DoubleRatio](../J2/ThreeNinetyOne/DoubleRatio.lean) 给出第 9 条两个双根轨道的矛盾。若母多项式为 `X*((X^3−a)*(X^3−b))^2`，则时钟方程强制 `3*a^2−7*a*b+3*b^2 = 0`。`Doubles.conflict` 用特征 11 下立方映射在候选权重上的显式逆排除二阶矩相消，编译及三公理检查通过。待接五个矩和轨道形状。
 - [SeventhMoments](../J2/ThreeNinetyOne/SeventhMoments.lean) 给出第 9 条的五个零矩，强制六处双根及三次轨道分解。核函数为常数，两个轨道的加权留数相消，与 `Doubles.conflict` 矛盾。`track9` 已单独核对三公理。第 10 条可沿用 `Seventh.moments` 的一个零矩及 `Seventh.four`，剩下两个四重根的母方程。
+- [FourResultant](../J2/ThreeNinetyOne/FourResultant.lean) 核验消去第 10 条两端四次式中一阶系数的整系数 Bézout 恒等式，得到 52 次多项式 `FourPair.constraint`，`consequence` 仅依赖三公理。待从母方程导出 `upper`、`lower`，再与两个 `Seventh.four` 终角比较。
 
 ## 385–389 次的合并结果
 
