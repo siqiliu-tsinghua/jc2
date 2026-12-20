@@ -176,6 +176,7 @@
 - [TriplePair392.Mirror](../J2/TriplePair392/Mirror.lean) 第 6 条 `Edge.symmetry` 已由内核核验，仅三公理。特征零直接给出多项式证书，证明同根、同尺度并比较最后三对系数。还缺从原分支构造有限表，以及由对称性导出矛盾。
 - [TriplePair392.Jac](../J2/TriplePair392/Jac.lean) 第 6 条从 `Sixfold392.Input 5` 已核验第一次分裂、两处 3/5 斜率、双根整除界、清分母的坐标和新雅可比等式。`coord f` 中 `f` 为笔记里 $-N$。待由 `Sixfold.Last.Test` 取得另一端次数界，展开有限表并取系数。
 - [TriplePair392.Shape](../J2/TriplePair392/Shape.lean) 第 6 条 `TriplePair392.system` 已核验到两行首一多项式的 `Shape` 和雅可比 `op` 等式，仅三公理。远端 `Test 0` 使用平移后的首项比较，取得两行第 i 列次数上界 20+i、28+i。下一步在 $(X+1)^m(X-1)^n$ 基底展开并和 `Edge.symmetry` 对接。
+- [TriplePair392.Expand](../J2/TriplePair392/Expand.lean) 第 6 条已证明 `Shape.expand`，用根重数和次数界按列展开，并由 `sites5/sites7` 核对 22、40 格精确列表及首格。待证 `op` 的系数读取和对称性的矛盾。
 
 ## 390–391 次的进度
 
