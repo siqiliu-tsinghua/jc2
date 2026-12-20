@@ -187,6 +187,7 @@
 - [Fourteen392.Near](../J2/Fourteen392/Near.lean) `Twelve.group` 与 `Group29.reduce` 已把单四重根分支的留数和方程约到正权类的 5 或 7 个单根。`compare_powers` 同时估计所有近点的因子，容许远点组成总权零的类。接下来用 `Group29.close.signed` 的分子恢复近组的位置方程。
 - [Fourteen392.FormRows](../J2/Fourteen392/FormRows.lean) 第 12 条的单四重根情形。约化后近处的单根、附加点数只能是 (5, 2) 或 (7, 5)，对应首一多项式 `F, G` 满足 `18FG + 3XF'G - 2XFG'` 为常数。将 `G` 的次高项归一到 1 或保留零值，已核验两套系数方程。下一步在特征 29 下消元，结合留数和的四次方程排除这两种分布。
 - [Fourteen392.FiveSites](../J2/Fourteen392/FiveSites.lean) 第 12 条单四重根的 (5, 2) 近点分布已排除。`Support.five` 利用常数项非零排除零归一化，再分线性、二次两支。前者的留数均被四次 Frobenius 固定，后者的单根位置均被十次 Frobenius 固定，均与角四次方程冲突。`noFive` 仅依赖标准三公理。余下 (7, 5) 已递推到 `RowsSeven.solve`，需做四个方程的消元。两个四重根的情形另计。
+- [Fourteen392.SevenSplit](../J2/Fourteen392/SevenSplit.lean) 第 12 条单四重根的七点情形。`nonflat` 排除了次高项为零的分支。对次高项为一的分支，`sat6`、`sat19` 逐次用常数项非零消元，`span` 及 `split` 已核验参数 b 满足 1、6、7、10 次四个因子之一。仍需把根坐标方程分别投影到单变量并核验 Frobenius 周期。
 
 ## 390–391 次的进度
 
