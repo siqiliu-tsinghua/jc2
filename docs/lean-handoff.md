@@ -68,6 +68,7 @@
 - [FifteenThreeSplit](../J2/FourHundred/FifteenThreeSplit.lean) 第 23 条 `FifteenThree.resolve` 已接上二重根排除和完整分裂筛选。剩下的整数分支为一个十二重根及三个单根，`5/4` 分支为原点七重根和轨道四个二重根。两列首系数、源方程和逐点求和均已保留。
 - [FifteenThreeIntegral](../J2/FourHundred/FifteenThreeIntegral.lean) 第 23 条整数分裂的十二重根已得读数下界 `Integral.lower` 和 24、31 两处非零的 `Integral.exact_term`，增量构建及两条公理检查通过。通用判据 `Chart.weighted_swapped` 使用特征 37 的两张证书。下一步见[两个中心](lean-fifteen-three.md)，合并轻根并接入五、六阶行列式。
 - [FifteenThreeCentres](../J2/FourHundred/FifteenThreeCentres.lean) 第 23 条 `setup` 从原路径取得 `Pair` 及六阶以内的次数界，`Pair.split` 将每个读数拆成重数 5 和 15 的两项。`Pair.minor` 与 `Integral.major` 已给出两个平移中心及额外消失界。以上模块增量构建通过。下一步统一同一矩的读数，用 1–3 阶迫使轻根首项非零，再做 5、6 阶。
+- [FifteenThreeRemaining](../J2/FourHundred/FifteenThreeRemaining.lean) 第 23 条整数分裂已排除。`setup`、`Pair.fourth` 通过构建和三公理检查。三阶迫使第 24 项抵消，五、六阶给出矛盾，详见[两个中心](lean-fifteen-three.md)。只余 `Fourth` 的 5/4 分裂，零点为七重，另有四个二重子根，下一步分析两组终角的读数。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度

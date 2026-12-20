@@ -3,7 +3,7 @@
 本条的公共首项次数为 20，指数对为 $(3,5)$。根有两个，0 的重数为 5，
 $z\ne 0$ 的重数为 15。[分裂表](../J2/FourHundred/FifteenThreeSplit.lean)
 的 `resolve` 把后一根的第一层归为整数分裂 $(12,1,1,1)$ 或
-$5/4$ 分裂 $(7,2,2,2,2)$。以下记下整数情形尚待接入的证明方案。
+$5/4$ 分裂 $(7,2,2,2,2)$。[Pair.fourth](../J2/FourHundred/FifteenThreeRemaining.lean) 已排除整数分裂。以下是该证明用到的两处读数与行列式。
 
 ## 局部读数
 
@@ -19,6 +19,8 @@ $\alpha$ 包括十二重子根所给的一次项，$\beta$ 沿轻根移到权 4�
   直到第一项的界，以及 $p=10,i\le24$ 的消失。
 - 在 $(p,i)=(2,24),(7,31)$ 恰取等号。$D^q$ 在首项上乘以 $z^q$。
   交换分子分母的终角判据中 $w=p,t=2$，分别用特征 37 的三阶和四阶证书检验非零。
+
+实现见 [Centres](../J2/FourHundred/FifteenThreeCentres.lean) 和 [Moments](../J2/FourHundred/FifteenThreeMoments.lean)。
 
 ## 行列式
 
@@ -41,5 +43,11 @@ $\alpha$ 包括十二重子根所给的一次项，$\beta$ 沿轻根移到权 4�
   同样删掉第三行第一列与第一行第三列，剩下
   $\left(\begin{smallmatrix}A&C&0&0\\C&E&F&0\\0&F&T&U\\0&0&U'&L'\end{smallmatrix}\right)$。
   由五阶关系，行列式为 $-AF^2L'\ne0$，矛盾。
+
+[Basis](../J2/FourHundred/FifteenThreeBasis.lean) 处理两个基和首项，
+[Small](../J2/FourHundred/FifteenThreeSmall.lean) 证明三阶抵消，
+[End](../J2/FourHundred/FifteenThreeEnd.lean) 用核向量验证最后两阶不相容。
+
+## 尚余的分裂
 
 $5/4$ 情形的二重子根贡献要另算，不能直接套用以上界。
