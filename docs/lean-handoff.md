@@ -13,13 +13,13 @@
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
-| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [3 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 3、4、8 条 |
+| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [4 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 3–5、8 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [1 / 52](../J2/ThreeNinetyEight/Table.lean) | [已排除第 37 条](../J2/ThreeNinetyEight/Index.lean) |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [0 / 5](../J2/ThreeNinetyNine/Table.lean) | 表已核验，路径待排除 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [2 / 35](../J2/FourHundred/Table.lean) | [已排除第 30、32 条](../J2/FourHundred/Index.lean) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 20 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 21 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 392–395 次的进度
 - [DoubleAngle](../J2/ThreeNinetyFive/DoubleAngle.lean) 第 4 条已排除，`track4` 单独构建和公理检查通过。`Q⁴/P⁶` 第 17 格给出两个零矩，三个二重根的 `x³ F'(x)` 互异，终角的二次关系至多允许两个值。
@@ -28,6 +28,7 @@
 - [Triples](../J2/ThreeNinetyFive/Triples.lean) 第 8 条已排除。由直达幂商第 9 格的两个零矩得到三个三重根，另有三个单根。`TripleClock` 从时钟及 5:7 的终角定律推出两个比值，接上 `pair`。`track8` 单编和公理检查通过。
 - [SevenRows](../J2/ThreeNinetyFive/SevenRows.lean) 第 5 条复用 320 次 `SevenEight` 的 7:8 终角表。特征 47 下，已证一次项非零，归一化源项被第 42 次 Frobenius 迭代固定，而四次式 `5r⁴−22r³+44r²−22r+5` 的根的四次幂不被固定。`Seventh.separate`、`fixed_lead`、`nonzero` 单编和公理通过。仍须代入母钟及零矩并提升。
 - [SevenSource](../J2/ThreeNinetyFive/SevenSource.lean) 第 5 条的位置二次式 `X²+aX+b` 满足 `5a⁴−42a²b+98b²=0`。在共同的 47 进赋值下 `J/(u⁴(7v)¹¹)` 约化为非零不动点。`Seventh.point`、`conflict`、`equations` 单编及公理检查通过，待用零矩连接两点。
+- [Sevens](../J2/ThreeNinetyFive/Sevens.lean) 第 5 条已排除。零矩迫使恰有两个三重根，两个权重互为相反数，归一化源项之比给出位置比的负四次幂，与 `SevenFrob` 矛盾。第 3、4、5、8 条合跑及公理检查通过。
 
 - [幂商零矩](../J2/Poles/DirectCover.lean) `Poles.Direct.witness` 由公共直达斜率、轻根界和反端次数界提取 `Q^n/P^m` 的零矩，`Witness.complete` 在重数总和达到上界时给出位置多项式与各点权重。四个公共模块已单编并验公理。第 4 条先用 `m=6,n=4,i=17` 和两个零矩。
 
