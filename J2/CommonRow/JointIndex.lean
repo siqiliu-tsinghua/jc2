@@ -1,7 +1,7 @@
 module
 
 public import J2.CommonRow.Ramified
-import J2.Approx.Row
+import J2.CommonRow.Link
 import J2.OneFortyFour.Column
 
 /-! # The common divisibility constraint on two successive integral faces -/
@@ -15,24 +15,6 @@ variable {K : Type*} [Field K] {P Q U V H Z : Plane K} {z J α β : K} {f : K[X]
     {m n r s w v a d e k b B D g u l c M i q : ℕ}
 
 variable [CharZero K] [IsAlgClosed K] {A C : ℕ} {x : K}
-
-omit [CharZero K] [IsAlgClosed K] in
-private theorem starts (hf : f ≠ 0) (hz : f.rootMultiplicity z = k)
-    (hp : ∃ p : K, p ≠ 0 ∧ border P = Polynomial.C p*f^r) : Starts (center z P) (r*k) := by
-  obtain ⟨p,hp,hb⟩ := hp
-  have hn := mul_ne_zero (C_ne_zero.mpr hp) (pow_ne_zero r hf)
-  apply row_center_starts (by rwa [hb])
-  rw [hb,rootMultiplicity_mul hn,rootMultiplicity_C,zero_add,order_pow hf,hz]
-
-omit [CharZero K] [IsAlgClosed K] in
-theorem Column.chart (h : Column r s D ((r+s)*D-c) P Q f)
-    (hz : f.rootMultiplicity z = k) (hr : 1 < r) (hs : r < s)
-    (hcop : r.Coprime s) (hh : D < c*k) (hc : c ≤ (r+s)*D) :
-    Chart (center z P) (center z Q) r s D c k := by
-  obtain ⟨J,hJ,hj⟩ := h.source
-  refine ⟨hr,hs,hcop,h.dp,hh,hc,starts h.ne hz h.first,starts h.ne hz h.second,J,hJ,?_⟩
-  rw [center,localJac_subst_y,hj]
-  simp [y]
 
 /-- If the crossing must split again, its index is nonintegral.
 An exterior orbit and the crossing root constrain its denominator
@@ -63,7 +45,7 @@ theorem joint_index (h : Branch P Q H z g r s M B w 1 d e k)
     subst j
     have hc := h.chart
     have hd' := hj.direct h.col_order
-      (hh.chart h.col_order hc.left hc.right hc.coprime hc.heavy hc.bound)
+      (hh.chart_at hc.left hc.right hc.coprime hc.bound h.col_order hc.heavy)
     simp [hs] at hd'
   refine ⟨i,j,he,?_,?_,hj.primitive hj'⟩
   · simpa only [GD.unit_order t.col_ne,hx] using hi.dvd hi' x
