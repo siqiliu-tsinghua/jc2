@@ -34,7 +34,7 @@ theorem side_index (h : Branch P Q H z g r s M B w 1 d e k)
   have hl : B < b := by rw [t.rise]; exact Nat.lt_add_of_pos_right (Nat.mul_pos t.vp' t.pos)
   obtain ⟨i,hi⟩ := CommonRow.index hg (z := 0) (by rwa [hz]) (by rwa [hz])
   have hi' := hi.crossing_covered h t.first.bound t.second.bound ha hb hz hv hd' t.vp'
-    rfl hn hr h₀ hg.equation hg.jn
+    rfl hn hr ⟨0,by rw [h₀]; simp⟩ hg.equation hg.jn
   have hw := (GD.unit_order t.col_ne x).trans hx
   refine ⟨i,hi',hi.admissible hw (hg.chart hw hd) ?_ depth⟩
   exact parent_of_order (Nat.zero_lt_of_lt hg.left) hg.monic.ne_zero hg.first (dvd_of_eq hw) x

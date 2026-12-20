@@ -42,8 +42,8 @@ theorem Index.direct (hi : Index r s D ((r+s)*D-c) P Q f ((r+s)*D-c))
   have hl := lt_of_le_of_ne ((order_le_degree _ _).trans_eq hd) (hm w)
   exact (lt_irrefl _ (hi.split hz path h t u sp hp hl).1).elim
 
-/-- A simple root at zero fixes the intermediate index, including the
-multiplicity introduced by the outer ramification. -/
+/-- A root of coprime multiplicity fixes the intermediate index, accounting
+for the multiplicity introduced by the outer ramification. -/
 theorem Index.crossing_covered
     (hi : Index r s D n (MvPolynomial.C α*reindex (mixed u v) ↑(r*D:ℕ) 1 P)
       (MvPolynomial.C β*reindex (mixed u v) ↑(s*D:ℕ) 1 Q) f i)
@@ -53,7 +53,7 @@ theorem Index.crossing_covered
     (hv : u = v*w+a) (hd : D = v*d+a*B) (hv' : 0 < v)
     (hN : N = (r+s)*d-e)
     (hn : n+a = (r+s)*(a*B)+N*v) (hr : D*(N*v) < n*(v*d))
-    (hz' : (col H).rootMultiplicity 0 = 1)
+    (hz' : ∃ x, (v*d).Coprime ((col H).rootMultiplicity x))
     (hj : localJac (↑(r*D:ℕ)) (↑(s*D:ℕ))
       (MvPolynomial.C α*reindex (mixed u v) ↑(r*D:ℕ) 1 P)
       (MvPolynomial.C β*reindex (mixed u v) ↑(s*D:ℕ) 1 Q) = MvPolynomial.C J*x K^n)
@@ -80,7 +80,8 @@ theorem Index.crossing_covered
   obtain ⟨_,j,he',ht⟩ := hi.descend (a := a) (b := 1) (c := 1) hz
     (by rw [h₀]; exact .refl) (by decide) (by rw [one_mul,hd,add_comm]) hr (by simpa using hp') (by simpa using hq')
     hh h.col_degree
-  rwa [ht.last (z := 0) (by rw [hz']; simp)] at he'
+  obtain ⟨x,hx⟩ := hz'
+  rwa [ht.last hx] at he'
 
 /-- Compare a ramified intermediate side with a 4/1 crossing, using the
 simple root of the inner column to fix the index. -/
@@ -99,6 +100,6 @@ theorem Index.ramified_four
   obtain ⟨hr₀,hr₁⟩ := Cover.positive_zero h
   rw [GD.unit_order h.col_ne] at hr₀ hr₁
   exact hi.crossing_covered h hp hq ha hb hz hv hd hv' (N := 25) rfl hn hr
-    (by omega) hj hj'
+    ⟨0,by rw [show (col H).rootMultiplicity 0 = 1 by omega]; simp⟩ hj hj'
 
 end J2.CommonRow
