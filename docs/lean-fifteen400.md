@@ -1,7 +1,13 @@
 # 四百次第 22 条的四旋分裂
 
 [Run.fourth](../J2/FourHundred/FifteenTwoReduce.lean) 已排除八种整数分裂。
-下述是最后一图的证明计划。Lean 中以通过构建的各条引理为准。
+[track22](../J2/FourHundred/TwentyTwo.lean) 已排除最后一图。下文记录证明的两层取项，
+[终角公式](../J2/FourHundred/FifteenTwoScale.lean)、
+[实际位置](../J2/FourHundred/FifteenTwoPositions.lean)、
+[五点求和](../J2/FourHundred/FifteenTwoSum.lean) 和
+[第 23 阶的回代](../J2/FourHundred/FifteenTwoFourth.lean) 均已编译通过。
+下文用幂次相容的首系数简写公式。Lean 允许首行分别为 $α F^6,β F^{15}$，
+以 $l=α^3 F'(z)^3/β$ 处理任意非零尺度。
 
 ## 两层取项
 

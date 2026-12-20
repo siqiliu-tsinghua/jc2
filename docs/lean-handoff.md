@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [7 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8、11 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [49 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [27 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–21、24–32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [28 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–22、24–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 101 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 102 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -63,6 +63,7 @@
 - [FifteenTwoScale](../J2/FourHundred/FifteenTwoScale.lean) 对 7/5 终角，`Jet.signals` 已将归一化第 2、7 格及首列的一次矩还原到原系数。第 6 阶常数矩为零，第 7 阶常数矩为 −5km/11，一次矩为 m，并有 25(a³/b)³m⁴ = −5J/4。这里 a、b 为两列原首系数，J 为子面常数。三个模块增量构建通过。
 - [FifteenTwoCarry](../J2/FourHundred/FifteenTwoCarry.lean) 第 22 条的 `Point.read` 把终角的三个读数送回每个三重根，得到平移后振幅的四次方与因子 `11-5*z*κ`。已单独构建。待用四旋根形求出这两个参数并在五点求和。
 - [FifteenTwoPositions](../J2/FourHundred/FifteenTwoPositions.lean) 第 22 条四旋分支已保留两列的实际首系数和同一个非零雅可比常数。`Fourth.shape` 给出 `f = (X*(X^4-C δ))^3`，`at_root`、`outside` 核验五个三重根的读数，外圈的 `scale` 是中心的 `-64` 倍，平移因子也是 `-64`。待在第七格对五点求和。
+- [TwentyTwo](../J2/FourHundred/TwentyTwo.lean) 第 22 条已全部排除。上层的第 22 阶常数矩和第 23 阶一次矩必须为零，后者落在五个三重根的第 7 阶，与 `Fourth.nonzero` 矛盾。[分支笔记](lean-fifteen400.md) 已更新。构建及 `#print axioms J2.FourHundred.track22` 通过，仅三项标准公理。下一步看第 23 条。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
