@@ -83,6 +83,7 @@
 - [ExtraEleven](../J2/ThreeNinetyEight/ExtraEleven.lean) 第 42、43 条在水平额外零点的重数为 11 时，`LightRows.tests` 给出第 16 阶的 11 个矩。`no_doubles` 排除仅有单根、二重根，`quint` 将两条都归约到一个五重轨道。抽出 `Orbit363.quint_of_doubles`，原 363 次的 `track7/8` 及新归约均已复核。尚须处理五重与二重并存或只有五重的情形。
 - [ElevenInput](../J2/ThreeNinetyEight/ElevenInput.lean) 第 42、43 条共用的 `input` 已核验。`RationalMinors` 的 `origin_ramified`、`cap_ramified`、`crossing_ramified` 把极点上界推广到负横权为任意正整数的情形。四次换元后，h 阶主子式的首个非零项 i 满足 `3*i ≤ 33*h+h*h`（h 至多 12，精度 1024）。下一步按五重轨道选取移动四次权，利用七、八、十二阶子式逼出局部矩等式。
 - [ElevenLeading](../J2/ThreeNinetyEight/ElevenLeading.lean) 已证明首个矩为零时的 `Input.degenerate`。在第 13、14、15 项用反对角主子式和首一四次权递推，到第 16 项得到二次权 `y²G²` 的留数为零。前提是相应局部低阶项消失，后续由轨道求和和终角公式提供。首个矩非零时还需七阶、十二阶子式。
+- [ElevenSingular](../J2/ThreeNinetyEight/ElevenSingular.lean) `Input.seven` 和 `Input.twelve` 已核验。四次权的首项矩阵按列换序后为下三角矩阵，首项阶数分别为 96 和 192，超出极点上界。下一步证明 `Early`、`Skew`，并把两条主子式结论接到 `Orbit363.Polar` 或 `Orbit363.Mixed`。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。
