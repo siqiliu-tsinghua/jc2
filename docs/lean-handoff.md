@@ -178,6 +178,7 @@
 - [TriplePair392.Shape](../J2/TriplePair392/Shape.lean) 第 6 条 `TriplePair392.system` 已核验到两行首一多项式的 `Shape` 和雅可比 `op` 等式，仅三公理。远端 `Test 0` 使用平移后的首项比较，取得两行第 i 列次数上界 20+i、28+i。下一步在 $(X+1)^m(X-1)^n$ 基底展开并和 `Edge.symmetry` 对接。
 - [TriplePair392.Expand](../J2/TriplePair392/Expand.lean) 第 6 条已证明 `Shape.expand`，用根重数和次数界按列展开，并由 `sites5/sites7` 核对 22、40 格精确列表及首格。待证 `op` 的系数读取和对称性的矛盾。
 - [TriplePair392.End](../J2/TriplePair392/End.lean) 第 6 条已排除。`slot_op` 通过两线性因子的齐次变换读取行列式，顶层系数为 $a/128$。`Edge.symmetry` 推出两行在同时取负下不变，强制右端一次系数为零。`ThreeNinetyFive.track6` 独立构建及三公理检查通过，见[推导](lean-triplepair392.md)。本表只余第 9、10、12 条。
+- [Fourteen392.Eight](../J2/Fourteen392/Eight.lean) 第 9、10、12 条同在 14 次首列。`input` 证明前两条的公共指标为 91，最后一条为 63，普通次数可同时降至 42、56。指标 91 时，四重根在第 16 阶无贡献，第 18 阶检测权在该根的值。八重根在第 16 阶通过三重覆盖读出五重根第 39 阶，由 `ThreeSixty.QuinticCert.pole` 检测。三模块已构建，下一步用至多二次的权隔开各点。
 
 ## 390–391 次的进度
 
