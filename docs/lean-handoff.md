@@ -185,6 +185,7 @@
 - [Fourteen392.Pure](../J2/Fourteen392/Pure.lean) 第 12 条的全单根情形已排除。`Twelve.four` 只依赖三条标准公理。正权类中的两个补点化为 ±12，`eleven_unique` 定出 11 个单根。对三个偶次矩取两次弗罗贝尼乌斯像，由 `Project.project` 单独取出中心点，和三次律矛盾。仍余一个或两个四重根的情形，尚不能计作整条排除。
 - [Fourteen392.Sum](../J2/Fourteen392/Sum.lean) 第 12 条若只有一个四重根，`Twelve.move` 平移到原点后，`Twelve.sum` 已证 `v i ^ 3 = (Orbit360.mass u i) ^ 4` 且 `FivePairs.Quartic (2*(∑ i ∈ u, v i)^3)`，其中 `u` 为八个单根。下一步模 29 保留近组的 5 或 7 个单根。试算表明 7 个近单根均可用域次数矛盾，5 个时一个例外需取四次弗罗贝尼乌斯的迹。
 - [Fourteen392.Near](../J2/Fourteen392/Near.lean) `Twelve.group` 与 `Group29.reduce` 已把单四重根分支的留数和方程约到正权类的 5 或 7 个单根。`compare_powers` 同时估计所有近点的因子，容许远点组成总权零的类。接下来用 `Group29.close.signed` 的分子恢复近组的位置方程。
+- [Fourteen392.FormRows](../J2/Fourteen392/FormRows.lean) 第 12 条的单四重根情形。约化后近处的单根、附加点数只能是 (5, 2) 或 (7, 5)，对应首一多项式 `F, G` 满足 `18FG + 3XF'G - 2XFG'` 为常数。将 `G` 的次高项归一到 1 或保留零值，已核验两套系数方程。下一步在特征 29 下消元，结合留数和的四次方程排除这两种分布。
 
 ## 390–391 次的进度
 
