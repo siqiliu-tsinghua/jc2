@@ -44,6 +44,7 @@
 - [Eleven/Input](../J2/ThreeNinetyOne/Eleven/Input.lean) 和 `Support` 归一化正面为 `y^11(y+β)`，用 `Light` 跟踪原点单根。`Input.split` 把反向首分裂归为两类。晚分或整组都给 `TwoTen.Ten.Box` 一对，参数 `δ` 可以为零。早分的斜率只能是 2，首面有一个 24 重根。构建及公理检查通过。早分还需压低两组的支撑并求矩，晚分可用 `Five357.Pull` 的二次换元。
 - [Eleven/Right](../J2/ThreeNinetyOne/Eleven/Right.lean) 借 [Local.Beyond](../J2/Local/Beyond.lean) 把双重整除从上半平面延拓到第一权重为正的所有方向。`Right.pure` 给出早分裂后、第二权重和第一权重之比在 (-1,2) 内接触 (48,24) 时只能有一个 24 重根。`Right.partner` 在 (1,-1) 传递另一分量的上界。构建及公理核验通过。
 - [Eleven/Sweep](../J2/ThreeNinetyOne/Eleven/Sweep.lean) 与 `Windows` 将斜率 2 的两组各自平移到权重 (1,-1)。`Input.pair` 取出两条二次式 `a x²+b x+c`、`d x²+e x+s`，`d ≠ a`，在每条式子上平移后 `P,Q` 的上界为 24、30。编译及公理检查通过。接着反转权重 (1,2)，按宽 3 读 `Q/P` 及乘以两条线性因子之积的留数。
+- [Eleven/Flip](../J2/ThreeNinetyOne/Eleven/Flip.lean) 和 `Interpolate`、`Mean`、`Vanish` 以 `test=(y−A(x))(y−B(x))` 同时读早分的两组。`Input.mean` 由权重 94 至 96 的三层求得 `6*(c+s)=-β`，其中 `c,s` 是两中心的常数项。`vanish` 给出 `Q/P` 第 6、7 格的零矩，`vanish_second` 给出 `test*Q/P` 第 7 格的零矩。四文件和公理核验通过。下一步在正面用单根的 `Light`、十一重的第一变分和 `nonzero` 得矛盾。
 
 ## 385–389 次的合并结果
 
