@@ -55,6 +55,7 @@
 - [TwentyEight](../J2/FourHundred/TwentyEight.lean) 第 28 条已排除。`Setup.table` 建出以十二重根为中心的主子式表，`Setup.exclude` 在二重根处读出第 15 项消失，由此得到有限轴余式的九次项为零。单根将共同展开推到末项，调用 `Orbit360.Quint.obstruction`。`track28` 构建通过且仅用三项标准公理。
 - [QuarticOrbitTip](../J2/FourHundred/QuarticOrbitTip.lean) 第 24 条三重子根的直达角已核验。`low` 给任意权第 11 阶以前的消失，`triple_linear` 在此前两种矩都为零时给第 13 阶一次矩非零，核心只用一次、三次多项式的次数和平方根一次项。下一步在三加一分裂上传回前一级。
 - [QuarticOrbitHalves](../J2/FourHundred/QuarticOrbitHalves.lean) 非零根平移后只能用 `grid_one`。第 24 条除三加一外，尚有斜率 9/2 的两加二。`Half.before` 已证其第 26 阶以前任意权为零，`Half.impossible` 对第 26 阶常权为零的假设用两次共轭对称传到第 7、11 阶，单根处的首项非零给出矛盾。三模块已构建，仍需接全局矩。
+- [QuarticOrbitFork](../J2/FourHundred/QuarticOrbitFork.lean) `fork_or_half` 已核验两种分裂穷尽。`Fork.before` 证明三加一时第 26 阶以前任意权为零。`Fork.first` 和 `Fork.high` 假设 0–10 次矩此前皆零，给 26–31 阶一次矩恰在第 31 阶非零、更高次矩全零。还要逐阶用水平矩分离根，解除此前为零的条件。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
