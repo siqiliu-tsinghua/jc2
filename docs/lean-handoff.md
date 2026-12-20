@@ -199,6 +199,7 @@
 - [Fourteen392.Positions](../J2/Fourteen392/Positions.lean) 第 12 条双四重根已由 `Twelve.paired` 归约为如下两个剩余域问题（仅三公理）。在特征 29，给定 `Chord V Y R j`，令 L = sites V Y，须排除 `V.card=1` 与 `Positions 1 5 L`，或 `V.card=3` 与 `Positions 3 8 L`。`pairedForm` 给出位置分子恒定且非零。下一步用反序缺项消去补点多项式，再把公共方程和立方律消至矛盾。
 - [Fourteen392.PlaceRows](../J2/Fourteen392/PlaceRows.lean) 第 12 条的两种位置方程已消去补点多项式。`Place.Single.data` 取一次式的常数项得到六次关系，`Place.Three.data` 取三次式的三个系数得到三条关系。两者构建通过且只用三项标准公理。下一步核验三元消元，再用 `Chord.joint` 和近单根立方等式排除两个分支。
 - [Fourteen392.PlaceResult](../J2/Fourteen392/PlaceResult.lean) 第 12 条双四重的位置消元完成。`Place.three` 证明三次式的一次项系数满足 81 次首一方程，并显式恢复另两个系数。`Place.single` 给出单点六次首一方程。生成脚本复跑逐文件一致，两条定理单独构建及公理检查通过。仍须排除带两个角、相对九次尺度和单根立方幅的线性系统。
+- [Check.Lanes.QuotientSeries](../J2/Check/Lanes/QuotientSeries.lean) 为第 12 条新增特征 29 商运算检验。`Rep.mul` 核验商余关系，`Rep.unit` 用逆元见证非零，`Rep.derived` 可验无重根，均只用三项标准公理。试算将另一角取为首角的四种 Frobenius 像。令 b 为 `Place` 的一元参数、z 为首角，选 `(η*(b+z))^9` 分离位置和首角。两分支分别得到 24 和 324 次首一多项式。矩方程取序 1,0,3,2,4，初步试算八组的主元和最终条件都可逆。仍待生成证书和接回 `Chord`。
 
 ## 390–391 次的进度
 
