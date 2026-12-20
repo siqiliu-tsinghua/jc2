@@ -62,19 +62,19 @@ theorem ClusterAt.block (s : ClusterAt P Q D c a v z U V H)
   · have hn := hF.early hw (by decide) s.tie.ap s.tie.bp s.tie.first s.tie.second
       (d := a*j) ⟨_,hW⟩ (by omega) (by omega)
     rw [hn]
-    rcases e with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩ <;> simp <;> omega
+    rcases e with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩ <;> simp <;> omega
   obtain ⟨l,hk⟩ := Nat.exists_eq_add_of_le hk
   have hy : AtIndex (focus a 1 10 U) (line q^j*W*focus a 1 15 V) 10 128 l w :=
     hF.descend hw (by decide) s.tie.ap s.tie.bp s.tie.first s.tie.second hW
       (by omega) (by omega)
   have h₁ : l ≤ 9*v ∧ 2*l ≤ 12*v+3*v*j ∧
       (2*i = 12*a+12*v+(2*a+3*v)*j ↔ 2*l = 12*v+3*v*j) := by
-    rcases e with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩ <;> omega
+    rcases e with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩ <;> omega
   have h₂ := g.selected ht hl h₁.1 hy
   have h₃ := h₀ hj (G := line q^j*W) ⟨W,rfl,by rw [hb,eval_C];exact hx⟩ h₂
   rw [h₁.2.2]
   rcases h₁.2.1.eq_or_lt with he|he
-  · rw [h₃.2 he (by have := h.setup.index; rcases this with rfl|rfl <;> omega),and_iff_right he]
+  · rw [h₃.2 he (by have := h.setup.index; rcases this with rfl|rfl|rfl <;> omega),and_iff_right he]
   simp [h₃.1 he,he.ne]
 
 variable {U' V' H' : K → Plane K}

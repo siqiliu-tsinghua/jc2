@@ -40,8 +40,8 @@ theorem parity (h : EndForm 2 3 3 b A B u L) (hn : L ≠ 0) (hp : A.coeff 5 = 0)
       rfl|rfl|rfl|rfl|rfl <;> assumption
 
 omit [CharZero K] in
-theorem terminal {v k : ℕ} (hv : v = 2 ∨ v = 3) (hk : k = 2 ∨ k = 3) :
+theorem terminal {v k : ℕ} (hv : v = 1 ∨ v = 2 ∨ v = 3) (hk : k = 2 ∨ k = 3) :
     Sieve.children 2 3 (5*v) (4*v) k (Sieve.survives 2 3 k) = false := by
-  rcases hv with rfl|rfl <;> rcases hk with rfl|rfl <;> decide +kernel
+  rcases hv with rfl|rfl|rfl <;> rcases hk with rfl|rfl <;> decide +kernel
 
 end J2.Small360

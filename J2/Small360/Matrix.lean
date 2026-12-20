@@ -71,12 +71,12 @@ theorem diagonal (hp : ∀ z ∈ f.roots.toFinset, (p z).eval 0 = z ∧ Block P 
   exact (h.cell hp (at_mem r) hi hy).trans (by simp)
 
 theorem sharp (ht : Minors.Table P Q P (2*B) 512 d M)
-    (hd : (v+1)+(v+1) = d+1) :
-    Sharp (principalDet M (d+1)) ((v+1)*(14*a+15*v)) := by
+    (hd : (B/5)+(B/5) = d+1) :
+    Sharp (principalDet M (d+1)) ((B/5)*(14*a+15*v)) := by
   obtain ⟨_,_,_,s⟩ := h.family
   obtain ⟨p,hp⟩ := h.blocks s
   let S := f.roots.toFinset
-  have hh : S.card = v+1 := h.card
+  have hh : S.card = B/5 := h.card
   let e := Fintype.equivFinOfCardEq (α := Slot S S) (show Fintype.card (Slot S S) = d+1 by
     simpa only [Slot,Fintype.card_sum,Fintype.card_coe,hh] using hd)
   exact ht.diagonal e (pairBasis p S) (fun r => by

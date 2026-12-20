@@ -24,7 +24,8 @@ theorem Origin.five (h : Origin P Q D c m a v) (hp : Position D c)
       Orbits (GD.unitLeading (col H)) L 1 ((col H).rootMultiplicity 0) ∧
       (⟨b,1,d,e,(col H).rootMultiplicity 0,masses L⟩ : Choice) ∈ live 2 3 D c 5 0 1 5 ∧
       (D = 20 ∧ c = 13 ∧ b = 1 ∧ d = 15 ∧ e = 12 ∨
-       D = 45 ∧ c = 15 ∧ b = 7 ∧ d = 10 ∧ e = 8) := by
+       D = 45 ∧ c = 15 ∧ b = 7 ∧ d = 10 ∧ e = 8 ∨
+       D = 10 ∧ c = 5 ∧ b = 1 ∧ d = 5 ∧ e = 4) := by
   obtain ⟨U,V,b,i,d,e,path,h',w,u,he|⟨ht,H,s,hm⟩⟩ := g.resolve
   · exact absurd (h'.gridEnd w u he (grid_one _) (grid_one _)) hp.grid
   obtain ⟨L,ho,hl⟩ := Cluster.split h' h'.parent_index (grid_one _) (grid_one _) w u ht s hm

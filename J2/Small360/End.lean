@@ -20,17 +20,23 @@ open Minors MomentOrder
 
 theorem Frame.impossible (h : Frame P Q R f J D c B a v) : False := by
   have ht := h.data.table
-  choose T hT using moment_table ht (by have := h.setup.level; omega) (by decide)
-  rcases h.setup with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩
+  choose T hT using moment_table ht (by have := h.setup.level; omega) (by have := h.setup.ap; omega)
+  rcases h.setup with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩
   · have hs := h.sharp (d := 5) (forward_table hT) rfl
     have hh := ht.source h.data.source (by decide) (E' := 480) rfl (F' := 720) rfl
     have hd := principal_degree ht hT (by decide) (k := 304) rfl (ratio_of_source hh)
       (by decide) (h := 5+1) (d := 378) (N := 2394) (by rw [principal_indices]) (by decide)
     exact absurd ((le_natDegree_of_ne_zero hs.2).trans hd) (by decide)
+  · have hs := h.sharp (d := 7) (forward_table hT) rfl
+    have hh := ht.source h.data.source (by decide) (E' := 720) rfl (F' := 1080) rfl
+    have hd := principal_degree ht hT (by decide) (k := 399) rfl (ratio_of_source hh)
+      (by decide) (h := 7+1) (d := 224) (N := 4256) (by rw [principal_indices]) (by decide)
+    exact absurd ((le_natDegree_of_ne_zero hs.2).trans hd) (by decide)
+
   have hs := h.sharp (d := 7) (forward_table hT) rfl
-  have hh := ht.source h.data.source (by decide) (E' := 720) rfl (F' := 1080) rfl
-  have hd := principal_degree ht hT (by decide) (k := 399) rfl (ratio_of_source hh)
-    (by decide) (h := 7+1) (d := 224) (N := 4256) (by rw [principal_indices]) (by decide)
+  have hh := ht.source h.data.source (by decide) (E' := 260) rfl (F' := 390) rfl
+  have hd := principal_degree ht hT (by decide) (k := 147) rfl (ratio_of_source hh)
+    (by decide) (h := 7+1) (d := 112) (N := 1568) (by rw [principal_indices]) (by decide)
   exact absurd ((le_natDegree_of_ne_zero hs.2).trans hd) (by decide)
 
 theorem pair (g : Routed P Q H z 2 3 105 15 20 5 5 1 5 4 k
@@ -53,7 +59,7 @@ theorem trio (g : Routed P Q H z 2 3 100 20 20 5 5 1 5 4 k
   have hl : l = 5 := by omega
   subst l
   change PositiveSide P Q T 2 3 120 100 20 20 5 16 3 5 20 13 at s
-  have hc : Setup 20 13 20 1 3 := .inr ⟨rfl,rfl,rfl,rfl,rfl⟩
+  have hc : Setup 20 13 20 1 3 := .inr (.inl ⟨rfl,rfl,rfl,rfl,rfl⟩)
   obtain ⟨_,_,_,_,_,hf⟩ := frame_of g hk s hn ht hc rfl rfl rfl
   exact hf.impossible
 

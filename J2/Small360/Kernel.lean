@@ -59,23 +59,29 @@ theorem below (hi : i < 512) (hw : ∀ z ∈ f.roots.toFinset, Note P Q z i (w' 
   rw [← he]
   exact Finset.sum_eq_zero fun z hz => (hw z hz).early hj (hq z hz)
 
-theorem test (hi : i = 6*a+6*v ∧ d = v ∨ i = 6*a+7*v ∧ d = v+1)
+theorem test (hi : i = 6*a+6*v ∧ d = B/5-1 ∨ i = 6*a+7*v ∧ d = B/5)
     (hw : ∀ z ∈ f.roots.toFinset, Note P Q z i (w' z)) (hj : j < d) :
     AtIndex P (vertical (X^j)*Q) (2*B) 512 i 0 := by
   have hc := h.setup
-  rcases hc with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩
+  rcases hc with ⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩|⟨rfl,rfl,rfl,rfl,rfl⟩
   · refine MomentOrder.top_test h.data.table (by decide) (by decide) h.data.source (by decide)
       (E' := 480) rfl (F' := 720) rfl (by decide) (natDegree_X_pow j) (monic_X_pow j)
       (by omega) ?_
     intro p hp l hl
     exact ⟨X^p,monic_X_pow _,natDegree_X_pow _,fun _ => h.below (by omega) hw (by omega)⟩
+  · refine MomentOrder.top_test h.data.table (by decide) (by decide) h.data.source (by decide)
+      (E' := 720) rfl (F' := 1080) rfl (by decide) (natDegree_X_pow j) (monic_X_pow j)
+      (by omega) ?_
+    intro p hp l hl
+    exact ⟨X^p,monic_X_pow _,natDegree_X_pow _,fun _ => h.below (by omega) hw (by omega)⟩
+
   refine MomentOrder.top_test h.data.table (by decide) (by decide) h.data.source (by decide)
-    (E' := 720) rfl (F' := 1080) rfl (by decide) (natDegree_X_pow j) (monic_X_pow j)
+    (E' := 260) rfl (F' := 390) rfl (by decide) (natDegree_X_pow j) (monic_X_pow j)
     (by omega) ?_
   intro p hp l hl
   exact ⟨X^p,monic_X_pow _,natDegree_X_pow _,fun _ => h.below (by omega) hw (by omega)⟩
 
-theorem kernel (hi : i = 6*a+6*v ∧ d = v ∨ i = 6*a+7*v ∧ d = v+1)
+theorem kernel (hi : i = 6*a+6*v ∧ d = B/5-1 ∨ i = 6*a+7*v ∧ d = B/5)
     (hw : ∀ z ∈ f.roots.toFinset, Note P Q z i (w' z)) :
     InitialMoments f.roots.toFinset w' d := by
   intro j hj

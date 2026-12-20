@@ -18,7 +18,7 @@ variable {K : Type*} [Field K] {P Q U V G W R : Plane K}
   {z J u t c w d q : K} {f g L p : K[X]} {v i j a b m n k l : ℕ}
 
 structure Child (P Q : Plane K) (f : K[X]) (u J : K) (v : ℕ) : Prop where
-  index : v = 2 ∨ v = 3
+  index : v = 1 ∨ v = 2 ∨ v = 3
   unit : u ≠ 0
   monic : f.Monic
   degree : f.natDegree = 5
@@ -54,7 +54,7 @@ theorem chart (hz : f.rootMultiplicity z = k) (hk : 2 ≤ k) :
     rw [rootMultiplicity_eq_natTrailingDegree,map_zero,add_zero,comp_X,
       ← rootMultiplicity_eq_natTrailingDegree,rootMultiplicity_mul hn,rootMultiplicity_C,zero_add,hz]
   have hn' := mt (comp_X_add_C_eq_zero_iff (t := z)).mp hn
-  refine ⟨by decide,by decide,by decide,by omega,by rcases hv with rfl|rfl <;> omega,
+  refine ⟨by decide,by decide,by decide,by omega,by rcases hv with rfl|rfl|rfl <;> omega,
     by omega,?_,?_,J,h.jn,h.centered z⟩
   · exact Double.Column.starts (by rw [border_center,h.first,pow_comp]) hn' ht
   · exact Double.Column.starts (by rw [border_center,h.second,pow_comp]) hn' ht
@@ -80,7 +80,9 @@ theorem double_early (hz : f.rootMultiplicity z = 2) (hi : i < 7*v)
     (hw : Value (center z P) (center z (G*Q)) 4 128 i w) : w = 0 := by
   have hh := h.chart hz le_rfl
   have ht := terminal h.index (Or.inl rfl)
-  rcases h.index with rfl|rfl
+  rcases h.index with rfl|rfl|rfl
+  · exact weight_early hh ht (a := 7) (b := 3)
+      (by decide) rfl (by omega) (by decide) hw
   · exact weight_early hh ht (a := 14) (b := 3)
       (by decide) rfl (by omega) (by decide) hw
   exact weight_early hh ht (a := 7) (b := 1)
@@ -90,7 +92,9 @@ theorem triple_early (hz : f.rootMultiplicity z = 3) (hi : i < 6*v)
     (hw : Value (center z P) (center z (G*Q)) 6 128 i w) : w = 0 := by
   have hh := h.chart hz (by decide)
   have ht := terminal h.index (Or.inr rfl)
-  rcases h.index with rfl|rfl
+  rcases h.index with rfl|rfl|rfl
+  · exact weight_early hh ht (a := 3) (b := 2)
+      (by decide) rfl (by omega) (by decide) hw
   · exact weight_early hh ht (a := 3) (b := 1)
       (by decide) rfl (by omega) (by decide) hw
   exact weight_early hh ht (a := 9) (b := 2)

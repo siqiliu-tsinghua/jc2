@@ -18,7 +18,7 @@ variable [CharZero K] [IsAlgClosed K]
 
 structure Frame (P Q R : Plane K) (f : K[X]) (J : K) (D c B a v : ℕ) : Prop where
   setup : Setup D c B a v
-  data : Data 2 3 D c B 19 P Q R f J
+  data : Data 2 3 D c B (a+6*v) P Q R f J
   origin : Origin P Q D c 5 a v
   base : f.rootMultiplicity 0 = 5
   orders : ∀ t : K, 0 < f.rootMultiplicity t → f.rootMultiplicity t = 5
@@ -62,10 +62,10 @@ theorem parent_orders (h : PositiveSide P Q H 2 3 n A B 20 5 r v 5 D c) (hz : z 
   have := Cover.two_orders hL.ne ha
   omega
 
-theorem frame_of (g : Routed P Q H z 2 3 A B 20 5 5 1 5 4 k path) (hk : k = 2 ∨ k = 3)
-    (s : PositiveSide P Q T 2 3 (A+B) A B 20 5 r v 5 D c)
-    (hw : w ≠ 0) (ht : (col T).rootMultiplicity w = 5)
-    (h : Setup D c B a v) (hr : r = v*5+a) (hγ : 19 = r+v) (he : D+v*(A+B) = B*19) :
+theorem frame_of_orders (g : Routed P Q H z 2 3 A B 20 5 5 1 5 4 k path) (hk : k = 2 ∨ k = 3)
+    (s : PositiveSide P Q T 2 3 (A+B) A B 20 5 r v l D c)
+    (ho : ∀ t : K, 0 < (sectionPoly T).rootMultiplicity t → (sectionPoly T).rootMultiplicity t = 5)
+    (h : Setup D c B a v) (hr : r = v*5+a) (hγ : (a+6*v) = r+v) (he : D+v*(A+B) = B*(a+6*v)) :
     ∃ U V R : Plane K, ∃ f J, Frame U V R f J D c B a v := by
   obtain ⟨α,β,J,hα,_,p⟩ := s.coordinates
   let U := MvPolynomial.C α*reindex (mixed r v) (↑(2*D:ℕ)) 1 P
@@ -73,13 +73,22 @@ theorem frame_of (g : Routed P Q H z 2 3 A B 20 5 5 1 5 4 k path) (hk : k = 2 �
   have hU := (Cover.level hγ he s.degrees.left s.first.bound).C_mul α
   have hV := (Cover.level hγ he s.degrees.right s.second.bound).C_mul β
   have hm : MonicY U (2*B) := by
-    refine ⟨hU.axis_of_level (by decide),?_⟩
+    refine ⟨hU.axis_of_level (by have := h.ap; omega),?_⟩
     have hd : ((GD.unitLeading (col T))^2).natDegree = 2*B := by rw [natDegree_pow,p.degree]
-    change Bound (dir 1 19) _ ((↑(2*B:ℕ))*(19:ℤ)) at hU
+    change Bound (dir 1 (a+6*v)) _ ((↑(2*B:ℕ))*(↑(a+6*v:ℕ):ℤ)) at hU
     rw [hU.slice_corner,p.first,← hd,coeff_natDegree,(p.monic.pow 2).leadingCoeff,map_one]
-  obtain ⟨R,htab⟩ := table hm (by have := h.level; omega) (by decide : 0 < 19) hU hV
+  obtain ⟨R,htab⟩ := table hm (by have := h.level; omega) (by have := h.ap; omega : 0 < a+6*v) hU hV
   obtain ⟨hz,h'⟩ := initial g hk
   exact ⟨U,V,R,_,J,h,p.withTable htab,connect g.toBranch s p hα hr h.cut h.heavy
-    (by decide) hz h',(GD.unit_order s.col_ne _).trans s.col_zero,parent_orders s hw ht⟩
+    (by decide) hz h',(GD.unit_order s.col_ne _).trans s.col_zero,ho⟩
+
+theorem frame_of (g : Routed P Q H z 2 3 A B 20 5 5 1 5 4 k path) (hk : k = 2 ∨ k = 3)
+    (s : PositiveSide P Q T 2 3 (A+B) A B 20 5 r v 5 D c)
+    (hw : w ≠ 0) (ht : (col T).rootMultiplicity w = 5)
+    (h : Setup D c B a v) (hr : r = v*5+a) (hγ : 19 = r+v) (he : D+v*(A+B) = B*19) :
+    ∃ U V R : Plane K, ∃ f J, Frame U V R f J D c B a v := by
+  have e : 19 = a+6*v := by omega
+  rw [e] at hγ he
+  exact frame_of_orders g hk s (parent_orders s hw ht) h hr hγ he
 
 end J2.Small360

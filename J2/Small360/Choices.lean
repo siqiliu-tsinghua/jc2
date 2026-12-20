@@ -15,21 +15,23 @@ variable {K : Type*} [Field K] {P Q U V H T : Plane K} {z J : K} {f L : K[X]}
     {a b d e k m n i v M B D c r s : ℕ}
 
 def Position (D c : ℕ) : Prop :=
-  D = 20 ∧ c = 9 ∨ D = 20 ∧ c = 13 ∨ D = 45 ∧ c = 15
+  D = 20 ∧ c = 9 ∨ D = 20 ∧ c = 13 ∨ D = 45 ∧ c = 15 ∨ D = 10 ∧ c = 5
 
 theorem Position.grid (h : Position D c) :
     ¬ Sieve.gridEnd 2 3 D c 0 1 5 := by
-  rcases h with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> decide +kernel
+  rcases h with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> decide +kernel
 
 theorem Position.choice (h : Position D c) {xs : List ℕ}
     (hl : (⟨a,b,d,e,i,xs⟩ : Choice) ∈ live 2 3 D c 5 0 1 5) :
     ¬ d ∣ e ∧ (5*e = 4*d →
       (D = 20 ∧ c = 13 ∧ a = 1 ∧ b = 1 ∧ d = 15 ∧ e = 12 ∨
-       D = 45 ∧ c = 15 ∧ a = 7 ∧ b = 1 ∧ d = 10 ∧ e = 8)) := by
+       D = 45 ∧ c = 15 ∧ a = 7 ∧ b = 1 ∧ d = 10 ∧ e = 8 ∨
+       D = 10 ∧ c = 5 ∧ a = 1 ∧ b = 1 ∧ d = 5 ∧ e = 4)) := by
   have hh : ∀ t ∈ live 2 3 D c 5 0 1 5, ¬ t.d ∣ t.e ∧ (5*t.e = 4*t.d →
       (D = 20 ∧ c = 13 ∧ t.a = 1 ∧ t.b = 1 ∧ t.d = 15 ∧ t.e = 12 ∨
-       D = 45 ∧ c = 15 ∧ t.a = 7 ∧ t.b = 1 ∧ t.d = 10 ∧ t.e = 8)) := by
-    rcases h with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> decide +kernel
+       D = 45 ∧ c = 15 ∧ t.a = 7 ∧ t.b = 1 ∧ t.d = 10 ∧ t.e = 8 ∨
+       D = 10 ∧ c = 5 ∧ t.a = 1 ∧ t.b = 1 ∧ t.d = 5 ∧ t.e = 4)) := by
+    rcases h with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> decide +kernel
   exact hh _ hl
 
 variable [CharZero K] [IsAlgClosed K]

@@ -28,10 +28,10 @@ theorem zero_mem : (0:K) ∈ f.roots.toFinset :=
   (GD.root_mem h.data.monic.ne_zero).mpr (by rw [h.base]; decide)
 
 omit [CharZero K] in
-theorem card : f.roots.toFinset.card = v+1 := by
+theorem card : f.roots.toFinset.card = B/5 := by
   have hh := GD.degree_sum f
   rw [Finset.sum_congr rfl (g := fun _ => 5) (fun _ hz => h.order hz),Finset.sum_const,
-    smul_eq_mul,h.data.degree,h.setup.level] at hh
+    smul_eq_mul,h.data.degree] at hh
   omega
 
 omit [CharZero K] in
@@ -41,7 +41,8 @@ theorem power : f = nodes f.roots.toFinset^5 := by
   rw [hh] at hf
   have hd := h.data.degree
   rw [hf,((nodes_monic _).pow _).natDegree_mul hm,natDegree_pow,nodes_degree,
-    h.card,h.setup.level] at hd
+    h.card] at hd
+  have := h.setup.level
   have hd' : M.natDegree = 0 := by omega
   have h₁ : M = 1 := by rw [eq_C_of_natDegree_eq_zero hd',← hd',hm.coeff_natDegree,map_one]
   rwa [h₁,mul_one] at hf

@@ -80,7 +80,8 @@ theorem select (hp : Position D c)
     (s : Split U V H 2 3 5 b i) (hm : ∀ z : K, (col H).rootMultiplicity z ≠ 5)
     (hl : (⟨b,i,d,e,(col H).rootMultiplicity 0,masses L⟩ : Choice) ∈ live 2 3 D c 5 0 1 5) :
     D = 20 ∧ c = 13 ∧ b = 1 ∧ i = 1 ∧ d = 15 ∧ e = 12 ∨
-    D = 45 ∧ c = 15 ∧ b = 7 ∧ i = 1 ∧ d = 10 ∧ e = 8 := by
+    D = 45 ∧ c = 15 ∧ b = 7 ∧ i = 1 ∧ d = 10 ∧ e = 8 ∨
+    D = 10 ∧ c = 5 ∧ b = 1 ∧ i = 1 ∧ d = 5 ∧ e = 4 := by
   obtain ⟨t,_,_,_,ht,he,hf⟩ := split_ray g path h' w u s hm
   obtain ⟨x,hx,hs⟩ := split_power s
   obtain ⟨hn,hy⟩ := hp.choice hl

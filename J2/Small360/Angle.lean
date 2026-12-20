@@ -57,7 +57,11 @@ theorem triple (hz : f.rootMultiplicity z = 3) :
         Value (center z P) (center z (G*Q)) 6 128 (6*v) t → t = (border G).eval z*w := by
   obtain ⟨F,_,hF,ht⟩ := h.factor hz
   have hu := ht ▸ hF
-  rcases h.index with rfl|rfl
+  rcases h.index with rfl|rfl|rfl
+  · obtain ⟨A,B,w,ha,hw,hv⟩ := h.angle hz (.inr rfl)
+      (a := 3) (b := 2) (m := 1) (i := 6) (by decide) rfl rfl (by decide) rfl (by decide)
+    refine ⟨w,?_,hv⟩
+    simpa using triple_law ha hu (by simp [h.jn]) (.inr rfl) hw
   · obtain ⟨A,B,w,ha,hw,hv⟩ := h.angle hz (.inr rfl)
       (a := 3) (b := 1) (m := 1) (i := 12) (by decide) rfl rfl (by decide) rfl (by decide)
     refine ⟨w,?_,hv⟩
@@ -72,7 +76,11 @@ theorem double (hz : f.rootMultiplicity z = 2) :
         Value (center z P) (center z (G*Q)) 4 128 (7*v) t → t = (border G).eval z*w := by
   obtain ⟨F,_,hF,ht⟩ := h.factor hz
   have hu := ht ▸ hF
-  rcases h.index with rfl|rfl
+  rcases h.index with rfl|rfl|rfl
+  · obtain ⟨A,B,w,ha,hw,hv⟩ := h.angle hz (.inl rfl)
+      (a := 7) (b := 3) (m := 1) (i := 7) (by decide) rfl rfl (by decide) rfl (by decide)
+    obtain ⟨R,hR,h₃,hv'⟩ := amp_term hw (m := 4) ha.da
+    exact ⟨w,by simpa using ha.double hu hR h₃ hv',hv⟩
   · obtain ⟨A,B,w,ha,hw,hv⟩ := h.angle hz (.inl rfl)
       (a := 14) (b := 3) (m := 2) (i := 14) (by decide) rfl rfl (by decide) rfl (by decide)
     obtain ⟨R,hR,h₃,hv'⟩ := amp_term hw (m := 4) ha.da
