@@ -41,6 +41,7 @@
 - [Ten](../J2/FourHundred/Ten.lean) 第 10 条已排除。`P²/Q` 在外层第 53 阶的一次矩只来自原点的十五重根。传入内层第 10 阶，两个七重根的贡献相同，与 `SevenPair.at_seven` 的非零结论矛盾。模 29 的五次系数证书由 `generate250.py` 生成。四个模块及七项三公理检查通过。
 - [TwentyFive](../J2/FourHundred/TwentyFive.lean) 第 25、26 条共用 `twentyFiveSix`。剩余水平质量 15 不影响 `Q/P` 第 6 阶的前三个矩。二次矩减去零次矩的倍数后，两根处各得到一次零矩，与 `NineBranches.seven_pole` 矛盾。两模块构建及五项三公理检查通过。
 - [Twelve](../J2/FourHundred/Twelve.lean) 的 `FourHundred.track12` 排除第 12 条。六重根在斜率 3/2 分成三对单根。`SixAngle` 从 5∶8 的 7/4 终角算出每个单根第七项的三次方，推广 `TwoHundred.Pairs.no_sum_at` 后，`Six.critical` 证明原坐标第 32 项首次非零。另一侧重数至多 2，外层 `Q/P` 零次矩迫使第 32 项为零。三个新模块和复用旧接口的 `TwoFifty.Pairs` 已构建，关键引理与结论仅依赖三项标准公理。
+- [AxisWidth](../J2/FourHundred/AxisWidth.lean) 第 29 条经 `Axis.input` 把两行的外侧权界同时从 11 降到 3，保留回到原坐标的多项式平移。`Side.terminal` 核验七重根必到斜率 21/5。下一步在两根间传递留数，先消去平移的四次项，再取九次和十五次的有限轴多项式。此条尚未排除。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
