@@ -57,6 +57,7 @@
 - [Octuple](../J2/ThreeNinetyEight/Octuple.lean) 第 6 条已排除。将两类水平边界代入同一组四个分子，用 `Cuts` 读取 15 项后沿用 363 次的模 59 消元。`Octuple363.End` 含证书已重编，旧 `exclude`、`Board.exclude` 和新 `track6` 均已检查三公理。
 - [Fractional](../J2/ThreeNinetyEight/Fractional.lean) 排除第 16、33 条。[InnerSeries](../J2/CommonRow/InnerSeries.lean) 从水平次数界读出斜率为 7/2 的外层留数，再通过零点传到内层。第 16 条的第 3 项与十一重根的非零结论矛盾。第 33 条的第 4 项在权 1、Y 下均为零，由七重根至多两个做插值。`ExtraSeven.masses` 放宽总次数参数。分支构建和两项公理检查已通过，下一步继续检查第 12、19、26 条的零点传递界。
 - [Pair](../J2/ThreeNinetyEight/Pair.lean) 从公共行的二次换元得到外层的一对六重根，同时归一化内外坐标并接入 `SeventeenPair.Frame.impossible`，排除第 26 条。`J2.ThreeNinetyEight.Pair` 构建和 `track26` 三公理检查通过。
+- [TripleJet](../J2/ThreeNinetyEight/TripleJet.lean) 第 23、24 条的三重根分支在 7∶2 终角有压缩次数 7 和 9。`GD.JetSome` 支持联合非消失检验，`TripleJet.test` 已在特征 47 同时检验五次根的第 2、3 个系数，7 步消元、482 项乘子。既有单系数接口保留，`FiveJet` 复编通过。待证全局矩到第 21 格都为零。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。
