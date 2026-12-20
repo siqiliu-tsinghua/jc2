@@ -14,12 +14,12 @@
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [4 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 3–5、8 条 |
-| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [13 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 5、10、15、20、25、27–29、31、35–37、41 条 |
+| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [14 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 5、10、15、20、25、27–29、31、35–38、41 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [0 / 5](../J2/ThreeNinetyNine/Table.lean) | 表已核验，路径待排除 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [8 / 35](../J2/FourHundred/Table.lean) | 已排除第 6–9、15、19、30、32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [9 / 35](../J2/FourHundred/Table.lean) | 已排除第 6–9、11、15、19、30、32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 39 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 41 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -28,6 +28,7 @@
 - [SixteenMoments](../J2/FourHundred/SixteenMoments.lean) 第 19 条已核验外层第 22–24 格传至内层第 5 格后给出前三个零矩，见 `Sixteen.Step.test`。用 `TripleSixteen.early` 控制较低的格。
 - [Nineteen](../J2/FourHundred/Nineteen.lean) 第 19 条已排除。由三个零矩得到 `TripleSixteen.Model`，四组和五组的三种情形都与原来的有限域证书冲突。依赖的证书已重编，`track19` 和 `Sixteen.Step.test` 公理检查通过。
 - [Parent](../J2/FourHundred/Parent.lean) 第 6 条的内层零点单根迫使父层公共指标为 132，非零四重中心无相容选择。已通过单模块及公理检查。
+- [JointIndex](../J2/FourHundred/JointIndex.lean) 排除第 11 条。`CommonRow.joint_index` 在相邻整斜率上比较同一指标的分母，外层 4 重、内层 9 重和内层级数 12 的公因数为 1，与必需的再分裂矛盾。两模块与三公理检查通过。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
@@ -36,6 +37,7 @@
 - [EightBox](../J2/ThreeNinetyEight/EightBox.lean) 第 35 条通过 [InnerBox](../J2/CommonRow/InnerBox.lean) 从 7/2 外层的公共指标 143 得到内层的 6、9 次界，双八重和三八重都已排除。通用 `branch_box` 也允许非单根，只需一个根的重数与分歧后次数互素。单模块及公理检查已通过，依赖指标引理的两个 `Parent` 模块和 `ThreeEightyFour.Cycle` 也已复编。
 - [Seventeen](../J2/ThreeNinetyEight/Seventeen.lean) 排除第 25、28、31、36 条。`CommonRow.branch_join` 保留降阶后的两层方程与分歧换元，`Joined.moment` 把外层零矩传到内层。非零轨道至多三重时，十七重根处的 `M 7 2`、`M 7 1`、`M 8 4` 均消失，分别接 21、24、27、30 高度的既有消元。模块和四条路径的三公理检查通过。第 26、32 条外层含六重根，现有界不足。下一步处理第 41 条的八重根。
 - [EightThirty](../J2/ThreeNinetyEight/EightThirty.lean) 排除第 41 条。两个八重根时用七次权 `(X-C z)^3*(X-C w)^4` 分离第四行的贡献。非零的第三迹与外层传入的零矩矛盾。三个八重根时用 `Joined` 给出的轴向界接 `Eight351.exclude_box`。模块与三公理检查通过。
+- [JointIndex](../J2/ThreeNinetyEight/JointIndex.lean) 排除第 38 条。内层 26 重根必须分裂，内层指标不能被 6 整除。结合外层 3 重根和内层 26 重根的阶数恰好推出 6 整除该指标。三公理检查通过。
 
 ## 392–395 次的进度
 - [DoubleAngle](../J2/ThreeNinetyFive/DoubleAngle.lean) 第 4 条已排除，`track4` 单独构建和公理检查通过。`Q⁴/P⁶` 第 17 格给出两个零矩，三个二重根的 `x³ F'(x)` 互异，终角的二次关系至多允许两个值。
