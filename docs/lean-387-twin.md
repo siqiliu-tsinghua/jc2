@@ -1,6 +1,9 @@
 # 387 次第五条的二旋分支
 
-本页记推导与待核验的步骤。以[交接页](lean-handoff.md)及构建通过的模块为准。
+下述 18、24、24 分支已由 [Three.no_two_four](../J2/ThreeEightyNine/TwoFour.lean) 排除并通过公理检查。
+[TwoCharts](../J2/ThreeEightyNine/TwoCharts.lean) 合并局部估值，[TwoCompare](../J2/ThreeEightyNine/TwoCompare.lean) 比较外点首项。
+[TwoActive](../J2/ThreeEightyNine/TwoActive.lean) 排除零子点，[TwoLift](../J2/ThreeEightyNine/TwoLift.lean) 把五次权提升到九阶，
+[TwoSix](../J2/ThreeEightyNine/TwoSix.lean) 用六个一次矩消去常数。Lean 参数 `t` 对应下文的 \(KA\)。
 
 ## 共同的非零读数
 
