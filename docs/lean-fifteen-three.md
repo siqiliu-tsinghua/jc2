@@ -50,4 +50,16 @@ $\alpha$ 包括十二重子根所给的一次项，$\beta$ 沿轻根移到权 4�
 
 ## 尚余的分裂
 
-$5/4$ 情形的二重子根贡献要另算，不能直接套用以上界。
+$5/4$ 情形有原点的七重根，另有一个由四个二重根组成的轨道。
+对 $P^2/Q$ 附任意多项式权，先在子图读第 $j$ 阶，精度取 128。
+[OuterPoint](../J2/FourHundred/FifteenThreeOuterPoint.lean) 的
+`double_zero` 与 `Fourth.select` 已证 $j\le 8$ 时只留下原点。
+
+具体地，二重根到达 $11/5$ 终角前，可作三次平移消去 $[x^3 y^5]P$。
+终角读数的下标为 $5j-33$，在此范围内非负时只可能是 2 或 7。
+[Outer](../J2/FourHundred/FifteenThreeOuter.lean) 列出两列的允许项，
+[OuterLeading](../J2/FourHundred/FifteenThreeOuterLeading.lean) 处理首列，
+[OuterGap](../J2/FourHundred/FifteenThreeOuterGap.lean) 和
+[OuterFlat](../J2/FourHundred/FifteenThreeOuterFlat.lean) 从雅可比方程推出第 1、2、4、7 行消失。
+[OuterSilent](../J2/FourHundred/FifteenThreeOuterSilent.lean) 将这些缺行传给带权读数。
+$j=9$ 时下标为 12，不能沿用缺行结论。还需计算中心项并处理它与外根贡献的抵消。
