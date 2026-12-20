@@ -56,4 +56,15 @@ theorem equation (p : LowProduct F V D) (g : Roots F u v w) :
 
 end LowProduct
 
+/-- Three distinct poles, the first two having the same label. -/
+structure Pencil (F V B D : K[X]) (u v w h l m : K) : Prop where
+  roots : Roots F u v w
+  quartic : V.natDegree = 4
+  small : B.natDegree ≤ 2
+  product : LowProduct F V D
+  unit : h ≠ 0
+  left : Point F V B h u l
+  middle : Point F V B h v l
+  last : Point F V B h w m
+
 end J2.Eightfold

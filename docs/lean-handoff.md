@@ -51,6 +51,7 @@
 - [FiveTests](../J2/ThreeEightyNine/FiveTests.lean) 的 `Five.tests` 已构建并检查公理。存在中心 z 和首一二次 M，H=FM。对 r≤2、k≤3+r、j+2k<2+5r、k≤j+r，`difference T A H k (3+r) ((X-C z)^j) = 0`。含 r=2、k=4、j=2,3 这两条较强条件。下一步将这些等式化为正端分子系数约束，同 `Three.polar`、`Three.derivatives` 联立。
 - [FiveQuadratic](../J2/ThreeEightyNine/FiveQuadratic.lean) 及相关文件的 `Five.relations` 已通过构建和公理检查。记 m 为种子、v,w 为 `numer T F 1,2`，则 `m w−v²` 次数至多 2，且有首一三次 D 及 z 使 `D v−A m (X−z)F²` 次数至多 1。下一步联立三个根上的值与导数，先用同标的两个点归一化。
 - [FiveQuadratic](../J2/ThreeEightyNine/FiveQuadratic.lean) 的后续消元推导已写到[五旋笔记](lean-387-five.md)。独立模块 [Partial](../J2/Eightfold/Partial.lean)、[Point](../J2/Eightfold/Point.lean)、[Products](../J2/Eightfold/Products.lean) 构建通过，给出了三点插值、`Point.slope` 和 `LowProduct.mass`、`LowProduct.equation`。下一步连接 `Three.polar` 与 `Three.derivatives`，再归一化并核验四行消元。
+- [FivePencil](../J2/ThreeEightyNine/FivePencil.lean) 的 `Five.pencil` 已从 `Five.relations`、`Three.polar` 和 `Three.derivatives` 得到 `Eightfold.Pencil`，模块及公理检查通过。后续可单独证明 `Pencil` 不可满足。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 

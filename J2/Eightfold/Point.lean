@@ -20,7 +20,7 @@ structure Point (F V B : K[X]) (h u l : K) : Prop where
       (2-10*l)*(derivative F).eval u*V.eval u*(derivative V).eval u =
     (1+l)*(derivative (derivative F)).eval u*V.eval u^2
 
-def link (l m e : K) : Prop := (2-10*l)*(1-3*l)*e = 42*(2*m-2*l)
+def tagShift (l m e : K) : Prop := (2-10*l)*(1-3*l)*e = 42*(2*m-2*l)
 
 namespace Point
 
@@ -81,11 +81,11 @@ private theorem balance (p : Point F V B h u l) (g : Roots F u v w) (hh : h ≠ 
 
 theorem slope (p : Point F V B h u l) (g : Roots F u v w) (hh : h ≠ 0)
     (q : Point F V B h v m) (r : Point F V B h w n) (hb : B.natDegree ≤ 2)
-    (he : link l m e) (hf : link l n f) :
+    (he : tagShift l m e) (hf : tagShift l n f) :
     7*(V /ₘ F).eval u*((u-v)*(u-w)) =
       (e*res F V u-7*res F V v)*(u-w)+(f*res F V u-7*res F V w)*(u-v) := by
   apply mul_left_cancel₀ p.unit
-  unfold link at he hf
+  unfold tagShift at he hf
   linear_combination 7*p.balance g hh q r hb - res F V u*(u-w)*he - res F V u*(u-v)*hf
 
 end Point
