@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [7 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8、11 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [49 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [26 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–21、25–32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [27 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–21、24–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 100 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 101 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -56,6 +56,7 @@
 - [QuarticOrbitTip](../J2/FourHundred/QuarticOrbitTip.lean) 第 24 条三重子根的直达角已核验。`low` 给任意权第 11 阶以前的消失，`triple_linear` 在此前两种矩都为零时给第 13 阶一次矩非零，核心只用一次、三次多项式的次数和平方根一次项。下一步在三加一分裂上传回前一级。
 - [QuarticOrbitHalves](../J2/FourHundred/QuarticOrbitHalves.lean) 非零根平移后只能用 `grid_one`。第 24 条除三加一外，尚有斜率 9/2 的两加二。`Half.before` 已证其第 26 阶以前任意权为零，`Half.impossible` 对第 26 阶常权为零的假设用两次共轭对称传到第 7、11 阶，单根处的首项非零给出矛盾。三模块已构建，仍需接全局矩。
 - [QuarticOrbitFork](../J2/FourHundred/QuarticOrbitFork.lean) `fork_or_half` 已核验两种分裂穷尽。`Fork.before` 证明三加一时第 26 阶以前任意权为零。`Fork.first` 和 `Fork.high` 假设 0–10 次矩此前皆零，给 26–31 阶一次矩恰在第 31 阶非零、更高次矩全零。还要逐阶用水平矩分离根，解除此前为零的条件。
+- [TwentyFour](../J2/FourHundred/TwentyFour.lean) 第 24 条已排除。三重覆盖中四重、二重根各有三处，原点另有一个二重根。对 Q/P² 由单个水平根给第 i 阶前 i−21 个矩消失。`Run.prior` 先在第 26、30 阶以 3、7 个矩分离所有常数项，`Run.impossible` 再于第 31 阶用 10 个矩分离出四重根的一次项。`track24` 构建通过且仅用三项标准公理。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
