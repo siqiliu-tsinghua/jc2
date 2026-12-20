@@ -101,6 +101,7 @@
 - [Sixteen400.Balance](../J2/Sixteen400/Balance.lean) 已由修正项读取二阶极点的加权留数，证明在三个五旋轨道上，归一化振幅和为 −1，平方由轨道位置与一、二阶导数确定。`Sixteen400.balance` 通过 2900 项构建和三公理检查。下一步在特征 199 排除这组等式，并从母边传递一次矩。
 - [Sixteen400.Exclude](../J2/Sixteen400/Exclude.lean) 已排除最后一组五旋振幅方程。轨道位置缩放后在特征 199 分别约化到 63、106、189，振幅平方为 140、144、40。和为 −1 的必要多项式却取值 73。`Sixteen400.impossible` 通过 2989 项构建和三公理检查，三个位置与平方值均由内核核验。还需从母边传递加权一次矩。
 - [Sixteen400.End](../J2/Sixteen400/End.lean) 证明母边第 23 层加权一次矩为零，传到五旋子边第 7 层。结合前面的整数分裂与三个简单轨道矛盾，`J2.FourHundred.track35` 排除第 35 条，通过 3190 项构建和三公理检查。400 次表仅余第 1、16 条。
+- [Five400.Moment](../J2/Five400/Moment.lean) 400 次第 1 条的公共指标已定为 125。`quartic` 在每个四重中心给出一次分裂和唯一三重位置，`Scene.delay` 与 `Scene.moment` 核验第 25 层以前的消失及前四个零矩。还需读取三重末角的留数，使用五处的一致性。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
