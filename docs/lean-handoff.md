@@ -24,6 +24,7 @@
 ## 392–395 次的进度
 - [DoubleAngle](../J2/ThreeNinetyFive/DoubleAngle.lean) 第 4 条已排除，`track4` 单独构建和公理检查通过。`Q⁴/P⁶` 第 17 格给出两个零矩，三个二重根的 `x³ F'(x)` 互异，终角的二次关系至多允许两个值。
 - [ThreeOrbit](../J2/ThreeNinetyFive/ThreeOrbit.lean) 第 3 条已排除。`Q⁴/P⁵` 第 26 格的三个零矩覆盖整组三旋三重根，取根式的第 2 项并用终角第 5、6 项排除零权。`track3`、`track4` 复跑和公理检查通过。
+- [TriplePair](../J2/ThreeNinetyFive/TriplePair.lean) 第 8 条已证明若三个三重根上 `W/L` 只取 `u` 与 `6u` 两值，选择两个同值点，从母方程的两次求导得到七次方程，交换两点后用 Bézout 恒等式排除。`Triples.pair` 单编和公理检查通过，仍须从零矩和时钟方程导出比值条件。
 
 - [幂商零矩](../J2/Poles/DirectCover.lean) `Poles.Direct.witness` 由公共直达斜率、轻根界和反端次数界提取 `Q^n/P^m` 的零矩，`Witness.complete` 在重数总和达到上界时给出位置多项式与各点权重。四个公共模块已单编并验公理。第 4 条先用 `m=6,n=4,i=17` 和两个零矩。
 
