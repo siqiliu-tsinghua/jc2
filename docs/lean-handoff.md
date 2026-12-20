@@ -167,6 +167,7 @@
 - [CubicPrime.Factor](../J2/CubicPrime/Factor.lean) 为本表第 11 条和 396–398 次第 34 条证明 4∶3 终角在素数 23、37 的统一分解。`factors` 提取两个一次因子，`different` 用收缩后重数上升排除重合，`model`、`shrink` 把候选压到低次共同因子 H。已单独构建并检查公理。后续要证 23 下三次根第 4、5 项和 37 下第 6、7 项分别非零，再接三阶子式。
 - [CubicPrime.Lift](../J2/CubicPrime/Lift.lean) 的 `both23` 已证明十重根所需的两项振幅非零。`Shape.small` 和 `Shape.large` 分别给出模 23、37 的模型；前者由 `PairTest` 中四条二元证书覆盖，`lift` 提升到特征零。`no_first` 同时覆盖了模 37 的第一个一次因子为常数的情形。生成器 `tools/certificates/cubic_prime.py`，已构建并核验关键引理公理。
 - [CubicPrime.Quadratic](../J2/CubicPrime/Quadratic.lean) 为 396–398 次表第 34 条处理第二个一次因子为常数的情形。模 37 在第 6、7 项分别解出二次余因子的最高系数，代回收缩方程的第 37、74 项。`pair37_rows` 和 `quad6/7` 通过构建及公理检查。三个一次因子的情形待接。
+- [Sixfold392.Table](../J2/Sixfold392/Table.lean) 第 6、7 条已共用二次换元入口。第 7 条的六重根在 11/5 分为固定单根与五个共轭单根，固定端立即到达 19/6。`Input.table` 给出上界 24、28 的两行，平移固定端后每个单项满足 5i+19j≥19e，并保留从 x³⁸ 起的雅可比源。下一步在另一端提取根的前三项，再做消元。两条均未关闭。
 
 ## 390–391 次的进度
 
