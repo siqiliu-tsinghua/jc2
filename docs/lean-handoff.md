@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [6 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [46 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–33、35–41、44–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [20 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–9、11、13–15、17–21、27、30–32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [21 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–11、13–15、17–21、27、30–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 90 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 91 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -38,6 +38,7 @@
 - [SixthMinor](../J2/FourHundred/SixthMinor.lean) 第 21 条已排除。将 `Sixteen380` 十一重根的局部计算从整张表分离，证明六阶主子式恰从 34 阶非零。用 `RationalMinors.Profile.pair` 在质量 60 的水平中心读出 `Q²/P³` 的极点界，得到矛盾。新旧两条高度 16 分支均复查三公理。
 - [Wide](../J2/FourHundred/Wide.lean) 第 2 条已接入此前单独完成的 WideTriple.Eight.exclude。定向构建和三公理检查通过。
 - [FiveProbe](../J2/FourHundred/FiveProbe.lean) 排除第 3 条。两处五重根只容许斜率 5、9/2 的分裂。用一次权消去另一处的贡献，将第 67 阶的零值读成内层第 12 阶的矛盾。`Five.impossible` 已单独构建并核验公理。
+- [Ten](../J2/FourHundred/Ten.lean) 第 10 条已排除。`P²/Q` 在外层第 53 阶的一次矩只来自原点的十五重根。传入内层第 10 阶，两个七重根的贡献相同，与 `SevenPair.at_seven` 的非零结论矛盾。模 29 的五次系数证书由 `generate250.py` 生成。四个模块及七项三公理检查通过。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
