@@ -13,13 +13,13 @@
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
-| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [8 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、7、8、11 条 |
+| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [9 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–8、11 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 106 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 107 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -177,6 +177,7 @@
 - [TriplePair392.Jac](../J2/TriplePair392/Jac.lean) 第 6 条从 `Sixfold392.Input 5` 已核验第一次分裂、两处 3/5 斜率、双根整除界、清分母的坐标和新雅可比等式。`coord f` 中 `f` 为笔记里 $-N$。待由 `Sixfold.Last.Test` 取得另一端次数界，展开有限表并取系数。
 - [TriplePair392.Shape](../J2/TriplePair392/Shape.lean) 第 6 条 `TriplePair392.system` 已核验到两行首一多项式的 `Shape` 和雅可比 `op` 等式，仅三公理。远端 `Test 0` 使用平移后的首项比较，取得两行第 i 列次数上界 20+i、28+i。下一步在 $(X+1)^m(X-1)^n$ 基底展开并和 `Edge.symmetry` 对接。
 - [TriplePair392.Expand](../J2/TriplePair392/Expand.lean) 第 6 条已证明 `Shape.expand`，用根重数和次数界按列展开，并由 `sites5/sites7` 核对 22、40 格精确列表及首格。待证 `op` 的系数读取和对称性的矛盾。
+- [TriplePair392.End](../J2/TriplePair392/End.lean) 第 6 条已排除。`slot_op` 通过两线性因子的齐次变换读取行列式，顶层系数为 $a/128$。`Edge.symmetry` 推出两行在同时取负下不变，强制右端一次系数为零。`ThreeNinetyFive.track6` 独立构建及三公理检查通过，见[推导](lean-triplepair392.md)。本表只余第 9、10、12 条。
 
 ## 390–391 次的进度
 

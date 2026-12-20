@@ -1,6 +1,6 @@
 # 392 次的两处三重根
 
-[392–395 次表](../J2/ThreeNinetyFive/Table.lean)第 6 条的工作稿。各步的 Lean 核验进度单列在[交接页](lean-handoff.md)，本页推导本身不作证明凭据。
+[392–395 次表](../J2/ThreeNinetyFive/Table.lean)第 6 条已排除。[`J2.ThreeNinetyFive.track6`](../J2/TriplePair392/End.lean) 独立构建通过，公理检查只列出 `propext`、`Classical.choice` 和 `Quot.sound`。
 
 ## 从两端得到有限表
 
