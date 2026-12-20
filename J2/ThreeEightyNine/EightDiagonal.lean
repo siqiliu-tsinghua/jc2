@@ -39,11 +39,9 @@ theorem reflect (g : Three P Q R T f J p n) {l j r : ℕ} (hj : p*r ≤ j+1)
   refine ⟨slice W 65,⟨W,hW,rfl⟩,?_⟩
   rw [slice_coeff,← entry_pad W l 65 (a*j),← hW',he,entry_zoom a hp,h.reverse_entry hd]
 
-theorem geometric (g : Three P Q R T f J p n) :
-    ∃ A ≠ (0:K), ∀ r : ℕ,
-      entry (T (p*(r+1)+2)) (3+(r+1)) 65 = A * entry (T (p*r+2)) (3+r) 65 := by
-  obtain ⟨A,hA,ha⟩ := g.orbit
-  refine ⟨A,hA,?_⟩
+theorem geometric_of (g : Three P Q R T f J p n) {A : K}
+    (ha : ∀ z : K, z ≠ 0 → 66-6*p ≤ 3*(faceCol (dir p 1) 66 P).rootMultiplicity z → z^p = A) :
+    ∀ r : ℕ, entry (T (p*(r+1)+2)) (3+(r+1)) 65 = A * entry (T (p*r+2)) (3+r) 65 := by
   intro r
   let l := p*387+3-(66-6*p)
   let N := l+2*(66-6*p)+1
@@ -71,6 +69,12 @@ theorem geometric (g : Three P Q R T f J p n) :
   rw [← slice_coeff,show 65 = 66-1 by decide,hS',coeff_add,coeff_C_mul,he,hd,neg_mul,
     ← sub_eq_add_neg] at hv
   exact sub_eq_zero.mp hv
+
+theorem geometric (g : Three P Q R T f J p n) :
+    ∃ A ≠ (0:K), ∀ r : ℕ,
+      entry (T (p*(r+1)+2)) (3+(r+1)) 65 = A * entry (T (p*r+2)) (3+r) 65 := by
+  obtain ⟨A,hA,ha⟩ := g.orbit
+  exact ⟨A,hA,g.geometric_of ha⟩
 
 end Three
 
