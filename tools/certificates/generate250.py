@@ -155,3 +155,4 @@ if __name__ == '__main__':
              extra=(2,), cap=28)
     generate('FourJet', 3, 4, 1, 2, p=17, directory='ThreeNinetyEight', ratio=(3, 2))
     generate('Jet', 5, 8, 1, 3, p=23, directory='DoubleOctuple', ratio=(3, 2))
+    generate('Jet', 5, 8, 1, 4, p=23, directory='TwinFifteen', ratio=(3, 2))
