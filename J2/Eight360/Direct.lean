@@ -58,7 +58,7 @@ theorem Input.triple (t : Input P Q) (hf : Face 2 3 3 2 30 (left P) (right Q) f 
   exact Eight351.exclude_box (hf.move hp) s h₁ h₂
 
 omit [IsAlgClosed K] in
-private theorem classify {L : K[X]} (hf : f ≠ 0)
+theorem classify {L : K[X]} (hf : f ≠ 0)
     (ho : Orbits f L 1 k) (hz : f.rootMultiplicity 0 = 1)
     (hc : Opposite.masses L = [8,8,1,1,1,1,1,1,1,1,1,1,1,1,1] ∨
       Opposite.masses L = [8,8,8,1,1,1,1,1])
