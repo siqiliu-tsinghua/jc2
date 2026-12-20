@@ -145,4 +145,11 @@ theorem ceiling (t : Residue.Table P Q R m n γ)
   exact hh.not_ge (adequate K d m (reverse_table (N := j+(h+2*d+1)*E+1) t u) hm hs hc
     (Nat.lt_succ_self _) hI hJ hn)
 
+/-- The same order estimate applies to a numerator which combines several powers. -/
+theorem packet_order (t : Minors.Table P Q B m N d M) (hm : 0 < m)
+    (hs : Packet P Q E F c) (hc : c*m ≤ E) (hi : i+(h+2*d+1)*E < N)
+    (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (ha : (block M I J).det.coeff i ≠ 0) :
+    Order m E F h i :=
+  adequate K d m t hm hs hc hi hI hJ ha
+
 end J2.Octuple363

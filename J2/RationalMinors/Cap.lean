@@ -33,7 +33,7 @@ theorem Cap.centered (hc : Cap m w k e N d M) (t : Minors.Table P Q B m N d M)
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem cap_powered (hj : Powered P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
+theorem cap_mixed (hj : Mixed P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
     (hp : Bound (dir (-1) k) P p) (hq : Bound (dir (-1) k) Q q)
     (ht : (slice (reindex (dir (-1) k) p 1 P) m).eval 0 = 1)
     (hu : slice P m ≠ 0) (hk : (slice P m).natDegree = k*m) (hk' : 0 < k)
@@ -55,11 +55,23 @@ theorem cap_powered (hj : Powered P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
   have hb' : (k:ℤ)*m+m*1 = b := by exact_mod_cast (by simpa using hb : k*m+m*1 = b)
   have hr : (q:ℤ)-p = e := by omega
   rw [hr] at ho
-  have hlim := hh.budget_powered hj hy hm hd hs hn' hk hk' hw hb' hl (n := n) (by
+  have hlim := hh.budget_mixed hj hy hm hd hs hn' hk hk' hw hb' hl (n := n) (by
     zify at ha ⊢
     linarith only [ho,ha])
   rw [hw'] at hlim
   exact hn.not_ge hlim
+
+theorem cap_powered (hj : Powered P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
+    (hp : Bound (dir (-1) k) P p) (hq : Bound (dir (-1) k) Q q)
+    (ht : (slice (reindex (dir (-1) k) p 1 P) m).eval 0 = 1)
+    (hu : slice P m ≠ 0) (hk : (slice P m).natDegree = k*m) (hk' : 0 < k)
+    (hw : Bound (dir 1 1) P b) (hb : k*m+m = b)
+    (hl : ∀ z : K, z ≠ 0 → (slice P m).rootMultiplicity z < m)
+    (hw' : (slice P m).rootMultiplicity 0 = w) (he : p+e = q)
+    (t : Minors.Table (reindex (dir (-1) k) p 1 P) (reindex (dir (-1) k) q 1 Q)
+      B m N d L) (ht' : border B = border (reindex (dir (-1) k) p 1 P)) :
+    Cap m w k e N d L :=
+  cap_mixed hj.mixed hy hm hp hq ht hu hk hk' hw hb hl hw' he t ht'
 
 theorem cap (hj : Keller P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
     (hp : Bound (dir (-1) k) P p) (hq : Bound (dir (-1) k) Q q)

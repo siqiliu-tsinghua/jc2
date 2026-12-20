@@ -49,6 +49,24 @@ theorem Profile.pow (h : Profile P U m w u t) (hp : 0 < p) :
 
 variable [CharZero K] [IsAlgClosed K]
 
+theorem Profile.mixture (h : Profile P U m w u t) (hj : Mixed P Q)
+    (hq : Bound (dir (-1) u) Q j) (hv : V = reindex (dir (-1) u) j 1 Q)
+    (he : t+e = j) (hN : 0 < N) (d : ℕ) (z : K) :
+    ∃ B L, Minors.Table (center z U) (center z V) B m N d L ∧
+      border B = border (center z U) ∧ Cap m w u e N d L := by
+  have hy : Bound (axis 1) U m := by rw [h.coord]; exact reindex_y _ h.height
+  obtain ⟨B,L,l,hb⟩ := local_table hy h.pos h.unit V hN d
+  have hcap : Cap m w u e N d L := by
+    have hu := h.unit
+    rw [h.coord] at hu
+    rw [h.coord,hv] at l
+    rw [h.coord] at hb
+    intro r l' n
+    exact cap_mixed (h := r) (i := l') (n := n) hj h.height h.pos h.side hq hu h.ne h.degree h.up h.total
+      rfl h.light h.zero he l hb
+  have l' := l.centered h.pos z
+  exact ⟨_,_,l',by rw [border_center,hb,border_center],hcap.centered l l' h.pos⟩
+
 theorem Profile.pair (h : Profile P U m w u t) (v : Profile Q V n i u j)
     (hj : Keller P Q) (hp : 0 < p) (hk : 0 < k) (he : p*t+e = k*j)
     (hN : 0 < N) (d : ℕ) (z : K) :
@@ -56,18 +74,8 @@ theorem Profile.pair (h : Profile P U m w u t) (v : Profile Q V n i u j)
       border B = border (center z U ^ p) ∧ Cap (p*m) (p*w) u e N d L := by
   have a := h.pow hp
   have c := v.pow hk
-  have hy : Bound (axis 1) (U^p) ↑(p*m:ℕ) := by rw [a.coord]; exact reindex_y _ a.height
-  obtain ⟨B,L,l,hb⟩ := local_table hy a.pos a.unit (V^k) hN d
-  have hcap : Cap (p*m) (p*w) u e N d L := by
-    have hu := a.unit
-    rw [a.coord] at hu
-    rw [a.coord,c.coord] at l
-    rw [a.coord] at hb
-    intro h i n
-    exact cap_powered (h := h) (i := i) (n := n) ⟨P,Q,p,k,hj,hp,rfl,rfl⟩ a.height a.pos a.side c.side hu a.ne
-      a.degree a.up a.total rfl a.light a.zero he l hb
-  have l' := l.centered a.pos z
+  have hm : Powered (P^p) (Q^k) := ⟨P,Q,p,k,hj,hp,rfl,rfl⟩
   rw [← map_pow,← map_pow]
-  exact ⟨_,_,l',by rw [border_center,hb,border_center],hcap.centered l l' a.pos⟩
+  exact a.mixture hm.mixed c.side c.coord he hN d z
 
 end J2.RationalMinors

@@ -46,6 +46,18 @@ theorem budget [IsAlgClosed K] (hf : f ≠ 0) (hg : g ≠ 0) (hp : p ≠ 0)
     natDegree_pow,natDegree_pow,natDegree_pow,natDegree_pow,natDegree_pow,natDegree_X,hk] at hv
   linear_combination hv + m*hi
 
+theorem Rows.budget_mixed [CharZero K] [IsAlgClosed K] (t₀ : Rows P Q m d A M)
+    (hj : Mixed P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
+    (hd : A*slice P m ≠ 0) (hh : h ≤ d+1) (hn : (principal M h).det ≠ 0)
+    (hk : (slice P m).natDegree = k*m) (hk' : 0 < k)
+    (hw : Bound (dir 1 b) P E) (he : (k:ℤ)*m+m*b = E)
+    (hl : ∀ z : K, z ≠ 0 → (slice P m).rootMultiplicity z < m)
+    (hz : h*(A*slice P m).rootMultiplicity 0 ≤ (principal M h).det.rootMultiplicity 0+n) :
+    h*h*(slice P m).rootMultiplicity 0 ≤ n*m :=
+  RationalMinors.budget hd hn (right_ne_zero_of_mul hd)
+    (t₀.infinity_mixed hj hy hm hd hh hn hk hk' hw he) hk hz
+    (fun z h => t₀.finite_mixed hj hy hd hh hn (hl z h))
+
 theorem Rows.budget_powered [CharZero K] [IsAlgClosed K] (t₀ : Rows P Q m d A M)
     (hj : Powered P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)
     (hd : A*slice P m ≠ 0) (hh : h ≤ d+1) (hn : (principal M h).det ≠ 0)
@@ -54,9 +66,7 @@ theorem Rows.budget_powered [CharZero K] [IsAlgClosed K] (t₀ : Rows P Q m d A 
     (hl : ∀ z : K, z ≠ 0 → (slice P m).rootMultiplicity z < m)
     (hz : h*(A*slice P m).rootMultiplicity 0 ≤ (principal M h).det.rootMultiplicity 0+n) :
     h*h*(slice P m).rootMultiplicity 0 ≤ n*m :=
-  RationalMinors.budget hd hn (right_ne_zero_of_mul hd)
-    (t₀.infinity_powered hj hy hm hd hh hn hk hk' hw he) hk hz
-    (fun z h => t₀.finite_powered hj hy hd hh hn (hl z h))
+  t₀.budget_mixed hj.mixed hy hm hd hh hn hk hk' hw he hl hz
 
 theorem Rows.budget [CharZero K] [IsAlgClosed K] (t₀ : Rows P Q m d A M)
     (hj : Keller P Q) (hy : Bound (axis 1) P m) (hm : 0 < m)

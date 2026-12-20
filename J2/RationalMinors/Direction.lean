@@ -44,7 +44,7 @@ theorem chart (hm : 0 < m) (hp : Bound (dir a b) P r) (hq : Bound (dir a b) Q s)
   rw [add_mul (h:ℤ),← add_assoc,← mul_add]
   exact Change.minor he hI hJ
 
-theorem estimate_powered [CharZero K] [IsAlgClosed K] (hj : Powered P Q) (hy : Bound (axis 1) P m)
+theorem estimate_mixed [CharZero K] [IsAlgClosed K] (hj : Mixed P Q) (hy : Bound (axis 1) P m)
     (hm : 0 < m) (hp : Bound (dir a b) P E) (ha : a ≠ 0) (hc : (b+a)*m ≤ E)
     (he : (k:ℤ)*a+m*b = E) (hk : (slice P m).coeff k ≠ 0)
     (hD : (A*slice P m).coeff j ≠ 0)
@@ -55,9 +55,18 @@ theorem estimate_powered [CharZero K] [IsAlgClosed K] (hj : Powered P Q) (hy : B
   obtain ⟨t,A',L,t',hd,hh⟩ := t₀.chart hm hp hq hI hJ
   obtain ⟨hn,hd'⟩ := hd.trailing ha hD hle
   obtain ⟨i',hi',hu⟩ := hh.hit ha hi
-  have hv := t'.order (reindex_y _ hy) hm (hp.dir_top ha he hk) hn
+  have hv := t'.order_packet (reindex_y _ hy) hm (hp.dir_top ha he hk) hn
     hs hc hI hJ hu
   linear_combination hv + (m:ℤ)*hi' - (m:ℤ)*h*hd'
+
+theorem estimate_powered [CharZero K] [IsAlgClosed K] (hj : Powered P Q) (hy : Bound (axis 1) P m)
+    (hm : 0 < m) (hp : Bound (dir a b) P E) (ha : a ≠ 0) (hc : (b+a)*m ≤ E)
+    (he : (k:ℤ)*a+m*b = E) (hk : (slice P m).coeff k ≠ 0)
+    (hD : (A*slice P m).coeff j ≠ 0)
+    (hle : ∀ l, (A*slice P m).coeff l ≠ 0 → (l:ℤ)*a ≤ j*a)
+    (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (hi : (block M I J).det.coeff i ≠ 0) :
+    (h:ℤ)*h*E ≤ (cost I J*b+a*(h*j-(i:ℤ)))*m :=
+  t₀.estimate_mixed hj.mixed hy hm hp ha hc he hk hD hle hI hJ hi
 
 theorem estimate [CharZero K] [IsAlgClosed K] (hj : Keller P Q) (hy : Bound (axis 1) P m)
     (hm : 0 < m) (hp : Bound (dir a b) P E) (ha : a ≠ 0) (hc : (b+a)*m ≤ E)

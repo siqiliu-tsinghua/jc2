@@ -1,6 +1,7 @@
 module
 
 public import J2.RationalMinors.Rows
+public import J2.Octuple363.Estimate
 public import J2.Univariate.Valuation
 
 /-! # Reading a rational minor in finite jets, in both directions -/
@@ -72,9 +73,9 @@ theorem witness (hp : Bound (axis 1) P m) (hm : 0 < m)
   rw [RationalMinors.congr hd hI hJ (by omega)]
   exact coeff_natTrailingDegree_ne_zero.mpr (mul_ne_zero (pow_ne_zero _ hn) hne)
 
-theorem order [CharZero K] [IsAlgClosed K] {c : ℤ} (hp : Bound (axis 1) P m) (hm : 0 < m)
+theorem order_packet [CharZero K] [IsAlgClosed K] {c : ℤ} (hp : Bound (axis 1) P m) (hm : 0 < m)
     (ht : (slice P m).eval 0 ≠ 0) (hn : A*slice P m ≠ 0)
-    (hs : Moment.Ratio P Q E F c) (hc : c*m ≤ E)
+    (hs : Octuple363.Packet P Q E F c) (hc : c*m ≤ E)
     (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (hi : (block M I J).det.coeff i ≠ 0) :
     (h:ℤ)*h*E ≤ ((h:ℤ)*E+i-h*(A*slice P m).natTrailingDegree-h*F)*m := by
   let N := i+(h+2*d+1)*E+1
@@ -87,8 +88,19 @@ theorem order [CharZero K] [IsAlgClosed K] {c : ℤ} (hp : Bound (axis 1) P m) (
   rw [trailing_pow _ hn] at hk
   have hk' : (h:ℤ)*(A*slice P m).natTrailingDegree ≤ k := by exact_mod_cast hk
   have hj : (block L I J).det.coeff j ≠ 0 := right_ne_zero_of_mul he
-  apply le_trans (t.order hm hs hc (by omega) hI hJ hj)
+  apply le_trans (Octuple363.packet_order t hm hs hc (by omega) hI hJ hj)
   exact mul_le_mul_of_nonneg_right (by omega) (Int.natCast_nonneg _)
+
+theorem order [CharZero K] [IsAlgClosed K] {c : ℤ} (hp : Bound (axis 1) P m) (hm : 0 < m)
+    (ht : (slice P m).eval 0 ≠ 0) (hn : A*slice P m ≠ 0)
+    (hs : Moment.Ratio P Q E F c) (hc : c*m ≤ E)
+    (hI : ∀ r, I r ≤ d) (hJ : ∀ s, J s ≤ d) (hi : (block M I J).det.coeff i ≠ 0) :
+    (h:ℤ)*h*E ≤ ((h:ℤ)*E+i-h*(A*slice P m).natTrailingDegree-h*F)*m := by
+  refine t₀.order_packet hp hm ht hn (E := E) (F := F) ?_ hc hI hJ hi
+  obtain ⟨U,p,D,hp',rfl,rfl,V,d,n,⟨S,rfl⟩,rfl,ho⟩ := hs
+  refine ⟨_,_,_,hp',rfl,rfl,?_⟩
+  simpa only [pow_zero,one_mul] using
+    (Octuple363.Fill.term S 0 0 n d ho (show d*n ≤ 0+0*D+n*d by rw [mul_comm d]; simp))
 
 end Rows
 
