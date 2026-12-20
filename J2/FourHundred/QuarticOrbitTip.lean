@@ -19,15 +19,16 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
   {i j l k m n p q d N : ℕ}
 
 omit [CharZero K] [IsAlgClosed K] in
-private theorem linear_jet {A B : K[X]} (h : GD.Terminal 2 5 3 5 4 A B f g a b)
+private theorem linear_jet {A B : K[X]} (h : GD.Terminal 2 5 k n q A B f g a b)
+    (hk : 2*k < 2*n) (hn : 5*k < q*n)
     (hl : GD.Jet 1 2 2 f L) : L.coeff 1 ≠ 0 := by
   intro hz
   have hd : f.natDegree = 1 := by
     obtain ⟨c,hc,he⟩ := h.bracket
     have hw := GD.theta_le 5 2 f g
     rw [he,natDegree_C_mul hc,natDegree_X_pow] at hw
-    have := h.small.low
-    have := h.large.low
+    have h₁ : f.natDegree < 2 := lt_of_mul_lt_mul_right (h.small.low.trans_lt hk) (by omega)
+    have h₂ : g.natDegree < q := lt_of_mul_lt_mul_right (h.large.low.trans_lt hn) (by omega)
     omega
   have hf := leadingCoeff_ne_zero.mpr (show f ≠ 0 from fun e => by
     rw [e,natDegree_zero] at hd; contradiction)
@@ -38,38 +39,54 @@ private theorem linear_jet {A B : K[X]} (h : GD.Terminal 2 5 3 5 4 A B f g a b)
   simp [Finset.sum_range_succ,hz,hf] at he
 
 omit [IsAlgClosed K] in
-theorem tip (h : Chart P Q 2 5 8 4 3) (t : Tie P Q 2 5 3 13 5)
-    (hv : Value (P^2) (y K^1*Q) 12 128 13 0) : False := by
-  obtain ⟨J,hJ,e⟩ := h.monic_end t (δ:=1) rfl (by decide) rfl
-    (by decide) (by decide) (by decide)
-  obtain ⟨F,G,r⟩ := e.compress hJ (by decide) (by decide) t.bp (q:=4) rfl
+theorem terminal {a b D c w : ℕ} (h : Chart P Q 2 5 D c k) (t : Tie P Q 2 5 k a b)
+    (hd : b*D = a*k+1) (he : b*((2+5)*D-c)+a = a*(2*k+5*k))
+    (hq : b*q+1 = 2*k+5*k) (hq' : 1 < q) (hw : 2*(2*k)+b = w+5*k+1)
+    (hj : 0+(a*w+a*(5*k)*1) = b*a+a*(2*(2*k)-1))
+    (hN : a*(2*(2*k))+(a*w+a*(5*k)*1+1) ≤ b*N)
+    (hv : Value (P^2) (y K^w*Q) (2*(2*k)) N a 0) : False := by
+  have hk := h.kp
+  have hl : 5*k < q*b := by rw [Nat.mul_comm q]; omega
+  obtain ⟨J,hJ,e⟩ := h.monic_end t hd (by decide) he (by decide) (by decide) hk
+  obtain ⟨F,G,r⟩ := e.compress hJ (by decide) hk t.bp hq
   obtain ⟨L,hL,_⟩ := GD.jet_truncate 1 r.rp (by decide : 0 < 1+1) r.jet.base
-  have hh : Value (P^2) (y K^1*Q^1) (2*(2*3)) 128 13 0 := by rwa [pow_one Q]
-  have u := hh.weighted_child (by decide) t.ap t.bp (t.first.inward_power 2)
-    t.second (j:=0) rfl (M:=1) (by decide)
-  have hp : (initialCol P 13 5 (2*3)).natDegree = 2*3 := h.first.column_degree t.ap t.bp t.first
-  have hq : (initialCol Q 13 5 (5*3)).natDegree = 5*3 := h.second.column_degree t.ap t.bp t.second
-  have hb : border (focus 13 5 (2*(2*3)) (P^2)) = initialCol P 13 5 (2*3)^2 :=
+  have hh : Value (P^2) (y K^w*Q^1) (2*(2*k)) N a 0 := by rwa [pow_one Q]
+  have u := hh.weighted_child (by omega) t.ap t.bp (t.first.inward_power 2)
+    t.second (j:=0) hj (M:=1) hN
+  have hp : (initialCol P a b (2*k)).natDegree = 2*k := h.first.column_degree t.ap t.bp t.first
+  have hq : (initialCol Q a b (5*k)).natDegree = 5*k := h.second.column_degree t.ap t.bp t.second
+  have hb : border (focus a b (2*(2*k)) (P^2)) = initialCol P a b (2*k)^2 :=
     t.first.initial_power 2
-  obtain ⟨R,hR,hr,hdiv⟩ := u.read_zero (by decide) (by decide)
+  obtain ⟨R,hR,hr,hdiv⟩ := u.read_zero (by decide) (by omega)
     (by rw [hb,natDegree_pow,hp])
   rw [zero_mul] at hr
   rw [hb,map_mul,map_pow,border_y,map_pow] at hdiv
-  have ha : initialCol P 13 5 (2*3) ≠ 0 := by
-    intro hz; rw [hz,natDegree_zero] at hp; contradiction
-  have hn : border (focus 13 5 (5*3) Q) ≠ 0 := by
-    change initialCol Q 13 5 (5*3) ≠ 0
-    intro hz; rw [hz,natDegree_zero] at hq; contradiction
+  have ha : initialCol P a b (2*k) ≠ 0 := by
+    intro hz; rw [hz,natDegree_zero] at hp; omega
+  have hn : border (focus a b (5*k) Q) ≠ 0 := by
+    change initialCol Q a b (5*k) ≠ 0
+    intro hz; rw [hz,natDegree_zero] at hq; omega
   obtain ⟨T,hT,ht,hU⟩ := GD.unit_remainder (pow_ne_zero 2 ha)
-    (mul_ne_zero (pow_ne_zero 1 X_ne_zero) (pow_ne_zero 1 hn)) hR hr hdiv
+    (mul_ne_zero (pow_ne_zero w X_ne_zero) (pow_ne_zero 1 hn)) hR hr hdiv
   have ua (A : K[X]) : GD.unitLeading (A^2) = GD.unitLeading A ^ 2 := by
     rw [GD.unitLeading,GD.unitLeading,leadingCoeff_pow,← inv_pow,map_pow,mul_pow]
-  have ub (B : K[X]) : GD.unitLeading (X^1*B^1) = X^1*GD.unitLeading B^1 := by
-    rw [pow_one,pow_one,pow_one,GD.unitLeading,GD.unitLeading,leadingCoeff_mul,
-      leadingCoeff_X,one_mul,mul_assoc]
+  have ub (B : K[X]) : GD.unitLeading (X^w*B^1) = X^w*GD.unitLeading B^1 := by
+    rw [pow_one B,pow_one (GD.unitLeading B),GD.unitLeading,GD.unitLeading,leadingCoeff_mul,
+      leadingCoeff_X_pow,one_mul,mul_assoc]
   rw [ua,ub] at hU
-  exact linear_jet r hL (r.missing (p:=1) (j:=2) (w:=1) (d:=1)
-    (by decide) (by decide) (by decide) rfl rfl hT ht hU hL)
+  exact linear_jet r (by omega) hl hL (r.missing (p:=1) (j:=2) (w:=w) (d:=1)
+    (by decide) (by decide) hq' (by decide) (by simpa using hw) hT ht hU hL)
+
+omit [IsAlgClosed K] in
+theorem tip (h : Chart P Q 2 5 8 4 3) (t : Tie P Q 2 5 3 13 5)
+    (hv : Value (P^2) (y K^1*Q) 12 128 13 0) : False :=
+  terminal h t rfl rfl (q:=4) rfl (by decide) (w:=1) rfl rfl (by decide) hv
+
+omit [IsAlgClosed K] in
+theorem single (h : Chart P Q 2 5 6 9 1) (t : Tie P Q 2 5 1 11 2)
+    (hv : Value (P^2) Q 4 128 11 0) : False :=
+  terminal (N:=128) h t rfl rfl (q:=3) rfl (by decide) (w:=0) rfl rfl (by decide)
+    (by rwa [pow_zero,one_mul])
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem lower {a b : ℕ} (hm : 0 < m) (ha : 0 < a) (hb : 0 < b)
