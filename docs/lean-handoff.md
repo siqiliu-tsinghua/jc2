@@ -88,6 +88,7 @@
 - [NineSixteen.Reduce](../J2/NineSixteen/Reduce.lean) 第 5 条的 `Model.reduce` 已把原式逐项编码并通过 `Zeroes.biproject` 约到特征 107。首层和第 1–15 层各保留一个非零系数，已单编并查公理。试算得到 30 维首层商，后续第 6–8 层四条余式在权 12 满秩。还需核验首层归一、所有消元式和结尾矛盾。
 - [NineSixteen.Powers](../J2/NineSixteen/Powers.lean) 第 5 条的 `normalize_face` 已排除首层第一系数为零，`Unit.full`、`Unit.root`、`Unit.known` 证明首层归一后第四个系数满足 30 次方程、其余首层系数都是它的多项式。通过单编和三公理检查。证书由 `tools/certificates/generate400_nine.py` 生成。余下核验商中各层和四条余式。
 - [NineSixteen.End](../J2/NineSixteen/End.lean) 第 5 条已排除。`FourHundred.track5` 在同一特征 107 的剩余域中直接核验第 1–8 层的消元，对四条余式给出三个幂的显式组合，得到三个自由量全零，再由第 9–15 层消去所有后续系数。`Check.Lanes.Multiple` 逐系数检查乘回等式，不依赖模多项式不可约。证书已再生成，`End` 单编及 `track5`、`State.finish`、`Model.impossible` 三公理检查通过。400 次余第 1、16、33–35 条。
+- [Fourteen400.Child](../J2/Fourteen400/Child.lean) 已核验第 34 条的十重覆盖局部引理。单根使共同指标到达源行，四重零点只能在 $11/3$ 终止。十个单根不贡献第 22 项，零点的 $YQ/P$ 留数在该项非零。下一步将这一项传回十四重母面，并在另一端对二阶矩行列式取上界。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
