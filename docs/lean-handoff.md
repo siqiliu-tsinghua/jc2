@@ -180,6 +180,7 @@
 - [TriplePair392.End](../J2/TriplePair392/End.lean) 第 6 条已排除。`slot_op` 通过两线性因子的齐次变换读取行列式，顶层系数为 $a/128$。`Edge.symmetry` 推出两行在同时取负下不变，强制右端一次系数为零。`ThreeNinetyFive.track6` 独立构建及三公理检查通过，见[推导](lean-triplepair392.md)。本表只余第 9、10、12 条。
 - [Fourteen392.Eight](../J2/Fourteen392/Eight.lean) 第 9、10、12 条同在 14 次首列。`input` 证明前两条的公共指标为 91，最后一条为 63，普通次数可同时降至 42、56。指标 91 时，四重根在第 16 阶无贡献，第 18 阶检测权在该根的值。八重根在第 16 阶通过三重覆盖读出五重根第 39 阶，由 `ThreeSixty.QuinticCert.pole` 检测。三模块已构建，下一步用至多二次的权隔开各点。
 - [Fourteen392.Pair](../J2/Fourteen392/Pair.lean) 第 9、10 条已排除。次数界让权为 1 的第 16 阶总留数消失，轻根到第 18 阶仍无贡献，故八重根不可能存在。每个四重根用其余四重根的一次因子之积作权，次数至多二，第 18 阶同样矛盾。`track9`、`track10` 已单独构建并通过三公理检查。表内只余第 12 条，从 `Fourteen392.input` 指标 63 的十二重根继续。
+- [Fourteen392.Trace](../J2/Fourteen392/Trace.lean) 第 12 条已由 `Column.twelve` 归约到 `Face 3 4 2 5 12`，只可能有单根与四重根且至少有一个单根。`Twelve.trace` 得到第 0–4 个留数矩为零，`Trace.cube` 核验单根处的三次律。两模块已单独构建。下一步在全单根时模 29 约化，正权类含 11 个单根和 2 个补点。含四重根的情形仍需另证。
 
 ## 390–391 次的进度
 
