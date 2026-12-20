@@ -51,6 +51,7 @@
 - [Eleven/Quartic](../J2/ThreeNinetyOne/Eleven/Quartic.lean) 已推广 `Five357.Pull.scaled`，利用 `Box` 同时二次反演，再平移至两个位置的中点。`move_size` 给两表的纵次数上界 4、5 和总次数上界 26、32。`move_equation` 的右端为 `-J x^49 (y²-(δ/2)²x²)^4`，也覆盖 `δ=0`。受限编译及公理检查通过。
 - [Eleven/Evaluate](../J2/ThreeNinetyOne/Eleven/Evaluate.lean) 由 `cleared` 和 `evaluate` 得到任意代数上的反演公式，`pull_border` 证明边界变成 `(1+βX)^r`。检查通过且只用标准三公理。
 - [Eleven/Finite](../J2/ThreeNinetyOne/Eleven/Finite.lean) 经截断代入将单根的共同六阶平移传过反演。`Input.model4` 给出 `Model4 A B β ((δ/2)^2) (-J)`，包含两条边界、两个次数界、共同平移和雅可比方程。受限构建及三公理检查通过。下一步按纵幂取各行，利用平移后的方差和三阶中心矩。
+- [Eleven/Layers](../J2/ThreeNinetyOne/Eleven/Layers.lean) 取得纵向四行 `Model4.layers`，`centered` 给出消去三次项后的三条整除式，`Model4.system` 收集为八个一元多项式的 `System`。检查均通过。下一步求解第一、第二变分，参数 `z` 是中点半差的平方。
 
 ## 385–389 次的合并结果
 
