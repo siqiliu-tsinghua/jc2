@@ -53,6 +53,7 @@
 - [SixTenMinor](../J2/FourHundred/SixTenMinor.lean) 第 28 条已证 `SixTen.Bounds.fourth`。当第 12 阶的二次矩非零时，四阶主子式的第 51 项强制六次矩的第 15 项为零。否则从各阶主子式逐项递推。还需接入十二重根的局部界，读出有限轴的 `Orbit360.Quint.AxisZero`，并用 `Quint.obstruction` 排除。
 - [SixTenLocal](../J2/FourHundred/SixTenLocal.lean) 第 28 条的局部留数已由 `Scene.vanish` 核验，十二重根落在 4/5 直达角，另两根重数为 2 与 1。新引理 [RationalMinors.cap_single](../J2/RationalMinors/Fractional.lean) 保留分母，允许单水平质量比 65/15。下一步接入原坐标并应用有限轴定理。
 - [TwentyEight](../J2/FourHundred/TwentyEight.lean) 第 28 条已排除。`Setup.table` 建出以十二重根为中心的主子式表，`Setup.exclude` 在二重根处读出第 15 项消失，由此得到有限轴余式的九次项为零。单根将共同展开推到末项，调用 `Orbit360.Quint.obstruction`。`track28` 构建通过且仅用三项标准公理。
+- [正阶平移下的首个矩](../J2/Residue/FirstMoment.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
