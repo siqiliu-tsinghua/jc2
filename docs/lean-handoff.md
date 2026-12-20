@@ -56,6 +56,7 @@
 - [Eleven/Transport](../J2/ThreeNinetyOne/Eleven/Transport.lean) 建立漂移与括号的恒等式 `transport`。`System.tower` 消去 `dX^6` 倍数，`Tower.two` 和 `Tower.three` 分别将二、三行改成无低阶混合项的线性方程。源项均保留 `z` 的修正，编译及公理检查通过。下一步从反演读出四次式最高齐次部分 `f₂₂ x^22 (y²-zx²)^2`，以确定两条方程的首项。
 - [Eleven/Quartic](../J2/ThreeNinetyOne/Eleven/Quartic.lean) 新增 `pull_high` 与 `Model4.leading`，从唯一贡献 26 次的原格取得 `a₂₃=t₂₅=0` 及 `p₂₄=-2z f₂₂`，已接入 `System`。重新构建到 `Tower.three` 并验公理通过。
 - [Eleven/Lead](../J2/ThreeNinetyOne/Eleven/Lead.lean) `System.corrections` 两个修正行次数至多为 23、24。`System.reduced` 已消去伙伴行，得到 `θ(7,4;f,r)=7 J X^37 corrected₂` 与 `θ(6,4;f,l)=6 J X^31 corrected₃`，其中 `deg r≤38, deg l≤33`。编译与公理检查通过。`System.even,odd` 仍需用来消去低格的 `p,t` 并完成特征零排除。
+- [Eleven/Critical](../J2/ThreeNinetyOne/Eleven/Critical.lean) `System.sharp` 利用 `6×22=4×33` 压掉第三变分第 24 项，两个修正行的次数均至多 23。编译并验公理通过。需要把 `System.even` 与 `System.odd` 用于两个修正行的低阶项。
 
 ## 385–389 次的合并结果
 
