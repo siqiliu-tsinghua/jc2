@@ -42,15 +42,17 @@ theorem doubles (h : Sheet P Q R f J) (hs : Tests P Q b α β)
     (i := 16) rfl (N := 1024) (by decide) (by decide) (by decide)
     (fun _ hj => hs.double hj)
 
-theorem quint (h : Branch P Q H z 121 2 3 88 33 11 4 11 7 k) (hk : k = 2 ∨ k = 5)
-    (g : Sheet U V R (GD.unitLeading (col H)) J) (hs : Tests U V b α β) :
+theorem quint_of_doubles (h : Branch P Q H z d 2 3 88 33 11 4 11 7 k) (hk : k = 2 ∨ k = 5)
+    (hfix : (GD.unitLeading (col H)).rootMultiplicity 0 = 1)
+    (hdeg : (GD.unitLeading (col H)).natDegree = 33)
+    (hn : ¬ DoubleTests.Roots (GD.unitLeading (col H))) :
     ∃ A : K[X], ∃ x : K, Quint (GD.unitLeading (col H)) A x := by
   obtain ⟨A,κ,hp,ht⟩ := h.positions
   have ho := h.column_positions hp
-  rw [← ho.order_zero,g.fixed] at ho
+  rw [← ho.order_zero,hfix] at ho
   have hd : A.natDegree = 8 := by
     have he := ho.total
-    rw [g.degree] at he
+    rw [hdeg] at he
     omega
   have hall : ∀ t : K, A.rootMultiplicity t ≤ 2 ∨ A.rootMultiplicity t = 5 := by
     have hh : ((Sieve.Edge.mk 88 33 11 4 11 7 k).corners 2 3).all
@@ -76,11 +78,16 @@ theorem quint (h : Branch P Q H z 121 2 3 88 33 11 4 11 7 k) (hk : k = 2 ∨ k =
     omega
   obtain ⟨x,hx,hx',_⟩ := Cover.orbit h
   have h₂ : k = 2 := hk.resolve_right (fun e => hh ⟨_,ht.trans e⟩)
-  refine (doubles g hs ?_ ⟨x,(hx' _ rfl).trans h₂⟩).elim
+  refine (hn ⟨hfix,?_,x,(hx' _ rfl).trans h₂⟩).elim
   intro t
   by_cases hn : t = 0
-  · rw [hn,g.fixed]; decide
+  · rw [hn,hfix]; decide
   rw [ho.order hn]
   exact (hall _).resolve_right (fun e => hh ⟨_,e⟩)
+
+theorem quint (h : Branch P Q H z 121 2 3 88 33 11 4 11 7 k) (hk : k = 2 ∨ k = 5)
+    (g : Sheet U V R (GD.unitLeading (col H)) J) (hs : Tests U V b α β) :
+    ∃ A : K[X], ∃ x : K, Quint (GD.unitLeading (col H)) A x := by
+  exact quint_of_doubles h hk g.fixed g.degree fun r => doubles g hs r.small r.pair
 
 end J2.Orbit363

@@ -80,6 +80,7 @@
 - [EightMirror](../J2/ThreeNinetyEight/EightMirror.lean) 排除第 46 条。三处八重根使第三主子式恰在第 9 阶出现，有限处和无穷远处的次数界迫使反向三阶子式取等。`regular_three` 用 `shift_three` 保持该取等。每次分裂重数同时为 22 和 3 的倍数，直到宽 4 都只能整移，与 `Input.irregular` 矛盾。分支构建和三公理检查通过。
 - [FortyNine](../J2/ThreeNinetyEight/FortyNine.lean) 排除第 49 条。[四次权](../J2/EightOrbits/Weight.lean) 在三重换元后读出位置的立方，`EightOrbits.Sheet.read` 将四个矩全送到内层第 5 格。其中常数权已经与 `EightCycles.impossible` 矛盾。分支构建及九项三公理检查通过。
 - [ThirtyFour](../J2/ThreeNinetyEight/ThirtyFour.lean) 排除第 34 条。`CubicPrime.Large` 在模 37 下分离退化因子，三个一次因子均非常数时约去第 74 项中的公共幂，与第 37 项和第 6 或 7 项联立。`both37` 将两项非零提升到特征零，再用十六重根的三阶子式得到矛盾。`track34` 构建和公理检查通过。
+- [ExtraEleven](../J2/ThreeNinetyEight/ExtraEleven.lean) 第 42、43 条在水平额外零点的重数为 11 时，`LightRows.tests` 给出第 16 阶的 11 个矩。`no_doubles` 排除仅有单根、二重根，`quint` 将两条都归约到一个五重轨道。抽出 `Orbit363.quint_of_doubles`，原 363 次的 `track7/8` 及新归约均已复核。尚须处理五重与二重并存或只有五重的情形。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。
