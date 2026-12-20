@@ -13,13 +13,13 @@
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
-| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [7 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8、11 条 |
+| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [8 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、7、8、11 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 105 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 106 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -170,6 +170,7 @@
 - [Sixfold392.Table](../J2/Sixfold392/Table.lean) 第 6、7 条已共用二次换元入口。第 7 条的六重根在 11/5 分为固定单根与五个共轭单根，固定端立即到达 19/6。`Input.table` 给出上界 24、28 的两行，平移固定端后每个单项满足 5i+19j≥19e，并保留从 x³⁸ 起的雅可比源。下一步在另一端提取根的前三项，再做消元。两条均未关闭。
 - [Sixfold392.Balance](../J2/Sixfold392/Balance.lean) 第 7 条的两行首项均为二次式 y(y−a) 的幂乘非零标量。另一根处用 `Perturbed.reach` 得共同三次平移后的 6i+19j≥19e。`Wedge.layers` 控制第一非零层在两端的阶，`balance` 由第 3 层的 y 次数界证明两处三次平移相消。`Band.trim` 选择二次式 V 的常数，使首一 P−V⁶ 从 x⁵ 起。下一步将两行余项写成 V 和 y 的线性组合，直接比较雅可比系数。
 - [Sixfold392.Strip](../J2/Sixfold392/Strip.lean) 已化为 `System`。记 V=quad，R=P−V⁶，S=6(Q−V⁷−zx⁴P)−7VR。两行余项从 x⁵ 起，`Band.built` 证明 R 和 S 分别由 `cells6` 的 17 项、`cells7` 的 23 项线性生成。每个单项满足两端所有次数界，已核验精确雅可比等式。下一步把等式按 V 和 y 一次列投影，比较高次系数。
+- [Sixfold392.End](../J2/Sixfold392/End.lean) 第 7 条已排除。直接按二次式和 y 的一次列比较 27 次系数，消去 22 项，最后三式推出非零乘积为零。见[推导和读取方法](lean-sixfold392.md)。`ThreeNinetyFive.track7` 单模块构建通过，公理仅三项。第 6 条从 `Sixfold392.input5` 继续。
 
 ## 390–391 次的进度
 
