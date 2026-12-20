@@ -94,6 +94,7 @@
 - [Twelve400.reduce](../J2/Twelve400/Split.lean) 第 33 条的十二重轴共五种首分，已用一次矩及二阶行列式排除 13/8 和 18/11。余 1/2 的一对六重、3/2 的三对双重和一对六重。`J2.Twelve400.Split` 增量构建通过，尚未计入已排除路径。
 - [Twelve400.Six](../J2/Twelve400/Six.lean) 第 33 条的 `Scene.six` 已排除 3/2 后的一对六重。每支再按 1/2 分成一对三重，三重末角给非零系数，经两次共轭求和得到一次矩的第 23 格非零。`J2.Twelve400.Six` 通过。余 1/2 下的六重分裂与 3/2 下的三对双重。
 - [Twelve400.Ceiling](../J2/Twelve400/Ceiling.lean) 第 33 条的三对双重分支需要高阶矩。`before_rank` 用局部二阶子式证明，前面各格全零且 `2(E+i-F)m < 4E` 时，当前格的所有正次中心矩也为零。`ceiling` 用反向主子式得到在此前各矩全零时第 j 矩次数至多 21+j。两个模块已增量核验。
+- [Twelve400.Double](../J2/Twelve400/Double.lean) 第 33 条的 `Scene.doubles` 排除 3/2 下的三对双重。`Axis.quiet` 逐格消去两处可能的轻根，`Axis.vanish` 得前八个矩通过第 29 格的零值。在第 23、26、29 格取偶次矩，`orbit_sums` 迫三组双重的首幅全零，与半斜率再分后的单根公式冲突。`J2.Twelve400.Double` 增量构建通过。只剩 `Scene … 1 28 7 [6]`，还未计入路径完成数。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
