@@ -76,6 +76,7 @@
 - [三点消元](lean-387-jet.md) 中两种混角 `Case193.impossible`、`Case241.impossible` 的正式证明已通过构建。同角例外合并后改为逐段核验，`Partial` 已构建，尚需完整核验 `Case724`。
 - [三点消元](lean-387-jet.md) 最后一份 `Case724` 六段核验已通过，三种 `Case*.impossible` 都只依赖标准三公理。`Packet` 已构建，用 xᵢ = dᵢ / fᵢ 作齐次坐标。下一步在剩余域统一仿射归一，随后接良约化和 `ShortJet`。
 - [三点消元](lean-387-jet.md) 已合并到任意特征 1789 域的 `Jet.Source.impossible`，分支及标准三公理检查通过。`Packet.affine` 同时变换 xᵢ 和 Yᵢ。下一步用 `Signed.good` 得到带良约化的配置，归一 x₀=1，由三次式和母方程证明其余坐标为单位并约化。
+- [三点消元](lean-387-jet.md) 已完成特征零桥梁 `Jet.Layout.impossible`，在二十二点配置上用 1789 处的良约化，分支构建和标准三公理检查通过。尚需从 `Three.short_jet` 推出三条交叉乘积，再由 `Three.polar` 与 `Three.derivatives` 得到 `Packet` 的其余条件。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
