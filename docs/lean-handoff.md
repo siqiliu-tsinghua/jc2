@@ -13,13 +13,13 @@
 | 384 | [44](../J2/ThreeEightyFour/Cases.lean) | [30 / 30](../J2/ThreeEightyFour/Table.lean) | 已并入 [384 次定理](lean-384.md) |
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
-| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [11 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–11 条 |
+| 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [12 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–12 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 109 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 110 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -206,6 +206,7 @@
 - [Fourteen392.LocalRows](../J2/Fourteen392/LocalRows.lean) 末行的 `OnShape.residue` 已核验。`Mix` 保留八个待消坐标、齐次坐标和五个带系数的矩。`LocalRows` 从 `Laws` 生成特征 29 下的局部方程，证明原式化简、线性组合和商运算代入。`read_u`、`mix_u`、`rep_u` 等的公理检查通过。下一步用移位系数与卷积构造九行矩阵。
 - [Fourteen392.System](../J2/Fourteen392/System.lean) 第 12 条的 `Joined_rows` 将两处 `AtRoot` 和五行矩条件转成九行，并已证明对任意非零解，主元乘积非零时有 `Joined_block` 给出的末行关系。两者独立构建与公理检查通过。用 `system p u z w h h⁻¹ η` 计算，其中 `u=p.c⁻¹`。下一步验证此矩阵在商中的值。
 - [Fourteen392.Block](../J2/Fourteen392/Block.lean) 第 12 条八份九行证书均已单独构建通过，最大一组采样约 3996 MiB。`Trial.eliminate` 已验证主元乘积和末行两份逆元足以排除 `Joined` 的非零解。该定理和末组证书公理检查通过。下一步用 `Chart.cover` 和 `Chord.joint` 给出 `Trial.eliminate` 的全部输入，再把矛盾接回 `Twelve.paired`。
+- [Fourteen392.Last](../J2/Fourteen392/Last.lean) 第 12 条已排除。`Place.chord_false` 由八份证书排除特征 29 下的两种位置。`Twelve.false` 接回特征零，`ThreeNinetyFive.track12` 关闭整条路径。两者构建通过，公理仅三项。本表 12 条至此均已排除。
 
 ## 390–391 次的进度
 
