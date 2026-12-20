@@ -328,8 +328,151 @@ def bordercase():
     out+='theorem known (h : Zeroes σ allRows) : Holds σ solved := h.modBatch solved_ok\n\nend Unit\n'
     return out
 
+
+def pack(f,d=8):
+    return sum(int(x)<<(d*i) for i,x in enumerate(f))
+
+def codes(table):
+    def mon(t):return prod(tag(a)**u for a,u in zip(gens,t))
+    return seq(f'({m},{u})' for m,u in sorted((mon(k),pack(g)) for k,g in table.items() if g))
+
+def solutions(D):return seq(f'({tag(t) if t else 0},{codes(v)})' for t,v in D)
+
+def matrix(L):return seq(seq(f'({i},{m},{pack(g)})' for i,m,g in row if g) for row in L)
+
+def ringheader(title,im):
+    return header(title,im)+'open Check.Lanes.Multiple\n\n'
+
+def parameter():
+    out=ringheader('用首层三十次方程核验后续各行','Powers Check.Lanes.Linear')
+    out+='def parameter : Plan := ⟨30,Lanes.Multiple.read 32 '+str(pack(M))+',\n    '+str(pack(-(X**125//M),64))+'⟩\n\n'
+    out+='def initial : Packed.Database := '+solutions((t,table[t]) for t in top)+'\n\n'
+    out+='''structure State (σ : ℕ → K) : Prop where
+  rows : Zeroes σ equations
+  root : Packed.Encodes (value σ 193) parameter.modulus 0
+  head : Known σ 193 initial
+
+theorem init_state (h : Zeroes σ equations) (ha : value σ 163 = 1) : State σ := by
+  have hh := Unit.full h ha
+  refine ⟨h,?_,Known.of_book ?_⟩
+  · have ht := read_ok σ 193 32 '''+str(pack(M))+'''
+    rw [show digits 193 32 '''+str(pack(M))+''' = Unit.minimal by
+      decide +kernel,Unit.root hh] at ht
+    exact ht
+  rw [show book 193 initial = Unit.solved by decide +kernel]
+  exact Unit.known hh
+
+
+def stage (n : ℕ) (db : Packed.Database) : List Lanes.Multiple.Expr :=
+  (rows n).map (Lanes.Multiple.row 107 db)
+
+theorem State.layer {n : ℕ} {db next : Packed.Database} {ls : List Mix}
+    (h : State σ) (hn : n < 16) (hs : Known σ 193 db)
+    (he : tests parameter 107 (stage n db) next ls = true) : Known σ 193 next :=
+  (hs.rows (by decide : 0 < 107) (read_rows h.rows hn)).tests h.root
+    (by decide) (by decide) he
+'''
+    return out
+
+
+def layer_proof(n,prev=''):
+    """Verify a left inverse and retain each additional compatibility condition."""
+    L,rows,mat,r,ix,rr=systems[n]
+    unk=[x for x in layer(n) if x not in gens]
+    k=len(unk)
+    assert list(rows)==([-1] if n in [3,5] else [])+list(range(n%2,23-n,2))
+    sol=[(x,table[x]) for x in unk]
+    combos=[[(j,1,z) for j,z in enumerate(v[len(L):])] for v in r[:k]]
+    for y,g in rr.items():
+        sol.append((None,dict(zip(mm(n),g))))
+        u=r[ix.index(list(rows).index(y))]
+        combos.append([(j,1,-z) for j,z in enumerate(u[len(L):])])
+    if not prev:prev='initial' if n==1 else 'db'+str(n-1)
+    out=f'def data{n} : Packed.Database := '+solutions(sol)+'\n'
+    out+=f'def db{n} := data{n} ++ {prev}\n'
+    out+=f'def witness{n} : List Mix := '+matrix(combos)+'\n\n'
+    out+=f'theorem check{n} : tests parameter 107 (stage {n} {prev}) data{n} witness{n} = true := by\n  decide +kernel\n\n'
+    if n==1:i='h.head'
+    elif n==9:i='(h.blanked hz)'
+    elif n>9:i=f'(h.got{n-1} hz)'
+    else:i=f'h.got{n-1}'
+    arg=' (hz : Small σ)' if n>=9 else ''
+    out+=f'theorem State.got{n} (h : State σ){arg} : Known σ 193 db{n} :=\n'
+    out+=f'  (h.layer (by decide : {n} < 16) {i} check{n}).append {i}\n\n'
+    return out
+
+def levels(lo,hi,dep):
+    out=ringheader(f'核验第 {lo} 至 {hi} 层的消元',dep)
+    for n in range(lo,hi+1):out+=layer_proof(n,'blank' if n==9 else '')
+    return out
+
+
+def killed():
+    """Three rows of a left inverse suffice to kill the parameters."""
+    rows,(r,lead,ix)=border(12)
+    assert len(lead)==len(mm(12))
+    order=[(i,j) for i in [8,7,6] for j in systems[i][-1]]
+    powers=[]
+    combs=[]
+    for i,x in enumerate(gens):
+        v=12//(i+1)
+        powers.append(f'({tag(x)}^{v},[])')
+        u=mm(12).index(tuple(v if i==j else 0 for j in range(3)))
+        co=[]
+        for ((n,j,t),f) in zip(rows,r[u][len(lead):]):
+            co.append((order.index((n,j)),prod(tag(g)**a for g,a in zip(gens,t)),f))
+        combs.append(co)
+    out=ringheader('四条余式迫使三个参数的幂为零','Middle Check.Lanes.Vanish')
+    out+='def powers : Packed.Database := '+seq(powers)+'\n'
+    out+='def multipliers : List Mix := '+matrix(combs)+'\n\n'
+    out+='''theorem three : tests parameter 107 (Lanes.Multiple.residual db8) powers multipliers = true := by
+  decide +kernel
+
+
+def free : List ℕ := [1063,1187,79]
+
+def Small (σ : ℕ → K) := ∀ i ∈ free, value σ i = 0
+
+theorem State.small (h : State σ) : Small σ := by
+  have hz := h.got8.residual.tests h.root (by decide) (by decide) three
+  intro i hi
+  simp only [free,List.mem_cons,List.not_mem_nil,or_false] at hi
+  rcases hi with rfl|rfl|rfl
+  · exact hz.power (n := 12) (by decide)
+  · exact hz.power (n := 6) (by decide)
+  exact hz.power (n := 4) (by decide)
+
+
+def blank : Packed.Database :=
+  [(1063,[]),(1187,[]),(79,[])] ++ Lanes.Multiple.erase free db8
+
+theorem State.blanked (h : State σ) (hz : Small σ) : Known σ 193 blank := by
+  refine Known.append ?_ (h.got8.erase hz)
+  intro r hr
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hr
+  rcases hr with rfl|rfl|rfl
+  · exact (hz 1063 (by decide)).symm
+  · exact (hz 1187 (by decide)).symm
+  exact (hz 79 (by decide)).symm
+'''
+    return out
+
+
+def finish():
+    return levels(9,15,'Small')+'''theorem all_clear : laterVars.all (Lanes.Multiple.cleared db15) = true := by
+  decide +kernel
+
+theorem State.finish (h : State σ) : ∀ i ∈ laterVars, value σ i = 0 :=
+  fun _ hi => (h.got15 h.small).cleared (List.all_eq_true.mp all_clear _ hi)
+'''
+
 if __name__=='__main__':
     assert len(border(12)[1][1])==19
     write('Recurrence',initial())
     write('First',emptycase())
     write('Powers',bordercase())
+    write('Parameter',parameter())
+    write('Early',levels(1,3,'Parameter'))
+    write('Middle',levels(4,8,'Early'))
+    write('Small',killed())
+    write('Late',finish())

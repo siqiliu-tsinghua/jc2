@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。已有[从 391 次到 395 次的归约](lean-395.md)。另有 396–398 次第 30 条、399 次第 5 条和 400 次六条可独立推进。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。已有[从 391 次到 395 次的归约](lean-395.md)。另有 396–398 次第 30 条、399 次第 5 条和 400 次五条可独立推进。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [12 / 12](../J2/ThreeNinetyFive/Table.lean) | 已核验[从 391 次到 395 次的归约](lean-395.md) |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [30 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–15、17–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 110 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 111 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -87,6 +87,7 @@
 - [NineSixteen.Model](../J2/NineSixteen/Model.lean) 第 5 条的 `Input.model` 已把两表首项系数定为 1，剪切消去 `Q[7,1]`，保持三条低阶条件且雅可比为平移坐标平方的两倍。已单编并查公理。下一步核验母方程和后继各层的消元。
 - [NineSixteen.Reduce](../J2/NineSixteen/Reduce.lean) 第 5 条的 `Model.reduce` 已把原式逐项编码并通过 `Zeroes.biproject` 约到特征 107。首层和第 1–15 层各保留一个非零系数，已单编并查公理。试算得到 30 维首层商，后续第 6–8 层四条余式在权 12 满秩。还需核验首层归一、所有消元式和结尾矛盾。
 - [NineSixteen.Powers](../J2/NineSixteen/Powers.lean) 第 5 条的 `normalize_face` 已排除首层第一系数为零，`Unit.full`、`Unit.root`、`Unit.known` 证明首层归一后第四个系数满足 30 次方程、其余首层系数都是它的多项式。通过单编和三公理检查。证书由 `tools/certificates/generate400_nine.py` 生成。余下核验商中各层和四条余式。
+- [NineSixteen.End](../J2/NineSixteen/End.lean) 第 5 条已排除。`FourHundred.track5` 在同一特征 107 的剩余域中直接核验第 1–8 层的消元，对四条余式给出三个幂的显式组合，得到三个自由量全零，再由第 9–15 层消去所有后续系数。`Check.Lanes.Multiple` 逐系数检查乘回等式，不依赖模多项式不可约。证书已再生成，`End` 单编及 `track5`、`State.finish`、`Model.impossible` 三公理检查通过。400 次余第 1、16、33–35 条。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
