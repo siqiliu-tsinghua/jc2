@@ -198,6 +198,7 @@
 - [Fourteen392.Chord](../J2/Fourteen392/Chord.lean) 第 12 条双四重根。`Twin.group` 将 29 位分为同组 1 单 5 补或 3 单 8 补两型。`Paired29.chord` 保留近单根的实际立方幅、位置和五个矩，已构建且仅三公理。远端可能有 2 单 3 补的总权零组，故 `Paired29.far` 证明带 (i−1)⁻⁴ 的乘积为小量，不要求无权质量为小量。接下来保留同组位置多项式的常数分子方程。
 - [Fourteen392.Positions](../J2/Fourteen392/Positions.lean) 第 12 条双四重根已由 `Twelve.paired` 归约为如下两个剩余域问题（仅三公理）。在特征 29，给定 `Chord V Y R j`，令 L = sites V Y，须排除 `V.card=1` 与 `Positions 1 5 L`，或 `V.card=3` 与 `Positions 3 8 L`。`pairedForm` 给出位置分子恒定且非零。下一步用反序缺项消去补点多项式，再把公共方程和立方律消至矛盾。
 - [Fourteen392.PlaceRows](../J2/Fourteen392/PlaceRows.lean) 第 12 条的两种位置方程已消去补点多项式。`Place.Single.data` 取一次式的常数项得到六次关系，`Place.Three.data` 取三次式的三个系数得到三条关系。两者构建通过且只用三项标准公理。下一步核验三元消元，再用 `Chord.joint` 和近单根立方等式排除两个分支。
+- [Fourteen392.PlaceResult](../J2/Fourteen392/PlaceResult.lean) 第 12 条双四重的位置消元完成。`Place.three` 证明三次式的一次项系数满足 81 次首一方程，并显式恢复另两个系数。`Place.single` 给出单点六次首一方程。生成脚本复跑逐文件一致，两条定理单独构建及公理检查通过。仍须排除带两个角、相对九次尺度和单根立方幅的线性系统。
 
 ## 390–391 次的进度
 

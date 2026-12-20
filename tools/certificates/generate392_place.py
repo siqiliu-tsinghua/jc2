@@ -9,7 +9,6 @@ from pathlib import Path
 from contextlib import redirect_stdout
 from math import prod
 import flint as fl
-from itertools import product
 from functools import lru_cache
 p = 29
 R = fl.fmpz_mod_poly_ctx(p)
@@ -193,5 +192,111 @@ def layers():
     start(1, 5, 'Single')
     print()
     start(3, 8, 'Three')
+
+
+def falls():
+    """At each degree, retain only pivots which cannot be obtained a degree earlier.
+ This keeps the database small even when the elimination matrix grows.
+ """
+    data = F[:]
+    extra = []
+    for N in [15, 16]:
+        while True:
+            H = rref(data, N, proof=True)
+            P = {v for v, g, h in rref(data, N - 1)}
+            add = [(g, h) for v, g, h in H if weight(v) < N and v not in P]
+            if not add:
+                break
+            data += [g for g, h in add]
+            extra += add
+    basis = sorted(set(mons(d, N)) - {v for v, g, h in H})
+    assert len(basis) == 81
+    rb = {v: (g, h) for v, g, h in H}
+    border = {}
+    for i, j, k in basis:
+        v = (i, j + 1, k)
+        if v not in basis:
+            border[v] = len(extra) + 3
+            extra.append(rb[v])
+    return (basis, border, extra)
+
+
+def prev(i):
+    return 'Three.base' if i == 0 else f'db{i}'
+
+
+def row(i, g, h):
+    print(f'def line{i} : Check.Sum := {pol(g)}')
+    print(f'def cert{i} : Combo := {combo(h, i + 2)}')
+    print(f'def db{i} := line{i} :: {prev(i - 1)}')
+    print(f'theorem valid{i} : modProof 29 {prev(i - 1)} (0,0,line{i}) cert{i} = true := by\n  decide +kernel\n')
+
+
+def stage(title, dep, E, lo, hi):
+    header(title, dep)
+    for i in range(lo, hi + 1):
+        row(i, *E[i - 1])
+    print(f'theorem rows{hi} (h : Zeroes σ {prev(lo - 1)}) : Zeroes σ db{hi} := by')
+    for i in range(lo, hi + 1):
+        print(f'  have h := step h valid{i}')
+    print('  exact h')
+
+
+def powers(basis, border, extra):
+    """Reduce b^n one step at a time. The last two rows recover a,c."""
+    zero = (0, 0, 0)
+
+    def value(f):
+        assert set(f.monoms()) <= set(basis)
+        return [int(f[v]) for v in basis]
+    u = T.constant(1)
+    arr = []
+    labels = {}
+    for n in range(1, 82):
+        arr.append(value(u))
+        h = []
+        if n - 1 in labels:
+            h.append(((labels[n - 1], (0, 1, 0)), 1))
+        u *= b
+        for v, i in border.items():
+            if (z := int(u[v])):
+                g = extra[i - 3][0]
+                u -= z * g
+                h.append(((i, zero), z))
+        if h and n != 81:
+            labels[n] = len(extra) + 3
+            extra.append((b ** n - u, h))
+    inv = fl.nmod_mat(arr, p).inv()
+
+    def expand(f):
+        w = (fl.nmod_mat([value(f)], p) * inv).tolist()[0]
+        s = sum((int(wi) * b ** i for i, wi in enumerate(w)))
+        cert = [((labels[i], zero), -int(wi) % p) for i, wi in enumerate(w) if i in labels and wi]
+        return (s, cert)
+    s, cert = expand(u)
+    extra.append((b ** 81 - s, h + cert))
+    for f in (a, c):
+        s, cert = expand(f)
+        extra.append((f - s, cert))
+    return extra
+
+
+def parameters(E):
+    """Lists used by PlaceResult, in ascending powers."""
+    p3 = R([int(E[-3][0][0, k, 0]) for k in range(82)])
+    a3 = -R([int(E[-2][0][0, k, 0]) for k in range(81)])
+    c3 = -R([int(E[-1][0][0, k, 0]) for k in range(81)])
+    p1 = R([int(pos(L[:2], 5)[1][0][k, 0, 0]) for k in range(7)])
+    p1 = p1.monic()
+    ang = R([8, 16, 15, 4, 2])
+    return (p1, p3, a3, c3)
 if __name__ == '__main__':
     write('PlaceRows', layers)
+    B, bb, E = falls()
+    write('PlaceFall', lambda: stage('三元消元的十一个降次关系', 'PlaceRows', E, 1, 11))
+    write('PlaceBorder', lambda: stage('一次项系数乘法的二十八个边界关系', 'PlaceFall', E, 12, 39))
+    powers(B, bb, E)
+    write('PlacePowers', lambda: stage('由一次项系数的幂恢复另外两个系数', 'PlaceBorder', E, 40, 116))
+    p1, p3, a3, c3 = parameters(E)
+    for tag, f in zip(['oneP', 'threeP', 'threeA', 'threeC'], [p1 - x ** 6, p3 - x ** 81, a3, c3]):
+        print(f'def {tag} : List ℤ := ' + lean((str(t) for t in f.coeffs())) + '\n')
