@@ -25,6 +25,7 @@
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
 - [FourSide](../J2/FourHundred/FourSide.lean) 第 15 条已排除。`side_series_custom` 允许逐根验证中间层的留数消失。第 23 格在四重根分裂后落到第 3 格或第 1 格，两者都早于首项，传到内层第 5 格后与 `TwoTwentyFour.eighth_local` 矛盾。`track15` 和两个分裂引理单独构建与公理检查通过。
 - [DoubleCovers](../J2/FourHundred/DoubleCovers.lean) 第 7、9 条已排除。共同的斜率 5 中间层上非零根均轻，水平零值从第 123、43 格传至二重覆盖的第 16、6 格，分别用双轨三重根与 4:5 四重根定律完成。两条单独构建与公理检查通过。
+- [SixteenMoments](../J2/FourHundred/SixteenMoments.lean) 第 19 条已核验外层第 22–24 格传至内层第 5 格后给出前三个零矩，见 `Sixteen.Step.test`。`Nineteen` 仍在等待 `TripleSixteen` 的有限域证书重新编译，暂未计入已排除路径。
 
 ## 392–395 次的进度
 - [DoubleAngle](../J2/ThreeNinetyFive/DoubleAngle.lean) 第 4 条已排除，`track4` 单独构建和公理检查通过。`Q⁴/P⁶` 第 17 格给出两个零矩，三个二重根的 `x³ F'(x)` 互异，终角的二次关系至多允许两个值。
