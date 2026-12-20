@@ -59,6 +59,7 @@
 - [Pair](../J2/ThreeNinetyEight/Pair.lean) 从公共行的二次换元得到外层的一对六重根，同时归一化内外坐标并接入 `SeventeenPair.Frame.impossible`，排除第 26 条。`J2.ThreeNinetyEight.Pair` 构建和 `track26` 三公理检查通过。
 - [TripleJet](../J2/ThreeNinetyEight/TripleJet.lean) 第 23、24 条的三重根分支在 7∶2 终角有压缩次数 7 和 9。`GD.JetSome` 支持联合非消失检验，`TripleJet.test` 已在特征 47 同时检验五次根的第 2、3 个系数，7 步消元、482 项乘子。既有单系数接口保留，`FiveJet` 复编通过。待证全局矩到第 21 格都为零。
 - [Fives](../J2/ThreeNinetyEight/Fives.lean) 第 23、24 条已排除。由二次轨道对二重以上和三重以上的位置分别计数，在两种重数可以共存时仍可证明第 0–21 格矩消失。读第 16 格排除二重根，读第 14、21 格与 `TripleJet` 联合检验矛盾。分支构建与两个 `track` 的三公理检查均通过。
+- [TwentyTwoRead](../J2/ThreeNinetyEight/TwentyTwoRead.lean) 已核验第 51、52 条外列的公共指标、根重数界与指标 99 下的分裂。`early_four`、`late_four` 在 3+1 分裂给出第 28 阶首项，`early_six`、`late_six` 在 5+1 分裂给出第 25 阶首项。新增 [Chart.jet_gap](../J2/Poles/JetGap.lean) 可在未同步归一化的子图上应用终角证书。四个局部定理均仅依赖标准三公理。下一步是先后分离六重根与四重根，再处理第 52 条的指标 33、77。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。
