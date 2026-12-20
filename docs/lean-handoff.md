@@ -191,6 +191,7 @@
 - [Fourteen392.Double](../J2/Fourteen392/Double.lean) 第 12 条的单四重根情形已完全排除。`noSeven` 对 1、6、7、10 次因子分别从范数得到单根位置的第 6、18、42、50 次 Frobenius 固定性，与角方程矛盾。`Twelve.double` 已把十二重点归约到四重根 0 和另一个非零四重根，公理检查仅有标准三项。下一步使用总次数 12 和 `single` 得到四个单根，处理这最后一种分解。
 - [Fourteen392.Twin](../J2/Fourteen392/Twin.lean) 第 12 条双四重根。`Twelve` 补齐由 `Cluster.top` 传下的两条次数界，已重编译经过 `Double` 的依赖链。`Twelve.twin` 同时缩放两输出及所有根，在 0 和 1 各有一个四重根，其余单根集 `u` 恰有四个元素，保留五条留数约束。下一步做第一变分原函数和双点的角展开。
 - [Fourteen392.CommonFourth](../J2/Fourteen392/CommonFourth.lean) 第 12 条双四重根。`Twin.polynomial` 把第一变分写成两点共用的次数至多 6 的多项式 H。`Twin.normal` 消掉前三阶差，`Normal.fourth` 给出第四阶差为同一个常数乘 f 的十次幂。两模块已单独构建。接下来在 0 和 1 处各取角展开，用这两个公共量和五条留数方程连接。
+- [Fourteen392.Duet](../J2/Fourteen392/Duet.lean) 第 12 条双四重根。`Normal.duet` 同时给出两处角展开和五条留数方程，第一变分共用次数至多 6 的 S，第四阶共用 c。四单根的立方律及平移引入的二项式系数均已核对。模块构建通过且定理仅三公理。下一步按首角正规化两点，消元到各阶系数的线性关系。
 
 ## 390–391 次的进度
 
