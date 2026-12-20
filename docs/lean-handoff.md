@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [6 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [46 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–33、35–41、44–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [23 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–11、13–15、17–21、25–27、30–32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [24 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–21、25–27、30–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 93 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 94 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -40,6 +40,7 @@
 - [FiveProbe](../J2/FourHundred/FiveProbe.lean) 排除第 3 条。两处五重根只容许斜率 5、9/2 的分裂。用一次权消去另一处的贡献，将第 67 阶的零值读成内层第 12 阶的矛盾。`Five.impossible` 已单独构建并核验公理。
 - [Ten](../J2/FourHundred/Ten.lean) 第 10 条已排除。`P²/Q` 在外层第 53 阶的一次矩只来自原点的十五重根。传入内层第 10 阶，两个七重根的贡献相同，与 `SevenPair.at_seven` 的非零结论矛盾。模 29 的五次系数证书由 `generate250.py` 生成。四个模块及七项三公理检查通过。
 - [TwentyFive](../J2/FourHundred/TwentyFive.lean) 第 25、26 条共用 `twentyFiveSix`。剩余水平质量 15 不影响 `Q/P` 第 6 阶的前三个矩。二次矩减去零次矩的倍数后，两根处各得到一次零矩，与 `NineBranches.seven_pole` 矛盾。两模块构建及五项三公理检查通过。
+- [Twelve](../J2/FourHundred/Twelve.lean) 的 `FourHundred.track12` 排除第 12 条。六重根在斜率 3/2 分成三对单根。`SixAngle` 从 5∶8 的 7/4 终角算出每个单根第七项的三次方，推广 `TwoHundred.Pairs.no_sum_at` 后，`Six.critical` 证明原坐标第 32 项首次非零。另一侧重数至多 2，外层 `Q/P` 零次矩迫使第 32 项为零。三个新模块和复用旧接口的 `TwoFifty.Pairs` 已构建，关键引理与结论仅依赖三项标准公理。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。

@@ -58,15 +58,16 @@ theorem Pairs.reps (h : Pairs f) :
   obtain ⟨c,rfl,hc,hc₁,hc₂⟩ := make z (by simp [he])
   exact ⟨a,b,c,hxy,hxz,hyz,six_distinct ha hb hc hxy hxz hyz,ha₁,ha₂,hb₁,hb₂,hc₁,hc₂⟩
 
-theorem Pairs.no_sum {r : ℕ} {α d t : K}
+theorem Pairs.no_sum_at {r i N : ℕ} {α d t : K}
     (h : Pairs f) (hm : f.Monic) (hf : f.natDegree = 6)
     (hα : α ≠ 0) (hb : border P = C α*f^r) (hr : 0 < r)
     (hp : mirror P = P) (hq : mirror Q = Q)
-    (he : AtIndex P Q (r*6) 160 3 0) (hd : d ≠ 0) (ht : t ≠ 0)
-    (hc : ∀ z v : K, f.rootMultiplicity z = 1 → Value (center z P) (center z Q) r 160 3 v →
+    (he : AtIndex P Q (r*6) N i 0) (hn : Even N) (hi : i < N) (ht' : Odd i)
+    (hd : d ≠ 0) (ht : t ≠ 0)
+    (hc : ∀ z v : K, f.rootMultiplicity z = 1 → Value (center z P) (center z Q) r N i v →
       Cubic.p (z^2/d) = 0 ∧ v^3 = t*Cubic.q (z^2/d)) : False := by
-  obtain ⟨a,b,c,hab,hac,hbc,hn,ha₁,ha₂,hb₁,hb₂,hc₁,hc₂⟩ := h.reps
-  obtain ⟨v,hs,hv⟩ := he.all_roots hb hα hm hf hr (by decide) (by decide) hn
+  obtain ⟨a,b,c,hab,hac,hbc,hnd,ha₁,ha₂,hb₁,hb₂,hc₁,hc₂⟩ := h.reps
+  obtain ⟨v,hs,hv⟩ := he.all_roots hb hα hm hf hr (by decide) hi hnd
     (by
       intro z hz
       simp at hz
@@ -79,8 +80,7 @@ theorem Pairs.no_sum {r : ℕ} {α d t : K}
     have hb := hv (-z) hm'
     rw [hz,mul_one] at ha
     rw [hz',mul_one] at hb
-    exact ⟨(hc z _ hz ha).1,(hc z _ hz ha).2,ha.paired hb hp hq hr
-      (by decide) (by decide) (by decide)⟩
+    exact ⟨(hc z _ hz ha).1,(hc z _ hz ha).2,ha.paired hb hp hq hr hn hi ht'⟩
   obtain ⟨ha,ha',ea⟩ := pair a ha₁ ha₂ (by simp) (by simp)
   obtain ⟨hb,hb',eb⟩ := pair b hb₁ hb₂ (by simp) (by simp)
   obtain ⟨hc,hc',ec⟩ := pair c hc₁ hc₂ (by simp) (by simp)
@@ -88,6 +88,15 @@ theorem Pairs.no_sum {r : ℕ} {α d t : K}
   have inj {x y : K} (h : x ≠ y) : x/d ≠ y/d := mt (div_left_inj' hd).mp h
   exact Cubic.no_sum ha hb hc (inj hab) (inj hac) (inj hbc) ht
     ha' hb' hc' (by linear_combination hs/2)
+
+theorem Pairs.no_sum {r : ℕ} {α d t : K}
+    (h : Pairs f) (hm : f.Monic) (hf : f.natDegree = 6)
+    (hα : α ≠ 0) (hb : border P = C α*f^r) (hr : 0 < r)
+    (hp : mirror P = P) (hq : mirror Q = Q)
+    (he : AtIndex P Q (r*6) 160 3 0) (hd : d ≠ 0) (ht : t ≠ 0)
+    (hc : ∀ z v : K, f.rootMultiplicity z = 1 → Value (center z P) (center z Q) r 160 3 v →
+      Cubic.p (z^2/d) = 0 ∧ v^3 = t*Cubic.q (z^2/d)) : False :=
+  h.no_sum_at hm hf hα hb hr hp hq he (by decide) (by decide) (by decide) hd ht hc
 
 theorem Stage.no_pairs (s : Stage P Q f) (h : Pairs f)
     (he : AtIndex (child P) (upper Q) (3*6) 160 3 0) : False := by
