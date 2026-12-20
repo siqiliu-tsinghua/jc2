@@ -40,6 +40,7 @@
 - [Eleven/Contract](../J2/ThreeNinetyOne/Eleven/Contract.lean) 及 [Pure](../J2/ThreeNinetyOne/Eleven/Pure.lean) 为第 11 条保留 49 倍格的欧拉方程，并在特征 7 排除非恒定的纯幂对 (t⁴,t⁵)。`Eleven.relation`、`Eleven.pure` 已核验公理。目标是从终角 5 f′g−4 fg′=λX⁴⁸、次数 22、27，证明 f 的四次根第 6、7 格不同时为零，用于排除反向早分裂。还要处理保持至零高和晚分裂。
 - [Eleven/Orders](../J2/ThreeNinetyOne/Eleven/Orders.lean) 及 [Shapes](../J2/ThreeNinetyOne/Eleven/Shapes.lean) 已核验 `Model.shape`。49 整除每处 5i−4j，正负各至多一处。写 L=1+aX，M=1+bX，余部是 t⁴、t⁵。小行的额外因子可能为 L²²、L²、L¹³、L³ 或 L¹³M³。接下来核验四次根第 6、7 格，L¹³ 需再用收缩方程。
 - [Eleven/Seventh](../J2/ThreeNinetyOne/Eleven/Seventh.lean) 及 `Quadratic`、`Plus` 合并五类，证明特征七下 `Model.detect`，即 `f^37` 的第 6、7 项不同时消失。正差 49 时两项为零给出 `t=1+4aX+2a²X²`，收缩方程的第 2 项回读原第 98 项，得 `20a^98=2a^98` 矛盾。三文件构建和关键定理公理检查通过。下一步用整化传回特征零的四次根，再处理反向分裂。
+- [Eleven/Nonzero](../J2/ThreeNinetyOne/Eleven/Nonzero.lean) 用 `G/F` 在八阶截断中整化四次根，传回特征零的 `nonzero`。对 `Terminal 4 5 11 2 49` 和任一 `Jet 1 4 8 f s`，有 `s.coeff 6 ≠ 0 ∨ s.coeff 7 ≠ 0`。构建及公理检查通过。要继续把这两个系数与早分裂的零矩相接，保留整组不分、宽 5 分两组两种情况。
 
 ## 385–389 次的合并结果
 
