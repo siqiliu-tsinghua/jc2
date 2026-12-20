@@ -26,7 +26,7 @@ def Early (P Q F : Plane K) (k : ℕ) :=
   ∀ ⦃j p i : ℕ⦄ ⦃v : K⦄, p ≤ k → i < 12+2*p → Mark P Q (y K^j*F^p) i v → v = 0
 
 def Skew (P Q F : Plane K) :=
-  ∀ ⦃j p : ℕ⦄ ⦃v : K⦄, Leading P Q F j p v → (j+2*p)%4 ≠ 2 → v = 0
+  ∀ ⦃j p : ℕ⦄ ⦃v : K⦄, p ≤ 4 → Leading P Q F j p v → (j+2*p)%4 ≠ 2 → v = 0
 
 theorem Input.singular (s : Input P Q B f J M) (hg : Rank G 4)
     (hh : h+1 ≤ 12) (hi : i < 1024) (hv : 33*(h+1)+(h+1)*(h+1) < 3*i)

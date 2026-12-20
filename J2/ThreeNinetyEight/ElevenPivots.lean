@@ -31,7 +31,7 @@ theorem Input.seven (s : Input P Q B f J M) (hg : Rank G 4)
     rcases h i j hij with h|h
     · rw [h] at ht
       exact h₁ _ _ ht
-    exact hk ht h
+    exact hk (by unfold total; omega) ht h
   obtain ⟨i,hi⟩ := pivot ha π (by decide +kernel) hu
   have ht := hb i (π i)
   rw [hi] at ht
@@ -61,7 +61,7 @@ theorem Input.twelve (s : Input P Q B f J M) (hg : Rank G 4)
       exact h₁ _ _ ht
     · rw [h] at ht
       exact h₂ _ _ ht
-    exact hk ht h
+    exact hk (by unfold total; omega) ht h
   obtain ⟨i,hi⟩ := pivot ha π (by decide +kernel) hu
   have ht := hb i (π i)
   rw [hi] at ht
