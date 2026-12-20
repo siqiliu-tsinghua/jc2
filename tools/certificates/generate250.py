@@ -39,6 +39,17 @@ def sequence(name, polys):
             '  | _ => []\n\n')
 
 
+def cancel_power(mult, x):
+    """Only the leading coefficient is known to be nonzero."""
+    if mult == x:
+        return 'hx'
+    rest, rem = divmod(mult, x)
+    assert rem == 0 and rest > 0
+    proof = cancel_power(rest, x)
+    return (f'(by rw [show {mult} = {x}*{rest} by decide,value_mul]; '
+            f'exact mul_ne_zero hx {proof})')
+
+
 def generate(name, r, s, e, d, p=31, directory="TwoFifty", *, ratio=(5, 4)):
     m, n = ratio
     steps, g, v = solve(m, n, r, s, e, d, p, 19)
@@ -94,10 +105,7 @@ variable {{K : Type*}} [Field K] [CharP K {p}] {{σ : ℕ → K}}
 """
     prev, proof = 'rows', 'h'
     for i, (mult, row, sol) in enumerate(steps, 1):
-        assert mult in (x, x*x)
-        cancel = 'hx' if mult == x else (
-            f'(by rw [show {mult} = {x}*{x} by decide,value_mul]; exact mul_ne_zero hx hx)'
-        )
+        cancel = cancel_power(mult, x)
         j = i-1
         terms = [(j+t if t < r else j+r-1-t, mon, a) for t, mon, a in sol]
         out += f"""def row{i} : Check.Sum := {literal(row)}
@@ -133,3 +141,7 @@ if __name__ == '__main__':
     generate('Third', 6, 7, 1, 3, directory='ThreeTwentyThree')
     generate('HalfJet', 5, 6, 2, 3, directory='Nine375')
     generate('QuintJet', 5, 11, 2, 3, p=47, directory='ThreeSeventyNine', ratio=(9, 4))
+    generate('ElevenJet', 3, 11, 1, 2, p=23, directory='ThreeNinetyFive', ratio=(7, 2))
+    generate('SevenJet', 4, 7, 1, 1, p=53, directory='ThreeNinetyEight', ratio=(12, 7))
+    generate('FiveJet', 5, 6, 1, 1, p=59, directory='ThreeNinetyEight', ratio=(11, 9))
+    generate('ThirdJet', 3, 7, 1, 1, p=29, directory='ThreeNinetyEight', ratio=(9, 4))
