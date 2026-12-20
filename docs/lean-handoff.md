@@ -86,6 +86,7 @@
 - [DoubleOctuple.Moment](../J2/DoubleOctuple/Moment.lean) 第 12 条已证两处中心 `A,B` 的终端界分别是 `x^262 ∣ zoom 13 3 (slide A P)` 和 `x^393 ∣ zoom 13 3 (slide A Q)`，乘中心因子后留数到 52 阶均为零。全局 `M₀=0`、`M₁=vX^48` 且 `v≠0`，由 `M₂` 推出 `A+B` 的 3、4 次系数为零。下一步取 `D=(A+B)/2 mod X^5`、`p=(A-D)^2 mod X^5`，将 `P,Q` 对 `(y-D)^2-p` 取余，比较雅可比的 214 阶。
 - [两个十五重根的局部矩](../J2/TwinFifteen/Read.lean) 第 19 条的共同指标为 78。两个十五重根各在深度 1 分出一个八重根和七个单根，八重根在相对深度 1/3 终止。已核验单根在所需范围内无贡献，八重根的零次与三次权由第三、四格非零证书控制。待接六阶 Hankel 行列式，比较正读 130 和反读上界 129。
 - [EightBox](../J2/ThreeEightyNine/EightBox.lean) 为第 46 条证明 `no_box_of_slice`。利用平方分解约束八重根总数，用 `X^4*W ∣ D^4` 把次数下界从 163 提到 167，允许第五片次数达到 66。保留 `shift_degree` 和 `no_box`，新增引理和旧接口已构建并核对三公理。仍需从原坐标推出低阶子式消失并处理三处八重根。
+- [EightOrbits.Select](../J2/EightOrbits/Select.lean) 第 49 条的公共指标为 110，`Sheet.lower` 给出二阶起的反向平移，使两总次数至多为 66、99。`nineteen` 不作平移就把原点 9 份控制到宽 19/6。`Sheet.select` 把第 36、40、44、48 格的四个带权余式移到 24 重根处，尚需构造权、读出内层并消元。已构建并核对标准三公理。
 
 ## 399 次的进度
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
