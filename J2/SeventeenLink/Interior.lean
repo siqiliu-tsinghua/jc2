@@ -19,9 +19,9 @@ open Seventeen
 variable {Z : K[X]}
 
 /-- The low coefficients coming from the two variations at the marked point. -/
-structure Inside (P : Plane K) (F S Z : K[X]) (z d : K) : Prop where
+structure Inside (P : Plane K) (F S Z : K[X]) (z d : K) (n : ℕ := 4) : Prop where
   first : border P = X^34*(X^2-1)^4
-  degree : Z.natDegree ≤ 4
+  degree : Z.natDegree ≤ n
   primitive : coeffX P 1 = X^31*firstOp ((X^2-1)^2) Z
   odd : entry P 1 32 = 0
   high : entry P 1 33 = 34*z+29*(-1/8)*F.coeff 1
@@ -35,7 +35,7 @@ structure Inside (P : Plane K) (F S Z : K[X]) (z d : K) : Prop where
   seventh : S.coeff 7 ≠ 0
   anchor : z*S.coeff 6+5*(-1/8)*S.coeff 7 = 0
   correct : d*S.coeff 7 = -4*z*S.coeff 7-8*(-1/8)*S.coeff 8
-  pass : Pass F S
+  site : ∃ (Q : Plane K) (G : K[X]) (u J : K), Site P Q F G S u J
 
 theorem inner₂ (h : Site P Q F G S u J) :
     (border (Seventeen.ramify 34 P)).coeff 28 = u^2*F.coeff 2 := by
@@ -70,13 +70,13 @@ theorem variation₂ (h : Site P Q F G S u J) (hu : u = 1)
 
 variable [IsAlgClosed K]
 
-theorem Gap.inside (h : Gap 27 1 21 27 3 U V P Q) (g : Marked 21 P Q f J)
-    (hr : f.rootMultiplicity 1 = 2) (hw : (border U).rootMultiplicity 1 = 12)
-    (he : M.eval 0 = 1) (ht : Bound (inward 4 1) (translateY M U) (-48)) :
-    ∃ F S Z z, Inside P F S Z z (-(M.coeff 2)) := by
+theorem inside_of_moments (g : Marked 21 P Q f J) (hr : f.rootMultiplicity 1 = 2)
+    (hh : (coeffX P 1).natDegree ≤ 39+n)
+    (ht : ∀ T, Values P Q T → T 7 2 = 0 ∧ T 7 1 = 0 ∧ T 8 4 = d*T 7 3) :
+    ∃ F S Z z, Inside P F S Z z d n := by
   obtain ⟨T,tt⟩ := Marked.table g
   obtain ⟨F,G,S,a⟩ := g.site
-  obtain ⟨h₂,h₁,h₄⟩ := h.moments g hw he ht tt
+  obtain ⟨h₂,h₁,h₄⟩ := ht T tt
   obtain ⟨z,v,c,hv,hz,hd⟩ := tt.corrected a h₂ h₁ h₄
   have hs := tt.quiet a h₂
   obtain ⟨R,b⟩ := g.tail
@@ -88,10 +88,6 @@ theorem Gap.inside (h : Gap 27 1 21 27 3 U V P Q) (g : Marked 21 P Q f J)
     norm_num [sq,convolution,Finset.sum_range_succ,coeff_X,coeff_one]
   rw [hc,hu] at hb
   obtain rfl : v = -1/8 := by linear_combination -hb/16
-  have hh : (coeffX P 1).natDegree ≤ 39+4 := by
-    have hz' := zoom_degree U (42+1)
-    rw [show zoom 1 1 U = x K^42*P from h.first,coeffX_pad] at hz'
-    exact hz'
   obtain ⟨Z,hZ,hP⟩ := g.first_row_le a b hh
   have hh₁ := (a.high hv).2
   rw [hu,one_pow,mul_one,mul_one] at hh₁
@@ -100,10 +96,19 @@ theorem Gap.inside (h : Gap 27 1 21 27 3 U V P Q) (g : Marked 21 P Q f J)
   rw [hh₁,hu,hp,hc] at hq
   obtain ⟨h₂₈,h₃₀⟩ := variation₂ a hu hv
   refine ⟨F,S,Z,z,?_,hZ,hP,?_,hh₁,deep₂ a,h₂₈,?_,h₃₀,hp,?_,
-    a.jet.sixth,a.jet.seventh,hz,hd,tests a.term a.jet.jet⟩
+    a.jet.sixth,a.jet.seventh,hz,hd,⟨Q,G,_,J,a⟩⟩
   · rw [g.first,b.factor,mul_pow,← pow_mul,← pow_mul]
   · rw [← row_entry (d := 34) (i := 1) a.p (by decide),hs,coeff_zero]
   · rw [← row_entry (d := 34) (i := 1) a.p (by decide),hs,coeff_zero]
   · linear_combination hq/17
+
+theorem Gap.inside (h : Gap 27 1 21 27 3 U V P Q) (g : Marked 21 P Q f J)
+    (hr : f.rootMultiplicity 1 = 2) (hw : (border U).rootMultiplicity 1 = 12)
+    (he : M.eval 0 = 1) (ht : Bound (inward 4 1) (translateY M U) (-48)) :
+    ∃ F S Z z, Inside P F S Z z (-(M.coeff 2)) := by
+  refine inside_of_moments g hr ?_ (fun _ => h.moments g hw he ht)
+  have hz := zoom_degree U (42+1)
+  rw [show zoom 1 1 U = x K^42*P from h.first,coeffX_pad] at hz
+  exact hz
 
 end J2.SeventeenLink

@@ -15,12 +15,12 @@ variable {K : Type*} [Field K]
 variable {Z Y : K[X]}
 
 namespace Inside
-variable (h : Inside P F S Z z d)
+variable (h : Inside P F S Z z d n)
 include h
 
-theorem reduced_degree (hy : coeffX P 2 = X^28*((X^2-1)^2*Y))
-    (hd : (24*border P*coeffX P 2-11*(coeffX P 1)^2).natDegree ≤ 78) :
-    (reduced Z Y).natDegree ≤ 4 := by
+theorem reduced_degree_le (hy : coeffX P 2 = X^28*((X^2-1)^2*Y))
+    (hd : (24*border P*coeffX P 2-11*(coeffX P 1)^2).natDegree ≤ 74+k) :
+    (reduced Z Y).natDegree ≤ k := by
   have he : 24*border P*coeffX P 2-11*(coeffX P 1)^2 =
       X^62*(X^2-1)^6*reduced Z Y := by
     rw [hy,h.first,h.factor,reduced]
@@ -35,6 +35,10 @@ theorem reduced_degree (hy : coeffX P 2 = X^28*((X^2-1)^2*Y))
   rw [he,natDegree_mul (mul_ne_zero hv hw) hz,natDegree_mul hv hw,
     natDegree_X_pow,natDegree_pow,ht] at hd
   omega
+
+theorem reduced_degree (hy : coeffX P 2 = X^28*((X^2-1)^2*Y))
+    (hd : (24*border P*coeffX P 2-11*(coeffX P 1)^2).natDegree ≤ 78) :
+    (reduced Z Y).natDegree ≤ 4 := h.reduced_degree_le hy hd
 
 variable [CharZero K]
 
@@ -69,7 +73,7 @@ theorem evaluate_four (hh : f.natDegree ≤ 4) (h₁ : f.coeff 1 = 0) :
 
 variable [CharZero K]
 
-theorem Inside.incompatible (h : Inside P F S Z z d)
+theorem Inside.incompatible [IsAlgClosed K] (h : Inside P F S Z z d)
     (hv : (24*border P*coeffX P 2-11*(coeffX P 1)^2).natDegree ≤ 78)
     (hl : 12*d = 21*Z.coeff 2+4*Z.coeff 4)
     (h₁ : Contact (coeffX P 2) Z 1) (h₂ : Contact (coeffX P 2) Z (-1)) : False := by
@@ -83,7 +87,8 @@ theorem Inside.incompatible (h : Inside P F S Z z d)
   rw [e₂,a₂] at hneg
   rw [e₃,a₁,a₃] at kpos
   rw [e₄,a₂,a₄] at kneg
-  refine scalar_test h.pass h.sixth h.seventh h.anchor h.correct h.base h.move hl h₀ hq rfl rfl ?_
+  obtain ⟨_,_,_,_,site⟩ := h.site
+  refine scalar_test (tests site.term site.jet.jet) h.sixth h.seventh h.anchor h.correct h.base h.move hl h₀ hq rfl rfl ?_
   apply interpolation (b := Z.coeff 3) (r := (reduced Z Y).coeff 3) (s := (reduced Z Y).coeff 4)
   · linear_combination hpos
   · linear_combination hneg
@@ -97,7 +102,7 @@ theorem Gap.exclude [IsAlgClosed K] (h : Gap 27 1 21 27 3 U V P Q)
   obtain ⟨F,S,Z,z,hz⟩ := h.inside g hr hw he ht
   have hh := h.conic_degree he ht
   exact hz.incompatible (h.variance_degree he ht)
-    (hz.relation (M.coeff 1) (by rwa [neg_neg]))
+    (hz.relation (by decide) (M.coeff 1) (by rwa [neg_neg]))
     (h.contact g hz (by simp)) (h.contact g hz (by simp))
 
 end J2.SeventeenLink

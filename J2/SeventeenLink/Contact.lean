@@ -50,8 +50,9 @@ structure Contact (f Z : K[X]) (r : K) : Prop where
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Gap.contact (h : Gap 27 1 21 27 3 U V P Q) (g : Seventeen.Marked 21 P Q f J)
-    (s : Inside P F S Z z d) (hr : r^2 = 1) : Contact (coeffX P 2) Z r := by
+theorem contact_of_flux (g : Seventeen.Marked 21 P Q f J)
+    (hf : GD.fluxRow 12 18 P Q = 0)
+    (s : Inside P F S Z z d n) (hr : r^2 = 1) : Contact (coeffX P 2) Z r := by
   obtain ⟨h₀,h₄,h₅⟩ := base_jets hr s.first
   obtain ⟨h₁,h₃,h₄'⟩ := first_jets hr s.factor
   have hs : Starts (center r P) 4 := by
@@ -67,7 +68,7 @@ theorem Gap.contact (h : Gap 27 1 21 27 3 U V P Q) (g : Seventeen.Marked 21 P Q 
   have hj : localJac 12 18 (center r P) (center r Q) = MvPolynomial.C J*x K^28 := by
     have he : localJac 12 18 P Q = MvPolynomial.C J*x K^28 := g.equation
     rw [center,localJac_subst_y,he]; simp [y]
-  obtain ⟨a,B,he,hm⟩ := straight hs g.jn hj (by rw [GD.flux_center,h.flux,zero_comp])
+  obtain ⟨a,B,he,hm⟩ := straight hs g.jn hj (by rw [GD.flux_center,hf,zero_comp])
   obtain ⟨ht,hv⟩ := shifted he hm
   rw [h₃,h₄] at ht
   obtain rfl : a = Z.eval r/2 := by linear_combination ht/64
@@ -84,6 +85,10 @@ theorem Gap.contact (h : Gap 27 1 21 27 3 U V P Q) (g : Seventeen.Marked 21 P Q 
     rw [h₄',h₅] at hh
     push_cast at hh
     linear_combination hh/2
+
+theorem Gap.contact (h : Gap 27 1 21 27 3 U V P Q) (g : Seventeen.Marked 21 P Q f J)
+    (s : Inside P F S Z z d) (hr : r^2 = 1) : Contact (coeffX P 2) Z r := by
+  exact contact_of_flux g h.flux s hr
 
 omit [IsAlgClosed K] in
 theorem contact_factor (hd : X^28 ∣ f) (h₁ : Contact f Z 1) (h₂ : Contact f Z (-1)) :
