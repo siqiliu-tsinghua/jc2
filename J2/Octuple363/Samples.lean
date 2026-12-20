@@ -13,18 +13,18 @@ open scoped Classical
 variable {K : Type*} [Field K] {P Q R H U V T G S : Plane K} {z b u v t J a : K}
     {f g p q : K[X]} {i j k l m n d h α β : ℕ} {M : ℕ → K[X]}
 
-structure Sample (P W : Plane K) : Prop where
+structure Sample (P Q W : Plane K) : Prop where
   low : Bound (inward 4 11) W (-160)
-  test : ∀ c : K, Test P (MvPolynomial.C c*W)
+  test : ∀ c : K, Test P Q (MvPolynomial.C c*W)
 
-theorem Sample.scale (h : Sample P R) (a : K) : Sample P (MvPolynomial.C a*R) :=
+theorem Sample.scale (h : Sample P Q R) (a : K) : Sample P Q (MvPolynomial.C a*R) :=
   ⟨h.low.C_mul a,fun c => by rw [← mul_assoc,← map_mul]; exact h.test _⟩
 
-theorem Sample.add (h : Sample P R) (g : Sample P S) : Sample P (R+S) :=
+theorem Sample.add (h : Sample P Q R) (g : Sample P Q S) : Sample P Q (R+S) :=
   ⟨h.low.add g.low,fun c => by rw [mul_add]; exact (h.test c).add (g.test c)⟩
 
 theorem Board.sample (h : Board P Q b J) (w : Patch P Q R b n (3*n+3))
-    (hl : l+3*n = 12) : Sample P (x K^l*R) := by
+    (hl : l+3*n = 12) : Sample P Q (x K^l*R) := by
   exact ⟨(((bound_x K _).pow l).mul w.heavy).mono (by norm_num [inward,dir]; omega),
     fun c => h.test w c hl⟩
 
@@ -38,9 +38,9 @@ theorem Patch.vanish (w : Patch P Q R b n (3*n+3)) (hl : l+3*n = 12) (hn : n ≤
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem Sample.read (w : Sample P R) (h : Board P Q b J) :
-    ∃ M, Cap M ∧ Early M ∧ ∀ j ≤ 4, ∀ i < 15, (M j).coeff i = entry R i (7-j) := by
-  have ht : Test P R := by simpa using w.test 1
+theorem Sample.read (w : Sample P Q R) (h : Board P Q b J) :
+    ∃ M, Cuts M ∧ Early M ∧ ∀ j ≤ 4, ∀ i < 15, (M j).coeff i = entry R i (7-j) := by
+  have ht : Test P Q R := by simpa using w.test 1
   obtain ⟨M,hM,he⟩ := ht.read h
   have hv (j n : ℕ) (hj : j ≤ 4) (hn : n ≤ 15)
       (hh : 11*n+4*(7-j) ≤ 170) : X^n ∣ M j := by
@@ -55,23 +55,23 @@ theorem Sample.read (w : Sample P R) (h : Board P Q b J) :
     hv 1 13 (by decide) (by decide) (by decide),hv 2 13 (by decide) (by decide) (by decide),
     hv 3 14 (by decide) (by decide) (by decide),hv 4 14 (by decide) (by decide) (by decide)⟩,he⟩
 
-theorem Sample.zero (w : Sample P R) (h : Board P Q b J) (hv : entry R 12 7 = 0) :
+theorem Sample.zero (w : Sample P Q R) (h : Board P Q b J) (hv : entry R 12 7 = 0) :
     entry R 13 6 = 0 := by
   obtain ⟨M,hM,hm,he⟩ := w.read h
   have hz := hM.zero hm ((he 0 (by decide) 12 (by decide)).trans hv)
-  exact (he 1 (by decide) 13 (by decide)).symm.trans (by rw [hz,coeff_zero])
+  exact (he 1 (by decide) 13 (by decide)).symm.trans hz
 
-theorem Sample.reduce (w : Sample P R) (h : Board P Q b J) (hv : entry R 12 7 ≠ 0)
+theorem Sample.reduce (w : Sample P Q R) (h : Board P Q b J) (hv : entry R 12 7 ≠ 0)
     (hg : entry R 13 5 = 0) : entry R 14 3 = 0 := by
   obtain ⟨M,hM,hm,he⟩ := w.read h
   exact (he 4 (by decide) 14 (by decide)).symm.trans (hM.high hm
     ((he 0 (by decide) 12 (by decide)).trans_ne hv) ((he 2 (by decide) 13 (by decide)).trans hg))
 
 theorem Sample.ratio (h : Board P Q b J)
-    (w : Sample P U) (hw : entry U 12 7 = 0) (hu : entry U 13 5 ≠ 0)
-    (t : Sample P V) (ht : entry V 12 7 ≠ 0)
-    (s : Sample P R) : entry R 14 3 + (-entry U 14 3 / entry U 13 5)*entry R 13 5 = 0 := by
-  have claim (W : Plane K) (p : Sample P W) (hv : entry W 12 7 ≠ 0) :
+    (w : Sample P Q U) (hw : entry U 12 7 = 0) (hu : entry U 13 5 ≠ 0)
+    (t : Sample P Q V) (ht : entry V 12 7 ≠ 0)
+    (s : Sample P Q R) : entry R 14 3 + (-entry U 14 3 / entry U 13 5)*entry R 13 5 = 0 := by
+  have claim (W : Plane K) (p : Sample P Q W) (hv : entry W 12 7 ≠ 0) :
       entry W 14 3 + (-entry U 14 3 / entry U 13 5)*entry W 13 5 = 0 := by
     have hr := (p.add (w.scale (-entry W 13 5 / entry U 13 5))).reduce h
       (by rwa [entry_add,entry_scale,hw,mul_zero,add_zero]) (by

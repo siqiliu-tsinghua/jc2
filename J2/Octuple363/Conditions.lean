@@ -31,7 +31,7 @@ theorem Board.laws (h : Board P Q b J)
     (w : ∀ n, n ≤ 4 → Patch P Q (R' n) b n (3*n+3)) (A B : Plane K) :
     ∃ a, Laws (chartList A B (normalize b R') a) := by
   let Y (n : ℕ) := x K^(12-3*n)*R' n
-  have hy (n : ℕ) (hn : n ≤ 4) : Sample P (Y n) := h.sample (w n hn) (by omega)
+  have hy (n : ℕ) (hn : n ≤ 4) : Sample P Q (Y n) := h.sample (w n hn) (by omega)
   have hz (n : ℕ) (hn : n ≤ 3) : entry (Y n) 12 7 = 0 := (w n (by omega)).vanish (by omega) hn
   have ht (n : ℕ) (hn : n ≤ 4) (i j : ℕ) : entry (Y n) (12+i) j = entry (R' n) (3*n+i) j := by
     dsimp only [Y]

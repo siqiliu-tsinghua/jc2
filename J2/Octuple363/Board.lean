@@ -1,6 +1,7 @@
 module
 
 public import J2.Cover.Orbit
+public import J2.RationalMinors.Profile
 public import J2.Path.Witness
 public import J2.Local.Improve
 
@@ -15,11 +16,30 @@ open scoped Classical
 variable {K : Type*} [Field K] {P Q R H U V T G S : Plane K} {z b u v t J a : K}
     {f g p q : K[X]} {i j k l m n d h α β : ℕ} {M : ℕ → K[X]}
 
-structure Board (P Q : Plane K) (b J : K) : Prop extends Face 7 11 3 2 9 P Q ((X+C b)*X^8) J where
-  bn : b ≠ 0
+structure FullBounds (P Q : Plane K) : Prop where
   unit : MonicY P 63
   lp : Bound (dir 1 4) P 252
   lq : Bound (dir 1 4) Q 396
+
+/-- Horizontal order 24 at the origin and three further units of mass. -/
+def SideBounds (P Q : Plane K) (b : K) : Prop :=
+  ∃ R S U : Plane K, RationalMinors.Profile R U 63 168 3 21 ∧ Keller R S ∧
+    Bound (dir (-1) 3) S 33 ∧ P = center b U ∧ Q = center b (reindex (dir (-1) 3) 33 1 S)
+
+theorem SideBounds.shear (h : SideBounds P Q b) (a : K) :
+    SideBounds P (Q-MvPolynomial.C a*(x K^12*P)) b := by
+  obtain ⟨R,S,U,hp,hj,hq,rfl,rfl⟩ := h
+  have hw : Bound (dir (-1) 3) R 21 := hp.side
+  refine ⟨R,S-MvPolynomial.C a*R,U,hp,?_,hq.sub ((hw.C_mul a).mono (by decide)),rfl,?_⟩
+  · obtain ⟨t,ht,hk⟩ := hj
+    exact ⟨t,ht,by rw [jac_sub_right,jac_C_mul_right,jac_self,mul_zero,sub_zero,hk]⟩
+  rw [map_sub,reindex_C_mul,hw.reindex_raise (by decide : (21:ℤ) ≤ 33),map_sub,
+    map_mul,map_mul,map_pow,center,subst_C,subst_x,hp.coord]
+  rfl
+
+structure Board (P Q : Plane K) (b J : K) : Prop extends Face 7 11 3 2 9 P Q ((X+C b)*X^8) J where
+  bn : b ≠ 0
+  bounds : FullBounds P Q ∨ SideBounds P Q b
   op : Bound (inward 3 1) (center (-b) P) (-21)
   oq : Bound (inward 3 1) (center (-b) Q) (-33)
 
@@ -36,8 +56,11 @@ theorem Board.shear (h : Board P Q b J) (a : K) :
       show (12:ℕ) = ((↑(11*3:ℕ):ℤ)-↑(7*3:ℕ)).toNat from rfl,
       localJac_pad (by decide),show localJac (↑(7*3:ℕ)) (↑(7*3:ℕ)) P P = 0 by unfold localJac; ring]
     simp
-  refine ⟨he,h.bn,h.unit,h.lp,h.lq.sub ?_,h.op,?_⟩
-  · exact ((((bound_x K (dir 1 4)).pow 12).mul h.lp).C_mul a).mono (by decide)
+  refine ⟨he,h.bn,?_,h.op,?_⟩
+  · rcases h.bounds with u|u
+    · exact Or.inl ⟨u.unit,u.lp,u.lq.sub
+        ((((bound_x K (dir 1 4)).pow 12).mul u.lp).C_mul a |>.mono (by decide))⟩
+    exact Or.inr (u.shear a)
   rw [map_sub,map_mul,map_mul,map_pow,center,subst_C,subst_x]
   exact h.oq.sub ((((bound_x K (inward 3 1)).pow 12).mul h.op).C_mul a)
 
@@ -53,7 +76,7 @@ theorem board (g : Branch P Q H z 33 7 11 24 9 3 1 3 2 8) :
   rw [two_roots h.monic hb h.degree hz (ho b rfl),pow_one] at h
   have hs := h.translate b
   rw [mul_comp,X_comp,pow_comp,sub_comp,X_comp,C_comp,add_sub_cancel_right] at hs
-  refine ⟨_,_,_,_,hs.toFace,hb,hs.table.monic,hs.table.first,hs.table.second,?_,?_⟩
+  refine ⟨_,_,_,_,hs.toFace,hb,Or.inl ⟨hs.table.monic,hs.table.first,hs.table.second⟩,?_,?_⟩
   · rw [center_cancel]; exact Cover.original_bound g.leading_left.bound u
   rw [center_cancel]; exact Cover.original_bound g.leading_right.bound v
 
