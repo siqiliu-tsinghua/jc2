@@ -35,18 +35,18 @@ theorem back (hA : A.eval 0 = 0) (hm : 0 < m)
 
 theorem Sheet.select (h : Sheet P Q f J z) (hA : X^2 ∣ A)
     (hp : Level (dir 1 1) (translateY A P) 66) (hq : Level (dir 1 1) (translateY A Q) 99)
-    (hj : j ≤ 3) (hg : x K^(19*j+12) ∣ zoom 19 6 G)
-    (hl : Level (dir 1 1) (translateY A G) (4*j+1)) :
-    Value (center z P) (center z (G*Q)) 48 1024 (36+4*j) 0 := by
+    (hj : j ≤ 3) (hg : x K^(38*j) ∣ zoom 38 11 G)
+    (hl : Level (dir 1 1) (translateY A G) (4*j)) :
+    Value (center z P) (center z (G*Q)) 48 1024 (35+4*j) 0 := by
   have hn : border P ≠ 0 := h.first.symm ▸ pow_ne_zero _ h.monic.ne_zero
   have hd : (border P).natDegree = 66 := by rw [h.first,natDegree_pow,h.degree]
   have h₀ : A.eval 0 = 0 := by obtain ⟨U,rfl⟩ := hA; simp
-  have hu : Level (dir 1 1) (translateY A (G*Q)) (4*j+1+99) := by
+  have hu : Level (dir 1 1) (translateY A (G*Q)) (4*j+99) := by
     rw [map_mul]
     exact (hl.mul hq).mono (by simp only [Nat.cast_add,add_mul,le_refl])
   obtain ⟨B,R,ht,hr⟩ := back h₀ (by decide : 0 < 66)
     (above_level hp hu (by rwa [translateY_border h₀]) (by rwa [translateY_border h₀])
-      (by decide) (by decide) (N := 1024) (i := 36+4*j) (by norm_num; omega))
+      (by decide) (by decide) (N := 1024) (i := 35+4*j) (by norm_num; omega))
   have he (t : K) : (border B).rootMultiplicity t = 2*f.rootMultiplicity t := by
     rw [ht.full_order (by decide) hn hd,h.first,order_pow h.monic.ne_zero]
   rw [← hr]
@@ -61,7 +61,7 @@ theorem Sheet.select (h : Sheet P Q f J z) (hA : X^2 ∣ A)
   subst t
   rw [he,h.small]
   intro u hu'
-  apply silent h.toFace h.support hj hg
+  apply silent h.toFace h.small h.support hj hg
   simpa only [center,map_zero,add_zero,subst_id,AlgHom.id_apply] using hu'
 
 end J2.EightOrbits

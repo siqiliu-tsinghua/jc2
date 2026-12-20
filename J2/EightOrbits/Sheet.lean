@@ -24,7 +24,7 @@ structure Sheet (P Q : Plane K) (f : K[X]) (J z : K) : Prop extends
   nonzero : z ≠ 0
   large : f.rootMultiplicity z = 24
   small : f.rootMultiplicity 0 = 9
-  support : Bound (inward 4 1) P (-66)
+  support : Bound (inward 4 1) Q (-99)
   upper : Level (dir 1 5) P 66
   index : Index 2 3 33 162 P Q f 110
 
@@ -60,7 +60,7 @@ theorem sheet (h : Branch P Q H z 132 2 3 99 33 4 1 33 3 24) :
   rw [show candidates 2 2 3 33 3 [9,24] = [110] by decide +kernel,
     List.mem_singleton] at hm
   subst i
-  exact ⟨_,_,_,_,_,g,hw₀,he,hs,hu,
+  exact ⟨_,_,_,_,_,g,hw₀,he,hs,Cover.original_bound h.leading_right.bound β,
     (Cover.level (B := 33) (γ := 5) rfl rfl h.degrees.left h.leading_left.bound).C_mul α,hi⟩
 
 theorem Sheet.lower (h : Sheet P Q f J z) :

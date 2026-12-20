@@ -4,6 +4,9 @@ public import J2.Poles.Face
 public import J2.Residue.Slope
 public import J2.GD.Light
 public import J2.Residue.WeightedPole
+import J2.Approx.Nonzero
+import J2.Local.Outer
+import J2.HundredEight.FourTerminal
 
 /-! # A lower bound for the first slope of a light point above the diagonal -/
 
@@ -48,32 +51,57 @@ theorem light (hs : Starts P k) (hk : 0 < k) {E F u d L : ℕ}
   have hm' : (b:ℤ)*e 0 = a*k := by omega
   exact hlt.not_ge (hl''.trans_eq (by exact_mod_cast hm'))
 
-theorem nineteen (hs : Starts P 18) (hp : Bound (inward 4 1) P (-66))
-    (h : Face 2 3 33 3 33 P Q f J) : Bound (inward 19 6) P (-342) := by
-  have hl := light (E := 66) (F := 99) (u := 3) (L := 57) (d := 4) hs (by decide)
-    (by decide) hp h.jn h.equation (by decide) (by decide +kernel)
-  exact weaken hl (by decide) (u := 19) (v := 6) (by decide)
+/-- The light test is stronger for the second polynomial. Compare
+the two leading columns to obtain the same bound for the first. -/
+theorem inward_bound (h : Face 2 3 33 3 33 P Q f J) (h0 : f.rootMultiplicity 0 = 9)
+    (hq : Bound (inward 4 1) Q (-99)) : Bound (inward 38 11) P (-684) := by
+  have hs : Starts Q 27 := Double.Column.starts h.second h.monic.ne_zero h0
+  have hp : Starts P 18 := Double.Column.starts h.first h.monic.ne_zero h0
+  have hj : localJac 99 66 Q P = MvPolynomial.C (-J)*x K^162 := by
+    rw [localJac_swap,map_neg,neg_mul]
+    exact congrArg Neg.neg h.equation
+  have hl := light (E := 99) (F := 66) (u := 3) (L := 94) (d := 4) hs (by decide)
+    (by decide) hq (neg_ne_zero.mpr h.jn) hj (by decide) (by decide +kernel)
+  have ht : Bound (inward 38 11) Q (-1026) :=
+    weaken hl (by decide) (u := 38) (v := 11) (by decide)
+  let g := border (reindex (inward 38 11) (-1026) 1 Q)
+  have hg : Layer 38 11 99 Q 63 g :=
+    ⟨hs.top (a := 38) (b := 11) ht,(ht.border_reindex 1).symm⟩
+  have hd : g.natDegree = 27 := hs.column_degree (a := 38) (b := 11) (by decide) (by decide) ht
+  obtain ⟨D,F,hF⟩ := layer_exists 38 11 66 hp.nonzero
+  suffices D ≤ 42 from hF.top.bound.mono (by omega)
+  by_contra! hh
+  have hL := GD.unit_layer (a := 38) (b := 11) (n := 162) (E := 99) (F := 66)
+    (by decide) (by decide) (by simp [h.jn]) (hj.trans (mul_comm _ _))
+  have hr := hg.rel hF hL (by norm_num; omega)
+  have he := hr.degrees (by decide) (hg.ne (by decide)) (hF.ne (by decide)) (by rw [hd]; decide)
+  rw [hd] at he
+  obtain ⟨t,_,hw,hv⟩ := hF.top.faceCol_term (by decide)
+  rw [faceCol,hF.row] at hv
+  rw [wt_inward,hv] at hw
+  norm_num at he hw
+  omega
 
 /-- The mass at zero contributes nothing in the four indicated orders. -/
 theorem silent (h : Face 2 3 33 3 33 P Q f J)
-    (hp : Bound (inward 4 1) P (-66))
-    (hj : j ≤ 3) (hg : x K^(19*j+12) ∣ zoom 19 6 G)
-    (hv : Value P (G*Q) 18 1024 (36+4*j) v) : v = 0 := by
+    (h0 : f.rootMultiplicity 0 = 9) (hq : Bound (inward 4 1) Q (-99))
+    (hj : j ≤ 3) (hg : x K^(38*j) ∣ zoom 38 11 G)
+    (hv : Value P (G*Q) 18 1024 (35+4*j) v) : v = 0 := by
   obtain ⟨T,W,hw,he,rfl⟩ := hv
-  have hd := nineteen (hw.starts (by decide) he (by decide)) hp h
-  have hl := hw.zoom (by decide) he (by decide : 0 < 19) (by decide : 0 < 6)
-    hd (l := 19*j+12+1024) (by omega)
+  have hd := inward_bound h h0 hq
+  have hl := hw.zoom (by decide) he (by decide : 0 < 38) (by decide : 0 < 11)
+    hd (l := 38*j+2048) (by omega)
   obtain ⟨F,hF⟩ := hg
   rw [map_mul,hF,mul_assoc] at hl
   obtain ⟨R,hr,hr'⟩ := hl.unpad
-  have hs := h.source.change (by decide) (by decide : 19*18 ≤ 6*(2*33)) hd
-  have hz : entry R (527+5*j) (18-1) = 0 := by
+  have hs := h.source.change (by decide) (by decide : 38*18 ≤ 11*(2*33)) hd
+  have hz : entry R (1031+6*j) (18-1) = 0 := by
     by_contra hx
     have hh := hr.power_global (by decide) (by omega) hx (hs.multiple F) (by decide)
     norm_num at hh
     omega
-  rw [← entry_pad R (527+5*j) (18-1) (19*j+12),← hr',
-    show 527+5*j+(19*j+12) = 6*(36+4*j)+19*(18-1) by omega, entry_zoom 19 (by decide)] at hz
+  rw [← entry_pad R (1031+6*j) (18-1) (38*j),← hr',
+    show 1031+6*j+(38*j) = 11*(35+4*j)+38*(18-1) by omega, entry_zoom 38 (by decide)] at hz
   exact hz
 
 end J2.EightOrbits

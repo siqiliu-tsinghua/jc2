@@ -14,12 +14,12 @@
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [14 / 15](../J2/ThreeNinetyOne/Table.lean) | 已排除第 1–10、12–15 条 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [6 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8 条 |
-| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [45 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–33、35–41、44–48、51–52 条 |
+| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [46 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–33、35–41、44–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
 | 400 | [52](../J2/FourHundred/Cases.lean) | [20 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–9、11、13–15、17–21、27、30–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 89 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 90 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -75,6 +75,7 @@
 - [TwoRows](../J2/ThreeNinetyEight/TwoRows.lean) 排除第 44、45 条。两种水平余量共用 `track44_45`，在高度 33 的方框里由 17 重根的三个留数等式推出 `2d+b=16`、`d+b+g=10` 的约化系统，复用 `Seventeen378.impossible`。分支构建和三公理检查通过。
 - [EightExtra](../J2/ThreeNinetyEight/EightExtra.lean) 第 46 条现已归约为恰有三处八重根。`Extra.input` 和 `Extra.cases` 给出原坐标和重数表，`Input.two` 用八阶子式的总次数界排除两处，`Input.vanish` 用水平余量为 3 的方框障碍排除前两个首子式取等。`Input.cancel` 给出两个首项和为零，`Input.four` 因此排除四处。分支构建和三公理检查通过，三处的消元尚待完成。
 - [EightMirror](../J2/ThreeNinetyEight/EightMirror.lean) 排除第 46 条。三处八重根使第三主子式恰在第 9 阶出现，有限处和无穷远处的次数界迫使反向三阶子式取等。`regular_three` 用 `shift_three` 保持该取等。每次分裂重数同时为 22 和 3 的倍数，直到宽 4 都只能整移，与 `Input.irregular` 矛盾。分支构建和三公理检查通过。
+- [FortyNine](../J2/ThreeNinetyEight/FortyNine.lean) 排除第 49 条。[四次权](../J2/EightOrbits/Weight.lean) 在三重换元后读出位置的立方，`EightOrbits.Sheet.read` 将四个矩全送到内层第 5 格。其中常数权已经与 `EightCycles.impossible` 矛盾。分支构建及九项三公理检查通过。
 - [Profile.mixture](../J2/RationalMinors/Profile.lean) 第 6 条的准备。将水平极点估计推广到分子为 Keller 对的多项式组合，保留原有幂商接口。`Profile.mixture`、`pair` 和 `single` 已定向构建及检查公理。下一步把四个主子式的首项上界用于八重根的有限精度消元。
 - [Cuts](../J2/Octuple363/Cuts.lean) 第 6 条所需的有限精度比例关系 `Cuts.high`、`Cuts.zero` 通过。`Minors.principal_jet` 从 140 项开始，三次按秩一行列式恒等式降至 128、58 和 15 项。待接入含额外水平根的坐标和原八重根消元。
 - [SeventeenPair.Scalar](../J2/SeventeenPair/Scalar.lean) 为第 26 条核验了五次分子、三次插值的消元及[模 7 检验](../J2/SeventeenPair/Checks.lean)。两项构建、公理检查通过。仍须从外层两处六重根推出三次界及修正矩，尚未排除此条。预定取外层深度 16/3，三次权 `aY³+bXY²+cX²Y+dX³−Y` 沿两支匹配至三次。
@@ -86,7 +87,7 @@
 - [DoubleOctuple.Moment](../J2/DoubleOctuple/Moment.lean) 第 12 条已证两处中心 `A,B` 的终端界分别是 `x^262 ∣ zoom 13 3 (slide A P)` 和 `x^393 ∣ zoom 13 3 (slide A Q)`，乘中心因子后留数到 52 阶均为零。全局 `M₀=0`、`M₁=vX^48` 且 `v≠0`，由 `M₂` 推出 `A+B` 的 3、4 次系数为零。下一步取 `D=(A+B)/2 mod X^5`、`p=(A-D)^2 mod X^5`，将 `P,Q` 对 `(y-D)^2-p` 取余，比较雅可比的 214 阶。
 - [两个十五重根的局部矩](../J2/TwinFifteen/Read.lean) 第 19 条的共同指标为 78。两个十五重根各在深度 1 分出一个八重根和七个单根，八重根在相对深度 1/3 终止。已核验单根在所需范围内无贡献，八重根的零次与三次权由第三、四格非零证书控制。待接六阶 Hankel 行列式，比较正读 130 和反读上界 129。
 - [EightBox](../J2/ThreeEightyNine/EightBox.lean) 为第 46 条证明 `no_box_of_slice`。利用平方分解约束八重根总数，用 `X^4*W ∣ D^4` 把次数下界从 163 提到 167，允许第五片次数达到 66。保留 `shift_degree` 和 `no_box`，新增引理和旧接口已构建并核对三公理。仍需从原坐标推出低阶子式消失并处理三处八重根。
-- [EightOrbits.Select](../J2/EightOrbits/Select.lean) 第 49 条的公共指标为 110，`Sheet.lower` 给出二阶起的反向平移，使两总次数至多为 66、99。`nineteen` 不作平移就把原点 9 份控制到宽 19/6。`Sheet.select` 把第 36、40、44、48 格的四个带权余式移到 24 重根处，尚需构造权、读出内层并消元。已构建并核对标准三公理。
+- [EightOrbits.Select](../J2/EightOrbits/Select.lean) 第 49 条的公共指标为 110，`Sheet.lower` 给出二阶起的反向平移，使两总次数至多为 66、99。`inward_bound` 用第二个多项式加强原点 9 份的界至 38/11。`Sheet.select` 把修正后的第 35、39、43、47 格带权余式移到 24 重根处。
 
 ## 399 次的进度
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
