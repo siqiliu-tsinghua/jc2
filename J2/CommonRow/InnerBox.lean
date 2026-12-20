@@ -20,21 +20,21 @@ variable {K : Type*} [Field K] {P Q U V H Z : Plane K} {z J α β : K} {f : K[X]
 when we pass back to the original (unramified) variables. -/
 structure Inner (a v m : ℕ) (P U : Plane K) : Prop where
   width : Bound (inward a 1) P (-((a:ℤ)*m))
-  link : ∃ α : K, MvPolynomial.C α*focus a 1 m P = ramify v U
+  link : ∃ α : K, α ≠ 0 ∧ MvPolynomial.C α*focus a 1 m P = ramify v U
 
 theorem inner (hp : Bound (mixed u v) P ↑(r*D:ℕ)) (hu : Bound (mixed w 1) P ↑(r*d:ℕ))
-    (hv : u = v*w+a) (hd : D = v*d+a*B) (hα : α ≠ 0) (β : K) :
+    (hv : u = v*w+a) (hd : D = v*d+a*B) (hα : α ≠ 0) (hβ : β ≠ 0) :
     Inner a v (r*B) (MvPolynomial.C α*reindex (mixed u v) ↑(r*D:ℕ) 1 P)
       (MvPolynomial.C β*columnAt w (r*d) P) := by
   obtain ⟨h₁,h₂⟩ := gap hp hu hv hd α
-  refine ⟨h₁,β/α,?_⟩
+  refine ⟨h₁,β/α,div_ne_zero hβ hα,?_⟩
   rw [h₂,map_mul,map_mul,ramify_C,ramify_C,← mul_assoc,← map_mul,div_mul_cancel₀ _ hα]
 
 theorem Inner.shift (h : Inner a v m P U) (z : K) (n : ℕ) :
     Inner a v m (subst (x K) (shiftY (a+v*n) z) P) (subst (x K) (shiftY n z) U) := by
-  obtain ⟨hw,α,he⟩ := h
+  obtain ⟨hw,α,ha,he⟩ := h
   obtain ⟨h₁,h₂⟩ := Orbit363.shift_focus hw z (v*n)
-  refine ⟨h₁,α,?_⟩
+  refine ⟨h₁,α,ha,?_⟩
   rw [h₂,← show subst (x K) (shiftY (v*n) z) (MvPolynomial.C α) = MvPolynomial.C α by simp,
     ← map_mul,he]
   simp only [ramify,zoom,pow_zero,one_mul,subst_subst,subst_x,shiftY,map_add,map_mul,
@@ -51,7 +51,7 @@ theorem Inner.axis_bound (h : Inner a v m P U) (hv : 0 < v) (he : a*n = a*m+v*d)
     rw [wt_axis,idx_left,Nat.cast_one,Int.toNat_of_nonneg (sub_nonneg.mpr (h.width _ hj)),
       wt_inward,one_mul,Nat.cast_mul]
     omega
-  obtain ⟨α,hh⟩ := h.link
+  obtain ⟨α,_,hh⟩ := h.link
   have h' := hu.C_mul α
   rw [hh] at h'
   intro j hj
@@ -69,18 +69,30 @@ theorem Inner.axis_bound (h : Inner a v m P U) (hv : 0 < v) (he : a*n = a*m+v*d)
 
 variable [CharZero K] [IsAlgClosed K] {F : K[X]}
 
-theorem Exterior.inner_box (h : Exterior r s D c b i a P Q F J)
+/-- Both faces after lowering, with their common change of variables. -/
+structure Joined (r s D c b a v B : ℕ) (P Q U V : Plane K) (F : K[X]) : Prop where
+  outer : ∃ J, Face r s D c b P Q F J
+  left : Level (dir 1 a) P (r*b)
+  right : Level (dir 1 a) Q (s*b)
+  first : Inner a v (r*B) P U
+  second : Inner a v (s*B) Q V
+  ap : 0 < a
+  vp : 0 < v
+  bp : 0 < B
+  less : B < b
+  zero : F.rootMultiplicity 0 = B
+
+theorem Exterior.join (h : Exterior r s D c b i a P Q F J)
     (hp : Level (dir 1 l) P (r*b)) (ha : a ≤ l)
-    (hv : 0 < v) (hd : D = v*d+a*B) (hq : v ∣ a+q)
+    (hv : 0 < v) (hB : 0 < B) (hb : B < b) (hz : F.rootMultiplicity 0 = B) (hq : v ∣ a+q)
     (hg : Grid P q v (↑(r*D:ℕ)))
     (h₁ : Inner a v (r*B) P U) (h₂ : Inner a v (s*B) Q V)
     (hf : Face r s d e B U V f α) :
-    ∃ U V, Face r s d e B U V f α ∧
-      Bound (axis 0) U ↑(r*d:ℕ) ∧ Bound (axis 0) V ↑(s*d:ℕ) := by
+    ∃ U V T W, Face r s d e B U V f α ∧ Joined r s D c b a v B T W U V F := by
   have h₀ : (v:ℤ) ∣ q*(↑(r*b:ℕ))+(↑(r*D:ℕ)) := by
     have he : q*(r*b)+r*D = (a+q)*(r*b) := by rw [h.height]; ring
     exact_mod_cast (he.symm ▸ dvd_mul_of_dvd_left hq (r*b) : v ∣ q*(r*b)+r*D)
-  obtain ⟨T,W,_,⟨_,U',V',h₁',h₂',h'⟩,hT,hW⟩ := h.lower_rows
+  obtain ⟨T,W,hE,⟨_,U',V',h₁',h₂',h'⟩,hT,hW⟩ := h.lower_rows
     (fun T W => Grid T q v (↑(r*D:ℕ)) ∧
       ∃ U V, Inner a v (r*B) T U ∧ Inner a v (s*B) W V ∧ Face r s d e B U V f α)
     (by
@@ -97,15 +109,12 @@ theorem Exterior.inner_box (h : Exterior r s D c b i a P Q F J)
       have hn' : 0 < n := Nat.pos_of_mul_pos_left (by omega : 0 < v*n)
       exact ⟨hg'.shift hm z,_,_,h₁'.shift z n,h₂'.shift z n,shear_face h' hn' z⟩)
     ⟨hg,U,V,h₁,h₂,hf⟩ ha hp
-  have he (m : ℕ) : a*(m*b) = a*(m*B)+v*(m*d) := by
-    calc
-      _ = m*D := by rw [h.height]; ring
-      _ = _ := by rw [hd]; ring
-  exact ⟨U',V',h',h₁'.axis_bound hv (he r) hT,h₂'.axis_bound hv (he s) hW⟩
+  exact ⟨U',V',T,W,h',⟨J,hE.toFace⟩,hT,hW,h₁',h₂',h.positive.2,
+    hv,hB,hb,hz⟩
 
 /-- An integral exterior height with the same slope as the inward change
 of variables gives sharp horizontal degree bounds at the crossing. -/
-theorem branch_box {A : ℕ} (h : Branch P Q H z g r s M B w 1 d e k)
+theorem branch_join {A : ℕ} (h : Branch P Q H z g r s M B w 1 d e k)
     (t : PositiveSide P Q Z r s g A b M B u v l D c)
     (hz' : ∃ x, (v*d).Coprime ((col H).rootMultiplicity x))
     (hu : u = v*w+a) (hd : D = v*d+a*B)
@@ -116,8 +125,8 @@ theorem branch_box {A : ℕ} (h : Branch P Q H z g r s M B w 1 d e k)
     (hq : v ∣ a+q)
     (step : ∀ j : ℕ, (↑(r*D:ℕ):ℤ) ∣ (↑(s*D:ℕ):ℤ)*j →
       (↑(r*D:ℕ):ℤ) ∣ (c:ℤ)*j → (↑(r*D:ℕ):ℤ) ∣ (i:ℤ)*j → r*b ∣ j) :
-    ∃ U V J, Face r s d e B U V (GD.unitLeading (col H)) J ∧
-      Bound (axis 0) U ↑(r*d:ℕ) ∧ Bound (axis 0) V ↑(s*d:ℕ) := by
+    ∃ U V J T W, Face r s d e B U V (GD.unitLeading (col H)) J ∧
+      Joined r s D c b a v B T W U V (GD.unitLeading (col Z)) := by
   obtain ⟨α,β,J,hα,hβ,hg⟩ := t.coordinates
   have hz := (GD.unit_order t.col_ne 0).trans t.col_zero
   have h₁ : 0 < B := lt_of_lt_of_le (by decide) h.edge.height
@@ -132,11 +141,31 @@ theorem branch_box {A : ℕ} (h : Branch P Q H z g r s M B w 1 d e k)
     ⟨hg,hj,hb,hc,⟨0,by rwa [hz],by rwa [hz]⟩,step⟩
   have hl := (Cover.level rfl he h.degrees.left t.first.bound).C_mul α
   have huq : v ∣ u+q := by rw [hu,add_assoc]; exact dvd_add (dvd_mul_right _ _) hq
-  obtain ⟨α',β',J',_,_,hf⟩ := Cover.face_coordinates h
-  obtain ⟨U,V,h'⟩ := hE.inner_box hl (by omega) t.vp' hd hq
+  obtain ⟨α',β',J',ha',hb',hf⟩ := Cover.face_coordinates h
+  obtain ⟨U,V,T,W,h'⟩ := hE.join hl (by omega) t.vp' h₁ h₂ hz hq
     (IntegralAxis.grid_mod t.first.bound huq α)
-    (inner t.first.bound h.leading_left.bound hu hd hα α')
-    (inner t.second.bound h.leading_right.bound hu hd hβ β') hf
-  exact ⟨U,V,J',h'⟩
+    (inner t.first.bound h.leading_left.bound hu hd hα ha')
+    (inner t.second.bound h.leading_right.bound hu hd hβ hb') hf
+  exact ⟨U,V,J',T,W,h'⟩
+
+theorem branch_box {A : ℕ} (h : Branch P Q H z g r s M B w 1 d e k)
+    (t : PositiveSide P Q Z r s g A b M B u v l D c)
+    (hz' : ∃ x, (v*d).Coprime ((col H).rootMultiplicity x))
+    (hu : u = v*w+a) (hd : D = v*d+a*B)
+    (hn : (r+s)*D-c+a = (r+s)*(a*B)+((r+s)*d-e)*v)
+    (hr : D*(((r+s)*d-e)*v) < ((r+s)*D-c)*(v*d))
+    (hi : i*(v*d) = D*(((r+s)*d-e)*v))
+    (hb : D = b*a) (hc : a < c) (he : D+v*g = b*(u+v))
+    (hq : v ∣ a+q)
+    (step : ∀ j : ℕ, (↑(r*D:ℕ):ℤ) ∣ (↑(s*D:ℕ):ℤ)*j →
+      (↑(r*D:ℕ):ℤ) ∣ (c:ℤ)*j → (↑(r*D:ℕ):ℤ) ∣ (i:ℤ)*j → r*b ∣ j) :
+    ∃ U V J, Face r s d e B U V (GD.unitLeading (col H)) J ∧
+      Bound (axis 0) U ↑(r*d:ℕ) ∧ Bound (axis 0) V ↑(s*d:ℕ) := by
+  obtain ⟨U,V,J,T,W,h,h₁⟩ := branch_join h t hz' hu hd hn hr hi hb hc he hq step
+  have he (m : ℕ) : a*(m*b) = a*(m*B)+v*(m*d) := by
+    calc
+      _ = m*D := by rw [hb]; ring
+      _ = _ := by rw [hd]; ring
+  exact ⟨U,V,J,h,h₁.first.axis_bound t.vp' (he r) h₁.left,h₁.second.axis_bound t.vp' (he s) h₁.right⟩
 
 end J2.CommonRow

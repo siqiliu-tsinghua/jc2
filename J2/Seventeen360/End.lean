@@ -15,7 +15,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H R : Plane K} {z J : K} {f : K[X]}
 
 omit [IsAlgClosed K] in
-private theorem impossible {d b t : ℕ} {D B G : K[X]} (h : TallSeventeen.Reduced d b t D B G)
+theorem impossible {d b t : ℕ} {D B G : K[X]} (h : TallSeventeen.Reduced d b t D B G)
     (hw : 2*d+b = 13) (hs : d+b+t = 9) : False := by
   have hd : d = 4 ∨ d = 5 ∨ d = 6 := by omega
   rcases hd with rfl|rfl|rfl
