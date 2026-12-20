@@ -196,6 +196,7 @@
 - [Fourteen392.Joined](../J2/Fourteen392/Joined.lean) 第 12 条双四重根。`Jet.law` 已读出 0 至 4 阶线性关系，`Duet.prepare` 给出同尺度的 `Prepared`。A 在 0 处归一，h=A(1)，η 为正规化换标的比值。未知 S（次数至多 6）、d 和常数项 t 共九个坐标，两个 `LinearJet` 的四条 `first` 加上代入 `ratio` 后的五条 `moment` 对这些坐标线性。`mir` 输入是单根倒数与四次加权留数。两定理仅三公理。下一步用 `Good.projective` 统一缩放 t、d 和 S 后约到 29，接两种位置方程。消元证书及读出由 [脚本](../tools/certificates/generate392_jet.py) 生成。
 - [Fourteen392.JoinedMod](../J2/Fourteen392/JoinedMod.lean) 第 12 条双四重根。`Joined.project` 已证明可以把九个坐标一起缩放到 29 的剩余域，仍保留非零解 `Compatible`。各局部角的 J 为单位，`uDiv` 五个分母均非零。下一步在 29 位确定两重的近单集合，证明归一化 A 和 `mir` 的特化，再对位置消元。
 - [Fourteen392.Chord](../J2/Fourteen392/Chord.lean) 第 12 条双四重根。`Twin.group` 将 29 位分为同组 1 单 5 补或 3 单 8 补两型。`Paired29.chord` 保留近单根的实际立方幅、位置和五个矩，已构建且仅三公理。远端可能有 2 单 3 补的总权零组，故 `Paired29.far` 证明带 (i−1)⁻⁴ 的乘积为小量，不要求无权质量为小量。接下来保留同组位置多项式的常数分子方程。
+- [Fourteen392.Positions](../J2/Fourteen392/Positions.lean) 第 12 条双四重根已由 `Twelve.paired` 归约为如下两个剩余域问题（仅三公理）。在特征 29，给定 `Chord V Y R j`，令 L = sites V Y，须排除 `V.card=1` 与 `Positions 1 5 L`，或 `V.card=3` 与 `Positions 3 8 L`。`pairedForm` 给出位置分子恒定且非零。下一步用反序缺项消去补点多项式，再把公共方程和立方律消至矛盾。
 
 ## 390–391 次的进度
 
