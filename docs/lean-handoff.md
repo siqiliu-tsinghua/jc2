@@ -16,10 +16,10 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [7 / 12](../J2/ThreeNinetyFive/Table.lean) | 已排除第 1–5、8、11 条 |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [49 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–8、10–29、31–49、51–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [4 / 5](../J2/ThreeNinetyNine/Table.lean) | 已排除第 1–4 条 |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [28 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–22、24–32 条 |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [29 / 35](../J2/FourHundred/Table.lean) | 已排除第 2–4、6–15、17–32 条 |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 102 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 103 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
 
 ## 400 次的进度
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
@@ -80,6 +80,7 @@
 - [FifteenThreeBoard](../J2/FourHundred/FifteenThreeBoard.lean) 的 `board` 直接从第 23 条原路径给出首一六次、十次式及四次源项。已核验共同平移后的权 $(5,4)$ 上界 24、40，六次式的五次项为零，公理检查仅三项。接下来按 [§5.97](lean-fifteen-three.md) 推出高行次数限制并消去两个负奇数格。
 - [FifteenThreeEdgeSolve](../J2/FourHundred/FifteenThreeEdgeSolve.lean) 在第 23 条六次式上核验 15 条最高权附近的系数关系。`System.sharp` 给 $[x^4w]p$ 非零，`gap_one`、`gap_two`、`gap_four`、`gap_seven` 给四处零。下一步用倒序括号及有限二项式取负一次、负三次两格。
 - [FifteenThreeNegative](../J2/FourHundred/FifteenThreeNegative.lean) 的 `Mirror.minus_one` 和 `minus_three` 已通过。第 23 条有限二项展开式的第 11 格为非零常数，第 13 格真为六次。见[反向坐标方案](lean-fifteen-three.md)。还需计算这两格并按次数消元。
+- [FifteenThree](../J2/FourHundred/FifteenThree.lean) 的 `J2.FourHundred.track23` 已排除第 23 条，单独构建及三公理检查通过。[两个中心的笔记](lean-fifteen-three.md)已更新。最后两条系数恒等式消元后，真六次多项式可被一个真四次式的平方整除，矛盾。该表还剩第 1、5、16、33、34、35 条。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度

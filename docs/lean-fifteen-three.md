@@ -1,5 +1,6 @@
 # 400 次第 23 条的两个中心
 
+[第 23 条](../J2/FourHundred/FifteenThree.lean)已由 `J2.FourHundred.track23` 排除。
 本条的公共首项次数为 20，指数对为 $(3,5)$。根有两个，0 的重数为 5，
 $z\ne 0$ 的重数为 15。[分裂表](../J2/FourHundred/FifteenThreeSplit.lean)
 的 `resolve` 把后一根的第一层归为整数分裂 $(12,1,1,1)$ 或
@@ -125,4 +126,9 @@ $(p,j)=(2,6),(7,9)$ 的中心项非零。前者没有外根贡献。
    [Match](../J2/FourHundred/FifteenThreeMatch.lean) 已核验存在 $a_0=1,a_1,\dots,a_5$ 使
    $D=\sum a_i(t^2x)^i A^{(5-i)/3}$ 按上述截断后满足 $t^{11}\mid B-D$。
    [Negative](../J2/FourHundred/FifteenThreeNegative.lean) 得 $[t^{11}]D$ 是非零常数，$[t^{13}]D$ 真为六次。
-7. 待核验。算出这两格后，按[原文 §5.97](jc2d_1_404.md#597-d400-四旋二重的二次余表和负三格排尽四百次六十三号)用两条负奇数行消元。
+7. [Identity](../J2/FourHundred/FifteenThreeIdentity.lean) 以整数系数算出这两格，按[原文 §5.97](jc2d_1_404.md#597-d400-四旋二重的二次余表和负三格排尽四百次六十三号)用两条负奇数行消元。
+   记 $I=243[t^{11}]D$、$II=243([t^{13}]D+\tau[t^{11}]D)$。由这两条恒等式有
+   $I=jL+hD_0+R_1$，$II=j(D_0-45hj)+R_2$，其中 $\deg R_1\le1$、$\deg R_2\le5$。
+   $I$ 为非零常数而 $j$ 真四次，所以 $h$ 为非零常数。消掉 $D_0$ 得
+   $(I-R_1)j+hR_2-hII=(L+45h^2)j^2$。左边真六次，右边为零或至少八次。
+   [Close](../J2/FourHundred/FifteenThreeClose.lean) 的 `Degrees.eliminate` 据此给出矛盾。
