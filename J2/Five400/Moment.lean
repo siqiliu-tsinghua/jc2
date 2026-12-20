@@ -1,6 +1,6 @@
 module
 
-public import J2.Five400.Split
+public import J2.Five400.Level
 public import J2.Residue.SwitchedDelay
 public import J2.MomentOrder.Single
 public import J2.Poles.NestedSplit
@@ -26,8 +26,10 @@ variable [CharZero K] [IsAlgClosed K]
 
 
 structure Scene (P Q R : Plane K) (f l : K[X]) (J : K) : Prop where
-  data : Data 3 4 20 13 20 21 P Q R f J
+  data : Data 3 4 20 13 20 1 P Q R f J
   common : CommonRow.Index 3 4 20 127 P Q f 125
+  gp : Grid P 3 4 60
+  gq : Grid Q 3 4 80
   orbits : Orbits f l 4 4
   masses : Opposite.masses l = [4]
 
@@ -40,7 +42,10 @@ theorem input (g : Routed P Q H z 3 4 80 20 12 4 4 1 4 3 3
   obtain rfl : k = 4 := by omega
   change PositiveSide P Q T 3 4 100 80 20 12 4 17 4 4 20 13 at s
   obtain ⟨u,v,R,J,hu,hv,h⟩ := s.full_coordinates (γ := 21) rfl rfl (by decide)
-  exact ⟨_,_,_,_,_,_,h,crossing g s hu hv h.toFace,ho,hl⟩
+  obtain ⟨U,V,S,hs,he⟩ := reduce h ⟨crossing g s hu hv h.toFace,
+    IntegralAxis.grid_mod s.first.bound (by decide) u,
+    IntegralAxis.grid_mod s.second.bound (by decide) v⟩ ho.order_zero
+  exact ⟨U,V,S,_,_,_,hs,he.common,he.gp,he.gq,ho,hl⟩
 
 omit [IsAlgClosed K] in
 theorem Scene.order (g : Scene P Q R f l J) (hz : z ∈ f.roots.toFinset) :
@@ -103,7 +108,7 @@ theorem Scene.moment (g : Scene P Q R f l J) (hj : j ≤ 4) (hi : 21+j < i) :
   rw [← vertical_X,← map_pow]
   have h := g.data
   refine MomentOrder.top_test h.table (by decide) (by decide) h.source (by decide)
-    (E' := 1200) rfl (F' := 1600) rfl (by decide) (natDegree_X_pow _) (monic_X_pow _)
+    (E' := 0) rfl (F' := 0) rfl (by decide) (natDegree_X_pow _) (monic_X_pow _)
     (by omega) ?_
   intro p hp n hn
   exact ⟨X^p,monic_X_pow _,natDegree_X_pow _,fun _ => g.early (by omega)⟩
