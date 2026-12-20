@@ -64,7 +64,12 @@
  \sum_{j\ne i}p_j\frac{H(q_i)-H(q_j)}{q_i-q_j}\Big)=0.
 \]
 后三行的差商用三次式展开即可消去分母。
-代入 \(t=r+s\)，模 \(r^2-tr+(t^2-c)/2\) 与标签二次式归约。
-把一次性等式乘 \(r-s\) 得只含 \(t,\lambda\) 的关系，保留 \(r=s\) 的情形。
-与四行行列式联立，异标时互素，同标时只余 \(t+1\)，它也整除 \(U_v-U_u\)。
-外部计算只用于寻找多项式恒等式，最终消元须由内核核验。
+在 Lean 的 [四行系统](../J2/Eightfold/FourRows.lean) 中把 \(K\) 和三项 \(U_i\) 同乘七，记 \(q=7c\)。令
+\[
+ Q=7(r^2+s^2)-q,\quad
+ \delta=(r^2+s^2)U_w-r^2U_u-s^2U_v,\quad E=\lambda^2-\lambda+1.
+\]
+[生成器](../tools/certificates/generate387_five.py) 先把 \(r^2,\lambda^2\) 按 \(Q,E\) 归约，搜索四行共享的四个乘子，再补回 \(Q,\delta,E\) 的倍数。
+[内核逐列核验](../J2/Eightfold/Elimination/Final.lean) 后，前三列为零，末列在异标时为非零整数，在同标时为非零整数乘 \(r+s+1\)。
+利用 \(H\) 的首项非零排除异标。同标时 \(r+s=-1,\ r^2+s^2=-1\)，所以 \(rs=1\)，代回便有 \(U_v=U_u\)。
+整个五旋分支由 [Three.no_orbit_five](../J2/ThreeEightyNine/FiveEnd.lean) 排除。
