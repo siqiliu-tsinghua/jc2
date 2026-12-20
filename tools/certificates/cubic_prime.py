@@ -59,7 +59,7 @@ def grouped(polys, deg, weights):
 def pairs():
     text = header('Binary', 'Binary tests for the cubic-root coefficients')
     for p, m, n, r, s, k in [(23, 12, 13, 18, 8, 4), (23, 13, 16, 8, 1, 4),
-                              (37, 20, 30, 13, 1, 6)]:
+                              (37, 20, 30, 13, 1, 6), (37, 26, 20, 28, 13, 6)]:
         f = binary(p, m, n, p)
         if s == 1:
             f -= nmod_poly([0]*p+[1], p)
@@ -94,6 +94,51 @@ def quadratic():
     (OUT / 'QuadTest.lean').write_text(text+'end J2.CubicPrime\n')
 
 
+def triple(m, n, h, d):
+    return {2**i*3**j*5**(d-i-j): comb(m,i)*comb(n,j)*comb(h,d-i-j) % 37
+            for i in range(m+1) for j in range(n+1) if 0 <= d-i-j <= h}
+
+
+def solve_triple(i):
+    from flint import nmod_mat
+    from modular import shifted, blocks
+    low = triple(28, 13, 1, i)
+    first = triple(26, 20, 30, 37)
+    first[5**37] = -1
+    high = {m//(2**24*3**18*5**28): c for m,c in triple(26,20,30,74).items()}
+    degree = i+4+37-2
+    rows = list(shifted([(4,high),(i,low),(37,first)], {2:1,3:1,5:1}, degree))
+    labels = sorted(set().union(*(r.keys() for _,r in rows)))
+    A = nmod_mat([[r.get(m,0) for _,r in rows]+[-int(m==2**degree)]
+                  for m in labels],37)
+    mat, rank = A.rref()
+    result = []
+    for r in range(rank):
+        j = next(k for k in range(mat.ncols()) if mat[r,k])
+        assert j < len(rows)
+        if mat[r,len(rows)]:
+            result.append((*rows[j][0],int(mat[r,len(rows)])))
+    print(i,len(result),[sum(t[0]==j for t in result) for j in range(3)])
+    work = []
+    for j, width in [(0,13),(1,10),(2,2)]:
+        terms = sorted([t for t in result if t[0]==j],key=lambda t:t[1])
+        work.extend(blocks(blocks(terms,width),10))
+    return degree, lean_list(work)
+
+
+def triples():
+    text = header("Triple", "Homogeneous tests for three linear factors")
+    for i in [6, 7]:
+        d, terms = solve_triple(i)
+        text += f"""theorem test{i} : modPower 37 (tripleRows {i}) 2 {d}
+    {terms} = true := by
+  decide +kernel
+
+"""
+    (OUT / 'TripleTest.lean').write_text(text+'end J2.CubicPrime\n')
+
+
 if __name__ == '__main__':
     pairs()
     quadratic()
+    triples()
