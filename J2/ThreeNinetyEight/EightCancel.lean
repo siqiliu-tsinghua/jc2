@@ -22,8 +22,8 @@ variable {v : K → K} (t : Input P Q f J) (h0 : f.rootMultiplicity 0 = 1)
     (hv : ∀ i ∈ group f 8, Signal (left P) (right Q) i (v i))
 include t h0 low hv
 
-theorem Input.leading (g : Minors.Table (left P) (right Q) B 66 30 1 M)
-    (he : border B = border (left P)) (hi : i ≤ 2) :
+theorem Input.leading (g : Minors.Table (left P) (right Q) B 66 30 n M)
+    (he : border B = border (left P)) (hi : i ≤ 2*n) :
     At 3 (M i) (∑ x ∈ group f 8, x^i*v x) := by
   obtain ⟨R,hR,hM⟩ := g i hi
   have hs {k} (hk : k ≤ 3) : (M i).coeff k =
