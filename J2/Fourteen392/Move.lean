@@ -39,7 +39,8 @@ theorem Twelve.test_at (h : Twelve P Q f J) (z : K) (hi : i+j ≤ 4) :
 omit [CharZero K] [IsAlgClosed K] in
 theorem Twelve.move (h : Twelve P Q f J) (z : K) :
     Twelve (center z P) (center z Q) (f.comp (X+C z)) J := by
-  refine ⟨h.translate z,?_,?_,?_⟩
+  refine ⟨h.translate z,h.width.subst (bound_x _ _) (bound_center (by decide) z),
+    h.widthQ.subst (bound_x _ _) (bound_center (by decide) z),?_,?_,?_⟩
   · intro t
     rw [order_comp h.monic.ne_zero (by simp),eval_add,eval_X,eval_C]
     exact h.orders _

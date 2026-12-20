@@ -189,6 +189,7 @@
 - [Fourteen392.FiveSites](../J2/Fourteen392/FiveSites.lean) 第 12 条单四重根的 (5, 2) 近点分布已排除。`Support.five` 利用常数项非零排除零归一化，再分线性、二次两支。前者的留数均被四次 Frobenius 固定，后者的单根位置均被十次 Frobenius 固定，均与角四次方程冲突。`noFive` 仅依赖标准三公理。余下 (7, 5) 已递推到 `RowsSeven.solve`，需做四个方程的消元。两个四重根的情形另计。
 - [Fourteen392.SevenSplit](../J2/Fourteen392/SevenSplit.lean) 第 12 条单四重根的七点情形。`nonflat` 排除了次高项为零的分支。对次高项为一的分支，`sat6`、`sat19` 逐次用常数项非零消元，`span` 及 `split` 已核验参数 b 满足 1、6、7、10 次四个因子之一。仍需把根坐标方程分别投影到单变量并核验 Frobenius 周期。
 - [Fourteen392.Double](../J2/Fourteen392/Double.lean) 第 12 条的单四重根情形已完全排除。`noSeven` 对 1、6、7、10 次因子分别从范数得到单根位置的第 6、18、42、50 次 Frobenius 固定性，与角方程矛盾。`Twelve.double` 已把十二重点归约到四重根 0 和另一个非零四重根，公理检查仅有标准三项。下一步使用总次数 12 和 `single` 得到四个单根，处理这最后一种分解。
+- [Fourteen392.Twin](../J2/Fourteen392/Twin.lean) 第 12 条双四重根。`Twelve` 补齐由 `Cluster.top` 传下的两条次数界，已重编译经过 `Double` 的依赖链。`Twelve.twin` 同时缩放两输出及所有根，在 0 和 1 各有一个四重根，其余单根集 `u` 恰有四个元素，保留五条留数约束。下一步做第一变分原函数和双点的角展开。
 
 ## 390–391 次的进度
 

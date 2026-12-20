@@ -52,6 +52,8 @@ theorem Column.select_twelve (h : Column 63 P Q f J) (hz : f.rootMultiplicity z 
 
 structure Twelve (P Q : Plane K) (f : K[X]) (J : K) : Prop extends
     Face 3 4 2 5 12 P Q f J where
+  width : Bound (dir (-1) 1) P 36
+  widthQ : Bound (dir (-1) 1) Q 48
   orders : ∀ z, f.rootMultiplicity z ≤ 1 ∨ f.rootMultiplicity z = 4
   single : ∃ z, f.rootMultiplicity z = 1
   direct : ∀ i ≤ 4, AtIndex P (y K^i*Q) 36 160 3 0
@@ -70,7 +72,9 @@ theorem Column.twelve (h : Column 63 P Q f J) (hz : f.rootMultiplicity z = 12) :
   obtain ⟨hu,hw⟩ := Sixfold.same path t (by decide)
   subst U V
   obtain ⟨α,β,J',hα,_,hf⟩ := normalized_child g t c s
-  refine ⟨_,_,_,_,hf,?_,?_,?_⟩
+  refine ⟨_,_,_,_,hf,?_,?_,?_,?_,?_⟩
+  · exact (Cluster.top t.first t.bp g.first.ne).bound.C_mul _
+  · exact (Cluster.top t.second t.bp g.second.ne).bound.C_mul _
   · intro w
     by_cases hn : w = 0
     · rwa [hn,ho.order_zero]
