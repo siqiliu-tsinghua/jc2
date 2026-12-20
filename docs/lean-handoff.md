@@ -74,6 +74,7 @@
 - [三点消元](lean-387-jet.md) 的[标准形](../J2/ThreeEightyNine/Jet/Data.lean)已通过分支和三公理检查。`Input.lift` 确定 L 模 F²，`determine` 连除四次得到 W 的唯一性，`Input.coefficients` 给出证书所需的零系数。下一步将 `Wide` 连接到 `Reads` 和 `clockOp`。
 - [三点消元](lean-387-jet.md) 的通用[证书接口](../J2/ThreeEightyNine/Jet/Eliminate.lean)及其依赖已通过分支构建。`Block.vanish` 由标准形和核验成功的插值表给出十条零方程，同角例外由 `exclude_extra` 接受一份合并的多项式恒等式。三份具体表另行核验。
 - [三点消元](lean-387-jet.md) 中两种混角 `Case193.impossible`、`Case241.impossible` 的正式证明已通过构建。同角例外合并后改为逐段核验，`Partial` 已构建，尚需完整核验 `Case724`。
+- [三点消元](lean-387-jet.md) 最后一份 `Case724` 六段核验已通过，三种 `Case*.impossible` 都只依赖标准三公理。`Packet` 已构建，用 xᵢ = dᵢ / fᵢ 作齐次坐标。下一步在剩余域统一仿射归一，随后接良约化和 `ShortJet`。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 

@@ -1,6 +1,6 @@
 # 387 次三八重根的二次余式消元
 
-承接[中央分裂](lean-387-center.md)。以下推导给出待核验的恒等式。搜索程序不能代替 Lean 证明。
+承接[中央分裂](lean-387-center.md)。标准形的三份证书均已通过 Lean 内核核验。搜索程序仅生成数据。
 
 ## 先去掉分母位置
 
@@ -65,7 +65,7 @@ $$ t^{17}(1-t^2)^{14}(1+t^2)^{14}
 \begin{cases}1&m=193,241,\\ (t+6)(t+717)&m=724.\end{cases} $$
 
 同角的两个例外恰好使 $l+r-mv=0$。分别代值，改用权 10 的 1195 行 831 列矩阵。
-两处均有 697 个非零乘子，组合结果为 1。每一步只需要直接验等式，无需验证求解算法或矩阵秩。
+两处均有 697 个非零乘子，组合结果为 1。两份解在参数上做一次插值，组合结果为 $1+(t+6)(t+717)H$。Lean 分六段核验这条等式，每段检查上一段余式加上新增的行组合等于新余式。每一步只需要验等式，无需验证求解算法或矩阵秩。
 
 在仓库根目录运行 `python3 tools/certificates/generate387_jet.py`，需 python-flint 0.9 及支持 C++17 的 g++。
-中间文件位于 `.lake/tmp/jet387_search/`。
+中间文件位于 `.lake/tmp/jet387_search/`。生成的 [Case193](../J2/ThreeEightyNine/Jet/Case193.lean)、[Case241](../J2/ThreeEightyNine/Jet/Case241.lean)、[Case724](../J2/ThreeEightyNine/Jet/Case724.lean) 使用 [Block](../J2/ThreeEightyNine/Jet/Block.lean) 分别验证六个读数、母方程和组合。三份 `impossible` 的公理检查均通过。
