@@ -62,6 +62,7 @@
 - [SeventeenPair.Quintic](../J2/SeventeenPair/Quintic.lean) 把 `Inside` 的分子次数设为参数，分开两种外层共用的低次项和接触条件。已核验五次分子结合三次余式的矛盾 `incompatible`，原 `ThreeTwentyNine.Sixfold` 复编及新旧两项公理检查通过。仍缺两处外层给出的 77、41 次界和带权留数。
 - [第 26 条的外层次数界](../J2/SeventeenPair/Degree.lean) 已通过模块构建。`Frame` 在 0、±1 三处利用重数下界剥去 x 的幂，利用二次换元使欧拉差分每步降两次。已得内层零通量、第一行次数至多 44，以及在两条 16∶3 局部弧界下第二变分次数至多 77。下一步构造共轭弧和三次修正，提取加权矩。
 - [第 26 条的共轭弧](../J2/SeventeenPair/Arcs.lean) `Frame.arcs` 已从 66、99 的源方程得到 16∶3 的两条弧。`Cubic` 中构造同时通过两弧的三次多项式，已将修正第一行的次数压至 41。两模块构建通过，待以该三次式乘 y³ 取矩。
+- [第 26 条的归一化矛盾](../J2/SeventeenPair/Moments.lean) `Frame.impossible` 已核验，只依赖三项标准公理。三次式乘 y³ 使两个外层留数都为零，降回内层后得到第七行的第一、二矩为零和 `T 8 4 = d * T 7 3`。与前述次数界及两个轻根的接触条件合用即矛盾。尚须从路径提取 `Frame` 并归一化内外根。
 
 ## 399 次的进度
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
