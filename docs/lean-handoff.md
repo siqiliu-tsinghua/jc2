@@ -203,6 +203,7 @@
 - [Fourteen392.Charts](../J2/Fourteen392/Charts.lean) 第 12 条八组一元参数都已通过内核检验。`rotation` 列出第二角，`Chart.cover` 用 `Dense.triples` 和参数式导数的逆元证明全覆盖，`chart10` 至 `chart13` 各有 24 个参数，`chart30` 至 `chart33` 各有 324 个参数。`(η*(b+z))^9` 满足相应首一式后，直接在 `D.plan 9` 核验线性方程。覆盖和最后一项证书的公理检查通过，矩阵与三次幅的核验仍待做。
 - [Fourteen392.Amplitudes](../J2/Fourteen392/Amplitudes.lean) 第 12 条已证明前八坐标的无除法消元 `solve_ok`，以及最后一行的必要条件 `Amps.zero`。三个幅的立方在位置三次商中取初等对称式，先消掉原幅的第二对称式，再按原幅乘积的立方关系取范数。单点直接取立方。两项公理检查通过。接下来把 `Chord.simple` 和 `Joined` 分别接到这两个引理。
 - [Fourteen392.Actual](../J2/Fourteen392/Actual.lean) `Place.positions` 将位置证书还原为实际首一多项式。`amps_one`、`amps_three` 分别由 `Chord.simple` 推出 `Amps`，其中实际幅是 `Y⁻⁴ R`。三项公理检查通过。
+- [Fourteen392.LocalRows](../J2/Fourteen392/LocalRows.lean) 末行的 `OnShape.residue` 已核验。`Mix` 保留八个待消坐标、齐次坐标和五个带系数的矩。`LocalRows` 从 `Laws` 生成特征 29 下的局部方程，证明原式化简、线性组合和商运算代入。`read_u`、`mix_u`、`rep_u` 等的公理检查通过。下一步用移位系数与卷积构造九行矩阵。
 
 ## 390–391 次的进度
 
