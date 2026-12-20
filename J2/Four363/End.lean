@@ -17,7 +17,8 @@ variable {K : Type*} [Field K] [CharZero K] {P Q R H G U V : Plane K}
 variable [IsAlgClosed K]
 open MomentOrder
 
-theorem pair (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 1)
+theorem pair_control (h : Face 3 11 3 2 9 P Q f J)
+    (hw : RatioMoment.Control (P^3) (Q^1) 81 27 33) (h₀ : f.rootMultiplicity 0 = 1)
     (hm : ∀ t, f.rootMultiplicity t ≤ 1 ∨ f.rootMultiplicity t = 4)
     (ha : f.rootMultiplicity a = 4) (hb : f.rootMultiplicity b = 4) (hab : a ≠ b) : False := by
   have ha' : a ≠ 0 := by rintro rfl; omega
@@ -35,11 +36,11 @@ theorem pair (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 1)
     rw [h.degree] at hg
     rw [Finset.card_pair hab]
     omega
-  obtain ⟨v,hs,hw⟩ := moments h h₀ hm (g := (X-C a)^2*(X-C b)^2) (by compute_degree)
+  obtain ⟨v,hs,hw⟩ := moments_control h hw h₀ hm (g := (X-C a)^2*(X-C b)^2) (by compute_degree)
   rw [ht,Finset.sum_pair hab] at hs
-  have h₁ := read h.toFace ha (F := X*(X-C b)^4) (by rw [he];ring)
+  have h₁ := read h ha (F := X*(X-C b)^4) (by rw [he];ring)
     (g := (X-C b)^2) (by simp [sub_ne_zero.mpr hab]) (hw a ha)
-  have h₂ := read h.toFace hb (F := X*(X-C a)^4) (by rw [he];ring)
+  have h₂ := read h hb (F := X*(X-C a)^4) (by rw [he];ring)
     (g := (X-C a)^2) (by simp [sub_ne_zero.mpr hab.symm]) (v := v b)
     (by rw [mul_comm ((X-C b)^2)]; exact hw b hb)
   simp only [eval_mul,eval_X,eval_pow,eval_sub,eval_C] at h₁ h₂
@@ -48,8 +49,14 @@ theorem pair (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 1)
     (mul_ne_zero (by norm_num) h.jn) (pow_ne_zero _ (sub_ne_zero.mpr hab))) hn
   linear_combination b^4*h₁ + a^4*h₂
 
-theorem exclude (g : Branch P Q H z 33 3 11 24 9 3 1 3 2 4) : False := by
-  obtain ⟨P,Q,R,J,h,_,_⟩ := Cover.full g (γ := 4) rfl rfl
+theorem pair (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 1)
+    (hm : ∀ t, f.rootMultiplicity t ≤ 1 ∨ f.rootMultiplicity t = 4)
+    (ha : f.rootMultiplicity a = 4) (hb : f.rootMultiplicity b = 4) (hab : a ≠ b) : False := by
+  exact pair_control h.toFace (data_control h) h₀ hm ha hb hab
+
+theorem exclude_control {m : ℕ} (g : Branch P Q H z m 3 11 24 9 3 1 3 2 4)
+    (h : Face 3 11 3 2 9 U V (GD.unitLeading (col H)) J)
+    (hw : RatioMoment.Control (U^3) (V^1) 81 27 33) : False := by
   let f := GD.unitLeading (col H)
   obtain ⟨a,_,ha,_⟩ := Cover.orbit g
   have ha' : f.rootMultiplicity a = 4 := ha a rfl
@@ -71,17 +78,21 @@ theorem exclude (g : Branch P Q H z 33 3 11 24 9 3 1 3 2 4) : False := by
     omega
   by_cases hb : ∃ b : K, a ≠ b ∧ f.rootMultiplicity b = 4
   · obtain ⟨b,hab,hb⟩ := hb
-    exact pair h h₀ hm ha' hb hab
+    exact pair_control h hw h₀ hm ha' hb hab
   have ht' : group f 4 = {a} := by
     ext b
     rw [mem_group (by decide),Finset.mem_singleton]
     exact ⟨fun he => Classical.byContradiction fun hn => hb ⟨_,Ne.symm hn,he⟩,
       fun he => he.symm ▸ ha'⟩
-  obtain ⟨v,hs,hw⟩ := moments h h₀ hm (g := (X-C a)^2*1) (by compute_degree; decide)
+  obtain ⟨v,hs,hw⟩ := moments_control h hw h₀ hm (g := (X-C a)^2*1) (by compute_degree; decide)
   rw [ht',Finset.sum_singleton] at hs
   obtain ⟨F,hF,_⟩ := order_factor h.monic.ne_zero a
   rw [ha'] at hF
-  have hh := read h.toFace ha' hF (g := 1) (by simp) (hw a ha')
+  have hh := read h ha' hF (g := 1) (by simp) (hw a ha')
   norm_num [hs,h.jn] at hh
+
+theorem exclude (g : Branch P Q H z 33 3 11 24 9 3 1 3 2 4) : False := by
+  obtain ⟨P,Q,R,J,h,_,_⟩ := Cover.full g (γ := 4) rfl rfl
+  exact exclude_control g h.toFace (data_control h)
 
 end J2.Four363

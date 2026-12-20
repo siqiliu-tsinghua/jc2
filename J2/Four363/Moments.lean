@@ -19,7 +19,8 @@ variable [IsAlgClosed K]
 
 open MomentOrder RatioMoment
 
-theorem moments (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 1)
+theorem moments_control (h : Face 3 11 3 2 9 P Q f J)
+    (hw : RatioMoment.Control (P^3) (Q^1) 81 27 33) (h₀ : f.rootMultiplicity 0 = 1)
     (hm : ∀ t, f.rootMultiplicity t ≤ 1 ∨ f.rootMultiplicity t = 4) (hg : g.natDegree ≤ 4) :
     ∃ v : K → K, (∑ t ∈ group f 4, v t) = 0 ∧
       ∀ t, f.rootMultiplicity t = 4 →
@@ -28,9 +29,7 @@ theorem moments (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 =
     have ht := group_lt (k := 4) h.monic.ne_zero (z := 0) (by omega) (by omega)
     rw [h.degree] at ht
     omega
-  have hw := RatioMoment.of_table h.table (by decide) (by decide) h.source (by decide)
-    (E' := 99) (F' := 363) rfl rfl (by decide) (by decide : 0 < 3) 1
-  have hq := RatioMoment.quiet_group h.toFace hw hm (i := 7) (N := 128)
+  have hq := RatioMoment.quiet_group h hw hm (i := 7) (N := 128)
     (by decide) (by decide) (by decide) (by decide +kernel)
     (by decide : Nat.Coprime 8 11) rfl hc (by decide) (by decide) (by decide)
     (by decide +kernel)
@@ -54,5 +53,17 @@ theorem moments (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 =
   intro t h₁
   have hs := ht t ((rootMultiplicity_pos h.monic.ne_zero).mp (by omega))
   rwa [h₁] at hs
+
+theorem data_control (h : Data 3 11 3 2 9 4 P Q R f J) :
+    RatioMoment.Control (P^3) (Q^1) 81 27 33 :=
+  RatioMoment.of_table h.table (by decide) (by decide) h.source (by decide)
+    (E' := 99) (F' := 363) rfl rfl (by decide) (by decide : 0 < 3) 1
+
+theorem moments (h : Data 3 11 3 2 9 4 P Q R f J) (h₀ : f.rootMultiplicity 0 = 1)
+    (hm : ∀ t, f.rootMultiplicity t ≤ 1 ∨ f.rootMultiplicity t = 4) (hg : g.natDegree ≤ 4) :
+    ∃ v : K → K, (∑ t ∈ group f 4, v t) = 0 ∧
+      ∀ t, f.rootMultiplicity t = 4 →
+        Value (center t (P^3)) (center t (vertical g*Q)) 36 128 8 (v t) := by
+  exact moments_control h.toFace (data_control h) h₀ hm hg
 
 end J2.Four363
