@@ -67,6 +67,7 @@
 - [TwoLift](../J2/ThreeEightyNine/TwoLift.lean) 的 `Twin.tune`、`Twin.ninth` 已构建和核验公理。选 p 使 `row T 4 (Z*(F*(m.quad p*F))) = 0`。五次权在两个外点均达到九阶，先比 728 再比 727。下一步用 `Gains.read` 对六个一次格应用 `Three.erase`，最后取修正平方的立方。
 - [TwoFour](../J2/ThreeEightyNine/TwoFour.lean) 的 `Three.no_two_four` 已排除 (2,4)，单模块构建和三公理检查通过。[二旋笔记](lean-387-twin.md) 已链接实现。387 第 5 条只剩 (2,3)，原点 30 重，两外各 18 重。从 `Twin.depth₃`、`Twin.site_initial`、`Jet.probe`、`Three.sixth` 继续。
 - [TwoRoute](../J2/ThreeEightyNine/TwoRoute.lean) 在中央 30 重根上证明连续两张正高度的面都有 6 的重数整除约束，已单独构建。后续估值及矩测试见[中央笔记](lean-387-center.md)。
+- [TwoCentral](../J2/ThreeEightyNine/TwoCentral.lean) 的 `Twin.central_zero` 已排除所有满足二次式覆盖条件的中央贡献，`Twin.cover` 已构造所需首一二次式。四组早分裂由 `Central.impossible` 排除。分支构建与两个定理的三公理检查通过，下一步处理 ±z 及正端矩。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
