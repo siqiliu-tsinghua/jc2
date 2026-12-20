@@ -12,15 +12,15 @@ namespace J2.CommonRow
 open Polynomial Residue Poles Cluster
 
 variable {K : Type*} [Field K] {P Q H : Plane K} {f : K[X]} {z α β J : K}
-    {r s D n i k c u v a g M B : ℕ}
+    {r s D n i k c u v a g M B w d e N : ℕ}
 
-theorem gap (hp : Bound (mixed u v) P ↑(r*D:ℕ)) (hu : Bound (mixed 4 1) P ↑(r*4:ℕ))
-    (hv : u = v*4+a) (hd : D = v*4+a*B) (α : K) :
+theorem gap (hp : Bound (mixed u v) P ↑(r*D:ℕ)) (hu : Bound (mixed w 1) P ↑(r*d:ℕ))
+    (hv : u = v*w+a) (hd : D = v*d+a*B) (α : K) :
     let U := MvPolynomial.C α*reindex (mixed u v) ↑(r*D:ℕ) 1 P
     Bound (inward a 1) U (-((a:ℤ)*↑(r*B:ℕ))) ∧
-    focus a 1 (r*B) U = ramify v (MvPolynomial.C α*columnAt 4 (r*4) P) := by
+    focus a 1 (r*B) U = ramify v (MvPolynomial.C α*columnAt w (r*d) P) := by
   obtain ⟨h₁,h₂⟩ := hp.ramified_gap (d := a) (m := r*B)
-    (hu : Bound (mixed ↑(4:ℕ) 1) P ↑(r*4:ℕ))
+    (hu : Bound (mixed ↑(w:ℕ) 1) P ↑(r*d:ℕ))
     (by rw [hd]; ring) hv
   refine ⟨by simpa only [Nat.cast_one,one_mul] using h₁.C_mul α,?_⟩
   rw [focus,reindex_C_mul,map_mul,ramify_C]
@@ -42,6 +42,46 @@ theorem Index.direct (hi : Index r s D ((r+s)*D-c) P Q f ((r+s)*D-c))
   have hl := lt_of_le_of_ne ((order_le_degree _ _).trans_eq hd) (hm w)
   exact (lt_irrefl _ (hi.split hz path h t u sp hp hl).1).elim
 
+/-- A simple root at zero fixes the intermediate index, including the
+multiplicity introduced by the outer ramification. -/
+theorem Index.crossing_covered
+    (hi : Index r s D n (MvPolynomial.C α*reindex (mixed u v) ↑(r*D:ℕ) 1 P)
+      (MvPolynomial.C β*reindex (mixed u v) ↑(s*D:ℕ) 1 Q) f i)
+    (h : Branch P Q H z g r s M B w 1 d e k)
+    (hp : Bound (mixed u v) P ↑(r*D:ℕ)) (hq : Bound (mixed u v) Q ↑(s*D:ℕ))
+    (ha : α ≠ 0) (hb : β ≠ 0) (hz : f.rootMultiplicity 0 = B)
+    (hv : u = v*w+a) (hd : D = v*d+a*B) (hv' : 0 < v)
+    (hN : N = (r+s)*d-e)
+    (hn : n+a = (r+s)*(a*B)+N*v) (hr : D*(N*v) < n*(v*d))
+    (hz' : (col H).rootMultiplicity 0 = 1)
+    (hj : localJac (↑(r*D:ℕ)) (↑(s*D:ℕ))
+      (MvPolynomial.C α*reindex (mixed u v) ↑(r*D:ℕ) 1 P)
+      (MvPolynomial.C β*reindex (mixed u v) ↑(s*D:ℕ) 1 Q) = MvPolynomial.C J*x K^n)
+    (hj' : J ≠ 0) : i*(v*d) = D*(N*v) := by
+  obtain ⟨hp',hu⟩ := gap hp h.leading_left.bound hv hd α
+  obtain ⟨hq',hw⟩ := gap hq h.leading_right.bound hv hd β
+  obtain ⟨hr₁,hd₁,lt,he,hl,⟨p,hp₀,h₁⟩,⟨q,hq₀,h₂⟩,_⟩ := original h ha hb
+  have hh : Column r s (v*d) (N*v)
+      (ramify v (MvPolynomial.C α*columnAt w (r*d) P))
+      (ramify v (MvPolynomial.C β*columnAt w (s*d) Q)) (col H) := by
+    refine ⟨hr₁,Nat.mul_pos hv' hd₁,?_,he,hl,⟨p,hp₀,by rw [border_ramify hv',h₁]⟩,
+      ⟨q,hq₀,by rw [border_ramify hv',h₂]⟩,J,hj',?_⟩
+    · rw [hN,mul_left_comm (r+s) v d,mul_comm v]
+      exact Nat.mul_lt_mul_of_pos_right lt hv'
+    have hj₀ := inward_source hp' hq' hj
+    rw [← hu,← hw,focus,focus]
+    simp only [Nat.cast_one,one_mul,Int.cast_one] at hj₀ ⊢
+    simp only [hd] at hj₀ ⊢
+    have hn' : (n:ℤ)+a = (r+s:ℤ)*(a*B)+N*v := by exact_mod_cast hn
+    convert hj₀ using 3 <;> push_cast <;> ring_nf at hn' ⊢
+    omega
+  rw [← hu,← hw] at hh
+  have h₀ : center (0:K) = AlgHom.id K (Plane K) := by ext j; fin_cases j <;> simp [center]
+  obtain ⟨_,j,he',ht⟩ := hi.descend (a := a) (b := 1) (c := 1) hz
+    (by rw [h₀]; exact .refl) (by decide) (by rw [one_mul,hd,add_comm]) hr (by simpa using hp') (by simpa using hq')
+    hh h.col_degree
+  rwa [ht.last (z := 0) (by rw [hz']; simp)] at he'
+
 /-- Compare a ramified intermediate side with a 4/1 crossing, using the
 simple root of the inner column to fix the index. -/
 theorem Index.ramified_four
@@ -56,25 +96,9 @@ theorem Index.ramified_four
       (MvPolynomial.C α*reindex (mixed u v) ↑(3*D:ℕ) 1 P)
       (MvPolynomial.C β*reindex (mixed u v) ↑(4*D:ℕ) 1 Q) = MvPolynomial.C J*x K^n)
     (hj' : J ≠ 0) : i*(v*4) = D*(25*v) := by
-  obtain ⟨hp',hu⟩ := gap hp h.leading_left.bound hv hd α
-  obtain ⟨hq',hw⟩ := gap hq h.leading_right.bound hv hd β
-  obtain ⟨_,_,_,he,hl,⟨p,hp₀,h₁⟩,⟨q,hq₀,h₂⟩,_⟩ := original h ha hb
-  have hh : Column 3 4 (v*4) (25*v)
-      (ramify v (MvPolynomial.C α*columnAt 4 (3*4) P))
-      (ramify v (MvPolynomial.C β*columnAt 4 (4*4) Q)) (col H) := by
-    refine ⟨by decide,by omega,by omega,he,hl,⟨p,hp₀,by rw [border_ramify hv',h₁]⟩,
-      ⟨q,hq₀,by rw [border_ramify hv',h₂]⟩,J,hj',?_⟩
-    have hj₀ := inward_source hp' hq' hj
-    rw [← hu,← hw,focus,focus]
-    simp only [Nat.cast_one,one_mul,Int.cast_one] at hj₀ ⊢
-    convert hj₀ using 3 <;> push_cast <;> ring_nf <;> omega
-  rw [← hu,← hw] at hh
-  have h₀ : center (0:K) = AlgHom.id K (Plane K) := by ext j; fin_cases j <;> simp [center]
-  obtain ⟨_,j,he',ht⟩ := hi.descend (a := a) (b := 1) (c := 1) hz
-    (by rw [h₀]; exact .refl) (by decide) (by rw [one_mul,hd,add_comm]) hr (by simpa using hp') (by simpa using hq')
-    hh h.col_degree
   obtain ⟨hr₀,hr₁⟩ := Cover.positive_zero h
   rw [GD.unit_order h.col_ne] at hr₀ hr₁
-  rwa [ht.last (z := 0) (by rw [show (col H).rootMultiplicity 0 = 1 by omega]; simp)] at he'
+  exact hi.crossing_covered h hp hq ha hb hz hv hd hv' (N := 25) rfl hn hr
+    (by omega) hj hj'
 
 end J2.CommonRow
