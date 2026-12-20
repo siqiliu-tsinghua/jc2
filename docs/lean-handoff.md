@@ -45,6 +45,7 @@
 - [EightFrames](../J2/ThreeEightyNine/EightFrames.lean) 的 `Three.frames` 已构建并检查公理。`Eightfold.InverseSums` 给出两个倒数和，第一次矩分子的一次余式必非常数，用它平移并缩放使第三点为 1。`Eightfold.Frame` 与 `Coordinate` 把 `Thin P` 的正端归为 `X³−1` 或 `mixed e`（`e²+e+7=0`）。各有九次 `L` 和十次 `W`，时钟为 13，三处 `z³ L(z)=1`，一阶导数也已确定。接下来取 `L,W` 模 `F²` 的余式，时钟在 `F²`、`F³` 两层将给六条线性式。
 - [EightThick](../J2/ThreeEightyNine/EightThick.lean) `Three.no_affine` 排除了第一行分子在三个重根的模平方余式为一次以下的情形，因而 `Three.not_thin` 完全排除 `(p,n)=(2,4)` 的 `Thin P` 分支。合并构建和两项公理检查通过。`Eightfold/Clock/` 两套消元在特征零由 `linear_combination` 核验。`tools/certificates/generate387_clocks.py` 用 SymPy 重生成十个文件，另目录比对一致。接下来仍有 `(2,4)` 的零 18、外各 24，`(2,3)` 的零 30、外各 18，`(5,2)` 的零 6、外各 12。三者均在第 5 条内。
 - [EightRay](../J2/ThreeEightyNine/EightRay.lean) 和 [Residue.Sample](../J2/Residue/Sample.lean) 已通过模块构建。`Three.ray` 和 `Three.off_ray` 可在负端同一格读取正端各行的矩。`Three.geometric_of` 可指定轨道参数。接下来处理 `(p,n)=(5,2)`，先在第 1902 格隔离五个外点。
+- [FiveChart](../J2/ThreeEightyNine/FiveChart.lean) 等三个模块的 `Three.five`、`Five.initial`、`Five.depth` 已证明零点重数 6，五个外点各 12。选取 `selector z` 隔离每个外点后，可依次剪切两次至 `Y=z+cT+dT²+T³Y`。`Five.short_zero` 判定 1905 格之前的零矩。构建和公理检查通过。下一步由 1902–1904 三个零矩在各外点推出三阶整除。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
