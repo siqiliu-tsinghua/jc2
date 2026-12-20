@@ -14,26 +14,34 @@ open Polynomial Poles Residue Eightfold NinetyNine.Eight Double.Cubic
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q H V S T L : Plane K} {F : Family K} {J d z : K} {f A G W t u a b : K[X]}
 
-omit [CharZero K] in
-private theorem odd_degree (h : F.poly.natDegree = 25) (hu : u ≠ 0) (hw : W ≠ 0)
+private theorem odd_degree {D M : K[X]} (hs : Square f D M) (hf : f = X^8*F.poly)
+    (h : F.poly.natDegree = 25) (hu : u ≠ 0) (hw : W ≠ 0)
     (he : F.poly^7 = u*W)
     (ho : ∀ z : K, (F.poly.rootMultiplicity z ≤ 1 ∧ W.rootMultiplicity z = 0) ∨
       (F.poly.rootMultiplicity z = 8 ∧ W.rootMultiplicity z = 4)) :
-    163 ≤ u.natDegree ∧ u.natDegree % 2 = 1 := by
-  have hd : W^2 ∣ F.poly := by
-    apply dvd_orders (pow_ne_zero _ hw)
+    167 ≤ u.natDegree ∧ u.natDegree % 2 = 1 := by
+  have hc := hs.degree
+  rw [hf,natDegree_mul (pow_ne_zero _ X_ne_zero) F.ne,natDegree_X_pow,h] at hc
+  have hl := hs.lower (by omega)
+  have hd : X^4*W ∣ D^4 := by
+    apply dvd_orders (mul_ne_zero (pow_ne_zero _ X_ne_zero) hw)
     intro z
-    rw [order_pow hw]
+    have hm := hs.order z
+    rw [hf,rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) F.ne),
+      order_pow X_ne_zero] at hm
+    rw [rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hw),
+      order_pow X_ne_zero,order_pow hs.heavy]
+    have := hs.orders z
     rcases ho z with h|h <;> omega
-  have hl := natDegree_le_of_dvd hd F.ne
-  obtain ⟨c,M,hc,hm⟩ := pow_of_orders (n := 4) hw (fun z => by
+  have ht := natDegree_le_of_dvd hd (pow_ne_zero _ hs.heavy)
+  rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hw,natDegree_X_pow,natDegree_pow] at ht
+  obtain ⟨c,M,hc',hm⟩ := pow_of_orders (n := 4) hw (fun z => by
     rcases ho z with h|h
     · rw [h.2]; decide
     · rw [h.2])
   have ha := congrArg natDegree he
-  rw [natDegree_pow,h,natDegree_mul hu hw,hm,natDegree_C_mul hc,natDegree_pow] at ha
-  rw [natDegree_pow,h] at hl
-  rw [hm,natDegree_C_mul hc,natDegree_pow] at hl
+  rw [natDegree_pow,h,natDegree_mul hu hw,hm,natDegree_C_mul hc',natDegree_pow] at ha
+  rw [hm,natDegree_C_mul hc',natDegree_pow] at ht
   omega
 
 omit [IsAlgClosed K] in
@@ -69,9 +77,9 @@ private theorem fourth (h : F.poly.natDegree = 25) (hu : u ≠ 0) (ho : u.natDeg
 
 omit [IsAlgClosed K] in
 private theorem incompatible (h : F.poly.natDegree = 25) (hu : u ≠ 0)
-    (hl : 163 ≤ u.natDegree) (ho : u.natDegree % 2 = 1)
+    (hl : 167 ≤ u.natDegree) (ho : u.natDegree % 2 = 1)
     (he : u^3-3*b = C d*s F^4) (hb : 4*b = (u*(A+3*t^2))^2)
-    (hg : G.natDegree ≤ 52)
+    (hg : G.natDegree ≤ 53)
     (hx : ode F 14 (u^3*(A-3*t^2)) = -2*C J*F.poly^22*G) : False := by
   obtain ⟨hh,ha⟩ := fourth h hu ho he hb
   have ht : (6*t^2).natDegree = 2*t.natDegree := by
@@ -101,8 +109,8 @@ private theorem incompatible (h : F.poly.natDegree = 25) (hu : u ≠ 0)
   rw [hd,h] at hr
   omega
 
-theorem no_box (h : Many 33 P Q f J) (hp : Bound (axis 0) P 6)
-    (hq : Bound (axis 0) Q 9) (hh : Bound (dir 1 4) P 264) : False := by
+theorem no_box_of_slice (h : Many 33 P Q f J) (hp : Bound (axis 0) P 6)
+    (hq : Bound (axis 0) Q 9) (hh : (slice (revX 6 P) 5).natDegree ≤ 66) : False := by
   obtain ⟨F,hF,hstep⟩ := h.family
   have ht := tie (h.at_zero h.origin (by decide))
   have h₁ := arbitrary_block (F := F) (e := 2) hp (by simpa using ht.first)
@@ -125,9 +133,21 @@ theorem no_box (h : Many 33 P Q f J) (hp : Bound (axis 0) P 6)
   have hf : F.poly.natDegree = 25 := by omega
   obtain ⟨W,hw',he',ho⟩ :=
     hpos.factor h.jn he (Light.recovered hb.toBase hu h₀ hv hw) ht hr hs
-  obtain ⟨hl,ho'⟩ := odd_degree hf hn hw' he' ho
-  exact incompatible hf hn hl ho' hs hr (shift_degree hb.toBase hp hh hf hu h₀)
+  obtain ⟨D,M,hm⟩ := h.square hp hq
+  obtain ⟨hl,ho'⟩ := odd_degree hm hF hf hn hw' he' ho
+  exact incompatible hf hn hl ho' hs hr (shift_degree_of_slice hb.toBase hh hf hu h₀)
     (fourteen hb hv hw)
+
+theorem no_box (h : Many 33 P Q f J) (hp : Bound (axis 0) P 6)
+    (hq : Bound (axis 0) Q 9) (hh : Bound (dir 1 4) P 264) : False := by
+  apply no_box_of_slice h hp hq
+  apply natDegree_le_iff_coeff_eq_zero.mpr
+  intro i hi
+  rw [slice_coeff,revX_entry (n := 6) hp (by decide)]
+  by_contra he
+  have hw := hh _ (MvPolynomial.mem_support_iff.mpr he)
+  norm_num [wt_idx] at hw
+  omega
 
 variable {R : Plane K}
 

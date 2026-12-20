@@ -76,19 +76,11 @@ theorem resonant_degree {p : K[X]} {m : ℤ}
   push_cast at hh ⊢
   linear_combination hh
 
-theorem shift_degree {P H : Plane K} {c : K} (h : Base S T L)
-    (hp : Bound (axis 0) P 6) (hb : Bound (dir 1 4) P 264)
+theorem shift_degree_of_slice {n : ℕ} {P H : Plane K} {c : K} (h : Base S T L)
+    (hd : (slice (revX 6 P) 5).natDegree ≤ n+13)
     (hf : F.poly.natDegree = 25) (hu : Scaled (revX 6 P) H 2 F)
     (hx : Light.plus G (S^2+MvPolynomial.C (2:K)*T) =
-      H+MvPolynomial.C c*along (s F)^2) : G.natDegree ≤ 52 := by
-  have hd : (slice (revX 6 P) 5).natDegree ≤ 65 := by
-    apply natDegree_le_iff_coeff_eq_zero.mpr
-    intro i hi
-    rw [slice_coeff,revX_entry (n := 6) hp (by decide)]
-    by_contra he
-    have hh := hb _ (MvPolynomial.mem_support_iff.mpr he)
-    norm_num [wt_idx] at hh
-    omega
+      H+MvPolynomial.C c*along (s F)^2) : G.natDegree ≤ n := by
   have h₅ : slice H 5 = 6*G := by
     have h₅ := congrArg (fun b => slice b 5) hx
     rw [map_add,map_pow,map_mul,show Light.plus G (MvPolynomial.C (2:K)) =
@@ -112,5 +104,20 @@ theorem shift_degree {P H : Plane K} {c : K} (h : Base S T L)
   rw [← he,natDegree_mul (pow_ne_zero _ (rn F)) (mul_ne_zero (by norm_num) hg),
     natDegree_pow,h₁,natDegree_mul (by norm_num) hg,natDegree_ofNat,natDegree_pow,h₂] at hv
   omega
+
+theorem shift_degree {P H : Plane K} {c : K} (h : Base S T L)
+    (hp : Bound (axis 0) P 6) (hb : Bound (dir 1 4) P 264)
+    (hf : F.poly.natDegree = 25) (hu : Scaled (revX 6 P) H 2 F)
+    (hx : Light.plus G (S^2+MvPolynomial.C (2:K)*T) =
+      H+MvPolynomial.C c*along (s F)^2) : G.natDegree ≤ 52 := by
+  have hd : (slice (revX 6 P) 5).natDegree ≤ 65 := by
+    apply natDegree_le_iff_coeff_eq_zero.mpr
+    intro i hi
+    rw [slice_coeff,revX_entry (n := 6) hp (by decide)]
+    by_contra he
+    have hh := hb _ (MvPolynomial.mem_support_iff.mpr he)
+    norm_num [wt_idx] at hh
+    omega
+  exact shift_degree_of_slice h hd hf hu hx
 
 end J2.Eightfold
