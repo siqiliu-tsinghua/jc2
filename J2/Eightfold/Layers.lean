@@ -20,7 +20,7 @@ def quadraticPart (F A B : K[X]) :=
 
 theorem Frame.layers [IsAlgClosed K] {G : K[X]} (h : Frame F L W)
     (hf : F.natDegree = 3) (hu : U.natDegree ≤ 5) (hv : V.natDegree ≤ 5)
-    (h₀ : F ∣ U*X^3-1) (h₁ : F ∣ tangent F U)
+    (h₀ : F ∣ U*X^3-1) (h₁ : F ∣ jetSlope F U)
     (hg : clockOp F U V-13 = F^2*G) :
     ∃ A B : K[X], A.natDegree = 3 ∧ B.natDegree = 4 ∧
       linearPart F U V G A B + F^2*quadraticPart F A B = 0 := by
@@ -43,7 +43,7 @@ theorem Frame.layers [IsAlgClosed K] {G : K[X]} (h : Frame F L W)
   linear_combination hc - hg
 
 omit [CharZero K] in
-theorem lower {F H S D Q : K[X]} (hd : F.natDegree = 3) (hs : S.natDegree ≤ 5)
+theorem lowerLayer {F H S D Q : K[X]} (hd : F.natDegree = 3) (hs : S.natDegree ≤ 5)
     (he : H+F^2*Q = 0) (hr : H = S+F^2*D) : S = 0 := by
   refine eq_zero_of_dvd_of_natDegree_lt (show F^2 ∣ S from ⟨-(D+Q),?_⟩) ?_
   · linear_combination he-hr
@@ -60,7 +60,7 @@ theorem layerScale (F U V G A B : K[X]) (d e : K) :
 theorem Frame.scaled [IsAlgClosed K] {G : K[X]} {d e : K} (h : Frame F L W)
     (hf : F.natDegree = 3) (hu : U.natDegree ≤ 5) (hv : V.natDegree ≤ 5)
     (hd : d ≠ 0) (he : e ≠ 0)
-    (h₀ : F ∣ U*X^3-C d) (h₁ : F ∣ tangent F U)
+    (h₀ : F ∣ U*X^3-C d) (h₁ : F ∣ jetSlope F U)
     (hg : clockOp F U V-13*C d*C e = F^2*G) :
     ∃ A B : K[X], A.natDegree = 3 ∧ B.natDegree = 4 ∧
       linearPart F U V G A B + F^2*quadraticPart F A B = 0 := by
@@ -71,9 +71,9 @@ theorem Frame.scaled [IsAlgClosed K] {G : K[X]} {d e : K} (h : Frame F L W)
   have ha : F ∣ C d⁻¹*U*X^3-1 := by
     convert dvd_mul_of_dvd_right h₀ (C d⁻¹) using 1
     linear_combination hi hd
-  have hb : F ∣ tangent F (C d⁻¹*U) := by
+  have hb : F ∣ jetSlope F (C d⁻¹*U) := by
     convert dvd_mul_of_dvd_right h₁ (C d⁻¹) using 1
-    simp only [tangent,derivative_mul,derivative_C];ring
+    simp only [jetSlope,derivative_mul,derivative_C];ring
   have hc : clockOp F (C d⁻¹*U) (C e⁻¹*V)-13 = F^2*(C d⁻¹*C e⁻¹*G) := by
     simp only [clockOp,derivative_mul,derivative_C] at hg ⊢
     linear_combination C d⁻¹*C e⁻¹*hg + 13*hr

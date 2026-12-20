@@ -11,13 +11,13 @@ open Polynomial Mother
 
 variable {K : Type*} [Field K] [CharZero K] {F L W U V : K[X]}
 
-def tangent (F U : K[X]) : K[X] :=
+def jetSlope (F U : K[X]) : K[X] :=
   5*derivative F*U+X*(2*derivative (derivative F)*U+3*derivative F*derivative U)
 
 /-- Initial data needed before taking the linear part of the clock. -/
 structure Jets (F U V : K[X]) : Prop where
   value : F ∣ U*X^3-1
-  first : F ∣ tangent F U
+  first : F ∣ jetSlope F U
   clock : F^2 ∣ clockOp F U V-13
 
 namespace Frame
@@ -74,7 +74,7 @@ theorem agree (h : Frame F L W) (j : Jets F U V) {z : K} (hz : F.eval z = 0) :
   have hv := mul_right_cancel₀ (pow_ne_zero 3 hn) ((h.value z hz).trans he.symm)
   refine ⟨hv,?_⟩
   have hf := vanishing hz j.first
-  simp only [tangent,eval_add,eval_mul,eval_ofNat,eval_X] at hf
+  simp only [jetSlope,eval_add,eval_mul,eval_ofNat,eval_X] at hf
   have ht := h.slope z hz
   rw [hv] at ht
   apply mul_left_cancel₀ (mul_ne_zero hn (mul_ne_zero (show (3:K) ≠ 0 by norm_num) hp))

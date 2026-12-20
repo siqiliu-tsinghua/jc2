@@ -18,9 +18,11 @@ open Eightfold
 
 namespace Three
 
-theorem frames (g : Three P Q R T f J 2 4) (h : Mother f F L W c) (ht : Thin P) :
+theorem frames_of_affine (g : Three P Q R T f J p n) (h : Mother f F L W c)
+    {E : K[X]} (hE : E.natDegree ≤ 1)
+    (he : ∀ z ∈ group f 8, (numer T F 1).eval z = E.eval z ∧
+      (derivative (numer T F 1)).eval z = (derivative E).eval z) :
     Framed (X^3-1 : K[X]) ∨ ∃ e : K, e^2+e+7 = 0 ∧ Framed (Eightfold.mixed e) := by
-  obtain ⟨E,hE,he⟩ := g.affine h ht
   let m := entry (T 2) 3 65
   have hm : m ≠ 0 := g.seed
   let q := 48*J/(13*m^7)
@@ -55,6 +57,11 @@ theorem frames (g : Three P Q R T f J 2 4) (h : Mother f F L W c) (ht : Thin P) 
   intro z hz
   rw [← (he z (hi hz)).1,← (he z (hi hz)).2]
   exact (g.derivatives h (hi hz)).1
+
+theorem frames (g : Three P Q R T f J 2 4) (h : Mother f F L W c) (ht : Thin P) :
+    Framed (X^3-1 : K[X]) ∨ ∃ e : K, e^2+e+7 = 0 ∧ Framed (Eightfold.mixed e) := by
+  obtain ⟨E,hE,he⟩ := g.affine h ht
+  exact g.frames_of_affine h hE he
 
 end Three
 

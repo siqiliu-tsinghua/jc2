@@ -43,6 +43,7 @@
 - [EightThin](../J2/ThreeEightyNine/EightThin.lean) 的 `Three.fourth` 已构建并检查公理。二旋 n=4 若非零点重数至多 18，则指标和至多 15 的任意四阶子式第 13 格为零。通用 `Minors.Table.two_rates` 从每个主要位置只能取一次最小阶推出这一下界。下一步取首行 F、首列 F X^j（j≤3）得 `row T 4 (F² X^j)=0`。
 - [EightSquare](../J2/ThreeEightyNine/EightSquare.lean) 的 `Three.affine` 已通过构建和公理检查。把四阶子式的首行、首列换为 `F`、`F X^j`，消掉 `j ≤ 3` 的四个平方矩。`p=2,n=4,Thin P` 时第一行分子在 `F²` 下的一次余式与原分子在三点同值、同导。下一步结合 `Three.polar`、`Three.derivatives` 和母方程消元。
 - [EightFrames](../J2/ThreeEightyNine/EightFrames.lean) 的 `Three.frames` 已构建并检查公理。`Eightfold.InverseSums` 给出两个倒数和，第一次矩分子的一次余式必非常数，用它平移并缩放使第三点为 1。`Eightfold.Frame` 与 `Coordinate` 把 `Thin P` 的正端归为 `X³−1` 或 `mixed e`（`e²+e+7=0`）。各有九次 `L` 和十次 `W`，时钟为 13，三处 `z³ L(z)=1`，一阶导数也已确定。接下来取 `L,W` 模 `F²` 的余式，时钟在 `F²`、`F³` 两层将给六条线性式。
+- [EightThick](../J2/ThreeEightyNine/EightThick.lean) `Three.no_affine` 排除了第一行分子在三个重根的模平方余式为一次以下的情形，因而 `Three.not_thin` 完全排除 `(p,n)=(2,4)` 的 `Thin P` 分支。合并构建和两项公理检查通过。`Eightfold/Clock/` 两套消元在特征零由 `linear_combination` 核验。`tools/certificates/generate387_clocks.py` 用 SymPy 重生成十个文件，另目录比对一致。接下来仍有 `(2,4)` 的零 18、外各 24，`(2,3)` 的零 30、外各 18，`(5,2)` 的零 6、外各 12。三者均在第 5 条内。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
