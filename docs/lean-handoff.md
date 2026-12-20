@@ -82,6 +82,7 @@
 - [FifteenThreeNegative](../J2/FourHundred/FifteenThreeNegative.lean) 的 `Mirror.minus_one` 和 `minus_three` 已通过。第 23 条有限二项展开式的第 11 格为非零常数，第 13 格真为六次。见[反向坐标方案](lean-fifteen-three.md)。还需计算这两格并按次数消元。
 - [FifteenThree](../J2/FourHundred/FifteenThree.lean) 的 `J2.FourHundred.track23` 已排除第 23 条，单独构建及三公理检查通过。[两个中心的笔记](lean-fifteen-three.md)已更新。最后两条系数恒等式消元后，真六次多项式可被一个真四次式的平方整除，矛盾。该表还剩第 1、5、16、33、34、35 条。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
+- [NineSixteen.Input](../J2/NineSixteen/Input.lean) 第 5 条已由 `NineSixteen.input` 从原路径得到斜率 11/9 的支撑界、共同的 5 阶轻根弧及 `turn` 后的平方源。构建与三公理检查通过。下一步用权 (2,11) 反射到 9 次和 16 次多项式，再处理 §5.90 的八层。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
