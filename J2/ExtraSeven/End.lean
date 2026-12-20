@@ -14,7 +14,7 @@ open Polynomial Residue Poles Moment DoubleSeven TwoTwentyEight
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q B H U V Z : Plane K} {f W G : K[X]} {J z b : K} {i j : ℕ}
 
-theorem masses (h : Branch P Q H z 100 2 3 76 20 4 1 4 3 7) :
+theorem masses {g : ℕ} (h : Branch P Q H z g 2 3 76 20 4 1 4 3 7) :
     (GD.unitLeading (col H)).rootMultiplicity (z^4) = 7 ∧
     ∀ t : K, (GD.unitLeading (col H)).rootMultiplicity t ≤ 1 ∨
       (GD.unitLeading (col H)).rootMultiplicity t = 7 := by
