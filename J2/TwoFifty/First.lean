@@ -32,12 +32,16 @@ theorem local_value (g : Input P Q R f J) (ht : f.rootMultiplicity z = 3)
     20*F.eval z*v^2 = -9*J := by
   exact triple_value g.toFace ht hF hx
 
-theorem two_triples_at (g : Face 2 5 5 3 15 P Q f J) (hU : Cover.Character 5 2 10 P)
-    (hV : Cover.Character 5 2 25 Q) (h : Orbits f L 2 1)
-    (hm : Opposite.masses L = [3,3,1]) (hl : L.Monic)
-    (hz : AtIndex P Q 30 120 16 0) : False := by
+theorem two_triples_general {r s i : ℕ} {c : K} (g : Face r s 5 3 15 P Q f J)
+    (hU : Cover.Character 5 2 (r*5) P) (hV : Cover.Character 5 2 (s*5) Q)
+    (h : Orbits f L 2 1) (hm : Opposite.masses L = [3,3,1]) (hl : L.Monic)
+    (hz : AtIndex P Q (r*15) 120 i 0) (hr : 0 < r) (hi : i+2*(r*5) < 120)
+    (hmod : r*5+i ≡ s*5+5 [MOD 2])
+    (hquiet : ((↑(r*5:ℕ):ℤ)+i-↑(s*5:ℕ))*r < ↑(r*5:ℕ)) (hc' : c ≠ 0)
+    (law : ∀ z F v, f.rootMultiplicity z = 3 → f = (X-C z)^3*F →
+      Value (center z P) (center z Q) (r*3) 120 i v → F.eval z*v^2 = c) : False := by
   obtain ⟨T,W,hW,he'⟩ := hz
-  have hT := hW.border_of_degree (by decide) (g.monic.pow 2) (by rw [natDegree_pow,g.degree])
+  have hT := hW.border_of_degree (by omega) (g.monic.pow r) (by rw [natDegree_pow,g.degree])
     one_ne_zero (by rw [map_one,one_mul,g.first])
   obtain ⟨a,b,ha,hb,hn,h₁,h₂,hs⟩ := samples h hm
   obtain ⟨x,hx⟩ := split h hm hl hn h₁ h₂
@@ -51,43 +55,52 @@ theorem two_triples_at (g : Face 2 5 5 3 15 P Q f J) (hU : Cover.Character 5 2 1
     apply ho
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hz
     rcases hz with rfl|rfl|rfl|rfl <;> simp
-  obtain ⟨w,he,hw⟩ := hW.gather (r := 2) (m := 15)
+  obtain ⟨w,he,hw⟩ := hW.gather (r := r) (m := 15)
     hT g.monic g.degree ((rootMultiplicity_pos g.monic.ne_zero).mp
-      (by rw [h.order_zero]; decide)) (by decide) (by decide : 16 < 120)
+      (by rw [h.order_zero]; decide)) hr (by omega : i < 120)
     (GD.Double35.nodup ha hb hn) (by intro z hz; rw [hh z hz]; decide) (by
       intro z hz hl
       have ht : f.rootMultiplicity z ≤ 1 := by
         apply hs z <;> intro he <;> rcases sq_eq_sq_iff_eq_or_eq_neg.mp he with h'|h' <;>
           exact hl (by simp [h'])
       rw [show f.rootMultiplicity z = 1 by omega]
-      rintro v ⟨_,_,hr,hq,hv⟩
+      rintro v ⟨_,_,hres,hq,hv⟩
       by_contra h'
-      exact absurd (hr.weight (by decide) hq (by decide : 16+2*(2*5) < 120)
-        (hv.trans_ne h') (g.source.centered z) (by decide)) (by decide))
+      apply hquiet.not_ge
+      simpa only [Nat.mul_one] using hres.weight (by omega) hq hi
+        (hv.trans_ne h') (g.source.centered z) (by push_cast; omega))
   have hv (z : K) (hz : z ∈ [a,-a,b,-b]) :
-      Value (center z P) (center z Q) 6 120 16 (w z) := by
+      Value (center z P) (center z Q) (r*3) 120 i (w z) := by
     simpa only [hh z hz] using hw z hz
   have hp (z : K) (hne : z ≠ 0) (h₁ : z ∈ [a,-a,b,-b]) (h₂ : -z ∈ [a,-a,b,-b]) :
       w z = w (-z) :=
-    Cover.agree hU hV (by decide) (a := 1) (by decide) (by decide)
-      (by decide) (by decide) hne (neg_sq z) (hv z h₁) (hv _ h₂)
+    Cover.agree hU hV (by decide) (a := 1) (by decide) hmod
+      (by omega) (by omega) hne (neg_sq z) (hv z h₁) (hv _ h₂)
   rw [he'] at he
   simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,
     ← hp a ha (by simp) (by simp),← hp b hb (by simp) (by simp)] at he
   have hc : w b = -w a := by linear_combination he/2
   obtain ⟨A,hA,hA'⟩ := leading a b x
   obtain ⟨B,hB,hB'⟩ := leading b a x
-  have va := triple_value g (hh a (by simp)) (hx.trans hA) (hv a (by simp))
+  have va := law a A (w a) (hh a (by simp)) (hx.trans hA) (hv a (by simp))
   rw [mul_comm (GD.Double35.pair a)] at hx
-  have vb := triple_value g (hh b (by simp)) (hx.trans hB) (hv b (by simp))
+  have vb := law b B (w b) (hh b (by simp)) (hx.trans hB) (hv b (by simp))
   rw [hc,neg_sq] at vb
-  have hw' : w a ≠ 0 := by intro h'; simp [h',g.jn] at va
+  have hw' : w a ≠ 0 := by intro h'; simp [h',hc'.symm] at va
   obtain ⟨S,hS⟩ := g.clock
   rw [mul_comm (GD.Double35.pair b)] at hx
   apply unequal hS hx hn ho hs
   rw [← hA',← hB']
-  exact mul_left_cancel₀ (show (20:K) ≠ 0 by norm_num)
-    (mul_right_cancel₀ (pow_ne_zero 2 hw') (va.trans vb.symm))
+  exact mul_right_cancel₀ (pow_ne_zero 2 hw') (va.trans vb.symm)
+
+theorem two_triples_at (g : Face 2 5 5 3 15 P Q f J) (hU : Cover.Character 5 2 10 P)
+    (hV : Cover.Character 5 2 25 Q) (h : Orbits f L 2 1)
+    (hm : Opposite.masses L = [3,3,1]) (hl : L.Monic)
+    (hz : AtIndex P Q 30 120 16 0) : False := by
+  refine two_triples_general g hU hV h hm hl hz (by decide) (by decide) (by decide)
+    (by decide) (c := -9*J/20) (by simp [g.jn]) ?_
+  intro z F v ht hF hx
+  linear_combination (triple_value g ht hF hx)/20
 
 theorem two_triples (g : Input P Q R f J) (hU : Cover.Character 5 2 10 P)
     (hV : Cover.Character 5 2 25 Q) (h : Orbits f L 2 1)
