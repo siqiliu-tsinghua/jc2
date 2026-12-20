@@ -57,7 +57,7 @@ theorem initial_zero (hp : p ≤ 10) (hq : q ≤ 2)
     exact hl.not_ge (r.lower hq hu e)
   have hw' : w = 0 := by
     by_contra e
-    exact hh.not_ge (s.lower hp hw e)
+    exact hh.not_ge (s.lower hp (by omega) hw e)
   rwa [hu',hw',add_zero,eq_comm] at he
 
 theorem signal (hd : (border D).eval z = z)
@@ -91,7 +91,7 @@ theorem end_column (ha : (border H).eval 0 = -z)
     exact hn he
   have hb₀ : b = 0 := by
     by_contra e
-    have := s.lower hp' hb' e
+    have := s.lower hp' (by decide) hb' e
     omega
   have hd := diff (show Local P Q 25 0 (H^p) 24 v from hv)
     (show Local P Q 25 0 (H^2) 24 u from hu) ((-z)^(p-2))

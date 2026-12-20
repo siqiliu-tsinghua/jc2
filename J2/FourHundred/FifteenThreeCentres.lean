@@ -22,9 +22,9 @@ abbrev Local (P Q : Plane K) (m : ℕ) (z : K) (G : Plane K) (i : ℕ) (v : K) :
   Value (center z Q) (center z (G*P^2)) m 512 i v
 
 structure Major (P Q : Plane K) (z : K) (H : Plane K) : Prop where
-  lower : ∀ {p i : ℕ} {G : Plane K} {v : K}, p ≤ 10 →
+  lower : ∀ {p i : ℕ} {G : Plane K} {v : K}, p ≤ 10 → i ≤ 31 →
     Local P Q 75 z (H^p*G) i v → v ≠ 0 → 106+7*p ≤ 5*i
-  extra : ∀ {p i : ℕ} {G : Plane K} {v : K}, p ≤ 10 → (border G).eval z = 0 →
+  extra : ∀ {p i : ℕ} {G : Plane K} {v : K}, p ≤ 7 → (border G).eval z = 0 →
     Local P Q 75 z (H^p*G) i v → v ≠ 0 → 106+7*p+5 ≤ 5*i
   sharp : ∀ {p i : ℕ}, (p = 2 ∧ i = 24 ∨ p = 7 ∧ i = 31) →
     Local P Q 75 z (H^p) i 0 → False
@@ -54,7 +54,7 @@ theorem Integral.major (h : Integral (center z P) (center z Q) U V f t) :
     simp [translateY,moveY,α,subst_along]
     ring
   refine ⟨α,by simp [α,hu],?_,?_,?_⟩
-  · intro p i G v hp hv hn
+  · intro p i G v hp _ hv hn
     have hw := move hv hu (by decide)
     rw [hu',hv',map_mul,map_pow,he] at hw
     exact h.lower hp (l:=0) (by decide) hw (by simp) hn
@@ -64,7 +64,7 @@ theorem Integral.major (h : Integral (center z P) (center z Q) U V f t) :
     have hG : (border (translateY u G)).eval 0 = 0 := by
       rw [translateY,border_subst,map_add,border_y,border_along,hu]
       simpa using hg
-    exact h.lower hp (l:=1) (by decide) hw (zoom_at_zero hG le_rfl le_rfl) hn
+    exact h.lower (by omega) (l:=1) (by decide) hw (zoom_at_zero hG le_rfl le_rfl) hn
   · intro p i hp hv
     have hw := move hv hu (by decide)
     rw [hu',hv',map_pow,he] at hw

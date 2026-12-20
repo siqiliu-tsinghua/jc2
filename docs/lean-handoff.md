@@ -70,6 +70,7 @@
 - [FifteenThreeCentres](../J2/FourHundred/FifteenThreeCentres.lean) 第 23 条 `setup` 从原路径取得 `Pair` 及六阶以内的次数界，`Pair.split` 将每个读数拆成重数 5 和 15 的两项。`Pair.minor` 与 `Integral.major` 已给出两个平移中心及额外消失界。以上模块增量构建通过。下一步统一同一矩的读数，用 1–3 阶迫使轻根首项非零，再做 5、6 阶。
 - [FifteenThreeRemaining](../J2/FourHundred/FifteenThreeRemaining.lean) 第 23 条整数分裂已排除。`setup`、`Pair.fourth` 通过构建和三公理检查。三阶迫使第 24 项抵消，五、六阶给出矛盾，详见[两个中心](lean-fifteen-three.md)。只余 `Fourth` 的 5/4 分裂，零点为七重，另有四个二重子根，下一步分析两组终角的读数。
 - [FifteenThreeOuterPoint](../J2/FourHundred/FifteenThreeOuterPoint.lean) 已证第 23 条分数分裂的四个二重根在子图前九阶都没有贡献，`Fourth.select` 只保留原点的七重根。分支构建通过，公理检查仅三项。接下来处理第 9 阶的抵消，见[分裂笔记](lean-fifteen-three.md)。
+- [FifteenThreeFourthCancel](../J2/FourHundred/FifteenThreeFourthCancel.lean) 第 23 条七重子根的两处非零项已核验。借用整数分裂的两个行列式，`Pair.cancel_seven` 证明七次权在第 9 阶必须由四个外根抵消。已重编整数分裂分支，分数分裂的新定理仅用标准三项公理。
 - [正阶平移下的首个矩](../J2/Residue/MomentTranslate.lean) `Residue.Before.along` 已核验。若 0 至 d 次矩在 i 以前皆零，沿任意平移链在第 i 项保持各矩值，允许分母取幂。第 24 条拟用 `Q/P²`，四重根在 3 处分为三加一，三重根再走 13/5 直达角。预计局部零次矩不早于 26，一次矩首项为 31，二重根用 `MomentOrder.first_light`。水平单极点界依次尝试截止到 26、30、31，最后用 10 个矩分离三个四重根和四个二重根。此路线仍待核验。
 
 ## 396–398 次的进度

@@ -62,4 +62,12 @@ $5/4$ 情形有原点的七重根，另有一个由四个二重根组成的轨�
 [OuterGap](../J2/FourHundred/FifteenThreeOuterGap.lean) 和
 [OuterFlat](../J2/FourHundred/FifteenThreeOuterFlat.lean) 从雅可比方程推出第 1、2、4、7 行消失。
 [OuterSilent](../J2/FourHundred/FifteenThreeOuterSilent.lean) 将这些缺行传给带权读数。
-$j=9$ 时下标为 12，不能沿用缺行结论。还需计算中心项并处理它与外根贡献的抵消。
+$j=9$ 时下标为 12，不能沿用缺行结论。在原点的七重根，终角为 $3/5$，
+$5j\ge24+3p$，而 $j=4i-80-5p$。因此此前行列式所需的
+$i\le31$ 范围内，仍有 $5i\ge106+7p$。
+[Fourth](../J2/FourHundred/FifteenThreeFourth.lean) 用特征 23 的二阶和三阶证书证明
+$(p,j)=(2,6),(7,9)$ 的中心项非零。前者没有外根贡献。
+假设后者在四个外根加入后仍然非零，整数分裂的行列式证明同样推出矛盾。
+[FourthCancel](../J2/FourHundred/FifteenThreeFourthCancel.lean) 的
+`Pair.cancel_seven` 与 `Fourth.balance` 因而给出七次权在第 9 阶必须整体为零。
+接下来比较十一次权在同一阶的读数。
