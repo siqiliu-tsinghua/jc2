@@ -45,16 +45,18 @@ private theorem reverse (t : Residue.Table P Q R 60 80 6) (hs : Source P Q 60 80
   rw [Matrix.det_fin_two] at h
   exact h
 
-theorem Scene.impossible (g : Scene P Q H l)
+theorem impossible_of_leading (hk : 0 < k) (hm : k < 20)
+    (leading : ∀ {i j : ℕ} {v : K}, Value P (y K^j*Q) (3*k) 1024 i v →
+      i ≤ 21+2*j → j ≤ 2 → i ≤ 24 → (v = 0 ↔ ¬(i = 23 ∧ j = 1)))
     (h : Data 3 4 20 4 20 6 P Q R f J)
-    (hz : f.rootMultiplicity 0 = 14) (hl : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 4) : False := by
+    (hz : f.rootMultiplicity 0 = k) (hl : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 4) : False := by
   choose F ht using MomentOrder.moment_table h.table (by decide) (by decide)
-  have value (i j : ℕ) (hi : i ≤ 24) : Value P (y K^j*Q) 42 1024 i ((forward F 60 j).coeff i) := by
+  have value (i j : ℕ) (hi : i ≤ 24) : Value P (y K^j*Q) (3*k) 1024 i ((forward F 60 j).coeff i) := by
     have p := (ht j).forward 1024
     have ho (a : K) : (border P).rootMultiplicity a = 3*f.rootMultiplicity a := by
       rw [h.first,order_pow h.monic.ne_zero]
-    have hv := p.select_power (z := 0) (k := 42) (i := i) (E := 60) (by rw [ho,hz])
-      (by decide) (by decide) (by omega) (h.source.multiple (y K^j))
+    have hv := p.select_power (z := 0) (k := (3*k)) (i := i) (E := 60) (by rw [ho,hz])
+      (by omega) (by omega) (by omega) (h.source.multiple (y K^j))
       (by
         intro a ha _
         rw [ho]
@@ -68,19 +70,24 @@ theorem Scene.impossible (g : Scene P Q H l)
     ?_ ?_ ?_ ?_ (reverse h.table h.source ht)
   · apply X_pow_dvd_iff.mpr
     intro i hi
-    exact (g.leading (value i 0 (by omega)) (by omega) (by decide) (by omega)).mpr (by omega)
+    exact (leading (value i 0 (by omega)) (by omega) (by decide) (by omega)).mpr (by omega)
   · apply X_pow_dvd_iff.mpr
     intro i hi
-    exact (g.leading (value i 1 (by omega)) (by omega) (by decide) (by omega)).mpr (by omega)
+    exact (leading (value i 1 (by omega)) (by omega) (by decide) (by omega)).mpr (by omega)
   · apply X_pow_dvd_iff.mpr
     intro i hi
-    exact (g.leading (value i 2 (by omega)) (by omega) (by decide) (by omega)).mpr (by omega)
+    exact (leading (value i 2 (by omega)) (by omega) (by decide) (by omega)).mpr (by omega)
   intro he
-  exact (g.leading (value 23 1 (by decide)) (by decide) (by decide) (by decide)).mp he ⟨rfl,rfl⟩
+  exact (leading (value 23 1 (by decide)) (by decide) (by decide) (by decide)).mp he ⟨rfl,rfl⟩
+
+theorem Scene.impossible (g : Scene P Q H l)
+    (h : Data 3 4 20 4 20 6 P Q R f J)
+    (hz : f.rootMultiplicity 0 = 14) (hl : ∀ z : K, z ≠ 0 → f.rootMultiplicity z ≤ 4) : False := by
+  exact impossible_of_leading (by decide) (by decide) g.leading h hz hl
 
 omit [CharZero K] [IsAlgClosed K] in
-private theorem shifted (h : Data 3 4 20 4 20 6 P Q R f J)
-    (path : Shifts 3 4 4 14 P Q U V) : ∃ S, Data 3 4 20 4 20 6 U V S f J := by
+theorem shifted (h : Data 3 4 20 4 20 6 P Q R f J)
+    (path : Shifts 3 4 4 k P Q U V) : ∃ S, Data 3 4 20 4 20 6 U V S f J := by
   induction path with
   | refl => exact ⟨_,h⟩
   | push _ t hl _ _ ih =>
