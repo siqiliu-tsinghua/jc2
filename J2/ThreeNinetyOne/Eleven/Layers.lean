@@ -83,4 +83,24 @@ theorem layers :
     linear_combination hd
 end Model4
 
+theorem Model4.leading (h : Model4 A B β z J) :
+    (slice A 3).coeff 23 = 0 ∧
+    (slice A 2).coeff 24 = -2*z*(slice A 4).coeff 22 ∧
+    (slice A 1).coeff 25 = 0 := by
+  obtain ⟨r,hr⟩ := h.high
+  rw [show MvPolynomial.C r*x K^22*(y K^2-MvPolynomial.C z*x K^2)^2 =
+    MvPolynomial.C r*(x K^22*y K^4) + MvPolynomial.C (-2*z*r)*(x K^24*y K^2)
+      + MvPolynomial.C (z^2*r)*(x K^26*y K^0) by
+    simp only [map_mul,map_ofNat,map_neg,map_pow]; ring] at hr
+  have hx {i j : ℕ} (hn : 25 ≤ ((i:ℤ)+(j:ℤ)*1)) :=
+    coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hr.slice_degree hn) (Nat.lt_succ_self i))
+  have hf := hx (i:=21) (j:=4) (by decide)
+  have ha := hx (i:=22) (j:=3) (by decide)
+  have hp := hx (i:=23) (j:=2) (by decide)
+  have ht := hx (i:=24) (j:=1) (by decide)
+  simp only [slice_sub,slice_add,slice_scale,slice_xy] at hf ha hp ht
+  norm_num [coeff_sub,coeff_C_mul,coeff_X_pow] at hf ha hp ht
+  rw [← map_mul,← map_mul,coeff_C_mul,coeff_X_pow_self] at hp
+  exact ⟨ha,by rw [sub_eq_zero.mp hf]; linear_combination hp,ht⟩
+
 end J2.ThreeNinetyOne.Eleven

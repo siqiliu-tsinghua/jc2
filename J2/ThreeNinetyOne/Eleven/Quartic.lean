@@ -58,15 +58,17 @@ theorem move_size (h : Pull E δ P A) (p : Box P E r δ) (hr : r ≤ 2*E) (z : K
   obtain ⟨h₁,h₂⟩ := pull_size h p hr
   exact ⟨h₁.subst (bound_x _ _) (bound_shiftY (by decide) z),moved h₂ z⟩
 
+theorem move_quad (δ : K) : move (δ/2) (quad δ) = y K^2-C ((δ/2)^2)*x K^2 := by
+  have he : C δ = 2*(C (δ/2) : Plane K) := by
+    rw [← map_ofNat C 2,← map_mul]; congr 1; ring
+  simp only [move,quad,shiftY,map_mul,map_sub,subst_x,subst_y,subst_C,map_pow,pow_one,he,map_ofNat]
+  ring
+
 theorem move_equation (hj : localJac 24 30 A B = C (-J)*x K^49*quad δ^4) :
     localJac 24 30 (move (δ/2) A) (move (δ/2) B) =
       C (-J)*x K^49*(y K^2-C ((δ/2)^2)*x K^2)^4 := by
   have hp : pderiv 1 (shiftY 1 (δ/2)) = 1 := by simp [shiftY,x,y]
-  have hm : move (δ/2) (quad δ) = y K^2-C ((δ/2)^2)*x K^2 := by
-    have he : C δ = 2*(C (δ/2) : Plane K) := by
-      rw [← map_ofNat C 2,← map_mul]; congr 1; ring
-    simp only [move,quad,shiftY,map_mul,map_sub,subst_x,subst_y,subst_C,map_pow,pow_one,he,map_ofNat]
-    ring
+  have hm := move_quad δ
   unfold move at hm ⊢
   rw [localJac_subst_y,hj,hp,mul_one,map_mul,map_pow,hm,map_mul,map_pow,
       subst_x,subst_C]

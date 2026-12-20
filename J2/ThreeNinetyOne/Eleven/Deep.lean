@@ -1,6 +1,7 @@
 module
 
 public import J2.ThreeNinetyOne.Eleven.Finite
+public import J2.ThreeNinetyOne.Eleven.Highest
 import Mathlib.Algebra.CharZero.Infinite
 
 /-! # Transporting the light root through quadratic inversion -/
@@ -73,6 +74,7 @@ structure Model4 (A B : Plane K) (β z J : K) : Prop where
   q : Bound (dir 0 1) B 5
   left : Bound (dir 1 1) A 26
   right : Bound (dir 1 1) B 32
+  high : ∃ r, Bound (dir 1 1) (A-C r*x K^22*(y K^2-C z*x K^2)^2) 25
   first : border A = (1+Polynomial.C β*Polynomial.X)^4
   second : border B = (1+Polynomial.C β*Polynomial.X)^5
   light : ∃ u, Light 24 A u ∧ Light 30 B u
@@ -86,7 +88,7 @@ theorem Input.model4 [CharZero K] (h : Input P Q R β J)
   obtain ⟨hb,hb'⟩ := move_size hq q (by decide) (δ/2)
   refine ⟨_,_,h.nz,neg_ne_zero.mpr h.data.jn,
     move_equation (pull_equation p q hp hq h.data.equation),ha,hb,
-    ha'.mono (by decide),hb'.mono (by decide),?_,?_,?_⟩
+    ha'.mono (by decide),hb'.mono (by decide),⟨_,pull_high hp p⟩,?_,?_,?_⟩
   · simpa [move,border_subst,shiftY] using pull_border hp p h.data.first
   · simpa [move,border_subst,shiftY] using pull_border hq q h.data.second
   obtain ⟨t,ht,h₁,h₂⟩ := h.light

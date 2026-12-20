@@ -27,6 +27,9 @@ structure System (f g a b p q t s : K[X]) (β z J : K) : Prop where
   dq : q.natDegree ≤ 29
   dt : t.natDegree ≤ 25
   ds : s.natDegree ≤ 30
+  atop : a.coeff 23 = 0
+  ptop : p.coeff 24 = -2*z*f.coeff 22
+  ttop : t.coeff 25 = 0
   top : GD.theta 5 4 f g = C (-J)*X^49
   first : pair 3 5 a g + pair 4 4 f b = 0
   second : pair 2 5 p g + pair 3 4 a b + pair 4 3 f q = C (-4*J*z)*X^51
@@ -45,7 +48,8 @@ theorem Model4.system (h : Model4 A B β z J) :
   obtain ⟨da,db⟩ := h.sizes (i:=1) (by decide)
   obtain ⟨dp,dq⟩ := h.sizes (i:=2) (by decide)
   obtain ⟨dt,ds⟩ := h.sizes (i:=3) (by decide)
-  refine ⟨h.nz,h.jn,?_,?_,?_,df,dg,da,db,dp,dq,dt,ds,h₀,h₁,h₂,h₃,he,ho⟩
+  obtain ⟨ha,hp,ht⟩ := h.leading
+  refine ⟨h.nz,h.jn,?_,?_,?_,df,dg,da,db,dp,dq,dt,ds,ha,hp,ht,h₀,h₁,h₂,h₃,he,ho⟩
   · rw [slice_border,h.first]
     norm_num [pow_succ,add_mul,mul_add,mul_assoc,coeff_mul_X,coeff_one,coeff_X,coeff_add]
   · rw [slice_border,h.second]
