@@ -1375,3 +1375,11 @@ import J2
 #print axioms J2.ThreeEightyFour.track30
 #print axioms J2.MinBad.three_hundred_eighty_five_le
 #print axioms J2.jc2_le_384
+#print axioms J2.Sieve.to389
+#print axioms J2.ThreeEightyNine.track1
+#print axioms J2.ThreeEightyNine.track2
+#print axioms J2.ThreeEightyNine.track3
+#print axioms J2.ThreeEightyNine.track4
+#print axioms J2.ThreeEightyNine.track5
+#print axioms J2.MinBad.three_hundred_ninety_le
+#print axioms J2.jc2_le_389

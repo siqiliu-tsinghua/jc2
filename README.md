@@ -2,7 +2,7 @@
 
 以[正文](docs/jc2d_1_404.md)为准，目标是证明特征零代数闭域上的 `J2.JC₂ 404 K`。次数取两分量总次数的较大者。多项式自同构用代入同态的双射性表示，已证明其等价于存在双侧多项式逆。
 
-**[新会话交接](docs/lean-handoff.md)** · 主定理已到 384 次。下一步排除 385 至 389 次的路径。
+**[新会话交接](docs/lean-handoff.md)** · 主定理已到 389 次。下一步排除 390 至 391 次的路径。
 
 ## 构建与检查
 
@@ -13,7 +13,7 @@
 ```sh
 lake build
 lake env lean Checks/Axioms.lean
-lake env lean Checks/Degree384.lean
+lake env lean Checks/Degree389.lean
 lake env lean Checks/GD.lean
 lake env lean Checks/Paths.lean
 ```
@@ -26,7 +26,7 @@ lake env lean Checks/Paths.lean
 
 [全路径筛选](docs/lean-paths.md)从最小反例推出完整的正向分裂路径、水平行和反向首标。1 至 404 次试跑共得 1,242 个配置、6,983 个首标，列出与正文 7,040 个首标的差异和相应检查。加入反向横截距界后，保留 1,234 个配置、6,274 个首标。
 
-**[J2.jc2_le_384](J2/Degree384.lean)** 已从原假设证明了 $d\le384$ 的主定理。[外部检查](Checks/Degree384.lean)直接用两个偏导的行列式和代数自同构陈述。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
+**[J2.jc2_le_389](J2/Degree389.lean)** 已从原假设证明了 $d\le389$ 的主定理。[外部检查](Checks/Degree389.lean)直接用两个偏导的行列式和代数自同构陈述。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
 
 - [定义](J2/Basic.lean)、[链式法则](J2/Calculus.lean)、[偏导与次数](J2/Degree.lean)、[三角变换](J2/Triangular.lean)给出多项式对的基本运算、显式逆和线性分量情形。
 - [最小反例](J2/Reduction.lean)按较大、较小次数的字典序选取，证明整除时降次和任意特征零域上的 `jc2_le_2`。
@@ -125,9 +125,10 @@ lake env lean Checks/Paths.lean
 - [378 至 379 次证明导读](docs/lean-379.md)列出 32 条路径，说明四旋五重根的散度计算。
 - [380 至 383 次证明导读](docs/lean-383.md)列出四条路径，说明两旋八重根的[三行方程和特征 7 的消元](docs/lean-octuple380.md)。
 - [384 次证明导读](docs/lean-384.md)列出 30 条路径，含第 25 条的[十五张图](docs/lean-atlas384.md)。
+- [385 至 389 次证明导读](docs/lean-389.md)列出五条路径，含 387 次的[三点消元](docs/lean-387-jet.md)。
 
 ## 尚未合并的分支
 
-- [385 至 389 次路径表](J2/ThreeEightyNine/Table.lean)共有 5 条路径。
+- [390 至 391 次路径表](J2/ThreeNinetyOne/Table.lean)共有 15 条路径。
 
 **404 次主定理尚未完成。** 完整覆盖和逐分支排除都需要独立证明。见[交接页](docs/lean-handoff.md)中的定理入口与验收步骤。

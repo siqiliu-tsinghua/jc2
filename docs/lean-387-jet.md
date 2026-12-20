@@ -25,7 +25,7 @@ $d_1^2 f_0=d_0^2 f_1$，$d_2^2 f_0=\beta d_0^2 f_2$，$(\beta-1)(7\beta^2+13\bet
 
 ## 良约化与参数
 
-拟用 `Three.positive` 提供的带符号配置在 1789 处作良约化，参考[四点降模](../J2/ThreeEightyNine/Quartic/Reduction.lean)。
+[Layout.impossible](../J2/ThreeEightyNine/Jet/Layout.lean) 在 1789 处对 `Three.positive` 给出的带符号配置作良约化。剩余域中的矛盾见 [Source.impossible](../J2/ThreeEightyNine/Jet/Impossible.lean)。[Three.no_two_three](../J2/ThreeEightyNine/TwoThree.lean) 将这一步接回特征零的中央分裂。
 取新坐标使所有点相异，$u_i=s\tilde u_i+e$。此时 $d_i/d_0$ 的立方为单位，
 $s h_i/d_0$ 可由导数关系给出，因而可将上述标量关系传到剩余域。
 母方程可直接从约化的带符号配置重建。

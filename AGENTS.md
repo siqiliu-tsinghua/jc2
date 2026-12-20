@@ -6,8 +6,8 @@
 
 先看 `git status --short --branch`、最近的提交和[交接页](docs/lean-handoff.md)，再核对 [J2.lean](J2.lean) 的实际导入。下面是 2026-12-20 的快照。后续以代码和最新交接记录为准。
 
-- 已合并的主定理是 [`J2.jc2_le_384`](J2/Degree384.lean)。最小反例的较大次数至少为 385。384 次的 30 条路径见[分支导读](docs/lean-384.md)。
-- [385–389 次表](J2/ThreeEightyNine/Table.lean)共 5 条路径，接续位置见[交接页](docs/lean-handoff.md)。已核验到 404 次的路径表，包含从 400 次到 404 次的[归约](J2/FourOhFour/Last.lean)。局部分支、筛选试算和完整次数定理分开报告。404 次尚未完成。
+- 已合并的主定理是 [`J2.jc2_le_389`](J2/Degree389.lean)。最小反例的较大次数至少为 390。385–389 次的 5 条路径见[分支导读](docs/lean-389.md)。
+- [390–391 次表](J2/ThreeNinetyOne/Table.lean)共 15 条路径，接续位置见[交接页](docs/lean-handoff.md)。已核验到 404 次的路径表，包含从 400 次到 404 次的[归约](J2/FourOhFour/Last.lean)。局部分支、筛选试算和完整次数定理分开报告。404 次尚未完成。
 
 ## 控制长会话的开销
 
