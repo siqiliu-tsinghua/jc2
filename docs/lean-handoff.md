@@ -54,6 +54,7 @@
 - [FivePencil](../J2/ThreeEightyNine/FivePencil.lean) 的 `Five.pencil` 已从 `Five.relations`、`Three.polar` 和 `Three.derivatives` 得到 `Eightfold.Pencil`，模块及公理检查通过。后续可单独证明 `Pencil` 不可满足。
 - [FivePencil](../J2/ThreeEightyNine/FivePencil.lean) 的消元前置模块 [Place](../J2/Eightfold/Place.lean)、[Ordinates](../J2/Eightfold/Ordinates.lean)、[Secant](../J2/Eightfold/Secant.lean)、[FourRows](../J2/Eightfold/FourRows.lean) 均已单独构建。`Pencil.coordinate`、`coords`、`compatibility`、`rows` 给出笔记中的两种标签、相容条件和四行系统。下一步可在 `Check.Exact.Form` 中核验四行线性组合。
 - [FiveEnd](../J2/ThreeEightyNine/FiveEnd.lean) 的 `Three.no_orbit_five` 已构建并通过三公理检查。用 [四列证书](../J2/Eightfold/Elimination/Final.lean) 排除 `(5,2)`，详见[五旋笔记](lean-387-five.md)。第 5 条还剩 `(2,4)` 非 `Thin` 和 `(2,3)`，先处理 `(2,4)` 的中央十八及两外各二十四。
+- [TwoSeed](../J2/ThreeEightyNine/TwoSeed.lean) 的 `Twin.initial` 在两个外点各自读到第 723 格非零，`Three.twin` 同时涵盖 `(2,3)` 和 `(2,4)`。`Twin.region` 继承步 6，`Region.translate` 和 `Region.beyond` 从整格界得到 24 重外点的共移和 3/2 深度界，前提是先排除 1/2 分裂。上述入口已构建并核验标准公理，接着从非零读数排除 1/2。
   - [Layers](../J2/Eightfold/Layers.lean) `Frame.scaled` 已通过构建。由第一阶读数确定 `L,W` 模 `F²` 的余式，扣去后余因子 `A,B` 真次数分别是 3、4，满足 `linearPart + F² * quadraticPart = 0`。允许两个独立非零常数放大余式，便于整系数验算。
 - [Eightfold.Tangent](../J2/Eightfold/Tangent.lean) 由 `integral_variation` 直接得到八重角第一变分 `U=a(2X²A′−2XA)`，`V=a(2X²B′−3XB)+bA`。配套的 [AtIndex.read_tangent](../J2/Residue/ReadTangent.lean) 从一阶余式读出扣除坐标变换后的零阶余式。两结论已构建并检查公理，下一步代入三点变分。
 
