@@ -47,6 +47,7 @@
 - [AxisEquation](../J2/FourHundred/AxisEquation.lean) `Fiber.equation21` 由七重根的阶推出边界只有 30 的倍数才可能非零，逐层校正得到 `q³−p⁵−a p³q−b pq²−c p⁴−d p²q−e q²−f p³−g pq` 次数至多 21。后续只需用 `Gaps` 和导数互素排除这条一元关系。
 - [AxisReflect](../J2/FourHundred/AxisReflect.lean) `Fiber.normal` 已把轴多项式首一化并消去八次项，`Normal.reverse` 得到倒序方程模 `X^24` 及 4、7、13 阶三个空格。接下来设 `w³=p`、`wv=1`，在此前精度下将 `q` 写成 `w⁵ H(X³v)`，比较 `w,w²,w⁴` 的系数。
 - [AxisHoles](../J2/FourHundred/AxisHoles.lean) `Reversed.series` 核验 `w³=p, wv=1, q=w⁵ H(X³v)` 模 `X^24`，`Series.one_gap/two_gap/four_gap` 依次证明 `w[4]=(w²)[7]=(w⁴)[13]=0`。下一步用 `GD.Jet.recurrence` 得倒序 `p=T³+X⁵T(l+mX)+X⁸(r+sX)` 且 `lr=0`，其中 `T=1+aX²+bX³`。
+- [AxisLate](../J2/FourHundred/AxisLate.lean) `Series.fits` 与 `Series.constraints` 核验了 `p=T³+X⁵T(l+mX)+X⁸(r+tX)`、`r=0` 且 `l=0 ∨ m=0`。四个幂的系数表在 `AxisRow{1,2,4,5}` 由递推逐项核验。非零 `l` 时用 `Series.late` 的 17–21、23 阶消元，`l=0` 时从两列都复合于同一三次多项式推出矛盾。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
