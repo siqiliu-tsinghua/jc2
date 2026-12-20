@@ -74,5 +74,26 @@ def pairs():
     (OUT / 'PairTest.lean').write_text(text + 'end J2.CubicPrime\n')
 
 
+def quadratic():
+    text = header("Quadratic", "Binary identities after removing the quadratic coefficient")
+    p = 37
+    x = nmod_poly([0,1], p)
+    for i in (6,7):
+        c = pow(comb(28, i-2), -1, p)
+        y = (x*comb(28,i-1)+comb(28,i))*(-c)
+        def row(k):
+            return sum(x**(j-h)*y**h*(comb(30,j)*comb(j,h)*choose(26,k-j-h))
+                       for j in range(31) for h in range(j+1))
+        terms = bezout(p, [row(37)-x**37, row(74)-y**37])
+        degree = max(37+terms[0].degree(), 74+terms[1].degree())
+        text += f"""theorem quad{i} : modPower 37 (pair37 {i}) 2 {degree}
+    {grouped(terms,degree,[37,74])} = true := by
+  decide +kernel
+
+"""
+    (OUT / 'QuadTest.lean').write_text(text+'end J2.CubicPrime\n')
+
+
 if __name__ == '__main__':
     pairs()
+    quadratic()
