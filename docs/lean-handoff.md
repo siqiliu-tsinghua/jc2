@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+修改 `Lifted` 后已重建 `SingleThree` 和 `SepticGapEnd`（3,111 项）。`SepticJointReduction`、`SepticProjection`、`SepticFourthOrder`、`SepticExtend` 已核验双退化分支的比例消去、三项高阶修正和后六项余数，相关公理检查通过。下一步把特征 7 一阶方程投影到 14 个坐标，分别处理两个乘子有极或为整的情形。
+
 `SepticResidual` 和 `SepticJoint` 已核验第 12 至 17 项的六条联合等式。`Septic.simultaneous` 恢复归一化后的全部 25 条响应式，四项公理检查通过。下一步用这些等式消去指数 21 的双退化分支，系数和下标约定见 `docs/lean-eleven390.md`。
 
 为指数 21 的双退化分支补回联合方程。`Lifted.origin` 保留 `Conditions`，`Septic.from_origin` 恢复四次幂的前 55 项和两尾项的共同非零源。`SepticJoined` 和 `TangentDirection` 已重建，六个入口的依赖只有标准三公理。下一步核验第 12 至 17 项的联合系数等式。变更 `Lifted` 后仍须重建 `SepticGapEnd` 和 `SingleThree`。

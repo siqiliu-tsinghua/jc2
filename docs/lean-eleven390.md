@@ -223,3 +223,9 @@ $$
 指数 21 的双退化分支接下来要把六项联合式化成系数等式。试算采用 $p=h_1/2$，$y=h_{14}-1$，$w=v/u$，$Z_0=z/u^2$。特征 7 的参考根为 $H(X^7)(1+pX)^2$，其中 $H$ 沿用上面十四阶展开的第 $7j$ 项。去掉第二、三组初值后，低端列在第 2 至 4、第 3 至 5 项各留下三个系数，后面重复乘 $H$ 的各项。高端列在参考根处均消失。把这些系数与 $7,p^{14},yp^7,y^2$ 和根的误差一起比较，试算提示还要追踪 $w/p$ 趋近 1、$Z_0/p^2$ 趋近 0 的情形。此段试算尚未核验。
 
 `SepticResidual` 通过逐个剥离初值保留每一项的误差。`SepticJoint` 中的 `Septic.simultaneous`给出 `Simultaneous`。记 $R_i,S_i$ 为 `row2`、`row3`，下标均从 0 起。$R_i$ 的低端列已除以 $37\cdot38$，$S_i$ 的低端列已除以 $31\cdot32\cdot33$。前 10 个 $R_i$ 和前 9 个 $S_i$ 为零。取 $r_j=R_{10+j}$ 和 $s_j=S_{9+j}$，令 $D=X\partial_X$。追加六行恰为 $hs+72(1+wX)D(hr)\equiv0\bmod X^6$。缩放后两个高端列的乘子记作 $\alpha,\beta$，允许有极。
+
+`SepticExtend` 恢复第 49 至 54 项的余数，第 49 项在指数 21 下为 1，在指数 7 下为 5，其余为零。`SepticProjection` 的 `clean2` 和 `clean3` 扣除参考低端三项及其乘上 $6X^7+(1+y)X^{14}$ 的副本。记
+$$
+A=3pw+4Z_0+4w^2,\quad B=2p^3+6p^2w+5pZ_0+6pw^2,\quad D=5p^3+5pZ_0+6pw^2+6Z_0w+3w^3.
+$$
+当这三项与 7 同时缩到整环内时，`SepticFourthOrder` 核验了 $p^2Z_0,5p^2Z_0+4pwZ_0,5p^2wZ_0$ 在同一缩放下均约化为零。第一项用的关系为 $p^2Z_0\equiv 3p^2 A+(p+3w)B+pD\pmod {7p}$。两组响应可以各自选分母，`SepticJointReduction` 的 `Joint.joint` 在联合式处再取公倍数。
