@@ -142,3 +142,8 @@ $$
 - `SingleModel` 对 $F=L_1^7 L_b^4$（$b=1,-2$）用 $H\equiv F^{37}\equiv L_1^{14} L_b$ 确定首项，再用 $h_1^{-1}$ 缩放自变量。此时 $h_1=1,H\equiv (1+D X^7)^2(1+X)\bmod X^{49}$，$D=1,3$，用布尔值 `plain=true,false` 区分。第三组高端首项为 $2D^4=2,1$，次项为零。
 - `SingleSlots` 用 $VZ=0$ 将均值条件化为 $U^5(3U^2(U-V)^2+U^2Z-Z^2)=0$。`SingleRows` 的 `equations` 共 65 个分量。从 0 起数，第 0–25 行是四次幂，第 26–46 行是五次幂，第 47 行取 $h(uX),1,v,z$ 的均值式，第 48–56 行是第二组以次项为基准的交叉乘积，第 57–64 行是第三组以首项为基准的交叉乘积。`preserve` 兼容 `Tangent.Rules`。
 - `SingleNormal` 的 `Single.branches` 已从两种 $F$ 归约到三类归一化方程。前两类 `Small O plain same` 有 $v=1,Z=0$，$U$ 按 `same` 为假、真分别取 0、1。末类 `Quadratic O plain` 有 $u=1,V=0,3+Z-Z^2=0$。尚需分别消元。
+
+
+### 多参数消元的检查器
+
+`SingleExpansion` 以 `Check.Sum` 保存小参数的整系数参考多项式，用 `Tangent.Packs` 保存共同尺度下的线性误差。`SingleCollect` 把常数项除以 7，其他系数按模 7 收集。一个单项式是某个给定生成元的真倍数时，其缩放后的余数为零，等于生成元时用相应的误差坐标。`SinglePrune` 允许在乘积中途删去零贡献项，`SingleScale` 给出非平凡的归一化向量。五个关键引理已核验公理。
