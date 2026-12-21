@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 的双极点情形已有 [`Dual.Stage.not_bounded`](../J2/ThreeNinetyOne/Eleven/ThirteenDualQuartics.lean)，排除两个倒数乘 $δ^2$ 都整的情况。3227 项构建与标准三公理检查通过。下一步按[第 11 条笔记末尾](lean-eleven390.md)对至少一个不整的情形分两次读首项。
+
 390.11 的 `Dual.Stage.axis` 在两个倒数乘 $δ^2$ 均整时把根的方向约束为第二轴，继续做该轴加权放大。见分支笔记末尾。
 
 390.11 指数 13 双极点 `Dual.adjust` 已证明七阶比较的无条件结论，见 `ThirteenDualStage`。接着在 `Stage` 下做乘子倒数的大小比较。
