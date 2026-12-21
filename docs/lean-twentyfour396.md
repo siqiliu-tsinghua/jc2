@@ -151,3 +151,5 @@ $P(T,\epsilon)=\mu T^9 (u/T^3)^{27} p(T^3/u,T)$，$u=a(1+\epsilon-hT-DT^2)$。
 [Double](../J2/TwentyFour396/Double.lean) 处理二次形态，取 $D=0,h=-z^2/a$，再代 $\epsilon=T(2zY+Y^2)/a-1$ 使 $u=T(z+Y)^2$。于是二次反向表的参数为 $(z+Y)/T,z+Y$。按权 $(1,-1)$ 用平移后的界，再沿首项传回。`Far.cap` 已将三种形态合为某组 $h,D$ 使 $P$ 的 $T$ 次数至多 9，编译和公理复核通过。
 
 下一步令 $X=d+l/\epsilon+v/\epsilon^2+W/\epsilon^3$，$d=-1/\beta$，$r=adl$。取 $d^2(l+v)=l(d(h-2l)+D)$ 后，$a(1+\beta X)((1+\epsilon)X^2-hX-D)+r$ 的 $\epsilon$ 次数至多 $-2$。由有限轴支撑界证明 $X^9P(1/X,\epsilon)$ 的 $\epsilon$ 次数至多 0。乘以 $\epsilon^6$ 得到 $S$ 的倒序表沿共同中心平移后每项次数至多 6，读出立方根的五个二次界。
+
+[Height](../J2/TwentyFour396/Height.lean)、[Centre](../J2/TwentyFour396/Centre.lean) 和 [Finite](../J2/TwentyFour396/Finite.lean) 已证明上面的中心关系和 $X^9P(1/X,\epsilon)$ 的有理函数次数界。具体记 $N=v+W/\epsilon,M=l+N/\epsilon,X=d+M/\epsilon$，$Z=(1+\epsilon)X^2-hX-D$。则 $Z=d^2\epsilon+U+R/\epsilon$，其中 $U=d^2+2dl-hd-D$，$R$ 次数不超过 0。$d^2v+lU=0$ 恰保证 $a(1+\beta X)Z+r$ 的次数至多 $-2$。编译和公理复核通过。
