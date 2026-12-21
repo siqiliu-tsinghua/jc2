@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 7 已由 `Short.stage` 归约到 `Stage`，含归一化后的 `Red O v 0`、`Red O z 0`。`ShortVelocity` 增量构建 3252 项通过，`Roots.high`、`velocity`、`stage` 仅三个标准公理。下一步按[笔记第 4 步](lean-eleven390.md)比较第二低列和外偏差。仍未排除指数 7。
+
 指数 7 的 `Short.Edge.root` 和 `Short.Edge.rows` 已证外因子的一阶响应表。3244 项构建及公理检查通过。接下来将四张表和内因子叠加，先排除 `V,Z` 非零。见[外因子的响应表](lean-eleven390.md#外因子的响应表)。
 
 指数 7 的 `Short.prepare`、`Split.inner`、`Split.roots` 已证，先归一化七次因子，再选尺度。两部分的四次根乘积与 `h` 一致到第 54 项。3241 项构建及三处公理检查通过。下一步计算外因子四次根的一阶偏差，见[分离七次因子](lean-eleven390.md#分离七次因子)。

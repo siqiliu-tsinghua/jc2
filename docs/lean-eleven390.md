@@ -507,3 +507,5 @@ $$
 ### 外因子的响应表
 
 [ShortEdge](../J2/ThreeNinetyOne/Eleven/ShortEdge.lean) 以 1、37、29、28、42、42、28 作七倍项提升，四次方在模 $49,X^{49}$ 下是 $1+X^7$。记 $x_0=\overline{7d}$，$x_i=\overline{dr_i/4}$（$1\le i\le6$），$d$ 为任意使上述数整的乘子。`Edge.Bound` 只记录整性及余数，不要求非零。[ShortEdgeRead](../J2/ThreeNinetyOne/Eleven/ShortEdgeRead.lean) 和 [ShortEdgeRows](../J2/ThreeNinetyOne/Eleven/ShortEdgeRows.lean) 的 `Edge.root`、`Edge.rows` 已证明 $l$ 的前 49 项符合输入表以及四组输出表 `y₂, y₃, a₂, a₃`，分别对应 $d$ 乘 $\mathrm{high}_2,\mathrm{high}_3,6\mathrm{low}_2,2\mathrm{low}_3$。低端此处用 $u=1,v=z=0$。3244 项构建和两处公理检查通过。
+
+`ShortParallel` 到 `ShortVelocity` 已完成路线第 3 步。用 `Parallel` 同时比较原式与去掉外偏差后的式子，以及纯外式和基准式。证明差的一阶约化相等后，从第 39 项起的纯内贡献可由内尺度估为零。因而 `Roots.high` 在任意 `Edge.Bound` 上给出第二高列的十格。取外尺度使至少一格非零，用第 0、7 格的重复打破比例，`velocity` 得出两个余数均为零。`stage` 将剩余数据打包。下一步为路线第 4 步，注意在共同尺度上若外系数全部比尺度更小，还要单独处理第二高列乘常数后第 3 格可能非零的情形。
