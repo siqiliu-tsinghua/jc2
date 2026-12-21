@@ -41,3 +41,10 @@ example (K : Type*) [Field K] [CharZero K] [IsAlgClosed K] : J2.JC₂ 404 K :=
 ## 验收
 
 先构建分支和总入口，再检查[独立题面](../Checks/Degree404.lean)与[公理依赖](../Checks/Axioms.lean)。主定理及最小反例下界均只依赖 `propext`、`Classical.choice`、`Quot.sound`。完整命令与本次增量构建范围见[交接页](lean-handoff.md#复核范围和命令)。
+
+作为附加检查，已分批重放从 395 次到 404 次新增的 554 个仓库模块。下列两条命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
+
+```sh
+python3 tools/lean_memory.py --wait lake env leanchecker --verbose J2.Degree404
+python3 tools/lean_memory.py --wait lake env leanchecker --verbose J2.TwentyFour396
+```

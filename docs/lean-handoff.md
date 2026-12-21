@@ -487,7 +487,7 @@
 
 2026-12-22 使用既有 Lake 缓存串行复核。分支合并通过 10,423 项构建，`J2.Degree404` 与 `J2` 通过 10,427 项构建。389、395、404 次独立题面、GD 和路径回归检查通过。`Checks/Axioms.lean` 的 1,525 个不同声明与输出逐项匹配，公理依赖均限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。主定理和 405 次下界均只用这三条公理。
 
-另用 `leanchecker --verbose J2.Degree404` 成功重放主定理模块，及 `ThreeNinetyEight.Last`、`ThreeNinetyEight.Remaining`、`FourOhFour.Last`、`FourOhFour.Only396` 四个归约模块。附加的 `leanchecker --fresh J2.Degree404` 单次尝试在 5 GiB 保护线处停止，以下验收采用既有 Lake 缓存。
+另外分批用 `leanchecker --verbose` 逐模块重放。按源码递归统计，`J2.Degree404` 相对 `J2.Degree395` 新增 554 个仓库内模块，含 [396 次第 30 条](lean-twentyfour396.md)所在的 61 个模块。逐批成功日志与这 554 个模块一一对应，无遗漏或重复。较早次数段的附加重放单独统计。`leanchecker --fresh J2.Degree404` 的单次尝试在 5 GiB 保护线处停止。分批复核使用已编译的依赖，保留了 Lake 缓存。
 
 在仓库根目录使用[受限构建命令](lean-memory.md)，按下列顺序串行复核。新检查文件沿用仓库的 `module` 格式。
 
