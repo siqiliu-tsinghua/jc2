@@ -90,3 +90,12 @@ $$
 ## 已核验 56 次参数关系
 
 [SevenParameter](../J2/TwentyFour396/SevenParameter.lean) 的 `Seven.parameter` 从归一化的 `Plate` 得到 $t=F_2$ 的首一 56 次关系与 $Y_1,\ldots,Y_5$ 关于 $t$ 的表达式。`SevenDrops`、`SevenRelations` 共核验 23 次利用 $F_7\ne0$ 的约消。`SevenBatch`、`SevenMatrix`、`SevenPowers` 分块核验由此推出的线性组合，包括 $F_2$ 的乘法和各次幂。结论只需这些关系成立，不用断言存在 56 个不同解。公理复核通过。`SevenCheck` 为后续乘积保留 128 个数位，已核验。下一步从 `Live` 读出七行整数系数，按 $(z,u)=(z,1)$ 和 $(1,0)$ 分别消元。
+
+## 模 43 消元完成
+
+[SevenClose](../J2/TwentyFour396/SevenClose.lean) 的 `Layers.exclude` 已在特征零代数闭域上证明 `Layers p q b h k`、`Cubic p r`、`Boundary r b h d l v`、`Red O b 14` 和剩余特征 43 同时成立会推出矛盾。`red_inverse` 将 $w\mapsto4$ 转成 $b=(1-w)^{-1}\mapsto14$。
+[SevenRows](../J2/TwentyFour396/SevenRows.lean) 从六条线性式乘 66 后及共同中心二次关系读取整数行。[SevenCharts](../J2/TwentyFour396/SevenCharts.lean) 在无穷远点 $(z,u)=(1,0)$ 推出六个坐标为零，在 $u=1$ 用 $z$ 至多四次的组合推出六个平方为零。对 56 次关系的倍数同检，没有使用因式分解或行列式的外部结论。证书由 [generate396_charts.py](../tools/certificates/generate396_charts.py) 生成。整个消元分支及公理已核验。
+
+## 仍缺的路径输入
+
+从 `Stage.sites` 继续。需要在接入时明确 $a$ 的缩放、$x,y$ 平移及源的倍率。先做反向支撑界和共同中心，或先独立证明边界读取引理。特别是立方根需在 $0,w$ 两处正则，$X$ 平移在第五项必须保留 $-Lr_4$。`Layers.exclude` 是条件定理，第 30 条尚未排除。

@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [Layers.exclude](../J2/TwentyFour396/SevenClose.lean) 完成模 43 消元，包括两个射影情形，编译和公理检查均已通过。剩余工作是从 [Stage.sites](../J2/TwentyFour396/Sites.lean) 提取三层行方程、立方根和中心平移后的次数条件，详见[工作笔记](lean-twentyfour396.md)。第 30 条仍未排除。
 - 第 30 条的 [Seven.parameter](../J2/TwentyFour396/SevenParameter.lean) 已证明模 43 下二次项的 56 次关系及根的前五个非常数系数，包含 23 次约消，分块编译和公理检查通过。下一步在此参数关系上核验两张射影图的消元。
 - 第 30 条的 [Plate.first](../J2/TwentyFour396/SevenRead.lean) 已在模 43 下排除一次项为零。17 步消去、归一化的六个缺项、根的前六项及公理已核验。继续把一次项为 1 的分支化为 56 次表，再消去两种射影情形。
 - 第 30 条的 [Layers.specialize](../J2/TwentyFour396/Limit.lean) 已把七次末表、九次表、根的前六项及全部七个方程一同约化到模 43，编译和公理检查通过。下一步核验一次项非零、归一化后的 56 次表及两个射影情形的消元。几何输入仍缺。
