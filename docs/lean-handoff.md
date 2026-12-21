@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+正 98 中心型已经核验第二次修正 `secondPoly`。`CentralUnique` 构建通过，`DoublePlus.rows_correct`、`Chart.precision`、`read_power` 只用标准三公理。接下来对七的倍数次幂多保留一层，取 $n=1921,13447$ 读取 $h$ 和 $D(h^7)/7$。
+
 `CubicCorrection`、`CentralRow`、`CentralHigh`、`Central` 已核验。`DoublePlus.Chart.first_correction` 给出 $(g-S)/7$，`Chart.central` 给出中心型 $p/7,q/7$ 的余数为 4、3。两定理与 `Chart.next_gap`、`Basis.next_row` 只用标准三公理。后续需用第二导数方程排除中心型和非中心型，见[接续笔记](lean-eleven390.md)。
 
 正 98 型已由 `DoublePlus.normal`、`Chart.restrict` 得到中心和非中心两类，以及 $7\mid(g-S)$。`CubicNormal` 构建通过，与 `high_rest`、`next_power` 一起只用标准三公理。接下来在中心型计算 $(g-S)/7$ 的余数，再比较第 47、48 项。
