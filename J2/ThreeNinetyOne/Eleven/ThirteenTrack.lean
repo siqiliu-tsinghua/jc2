@@ -23,7 +23,7 @@ variable {δ : K} {ξ : Point K} {η : Point (ResidueField O)}
 
 variable {fr : Frame γ O ξ d 47 x}
 
-theorem Tracks.replace {r : Wide.Layer layout} (ha : Tracks fr r a)
+theorem Tracks.replace {fr : Frame γ O ξ d n x} {r : Wide.Layer layout} (ha : Tracks fr r a)
     (hab : Red O (b-a) 0) (hsc : Red O (d*(b-a)) 0) : Tracks fr r b := by
   obtain ⟨ha',t,ht,hc,y,hp,hy⟩ := ha
   refine ⟨by simpa only [sub_add_cancel,zero_add] using hab.add ha',t,ht,hc,y,hp,?_⟩

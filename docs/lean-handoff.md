@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`ThirteenBeta` 已核验 `Thirteen.Window.beta_zero`，指数 13 的 $(3A+2B)Z\ne0$ 已排除。第 98 项的核验过程见[分支笔记](lean-eleven390.md)末段。下一步结合 `Window.origin` 的均值方程处理 $(3A+2B)Z=0$。完整次数仍到 389。
+
 `ThirteenLower` 已把 $(3A+2B)Z\ne0$ 的情形降至最后一个坐标。下一步在 `ThirteenFrame` 的六权层读取第 98 项。此处尚未涉及 $(3A+2B)Z=0$。
 
 五变量比较已核验 47 行、左逆和两条较低权重的投影，见 `ThirteenTableApply` 和 `ThirteenPair`。接下来先做局部坐标和 `Good.weighted` 的缩放，再将窗口接入 `Jet.apply_row`。注意 $7b$ 非零余数在此处仍是假设。

@@ -326,3 +326,11 @@ $$
 ### $7b$ 为单位时只余一个缩放坐标
 
 `ThirteenPoint` 用第 2、3、4、5、7 项给出精确坐标。`ThirteenWeighted` 以 $7,a^{-1}$、上述五个坐标、根第 6 项和第 8 至 48 项的误差共 49 个数作加权归一化，其中 $a$ 是首组乘子。`ThirteenTrack`、`ThirteenUpper` 和 `ThirteenLower` 已将矩阵和原方程接上。`Jet.scale`、`Jet.top_vanish`、`Jet.first_four`、`Jet.last_ne` 已核验标准三公理。对 $y:\mathrm{Window}$、$(3A+2B)Z\ne0$ 及 $hs:\mathrm{Scaled}$，现在得到 $x_2=x_3=x_4=x_5=0$ 且 $x_6\ne0$。需要按六权读取 $\mathrm{Setup.extra}$ 的第 98 项，目标是推出 $x_6^3=0$。
+
+### 排除 $7b$ 为单位的情形
+
+[ThirteenBeta](../J2/ThreeNinetyOne/Eleven/ThirteenBeta.lean) 已证明 $\mathrm{Window.beta\_zero}:(3A+2B)Z=0$。令 $w=(f^5-g^4)/X^{49}$，由前 49 项一致性可知它是多项式。将第 98 项的方程改写为
+$$
+[X^{49}]\bigl(w(2g-Xg')g^{44}-w(0)f^4g^{44}\bigr)=0.
+$$
+`ThirteenRefresh` 和 `ThirteenFinal` 使六权截断可以逐段重用。先用 $h$ 得到 $f,g$，再求 $g^7$ 和 $w$ 的前 50 项。利用 $g^{44}=(g^7)^6g^2$ 读出 $6x_6^3=0$，与 `Jet.last_ne` 矛盾。`python3 -B tools/certificates/generate390_jet98.py` 生成 `ThirteenExtraData` 至 `ThirteenExtraProof`，151 条中间等式和最终读数均由 Lean 内核核验。`ThirteenExtraRead` 的 `Jet.Last.zero` 和 `Window.beta_zero` 已独立检查标准三公理。下一步用均值方程约束剩余的余数，再处理两个乘子。
