@@ -21,6 +21,8 @@
 
 **404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 117 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。合成后的 [`J2.jc2_404_of_398`](../J2/FourOhFour/From398.lean) 已通过 4527 项构建和标准三公理检查。
 
+在这两个未合并区间内，已分别对最小反例完成逐条归约。[`J2.MinBad.only_390`](../J2/ThreeNinetyOne/Remaining.lean) 证明次数对必须是 $(312,390)$，同时得到第 11 条的路径见证。[`J2.MinBad.only_396`](../J2/ThreeNinetyEight/Remaining.lean) 证明次数对必须是 $(297,396)$，同时得到第 30 条的路径见证。两次分支构建分别通过 3222 项和 3862 项。
+
 ## 400 次的进度
 
 [完整导读](lean-400.md)列出 35 条排除定理和归约验证结果。
