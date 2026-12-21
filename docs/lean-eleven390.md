@@ -1,6 +1,6 @@
 # 390 次第 11 条的两组尾项
 
-目标是排除 [390–391 次表](../J2/ThreeNinetyOne/Table.lean)第 11 条，较小次数 312，较大次数 390。所有下列 Lean 模块均在 [ThreeNinetyOne/Eleven](../J2/ThreeNinetyOne/Eleven) 中。原稿 §5.78 至 §5.81 分别讨论不同首移。Lean 的局部假设目前把晚分裂和未分裂放在同一个方程组中，尚未从中推出矛盾。
+目标是排除 [390–391 次表](../J2/ThreeNinetyOne/Table.lean)第 11 条，较小次数 312，较大次数 390。所有下列 Lean 模块均在 [ThreeNinetyOne/Eleven](../J2/ThreeNinetyOne/Eleven) 中。原稿 §5.78 至 §5.81 分别讨论不同首移。Lean 的局部假设目前把晚分裂和未分裂放在同一个方程组中，目前只剩指数 7、13 两种余型，见 [SepticTwo](../J2/ThreeNinetyOne/Eleven/SepticTwo.lean)。
 
 ## 从路径到四次式
 
@@ -279,3 +279,16 @@ $$
 `SepticBlock` 定义 104 行公共方程。前 32 行取四次幂，接着 21 行取五次幂（35 次起减去相应的 7 倍数行的倍数）。再接三条固定坐标、平均方程以及乘 $p$ 的第一响应首行。末尾 16、15、15 行依次为修正后的第一响应、第二响应低端、第二响应高端。[生成器](../tools/certificates/generate390_deep.py) 给出 `reference` 和 61 列矩阵。`Septic.Block.entries` 已核验全部 104 行，`Tangent.Rules.block` 证明该表保持输入关系。
 
 `SepticBlockTrack`、`SepticBlockRead`、`SepticBlockZero` 已把 `Deep` 的实际误差代入这张表。`Block.scale` 得到非零余向量，`Block.read` 统一读出 104 行，`Block.left_red`、`middle_red`、`right_red` 恢复三列响应。`Block.vanish` 给出前 68 行为零。第 63 行等于 $3x_0$，故 $x_0=x_6=0$。当 $e$ 有极时，`Block.fourth` 还由平方关系给出 $x_4=0$，整时 $r=0$ 可直接得到同一结论。
+
+### 排除指数 21
+
+`Block.cases` 在 $e$ 整时用缩放 $d$，有极时用 $d/e$。将第 $58+i,74+i,89+i$ 行记为 $B_i,D_i,E_i$，写 $l_i=2\max(i-9,0)$。两种情形的末 15 行分别为
+
+$$
+D_i+\mathrm{fifth}(i)x_5+l_i B_{i+1}-\bar e E_i=0,\qquad
+E_i-(\mathrm{extra}(i)+l_i\mathrm{shift}(i+1))x_5=0 .
+$$
+
+`SepticBlockSix` 核验了 55 条公共关系、6 个自由坐标组成的方阵的左逆以及 105 行观测的投影。自由坐标依次是 $x_2,x_5,x_8,x_{18},x_{19},x_{21}$。`SepticBlockProject` 使用 `Cut.coordinates` 把非零性与方程传到这六个坐标。整时依次取末表的第 12、2、9、13、10、0 行，按第 5、1、3、2、4、0 坐标的顺序消去，不需假设 $\bar e\ne0$。有极时取第 4、12、3、6、0、2 行直接得到六个坐标为零。`Septic.Deep.impossible` 由此矛盾。
+
+用 `python3 -B tools/certificates/generate390_end.py` 重建六维投影。`SepticTwo` 的 `Lifted.no_twenty_one` 和 `Conditions.two_shapes` 已通过检查。第 11 条只剩指数 7 和 13。

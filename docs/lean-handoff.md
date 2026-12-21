@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+已排除指数 21。`SepticTwo` 构建通过（3149 项），`Septic.Deep.impossible`、`Lifted.no_twenty_one`、`Conditions.two_shapes` 只用标准三公理。第 11 条还剩指数 7 和 13，尚不能合并 391 次。下一步先看指数 13，可复用 `Septic.simultaneous`、`TangentRows`、`Cut.coordinates`。原稿 §5.79 附加了较早系数消失的条件，引用前先核对现有假设。
+
 `SepticBlockZero` 及其依赖构建通过，核心定理仅用标准三公理。已证明高阶矩阵前 68 行及第 0、6 坐标消失，有极情形第 4 坐标也消失。下一步代入 `Joint.flat_joint` 得到 15 行尾部约束。
 
 `SepticBlockProof` 和 `SepticBlockRules` 已通过构建及公理检查。指数 21 的高阶展开表共 104 行，下一步给出实际缩放并由 `Deep` 推出矩阵关系，分第二乘子整和有极两种情况消元。

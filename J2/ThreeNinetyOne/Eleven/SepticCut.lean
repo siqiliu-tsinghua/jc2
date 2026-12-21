@@ -69,16 +69,15 @@ theorem assess (h : Wide.Tracks fr layer a)
 
 /-- The first k rows of b vanish. The remaining m coordinates are free.
 Matrix a is a left inverse and c gives all l' observations in those coordinates. -/
-theorem project {x : ℕ → ResidueField O} {t' : ℕ → K} {a b c : ℕ → ℕ}
+theorem coordinates [CharP K 7] {x : ℕ → K} {a b c : ℕ → ℕ}
     (hinv : ∀ i j : Fin (k+m),
       (product (k+m) (packed a) (packed b) i j-identity i j) % 7 = 0)
     (hvals : ∀ i : Fin l', ∀ j : Fin m,
       (product (k+m) (packed s) (packed a) i (k+j.val)-packed c i j) % 7 = 0)
     (hr : ∀ i < k, action (k+m) (packed b) x i = 0)
-    (hs : ∀ i < l', Red O (d*t' i) (action (k+m) (packed s) x i))
     (hn : ∃ i < k+m, x i ≠ 0) :
-    ∃ y : ℕ → ResidueField O, (∃ i < m, y i ≠ 0) ∧
-      ∀ i < l', Red O (d*t' i) (action m (packed c) y i) := by
+    ∃ y : ℕ → K, (∃ i < m, y i ≠ 0) ∧
+      ∀ i < l', action (k+m) (packed s) x i = action m (packed c) y i := by
   let z := action (k+m) (packed b) x
   have hz (i : ℕ) (hi : i < k) : z i = 0 := by
     change action _ _ x i = 0
@@ -105,17 +104,30 @@ theorem project {x : ℕ → ResidueField O} {t' : ℕ → K} {a b c : ℕ → �
     refine Finset.sum_congr rfl (fun j hj => ?_)
     rw [hx j (Finset.mem_range.mp hj)]
   rw [action_comp] at he
-  have ho := hs i hi
   rw [he,action,Finset.sum_range_add,Finset.sum_eq_zero
-    (fun j hj => by rw [hz _ (Finset.mem_range.mp hj),mul_zero]),zero_add] at ho
-  convert ho using 1
+    (fun j hj => by rw [hz _ (Finset.mem_range.mp hj),mul_zero]),zero_add]
   refine Finset.sum_congr rfl (fun j hj => ?_)
   have hv := hvals ⟨i,hi⟩ ⟨j,Finset.mem_range.mp hj⟩
-  have ht : (product (k+m) (packed s) (packed a) i (k+j):ResidueField O) =
-      (packed c i j:ResidueField O) := by
+  have ht : (product (k+m) (packed s) (packed a) i (k+j):K) =
+      (packed c i j:K) := by
     rw [← sub_eq_zero,← Int.cast_sub,CharP.intCast_eq_zero_iff _ 7]
     exact Int.dvd_of_emod_eq_zero hv
   rw [ht]
+
+theorem project {x : ℕ → ResidueField O} {t' : ℕ → K} {a b c : ℕ → ℕ}
+    (hinv : ∀ i j : Fin (k+m),
+      (product (k+m) (packed a) (packed b) i j-identity i j) % 7 = 0)
+    (hvals : ∀ i : Fin l', ∀ j : Fin m,
+      (product (k+m) (packed s) (packed a) i (k+j.val)-packed c i j) % 7 = 0)
+    (hr : ∀ i < k, action (k+m) (packed b) x i = 0)
+    (hs : ∀ i < l', Red O (d*t' i) (action (k+m) (packed s) x i))
+    (hn : ∃ i < k+m, x i ≠ 0) :
+    ∃ y : ℕ → ResidueField O, (∃ i < m, y i ≠ 0) ∧
+      ∀ i < l', Red O (d*t' i) (action m (packed c) y i) := by
+  obtain ⟨y,hy,hx⟩ := coordinates hinv hvals hr hn
+  refine ⟨y,hy,fun i hi => ?_⟩
+  rw [← hx i hi]
+  exact hs i hi
 
 end Cut
 
