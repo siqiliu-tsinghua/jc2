@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [Layers](../J2/TwentyFour396/Layers.lean) 与 [Root](../J2/TwentyFour396/Root.lean) 已完成三阶换算和开立方。`Units3.exists_normal`、`Layers.response`、`Cubic.lift` 及其五个模块已编译，公理检查通过。仍需接入原路径及消元。
 - [Variation](../J2/TwentyFour396/Variation.lean) 的 `Corner.first`、`second`、`third` 已由移位 Euler 方程推出，模块和公理复核通过。接下来要把原坐标的三层分别接入这些引理。
 - 第 30 条的 [Sites](../J2/TwentyFour396/Sites.lean) 已从 `Stage` 得到三旋双因子和轻重比 `w` 的指定约化（模 43 为 4）。`Site`、`Clock`、`Sites` 编译完成，三公理检查通过。[三阶笔记](lean-twentyfour396.md) 中的末表和行列式还在试算。
 - 第 30 条正尝试[七重位三阶比较](lean-twentyfour396.md)。已把有限根中心的平移项写入笔记，方案尚在试算，已核验的路径入口仍为 `TwentyFour396.reduce`。

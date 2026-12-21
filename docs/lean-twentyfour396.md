@@ -68,3 +68,7 @@ $$
 右边被 $t^{17}$ 整除。在第一、三层，$9n-6i$ 不会为零，故 $\Delta$ 也被 $t^{17}$ 整除。第二层允许 $t^3 f^2$，代回后消去。已证明第一层两表都为零，第二层小表为 $b_2 t(7 f-\delta f)$，第三层小表的 11 倍为 $t((75b_3-6h) f-11b_3\delta f)$。尚需把原坐标的三层接上这些引理。
 
 接入时可直接用 $D_*=1/d$ 的三阶多项式。原小表按 $J^3 D_*^i$ 提取第 $i$ 项，大表按 $J^4D_*^j$ 提取第 $j$ 项。卷积中 $B_{00}$ 的倍率只依赖 $i+j$，为 $J^7D_*^{i+j}(1-\epsilon(J'/J+3D_*'/D_*)/2)$。当 $i+j=16$ 时前三阶正是 $1+\epsilon$。二阶变分与第一阶倍率相乘后在三阶的贡献为零，需保留 $\sigma^2=\epsilon^2+2m_1\epsilon^3$。
+
+## 已核验三阶换算及开立方
+
+[Units](../J2/TwentyFour396/Units.lean) 和 [Expand](../J2/TwentyFour396/Expand.lean) 直接取 $\epsilon D_*'/D_*$ 的前三个系数 $u,v,w_*$，用 $s.\mathrm{e}j(m,i)$ 表示 $[\epsilon^j]J^m D_*^i$。已证对任意 $b$ 存在三阶归一化且全部交叉项具有预期倍率。[Layers](../J2/TwentyFour396/Layers.lean) 从原坐标的三层行方程、次数及首项推出小表响应。[Root](../J2/TwentyFour396/Root.lean) 的 `Cubic.lift` 从模 $t^6$ 的四行开立方等式读出上面所需的 $Jr_i$ 模 $\epsilon^4$。这里 $p(n)$ 表示第 $n$ 层、以 $t$ 为变量的多项式，$r(n)$ 是立方根对应层，故 $(r(n))_i=[\epsilon^n]Jr_i$。这些均为条件定理，尚需从实际路径提取 `Layers`、`Cubic` 和中心平移后的次数界。
