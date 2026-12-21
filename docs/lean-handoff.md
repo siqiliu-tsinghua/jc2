@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`ShortMean` 增量 3262 项通过，`Common.narrow`、`Stage.fifth`、`Fifth.low`、`Fifth.mean` 仅三个标准公理。共同比较已得到第五阶界和内因子的三条低列方程。下一步用缩放后的三次式方程消元，先看[笔记末段](lean-eleven390.md)。
+
 指数 7 已验证共同尺度、两组低列和均值的齐次性，以及相隔七项的重复公式。`ShortGraded` 与 `ShortRestore` 各自通过，`Stage.zoom`、`Graded.mean`、`Echo.second/third`、`Parallel.extract` 仅三个标准公理。下一步把它们和前三组重复式合并。
 
 指数 7 已由 `Short.stage` 归约到 `Stage`，含归一化后的 `Red O v 0`、`Red O z 0`。`ShortVelocity` 增量构建 3252 项通过，`Roots.high`、`velocity`、`stage` 仅三个标准公理。下一步按[笔记第 4 步](lean-eleven390.md)比较第二低列和外偏差。仍未排除指数 7。

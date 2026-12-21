@@ -511,3 +511,7 @@ $$
 `ShortParallel` 到 `ShortVelocity` 已完成路线第 3 步。用 `Parallel` 同时比较原式与去掉外偏差后的式子，以及纯外式和基准式。证明差的一阶约化相等后，从第 39 项起的纯内贡献可由内尺度估为零。因而 `Roots.high` 在任意 `Edge.Bound` 上给出第二高列的十格。取外尺度使至少一格非零，用第 0、7 格的重复打破比例，`velocity` 得出两个余数均为零。`stage` 将剩余数据打包。下一步为路线第 4 步，注意在共同尺度上若外系数全部比尺度更小，还要单独处理第二高列乘常数后第 3 格可能非零的情形。
 
 `ShortZoom` 确定 $\varepsilon$，使 $\varepsilon\delta^{-1},\varepsilon v,\varepsilon^2 z$ 整且至少一个非零余数，$\varepsilon^{i}7$ 在 $i<21$ 时余零。`ShortGraded` 逐项证明低列和均值的齐次性。`ShortEcho`、`ShortEchoRows` 从 $S=(1+X^7)^2$ 证明两组低列 $T(Sw)_i=T(w)_i+2T(w)_{i-7}+7a_i$（$i<14$，$a_i$ 整，负下标为零）。`ShortRestore` 允许由总低列减去外低列来恢复 $T(Sw)$。后续统一选取 $d$ 使 $d\varepsilon^{-5}$、$d$ 乘外偏差、$dc$ 乘外偏差均整。将短列的三对重复式相减即得纯内第 2 到 4 项在此尺度上余零。
+
+`ShortCommon` 到 `ShortMean` 验证了第 4 步需要的第五阶界。记 $x_i=\overline{d\,\mathrm{data}_i}$，$y_i=\overline{dc\,\mathrm{data}_i}$。这里第 0 格为 7，余下六格为外因子的系数除以 4。重复式消去纯内第 2 至 4 项，比例关系再给出除 $x_5,y_0$ 外全部为零，且 $x_5 y_0=0$。若 $d\varepsilon^{-5}$ 余零，第 5 项亦无贡献，故这两格全零，违背共同尺度的选取。由此 `Stage.fifth` 可直接用 $d=\varepsilon^5$。设 $B=\overline{\varepsilon/\delta},W=H(BX)$，参数也以 $\varepsilon$ 缩放。`Fifth.low` 给出 $W$ 的第二低列第 2、3、4 项为零，`Fifth.terminal`、`Fifth.mean` 证明只要再有第 5 项为零，则 $x,y$ 全零且均值条件转移到 $W$。
+
+缩短第 5 步的试算：按 $B$ 缩放三次式及 $Q$，先证明 $W\equiv Q^3\bmod X^7$。用 $W_1=1,0$ 分别消元，三次式方程及前三个低列方程就应当足以给出 $W_1\ne0$ 时的整组形状，$W_1=0$ 时应有 $W_2=0$，然后退化到 $W\equiv1$。两种形状都使第 5 项为零，故可以在末步才使用均值，不必先处理第三响应。尚须内核验证。
