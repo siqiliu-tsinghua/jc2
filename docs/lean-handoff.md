@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 7 的 [`Short.Fine.refined`](../J2/ThreeNinetyOne/Eleven/ShortRefined.lean) 证得按速度幂缩放后的前五项和间距可在 7 的尺度比较。增量构建 3293 项和四个关键定理的公理检查通过。余下需要控制第三响应的三个高列，才能使用已经核验的八行表。详细接手位置在[分支记录末尾](lean-eleven390.md)。
+
 指数 7 的 [`Short.Window.triangular`](../J2/ThreeNinetyOne/Eleven/ShortTriangular.lean) 已将两组第二响应的比较化为前三项的三个条件，增量构建 3288 项和四个定理的公理检查通过。假设中的三个差仍须从高列和比例常数的界导出。后续公用的第一组未知数改用原四次根按速度缩放后的前五项，见[分支记录末尾](lean-eleven390.md)。
 
 指数 7 的 [`Short.Profile.solid`](../J2/ThreeNinetyOne/Eleven/ShortSolid.lean) 已证第二响应的比例常数为整元，外因子及其四次根第 1–6 项均为 7 的倍数。增量构建 3281 项通过，五个关键定理仅用标准三公理。接下来按各项次数除以速度的相应幂，证明更强的整除性。390 次仍缺矛盾。

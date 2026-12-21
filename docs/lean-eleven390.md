@@ -545,3 +545,11 @@ $$
 [ShortContrast](../J2/ThreeNinetyOne/Eleven/ShortContrast.lean) 取 $R_i$ 为第二响应低列的六倍，比较 $v^{-i}(R_{7+i}-h_7R_i)$（$1\le i\le 3$）。[ShortTriangular](../J2/ThreeNinetyOne/Eleven/ShortTriangular.lean) 已证若上述三个差的 $d$ 倍剩余为零，则三个 $d C_i$ 的剩余都为零，进而上述三项 $A_i$ 的偏差消失。
 
 接下来只需对 $7,A_1-2,A_2-1,A_3,A_4,A_5,b=v^{-2}z$ 取公共尺度 $d$。先从第 5 项证明 $7dc/v^5\in O$，从而第 2–4、8–10 项相应的差消失。用首组三项和均值证明 $7d$ 必为单位，再取 $d=1/7$ 与第三响应比较。
+
+### 按速度幂归一化后的整除性
+
+[ShortReadings](../J2/ThreeNinetyOne/Eleven/ShortReadings.lean) 核验八行七列的系数，依次为均值、四个第二响应项、三个第三响应项。列依次是 $7,A_1-2,A_2-1,A_3,A_4,A_5,b=v^{-2}z$ 乘以 $d$ 后的剩余。第二和第三响应的低列都先去掉 $v^i$，并分别乘 6 和 2。
+
+[ShortControl](../J2/ThreeNinetyOne/Eleven/ShortControl.lean) 利用第二响应第 5 项的高列除以 7 后剩余非零，得到 $7dc/v^5\in O$，于是前述三组差的右端都消失。[ShortRefined](../J2/ThreeNinetyOne/Eleven/ShortRefined.lean) 选取使七列同时有界且至少一列非零的 $d$。若 $7d$ 剩余为零，三角消元给 $x_2=x_1,\ x_3=0$，再联立均值与前三个第二响应项得到所有 $x_i=0$。因此可取 $d=1/7$。`Fine.refined` 返回 $x_0=1$、其余六列的剩余和八行响应值，特别地 $c/v^5\in O$。
+
+下一步对第三响应的高列依次证明第 3 项在 $7O$，第 4 项除以 7 后剩余非零，第 5 项在 $7vO$。用第 4 项控制比例常数 $e/v^4$，再用第 3 项推出 $b/7$ 剩余为零，第 4 项推出 $e/v^4$ 剩余为零。最后第 5 项与前面的行混合可得矛盾。
