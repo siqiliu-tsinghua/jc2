@@ -243,7 +243,7 @@
 
 ## 390–391 次的进度
 
-指数 3 与 17 的共同尺度判据已构建。`Tangent.Tracks.mul` 和 `Tangent.checked_kernel` 只用标准三公理。`tools/certificates/generate390_tangent.py` 试算两矩阵均有 55 个主元，具体矩阵及与原方程的联系待 Lean 核验。
+指数 3 与 17 的共同尺度判据已构建。`Tangent.Tracks.mul` 和 `Tangent.checked_kernel` 只用标准三公理。`TangentRows`、`TangentTable` 给出有限系数运算和参考方向。`TangentThree`、`TangentSeventeen` 分别通过 3050 项增量构建，两个 `trivial_kernel` 定理均只用标准三公理。脚本 `tools/certificates/generate390_tangent.py` 可重建两份证书。仍需证明原方程归一化后确实给出这些行，并将共同尺度下的余项代入。
 
 正 98 型已排除。`Positive98` 的 3043 项增量构建通过，`DoublePlus.projective_system`、`projective_rank`、`Lifted.no_positive`、`Conditions.seven` 均只用标准三公理。第 11 条还余六个纯幂 $i=3,7,11,13,17,21$ 和 $L_1^7 L_{-2}^4$，接下来利用第二、第三组各自的尾项条件进一步排除。
 
