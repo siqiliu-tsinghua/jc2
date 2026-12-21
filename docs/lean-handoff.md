@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`SepticResidual` 和 `SepticJoint` 已核验第 12 至 17 项的六条联合等式。`Septic.simultaneous` 恢复归一化后的全部 25 条响应式，四项公理检查通过。下一步用这些等式消去指数 21 的双退化分支，系数和下标约定见 `docs/lean-eleven390.md`。
+
 为指数 21 的双退化分支补回联合方程。`Lifted.origin` 保留 `Conditions`，`Septic.from_origin` 恢复四次幂的前 55 项和两尾项的共同非零源。`SepticJoined` 和 `TangentDirection` 已重建，六个入口的依赖只有标准三公理。下一步核验第 12 至 17 项的联合系数等式。变更 `Lifted` 后仍须重建 `SepticGapEnd` 和 `SingleThree`。
 
 - [SepticGapEnd](../J2/ThreeNinetyOne/Eleven/SepticGapEnd.lean) 由六个自由坐标恢复第三组响应比例，`Septic.Gap.zero` 已证指数 21 必有 $V=Z=0$。3090 项增量构建和七条公理检查通过。下一步对 $U\ne 0$ 归一化，比较同时退化的两组响应。
