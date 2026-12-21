@@ -447,3 +447,5 @@ $$
 `ThirteenDual`、`ThirteenDualLayer`、`ThirteenDualRead` 为两个乘子都趋于极点的情形准备了七变量截断检查。`Dual.Bound` 要求 $d·7$ 余数为零，且支撑内被舍去的项乘以 $d$ 后余数为零。保留总次数不超过 3 或按 $(1,1,2,3,2,4,4)$ 加权次数不超过 6 的所有项。`Dual.read` 用 112 位数位核验保留系数后，推出实际表达式乘以 $d$ 后余数为零。下一步构造 42 个方程的参考根，并证明实际根满足同一比较。3199 项构建和三条定理的公理检查通过。
 
 `ThirteenDualRows` 至 `ThirteenDualTable` 的 60 组等式已由内核逐一重算。`Dual.record` 从 `Bound` 给出特征零的 42 个主方程、10 个剩余响应、平移后 9–12 号、分别乘两个倒数的均值以及交叉关系两部分的余数。坐标为 `Jet.point h` 的 $s,t,a,b_0$，以及 $b=b_0-5st-5s^2$、$c=h_7-5-a-4b_0-2st-3s^2$，末两个坐标按次序为原乘子倒数。脚本 `python3 -B tools/certificates/generate390_dual.py` 重建数据和检查。3209 项构建通过，四个定理仅用标准公理。下一步用均值的一阶差和 42 阶可逆矩阵控制实际根相对 `Dual.ref` 的误差。
+
+`ThirteenDualDiff` 至 `ThirteenDualCompare` 已证明 `Dual.Compare.same`、`remainder`、`cross`。由 7 个指定位置对齐、42 个主方程和两个乘倒数的均值误差均足够小，推出 49 个系数误差均足够小。核验了均值的速度导数模 7 为 1 和 42 阶雅可比矩阵满秩。证明把 42 个自由误差和两个乘倒数的速度误差一起缩放。3213 项增量构建和公理检查通过。接下来从原 `Setup` 和缩放条件提供比较前提。
