@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [Layers.specialize](../J2/TwentyFour396/Limit.lean) 已把七次末表、九次表、根的前六项及全部七个方程一同约化到模 43，编译和公理检查通过。下一步核验一次项非零、归一化后的 56 次表及两个射影情形的消元。几何输入仍缺。
 - 第 30 条的 [Boundary](../J2/TwentyFour396/Boundary.lean) 及 [Homogeneous](../J2/TwentyFour396/Homogeneous.lean) 已核验五条中心方程、零位条件和共同中心关系的两次齐次化，公理复核通过。下一步把七次末表和两个射影参数一同约化到模 43，保留无穷远点。仍需从路径构造输入。
 - 第 30 条的 [Layers](../J2/TwentyFour396/Layers.lean) 与 [Root](../J2/TwentyFour396/Root.lean) 已完成三阶换算和开立方。`Units3.exists_normal`、`Layers.response`、`Cubic.lift` 及其五个模块已编译，公理检查通过。仍需接入原路径及消元。
 - [Variation](../J2/TwentyFour396/Variation.lean) 的 `Corner.first`、`second`、`third` 已由移位 Euler 方程推出，模块和公理复核通过。接下来要把原坐标的三层分别接入这些引理。
