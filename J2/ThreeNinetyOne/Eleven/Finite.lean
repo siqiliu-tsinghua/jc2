@@ -56,11 +56,12 @@ theorem arc_pair (ht : t.eval 0 ≠ 0) (δ : K) :
   linear_combination hu-u*hk
 
 open Polynomial hiding C X in
-theorem arc_units (ht : t.eval 0 ≠ 0) (δ : K) (n : ℕ) :
-    ∃ u : Polynomial K, ∃ W : Plane K, let V := along u+x K^6*y K
+theorem lift_arc_pair {u s : Polynomial K}
+    (h₁ : Polynomial.X^6 ∣ 1-u*(u-Polynomial.C δ*Polynomial.X)*s)
+    (h₂ : Polynomial.X^6 ∣ u*s-t.comp (Polynomial.X*s)) (n : ℕ) :
+    ∃ W : Plane K, let V := along u+x K^6*y K
       x K^n ∣ 1-(V*(V-C δ*x K))*W ∧
       x K^6 ∣ V*W-Polynomial.aeval (x K*W) t := by
-  obtain ⟨u,s,h₁,h₂⟩ := arc_pair ht δ
   let V := along u+x K^6*y K
   have hv : reduceX K 6 V = reduceX K 6 (along u) := by
     simp [V,reduce_pow]
@@ -71,7 +72,7 @@ theorem arc_units (ht : t.eval 0 ≠ 0) (δ : K) (n : ℕ) :
       ← map_mul,← map_one (reduceX K 6),← map_sub,reduce_zero]
     exact hh
   obtain ⟨W,hW,hw⟩ := improve hu n
-  refine ⟨u,W,hW,?_⟩
+  refine ⟨W,hW,?_⟩
   have hh := map_dvd along h₂
   simp only [map_pow,along_X,map_sub,map_mul] at hh
   have he : along (t.comp (Polynomial.X*s)) = Polynomial.aeval (x K*along s) t := by
@@ -80,5 +81,13 @@ theorem arc_units (ht : t.eval 0 ≠ 0) (δ : K) (n : ℕ) :
   rw [← reduce_eq] at hw ⊢
   rw [map_mul,hv,hw,← map_mul,hh]
   simp only [← Polynomial.aeval_algHom_apply,map_mul,hw]
+
+open Polynomial hiding C X in
+theorem arc_units (ht : t.eval 0 ≠ 0) (δ : K) (n : ℕ) :
+    ∃ u : Polynomial K, ∃ W : Plane K, let V := along u+x K^6*y K
+      x K^n ∣ 1-(V*(V-C δ*x K))*W ∧
+      x K^6 ∣ V*W-Polynomial.aeval (x K*W) t := by
+  obtain ⟨u,s,h₁,h₂⟩ := arc_pair ht δ
+  exact ⟨u,lift_arc_pair h₁ h₂ n⟩
 
 end J2.ThreeNinetyOne.Eleven

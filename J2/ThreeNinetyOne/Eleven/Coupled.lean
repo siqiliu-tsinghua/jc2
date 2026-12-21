@@ -68,8 +68,9 @@ structure Coupled (f g h d w l : K[X]) (β z J u v c c' : K) : Prop where
   six : Agree 18 (7*h*error₃ h d l u v z J)
     (-9*drift 12 0 u v (h*error₂ h d w u v z J))
 
-theorem System.coupled (e : System f g a b p q t s β z J) :
-    ∃ (h d w l : K[X]) (u v c c' : K), Coupled f g h d w l β z J u v c c' := by
+theorem System.coupled_with (e : System f g a b p q t s β z J) :
+    ∃ (h d w l : K[X]) (u v c c' : K),
+      a = drift 24 4 u v f ∧ Coupled f g h d w l β z J u v c c' := by
   obtain ⟨h,hh,hf⟩ := fourth_root 55 (by decide) e.fe e.nz
   obtain ⟨u,v,r,l,hu,ha,hr,hl,he,he',_⟩ := e.sharp
   have hn : h.eval 0 ≠ 0 := by rw [hh]; exact e.nz
@@ -78,7 +79,12 @@ theorem System.coupled (e : System f g a b p q t s β z J) :
   obtain ⟨c,w,hw,hc⟩ := raw_tail hn hf (by decide : 37+18 ≤ 55) hr he
   obtain ⟨c',w',hw',hc'⟩ := raw_tail hn hf (by decide : 31+18 ≤ 55) hl he'
   obtain ⟨h₂,h₃,h₆⟩ := e.responses hn hf ha rfl hw hw'
-  exact ⟨h,_,w,w',u,v,c,c',hh,hf,e.fifth hh (hf.lower (by decide)),hu,rfl,
+  exact ⟨h,_,w,w',u,v,c,c',ha,hh,hf,e.fifth hh (hf.lower (by decide)),hu,rfl,
     fun j hj => hc j (by omega),fun j hj => hc' j (by omega),h₂,h₃,h₆⟩
+
+theorem System.coupled (e : System f g a b p q t s β z J) :
+    ∃ (h d w l : K[X]) (u v c c' : K), Coupled f g h d w l β z J u v c c' := by
+  obtain ⟨h,d,w,l,u,v,c,c',_,hh⟩ := e.coupled_with
+  exact ⟨h,d,w,l,u,v,c,c',hh⟩
 
 end J2.ThreeNinetyOne.Eleven

@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+2026-12-21 [第 11 条](lean-eleven390.md)的 `conditions` 已从 `Routed` 取得均值第 5 项的缺项条件和两组方程。`Coupled.second`、`Coupled.third` 保留函数和除过整数的导数，方便同时作射影约化。与 `symmetric_mean`、`reduce_rows` 一起通过构建及标准三公理检查。下一步核验 `Direction` 的特征 7 约化。
+
 - [Parent](../J2/ThreeNinetyOne/Parent.lean) 由内侧原点的单根强制外侧公共指标为 42，与十重根及十五重根的分裂不相容。第 2、3、5、6 条通过单独构建和公理检查。第 1、4 条的四个五重根（含原点）见下。
 - [Fives](../J2/ThreeNinetyOne/Fives.lean) 推广 [Small360](../J2/Small360/End.lean) 到 `v=1`，按外层次数的五分之一计算点数。四个点给出八阶行列式的第 116 格非零，反向次数至多 112。第 1、4 条已通过分支构建，前六条的公理检查均通过。
 - [Single](../J2/ThreeNinetyOne/Single.lean) 第 15 条在第 62 项用 `singleVanishing` 选出五重根，再由 `NineTwelve.five_test` 推出非零，已过构建及公理检查。推广五重根引理后，总入口、389 次独立题面和 1,377 项公理检查均已复跑通过。

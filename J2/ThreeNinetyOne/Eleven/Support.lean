@@ -13,6 +13,11 @@ open Polynomial Poles Residue TwoTen.Ten
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
     {P Q R H U V : Plane K} {z β J δ a : K} {l n : ℕ} {w : Weight}
 
+/-- A property of the two original rows that we want to keep during descent. -/
+def Stable (F : Plane K → Plane K → Prop) (l : ℕ) : Prop :=
+  ∀ {U V : Plane K} {n : ℕ}, F U V → 0 < n → n ≤ l → ∀ a : K,
+    F (subst (x K) (shiftY n a) U) (subst (x K) (shiftY n a) V)
+
 namespace Input
 variable (h : Input P Q R β J)
 include h
@@ -53,21 +58,29 @@ theorem partner (hl : 0 < l) (hu : l ≤ 2) (hp : Level (dir l 1) P 48) :
     (h.data.monic.pow 5).ne_zero (by rw [← h.data.second,he,map_zero])
   exact h.guide.1.double (by decide) h.guide.2.vertex hn hl hu hp
 
-theorem diagonal (hl : 2 ≤ l) (hu : l ≤ 7) (hp : Level (dir 1 l) P 48) :
-    ∃ U V W, Input U V W β J ∧ Level (dir 1 2) U 48 := by
+theorem diagonal_with {F : Plane K → Plane K → Prop} (hf : F P Q) (hsf : Stable F l)
+    (hl : 2 ≤ l) (hu : l ≤ 7) (hp : Level (dir 1 l) P 48) :
+    ∃ U V W, Input U V W β J ∧ Level (dir 1 2) U 48 ∧ F U V := by
   induction l,hl using Nat.le_induction generalizing P Q R with
-  | base => exact ⟨_,_,_,h,by simpa using hp⟩
+  | base => exact ⟨_,_,_,h,by simpa using hp,hf⟩
   | succ k hk ih =>
     obtain ⟨a,ha⟩ := h.before (by simp) (by simp; omega) hp
-    obtain ⟨hb,hf⟩ := ha.translate hp (by simp) (n := k+1) (by simp)
+    obtain ⟨hb,hrow⟩ := ha.translate hp (by simp) (n := k+1) (by simp)
     have hs := h.shift (by omega) hu a
-    refine ih hs (by omega) (advance hb hf (by decide) (by simp) rfl (by simp) ?_)
+    refine ih hs (hsf hf (by omega) le_rfl a) (fun g i j => hsf g i (by omega))
+      (by omega) (advance hb hrow (by decide) (by simp) rfl (by simp) ?_)
     intro u t hu' ht he
     apply hs.before _ _ he
     · simp [blend]; omega
     simp only [blend,dir_zero,dir_one,Nat.cast_add,Nat.cast_one]
     have hk' : (2:ℤ) ≤ k := by omega
     nlinarith
+
+theorem diagonal (hl : 2 ≤ l) (hu : l ≤ 7) (hp : Level (dir 1 l) P 48) :
+    ∃ U V W, Input U V W β J ∧ Level (dir 1 2) U 48 := by
+  obtain ⟨U,V,W,g,b,_⟩ := h.diagonal_with (F := fun _ _ => True) trivial
+    (by intro _ _ _ _ _ _ _; trivial) hl hu hp
+  exact ⟨U,V,W,g,b⟩
 
 theorem sides (hp : Level (dir 1 1) P 48)
     (ho : (faceCol (dir 1 1) (↑(48:ℕ)) P).rootMultiplicity 0 = 24) :
@@ -80,8 +93,9 @@ theorem inner : Bound (inward 1 2) P (-44) ∧ Bound (inward 1 2) Q (-55) := by
   have ht := h.terminal
   exact ⟨ht.first,ht.second⟩
 
-theorem support (hp : Level (dir 1 1) P 48) :
-    ∃ U V W δ, Input U V W β J ∧ Box U 24 4 δ ∧ Box V 30 5 δ := by
+theorem support_with {F : Plane K → Plane K → Prop} (hf : F P Q) (hsf : Stable F 1)
+    (hp : Level (dir 1 1) P 48) :
+    ∃ U V W δ, Input U V W β J ∧ Box U 24 4 δ ∧ Box V 30 5 δ ∧ F U V := by
   obtain ⟨a,ha|ha⟩ := h.guide.2.choose_root rfl hp
   · have hv := h.guide.2.vertex
     have ht := top_of_mem hp hv (by simp [wt_idx])
@@ -91,7 +105,7 @@ theorem support (hp : Level (dir 1 1) P 48) :
     have f := h.shift (n := 1) (by decide) (by decide) a
     have h₁ := f.guide.2.half rfl hb hm
     have h₂ := f.partner (l := 2) (by decide) le_rfl h₁
-    exact ⟨_,_,_,0,f,half_box h₁ f.inner.1,half_box h₂ f.inner.2⟩
+    exact ⟨_,_,_,0,f,half_box h₁ f.inner.1,half_box h₂ f.inner.2,hsf hf (by decide) le_rfl a⟩
   have f := h.shift (n := 1) (by decide) (by decide) a
   have hb : Level (dir 1 1) (move a P) 48 := moved hp a
   have hd : (faceCol (dir 1 1) (↑(48:ℕ)) (move a P)).rootMultiplicity 0 = 24 := by
@@ -105,15 +119,22 @@ theorem support (hp : Level (dir 1 1) P 48) :
   obtain ⟨h₁,h₂⟩ := f.sides hb hd
   obtain ⟨h₃,h₄⟩ := l.sides hi hi'
   exact ⟨_,_,_,δ,f,⟨hb,h₁,h₃,fun he => (hδ he).elim,f.inner.1⟩,
-    ⟨f.partner (l := 1) (by decide) (by decide) hb,h₂,h₄,fun he => (hδ he).elim,f.inner.2⟩⟩
+    ⟨f.partner (l := 1) (by decide) (by decide) hb,h₂,h₄,fun he => (hδ he).elim,f.inner.2⟩,hsf hf (by decide) le_rfl a⟩
+
+theorem support (hp : Level (dir 1 1) P 48) :
+    ∃ U V W δ, Input U V W β J ∧ Box U 24 4 δ ∧ Box V 30 5 δ := by
+  obtain ⟨U,V,W,δ,g,b,c,_⟩ := h.support_with (F := fun _ _ => True) trivial
+    (by intro _ _ _ _ _ _ _; trivial) hp
+  exact ⟨U,V,W,δ,g,b,c⟩
 
 /-- The two late possibilities share a pair of boxes. In the early case
 we keep one order on the first non-pure row. -/
-theorem split :
+theorem split_from {F : Plane K → Plane K → Prop} (hf : F P Q) (hsf : Stable F l)
+    (hl : 2 ≤ l) (hu : l ≤ 7) (hp : Level (dir 1 l) P 48) :
     ∃ U V W, Input U V W β J ∧
-      ((∃ δ, Box U 24 4 δ ∧ Box V 30 5 δ) ∨
+      ((∃ δ, F U V ∧ Box U 24 4 δ ∧ Box V 30 5 δ) ∨
        (Level (dir 1 2) U 48 ∧ ∃ a : K, (faceCol (dir 1 2) 96 U).rootMultiplicity a = 24)) := by
-  obtain ⟨U,V,W,g,hp⟩ := h.diagonal (l := 7) (by decide) le_rfl h.data.table.first
+  obtain ⟨U,V,W,g,hp,hg⟩ := h.diagonal_with hf hsf hl hu hp
   by_cases hn : ∃ a : K, PureRow (dir 1 2) U 48 a
   · obtain ⟨a,ha⟩ := hn
     obtain ⟨hb,hf⟩ := ha.translate hp (n := 2) (by decide) (by decide)
@@ -126,9 +147,19 @@ theorem split :
         (by simp [blend]; omega) (by simp [blend]; omega) hl hne).1
       simp [blend] at hh
       omega
-    obtain ⟨U',V',W',δ,h',hp',hq'⟩ := hs.support hd
-    exact ⟨_,_,_,h',.inl ⟨δ,hp',hq'⟩⟩
+    obtain ⟨U',V',W',δ,h',hp',hq',hk⟩ := hs.support_with (hsf hg (by decide) hl a)
+      (fun f i j => hsf f i (by omega)) hd
+    exact ⟨_,_,_,h',.inl ⟨δ,hk,hp',hq'⟩⟩
   exact ⟨_,_,_,g,.inr ⟨hp,(g.proper (by decide) (by decide) hp hn).2⟩⟩
+
+theorem split :
+    ∃ U V W, Input U V W β J ∧
+      ((∃ δ, Box U 24 4 δ ∧ Box V 30 5 δ) ∨
+       (Level (dir 1 2) U 48 ∧ ∃ a : K, (faceCol (dir 1 2) 96 U).rootMultiplicity a = 24)) := by
+  obtain ⟨U,V,W,g,⟨δ,_,hp,hq⟩|h⟩ := h.split_from (F := fun _ _ => True) trivial
+    (by intro _ _ _ _ _ _ _; trivial) (by decide) le_rfl h.data.table.first
+  · exact ⟨U,V,W,g,.inl ⟨δ,hp,hq⟩⟩
+  exact ⟨U,V,W,g,.inr h⟩
 
 end Input
 

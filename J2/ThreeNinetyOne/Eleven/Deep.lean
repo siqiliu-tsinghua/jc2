@@ -79,23 +79,32 @@ structure Model4 (A B : Plane K) (β z J : K) : Prop where
   second : border B = (1+Polynomial.C β*Polynomial.X)^5
   light : ∃ u, Light 24 A u ∧ Light 30 B u
 
-theorem Input.model4 [CharZero K] (h : Input P Q R β J)
-    (p : Box P 24 4 δ) (q : Box Q 30 5 δ) :
-    ∃ A B, Model4 A B β ((δ/2)^2) (-J) := by
+theorem Input.model4_at [CharZero K] (h : Input P Q R β J)
+    (p : Box P 24 4 δ) (q : Box Q 30 5 δ) (h₁ : Light 24 P t) (h₂ : Light 30 Q t)
+    {u s : Polynomial K}
+    (hs : Polynomial.X^6 ∣ 1-u*(u-Polynomial.C δ*Polynomial.X)*s)
+    (ht : Polynomial.X^6 ∣ u*s-t.comp (Polynomial.X*s)) :
+    ∃ A B, Model4 A B β ((δ/2)^2) (-J) ∧ Light 24 A (u-Polynomial.C (δ/2)*Polynomial.X) := by
   obtain ⟨A,hp⟩ := pull p
   obtain ⟨B,hq⟩ := pull q
   obtain ⟨ha,ha'⟩ := move_size hp p (by decide) (δ/2)
   obtain ⟨hb,hb'⟩ := move_size hq q (by decide) (δ/2)
-  refine ⟨_,_,h.nz,neg_ne_zero.mpr h.data.jn,
+  obtain ⟨W,h₃,h₄⟩ := lift_arc_pair hs ht 30
+  have hl := pull_light hp p h₁ u (W:=W) ⟨(pow_dvd_pow _ (by decide : 24 ≤ 30)).trans h₃,h₄⟩ (δ/2)
+  refine ⟨_,_,⟨h.nz,neg_ne_zero.mpr h.data.jn,
     move_equation (pull_equation p q hp hq h.data.equation),ha,hb,
-    ha'.mono (by decide),hb'.mono (by decide),⟨_,pull_high hp p⟩,?_,?_,?_⟩
+    ha'.mono (by decide),hb'.mono (by decide),⟨_,pull_high hp p⟩,?_,?_,⟨_,hl,pull_light hq q h₂ u (W:=W) ⟨h₃,h₄⟩ _⟩⟩,hl⟩
   · simpa [move,border_subst,shiftY] using pull_border hp p h.data.first
   · simpa [move,border_subst,shiftY] using pull_border hq q h.data.second
+
+theorem Input.model4 [CharZero K] (h : Input P Q R β J)
+    (p : Box P 24 4 δ) (q : Box Q 30 5 δ) :
+    ∃ A B, Model4 A B β ((δ/2)^2) (-J) := by
   obtain ⟨t,ht,h₁,h₂⟩ := h.light
   have ht' : t.eval 0 ≠ 0 := by
     rw [← Polynomial.coeff_zero_eq_eval_zero,ht]; exact neg_ne_zero.mpr h.nz
-  obtain ⟨u,W,h₃,h₄⟩ := arc_units ht' δ 30
-  exact ⟨_,pull_light hp p h₁ u (W:=W) ⟨(pow_dvd_pow _ (by decide : 24 ≤ 30)).trans h₃,h₄⟩ _,
-    pull_light hq q h₂ u (W:=W) ⟨h₃,h₄⟩ _⟩
+  obtain ⟨u,s,h₃,h₄⟩ := arc_pair ht' δ
+  obtain ⟨A,B,hm,_⟩ := h.model4_at p q h₁ h₂ h₃ h₄
+  exact ⟨A,B,hm⟩
 
 end J2.ThreeNinetyOne.Eleven
