@@ -23,6 +23,8 @@
 
 在这两个未合并区间内，已分别对最小反例完成逐条归约。[`J2.MinBad.only_390`](../J2/ThreeNinetyOne/Remaining.lean) 证明次数对必须是 $(312,390)$，同时得到第 11 条的路径见证。[`J2.MinBad.only_396`](../J2/ThreeNinetyEight/Remaining.lean) 证明次数对必须是 $(297,396)$，同时得到第 30 条的路径见证。两次分支构建分别通过 3222 项和 3862 项。
 
+[`J2.MinBad.remaining_404` 和 `J2.jc2_404_iff`](../J2/FourOhFour/Remaining.lean) 已将这些结论合成。对任一特征零代数闭域，`JC₂ 404 K` 等价于 `¬ FourOhFour.case390 K ∧ ¬ FourOhFour.case396 K`。2026-12-21 通过 9911 项构建。上述四个定理均已单独检查公理，只依赖 `propext`、`Classical.choice`、`Quot.sound`。在仓库的 `module` 格式下核验。省略 `module` 的临时探针会同时导入 `Minors.Borders` 和 `Minors.Augmented` 中同名的 `J2.Minors.extra`，触发导入冲突。
+
 ## 400 次的进度
 
 [完整导读](lean-400.md)列出 35 条排除定理和归约验证结果。
