@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 的双极点分支已证 `Thirteen.Setup.coupling`。记 `y = z/u²`，则 `y*c⁻¹ = d*h₆⁷ + 7a`，其中 `d` 的余数为 4 且 `a` 整。结合 `Setup.resonance` 给出的 `y*e⁻¹/7` 余数为 4，下一步控制扰动尺度。3189 项构建通过，公理检查仅标准三项。具体试算路线及待验证之处记在 [390 第 11 条笔记](lean-eleven390.md)末。完整次数仍为 389。
+
 指数 13 的双极点分支已由 `ThirteenResonance` 推出 $z\ne0$、$z/(7u^2 e)$ 余数为 4 和两行交叉等式。见 [双极点笔记](lean-eleven390.md#双极点下的两条共振行)。3185 项构建和公理检查通过。继续用交叉等式控制第七项，尚未排除该分支。
 
 指数 13 的 [ThirteenChord](../J2/ThreeNinetyOne/Eleven/ThirteenChord.lean) 已通过，`Setup.both_poles` 得 $c,e$ 都有极点。现仅余 $U=V\ne0,Z=0$ 的双极情形。见 [390 第 11 条](lean-eleven390.md) 末尾，接下来对这个情形比较两列的高阶项。
