@@ -78,8 +78,8 @@ $$
 
 - 设 $L_a=1+aX$。混合型取 $h=L_a^{40}L_b^{13}L_c$。对数导数 $Dh/h=q/p$ 满足 $\deg p,\deg q\le 4$，清掉 $p^2$ 后第二方程可由模 $X^{49}$ 提升为等式。$Dr=0$ 和低阶条件给出 $r=r(0)B^7$，$B$ 是 $h$ 到 5 次的截断。$BL_b=L_a^5L_c-(b-a)^5(b-c)X^6$。若 $b=c$，先由第 98 格推出矛盾。否则 $B(-1/a)\ne0$，所以方程的源非零。两处重极令 $u=v=0$。若 $c=0$，比较最高次。其余情形在各个真极处有 $r(x)=2Jzx^{39}$。代入 $B$ 可得 $b^4(2c-a-b)^7=c^4(b-a)^7=a^4(b-c)^7$。与第 98 格得到的 `Mixed.high a b c = 0` 合并，按 $b$ 归一后有 23 次的线性组合证书。`Response.clear`、`Mixed.exclude`、`Model.no_mixed` 已通过 Lean 核验。生成脚本见 `tools/certificates/generate390_mixed.py`。
 
-- 混合型之后，继续构建 `Remnant`。`Compact` 证明第二方程允许去掉七次幂单位。令 $H=L_a^k t$，$k=5,6$，$t(0)=1$，$1\le\deg t\le2$。若 $t(-1/a)\ne0$，两处极点迫使第二源非零，继而 $v=au$；最高次给出 $2z=(\deg H-2)v^2$。故可归一到 $a=u=v=1$。`Minor` 利用 $r\equiv r(0)H^7\bmod X^{42}$ 和 $\deg s\le38$，在第 39–41 项取得两个行列式条件。与均值的第 5 项联立后，用 `tools/certificates/generate390_quad.py` 生成四份消元证书，次数分别为 12、21、14、20。`QuadEval`、`QuadReject` 负责解释和使用这些证书。
-- 负跳跃型若 $t=L_aL_b$，第 49 项进一步给出 $b^4(b-a)^2(b+2a)=0$。预期 `Model.remnant` 把 $f$ 限制为 $L_a^i$，$i\in\{2,3,7,11,13,17,21,22\}$，或 $L_a^7 L_{-2a}^4$。这九型仍需排除。限制模 7 后，第二、第三源均可能因射影归一化而消失，不能直接假设非零。
+- 接着由 `Remnant` 处理二次因子。`Compact` 证明第二方程允许去掉七次幂单位。令 $H=L_a^k t$，$k=5,6$，$t(0)=1$，$1\le\deg t\le2$。若 $t(-1/a)\ne0$，两处极点迫使第二源非零，继而 $v=au$；最高次给出 $2z=(\deg H-2)v^2$。故可归一到 $a=u=v=1$。`Minor` 利用 $r\equiv r(0)H^7\bmod X^{42}$ 和 $\deg s\le38$，在第 39–41 项取得两个行列式条件。与均值的第 5 项联立后，用 `tools/certificates/generate390_quad.py` 生成四份消元证书，次数分别为 12、21、14、20。`QuadEval`、`QuadReject` 负责解释和使用这些证书。
+- 负跳跃型若 $t=L_aL_b$，第 49 项进一步给出 $b^4(b-a)^2(b+2a)=0$。已经核验 `Model.remnant`，它 把 $f$ 限制为 $L_a^i$，$i\in\{2,3,7,11,13,17,21,22\}$，或 $L_a^7 L_{-2a}^4$。其中 $i=2$ 已由 `Negative98` 排除。`Conditions.eight` 归一到 $a=1$ 后只余七种纯幂和一个双因子型，已单独构建并核验公理。限制模 7 后，第二、第三源均可能因射影归一化而消失，不能直接假设非零。
 
 ## 负 98 型已排除
 
