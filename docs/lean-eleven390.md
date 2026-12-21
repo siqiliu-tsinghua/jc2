@@ -135,3 +135,6 @@ $$
 ## 负 49 的一次因子
 
 `Lifted.nonzero` 保留了特征零中的 $u\ne0$，由 `Conditions.constant` 和同时缩放 $u,v,z$ 的非零因子得到。因而可用 `MeanAt.scale 1 u⁻¹ u` 将缺项化为 $\operatorname{MeanAt}(h(uX),1,v,z)$，即使 $U=0$ 也保留这条等式。
+
+- `SingleMean` 证明缺项关于 $z$ 的二次项为 $-6t_0^4t_1$，其中 $ht= -\operatorname{drift}(6,1,u,v,h)\bmod X^6$。取 $u=da,v=db$，若 $d$ 的余数为零，先除以 $d$，再把均值式乘回 $d^4$，只剩 $6Z^2(43A)^4(44B-8A H_1)=0$。
+- `SingleThird` 的 `Single.active` 假设 $H\equiv 1+X\bmod X^6$ 且第三方程的高端首项非零、次项为零。消去第三方程比例并在特征零中约去 $d$ 后，次项给出 $BZ=0$。若 $U=V=0$，用共同尺度使 $A,B$ 至少一个非零，则 $Z\ne0,B=0$，与前式矛盾。因此 $U,V$ 至少一个非零，且 $VZ=0$。

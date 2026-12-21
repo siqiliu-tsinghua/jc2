@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`SingleMean`、`SingleThird` 已核验一次因子型所需的方向限制 `Single.active`。若根的前六项与 $1+X$ 一致，第三组高端首项非零、次项为零，则 $VZ=0$ 且 $U,V$ 至少一个非零。3060 项增量构建和三条公理检查通过。下一步把指数 11 和双因子型归一化到这些假设，计算均值缺项的限制。
+
 `Lifted.nonzero` 已补入 $u\ne0$。`TangentEnd` 重建 3058 项通过，`Conditions.five` 重查只用标准三公理。先推进 $i=11$ 及双因子型，两者均有 $F=L_1^7 L_b^4$，$b=1$ 或 $-2$。
 
 指数 3 和 17 已排除。`TangentEnd` 通过 3058 项增量构建。`Tangent.mean_eq`、`second_rows`、`third_rows`、`normal`、`Lifted.no_sixth`、`Conditions.five` 均只用标准三公理。第 11 条还余 $i=7,11,13,21$ 和 $L_1^7 L_{-2}^4$。下一步从 `Conditions.five` 逐型分析有限行的主项和初式。完整次数仍为 389。
