@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`Conditions.lift` 通过特征 7 的射影约化得到 `Direction`，同时保留特征零的两组非零源方程。`Conditions.specialize`、`Response.scale`、`Lifted.scale` 一并通过单独构建和三公理检查。接续位置见[笔记](lean-eleven390.md)中的混合型和负 98 型。
+
 2026-12-21 [第 11 条](lean-eleven390.md)的 `conditions` 已从 `Routed` 取得均值第 5 项的缺项条件和两组方程。`Coupled.second`、`Coupled.third` 保留函数和除过整数的导数，方便同时作射影约化。与 `symmetric_mean`、`reduce_rows` 一起通过构建及标准三公理检查。下一步核验 `Direction` 的特征 7 约化。
 
 - [Parent](../J2/ThreeNinetyOne/Parent.lean) 由内侧原点的单根强制外侧公共指标为 42，与十重根及十五重根的分裂不相容。第 2、3、5、6 条通过单独构建和公理检查。第 1、4 条的四个五重根（含原点）见下。

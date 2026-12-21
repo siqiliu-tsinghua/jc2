@@ -70,11 +70,14 @@ $$
 
 [Conditions](../J2/ThreeNinetyOne/Eleven/Conditions.lean) 中的 `conditions` 从第 11 条的路径见证直接给出以上条件以及 `Coupled` 的两组方程。[Divided](../J2/ThreeNinetyOne/Eleven/Divided.lean) 取 $r=c h^7+X^{37}w$ 及 $s=Dr/7$，得到 $hs-rDh\equiv JX^{37}U\pmod{X^{49}}$，$r,s$ 次数均不超过 38。第三矩相应的指数为 6 和 31，次数界为 33。上述结果及 `Nonzero.reduce_rows` 已通过构建和公理检查。
 
+## 射影约化
+
+[Direction](../J2/ThreeNinetyOne/Eleven/Direction.lean) 中的 `Conditions.lift` 已核验。先用 `UnitRows` 将首行归一到 $h(0)=1$，再同时约化 $u,v,z$，使剩余域中的三个参数不全为零。每组导数方程分别对 $(r,s,J)$ 取一个共同尺度。由 `ResponseScale`、`ResponseReduce`、`MeanReduce` 在特征 7 中保留两组非零的射影坐标和均值缺项，无需预先证明 $c/J,c'/J$ 为整。剩余域中不能直接假设任一源非零，因此同时保留特征零的 `Lifted`，可由 `Lifted.scale` 再作单位缩放。四个相关定理已核验公理依赖。
+
 ## 2026-12-21 工作树的续接点
 
 以下记录工作中的证明。待检验的部分尚未计入路径排除数。
 
-- 再检查 `Direction`，它经由 `ResponseScale`、`ResponseReduce`、`UnitRows`、`MeanReduce` 在剩余域中保留两组非零射影坐标和均值缺项。之后检查 `ResponsePole`、`MixedHigh`。后者使用 `tools/certificates/generate390_mixed.py` 产生的证书。所有证书必须经 Lean 内核核验。
 - 设 $L_a=1+aX$。混合型取 $h=L_a^{40}L_b^{13}L_c$。对数导数 $Dh/h=q/p$ 满足 $\deg p,\deg q\le 4$，清掉 $p^2$ 后第二方程可由模 $X^{49}$ 提升为等式。$Dr=0$ 和低阶条件给出 $r=r(0)B^7$，$B$ 是 $h$ 到 5 次的截断。$BL_b=L_a^5L_c-(b-a)^5(b-c)X^6$。若 $b=c$，先由第 98 格推出矛盾。否则 $B(-1/a)\ne0$，所以方程的源非零。两处重极令 $u=v=0$。若 $c=0$，比较最高次。其余情形在各个真极处有 $r(x)=2Jzx^{39}$。代入 $B$ 可得 $b^4(2c-a-b)^7=c^4(b-a)^7=a^4(b-c)^7$。与第 98 格得到的 `Mixed.high a b c = 0` 合并，按 $b$ 归一后有 23 次的线性组合证书。
 
 - 混合型之后，继续构建 `Remnant`。`Compact` 证明第二方程允许去掉七次幂单位。令 $H=L_a^k t$，$k=5,6$，$t(0)=1$，$1\le\deg t\le2$。若 $t(-1/a)\ne0$，两处极点迫使第二源非零，继而 $v=au$；最高次给出 $2z=(\deg H-2)v^2$。故可归一到 $a=u=v=1$。`Minor` 利用 $r\equiv r(0)H^7\bmod X^{42}$ 和 $\deg s\le38$，在第 39–41 项取得两个行列式条件。与均值的第 5 项联立后，用 `tools/certificates/generate390_quad.py` 生成四份消元证书，次数分别为 12、21、14、20。`QuadEval`、`QuadReject` 负责解释和使用这些证书。
