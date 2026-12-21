@@ -519,3 +519,11 @@ $$
 `ShortCore` 到 `ShortProfile` 完成第 5 步。校正先前试算：取第 $i$ 项时，$5D_XR\,Q-2R D_X Q$ 中 $R_j Q_{i-j}$ 的乘数是 $7j-2i$。因此第 7 项直接给出 $aQ_4=0$，这里 $a$ 是按 $B$ 缩放后的三次式参数。若 $a=0$ 则 $B=0$ 且 $W=1$，低列第 2 项给 $Z=-V^2$，第 5 项为零，故可用均值条件得到 $3V^5=0$，矛盾。于是 $Q_4=0$。将这一格和三次式九格、低列三格一起消元，详见 [生成器](../tools/certificates/generate390_short.py) 与 `ShortCertificate`。`ShortEvaluation` 核对方程，`ShortResult` 取消元结论。消元令 $Q_1=3p$，内核验证 $(pv-p^2)^8$ 和 $(Q_2-3p^2)^5$ 在相应方程的理想内，最后 $Q=L(p)^3$；$p=0$ 被次数上界排除。由 `Full.form` 得 $p=V$，$Z=0$，$a=-V^3$，缩放的 $P=L(V)L(-V)^7L(-3V)^7$。此时低列第 5 项也为零，前述两个偏差列在第五阶都余零。整个比较未使用第三响应。
 
 `Short.profile` 的输出把尺度重取为 $v^{-1}$，余数固定 $V=1$、$B$ 已吸收入多项式、$D=1$。特别是 $\overline{7/v^{21}}=1$，$\overline{z/v^2}=0$，$t(X/v)$ 余 $L(1)L(-1)^7L(-3)^7$。下一步取 $t$ 的单根因子 $L(p)$，$p/v$ 余 1，证明另两组七重根的导数在内尺度上均被 7 整除。之后须继续用包含均值和响应的原方程升阶，参见底稿第 19059–19074 行。底稿中其它均值为零的额外条件不可假定。
+
+### 模主理想 $(7)$ 的七项分组
+
+[ShortTwin](../J2/ThreeNinetyOne/Eleven/ShortTwin.lean) 在 $T=t(v^{-1}X)$ 中提起单根，写成 $(1+\beta X)N$。$\bar\beta=1$，$\bar N=L(-1)^7L(-3)^7$。由缩放后的顶端方程及 $N$ 与剩余因子的互素性，$N'/7$ 各系数都在赋值环里。
+
+[ShortSlope](../J2/ThreeNinetyOne/Eleven/ShortSlope.lean) 记 $W=w(v^{-1}X)$，在 $W^4\equiv T\bmod X^{55}$ 上求径向导数并消去 $W^3$，得 $4(i+1)W_{i+1}+\beta(4i-1)W_i\in 7O$。[ShortCong](../J2/ThreeNinetyOne/Eleven/ShortCong.lean) 的 `Cong7` 表示在赋值环里模 $(7)$ 同余。[ShortBlock](../J2/ThreeNinetyOne/Eleven/ShortBlock.lean) 的 `Profile.bands` 给出 $W_{7k+j}\equiv W_{7k}[X^j](1+\beta X)^2\bmod 7O$，其中 $j<7,\ 7k+j<55$。
+
+下一步把七项分组带入第二响应，放大比较 $\beta-1,Z=z/v^2$ 和外因子 $r$ 的各项。先补到 $r_i\in 7O,\ c\in O$，再比较各项按 $v^i$ 缩放的扰动。最后的均值与第三响应联立仍待核验。
