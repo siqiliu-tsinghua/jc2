@@ -1,6 +1,6 @@
 # 从 399 次到 400 次
 
-[区间入口](../J2/FourHundred/Last.lean)的 `J2.MinBad.le_three_hundred_ninety_nine` 把最小反例较大次数的上界从 400 降至 399。`J2.jc2_400_of_399` 据此把 400 次结论归约到 399 次。结合 [399 次](lean-399.md)和 [401–404 次空表](../J2/FourOhFour/Last.lean)，[J2.jc2_404_of_398](../J2/FourOhFour/From398.lean) 已证明 `JC₂ 398 K → JC₂ 404 K`。398 次这个前提仍待证明。
+[区间入口](../J2/FourHundred/Last.lean)的 `J2.MinBad.le_three_hundred_ninety_nine` 把最小反例较大次数的上界从 400 降至 399。`J2.jc2_400_of_399` 据此把 400 次结论归约到 399 次。结合 [399 次](lean-399.md)和 [401–404 次空表](../J2/FourOhFour/Last.lean)，[J2.jc2_404_of_398](../J2/FourOhFour/From398.lean) 已证明 `JC₂ 398 K → JC₂ 404 K`。由 [398 次定理](lean-398.md)及上述归约得到 [J2.jc2_le_400 和 J2.jc2_le_404](../J2/Degree404.lean)。
 
 ## 路径表
 

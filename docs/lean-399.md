@@ -1,6 +1,6 @@
 # 从 398 次到 399 次
 
-[区间入口](../J2/ThreeNinetyNine/Last.lean)的 `J2.MinBad.le_three_hundred_ninety_eight` 证明，若最小反例较大次数至多为 399，则至多为 398。在特征零代数闭域上，`J2.jc2_399_of_398` 由 `JC₂ 398 K` 推出 `JC₂ 399 K`。398 次的前提仍待证明。
+[区间入口](../J2/ThreeNinetyNine/Last.lean)的 `J2.MinBad.le_three_hundred_ninety_eight` 证明，若最小反例较大次数至多为 399，则至多为 398。在特征零代数闭域上，`J2.jc2_399_of_398` 由 `JC₂ 398 K` 推出 `JC₂ 399 K`。由 [398 次定理](lean-398.md)得到 [J2.jc2_le_399](../J2/Degree404.lean)。
 
 ## 五条路径
 
