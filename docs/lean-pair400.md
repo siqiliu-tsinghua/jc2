@@ -19,6 +19,7 @@
 - [Swing](../J2/Pair400/Swing.lean)、[Flip](../J2/Pair400/Flip.lean)、[Value](../J2/Pair400/Value.lean) 和 [Jacobian](../J2/Pair400/Jacobian.lean) 已核验换元。令 $Z=(x-1)/d$，`faceSide d r R` 是 $Z^{10r}R(x/Z,y/Z)$，$9r\le 2i+j\le 11r$。交换中心精确对应 `reindex (dir 1 1) (10*r) 1`。`Bridge.value` 给出 $x^{5r}P(x/Z,(y+Z\Phi(x/Z))Z^9/x^5)$。`rotated` 的源为 $-J d^{-8} x^{31}(1-x)^7$，故换端不改标量源。接下来将单项式 $(i,j)$ 换为 $(i,2i+j-9r)$，读出 `Angle` 和物理前缀。
 - [Band](../J2/Pair400/Band.lean)、[Mirrored](../J2/Pair400/Mirrored.lean)、[Polar](../J2/Pair400/Polar.lean)、[Read](../J2/Pair400/Read.lean) 和 [Normalize](../J2/Pair400/Normalize.lean) 已将支集按 $q=x/y^2$ 重排。`Band.angle` 给出前三行的标准方程，`Band.eq_of_rows` 把第一个多项式的对称性归约到前三行相等。下一步由 `Bridge.value` 推出沿两端曲线平移后的第 0、1、2 行依次被 $q^{15},q^{10},q^5$ 整除，再提升共同的 `Prefix`。
 - [Curve](../J2/Pair400/Curve.lean)、[Pencil](../J2/Pair400/Pencil.lean)、[Regular](../J2/Pair400/Regular.lean) 和 [Depth](../J2/Pair400/Depth.lean) 已核验这三层整除。取 $E\equiv qD^2(E-d),\ D\equiv(1-qD^2)\Phi(E)/d\pmod{q^5}$，代入 $y=D+q^5Y,\ x=qy^2$。`Bridge.depth` 只用三项标准公理。下一步取 $W=ak+By+q b k'y^2$，用中间行确定 $B$。若两端均相等至 $q^n$，第二层导数条件推出 $W(q,D)$ 至少含 $q^{\min(n,5)}$。其平方在 $1\le n<10$ 时至少含 $q^{n+1}$，故误差的第 $n$ 阶及其一阶导数在 $y=-a$ 都为零。由反向行公式该阶只余一次、二次两项，必全为零。
+- [Short](../J2/Pair400/Short.lean)、[Improve](../J2/Pair400/Improve.lean)、[Middle](../J2/Pair400/Middle.lean)、[Cube](../J2/Pair400/Cube.lean)、[Flank](../J2/Pair400/Flank.lean) 和 [Supply](../J2/Pair400/Supply.lean) 完成上述提升。`Flank.both` 从共同中间行求 $B$，同步推出两张模 $q^{10}$ 的三次幂表。`Side.symmetry` 用 `compare` 得到第一个多项式在反转下不变，已单独检查仅依赖三项标准公理。
 
 ## 主线接入方案
 
