@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 7 的归一化内形状已唯一。`Short.profile` 输出 `Profile`，两因子形状、$7/v^{21}$ 余 1、外偏差比 $v^5$ 更小均已核验。增量 3272 项通过，`Solve.finish`、`Full.form`、`Stage.renormalize`、`profile` 仅三个标准公理。接下来从[笔记末段](lean-eleven390.md)的七重根导数估计继续。390 次第 11 条仍开放。
+
 `ShortMean` 增量 3262 项通过，`Common.narrow`、`Stage.fifth`、`Fifth.low`、`Fifth.mean` 仅三个标准公理。共同比较已得到第五阶界和内因子的三条低列方程。下一步用缩放后的三次式方程消元，先看[笔记末段](lean-eleven390.md)。
 
 指数 7 已验证共同尺度、两组低列和均值的齐次性，以及相隔七项的重复公式。`ShortGraded` 与 `ShortRestore` 各自通过，`Stage.zoom`、`Graded.mean`、`Echo.second/third`、`Parallel.extract` 仅三个标准公理。下一步把它们和前三组重复式合并。
