@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`CentralSeven` 和 `ColumnLimit` 已构建，`DoublePlus.low_read`、`high_read`、`Visible.slots`、`DoublePlus.row_kernel`、`specialize` 通过三公理检查。中心型取 $d=e=1/7$，待验证五列的约化和无非零解。
+
 正 98 中心型已经核验第二次修正 `secondPoly`。`CentralUnique` 构建通过，`DoublePlus.rows_correct`、`Chart.precision`、`read_power` 只用标准三公理。接下来对七的倍数次幂多保留一层，取 $n=1921,13447$ 读取 $h$ 和 $D(h^7)/7$。
 
 `CubicCorrection`、`CentralRow`、`CentralHigh`、`Central` 已核验。`DoublePlus.Chart.first_correction` 给出 $(g-S)/7$，`Chart.central` 给出中心型 $p/7,q/7$ 的余数为 4、3。两定理与 `Chart.next_gap`、`Basis.next_row` 只用标准三公理。后续需用第二导数方程排除中心型和非中心型，见[接续笔记](lean-eleven390.md)。
