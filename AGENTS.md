@@ -6,7 +6,7 @@
 
 先看 `git status --short --branch`、最近的提交和[交接页](docs/lean-handoff.md)，再核对 [J2.lean](J2.lean) 的实际导入。下面是 2026-12-22 的快照。后续以代码和最新交接记录为准。
 
-- 已合并的主定理是 [`J2.jc2_le_404`](J2/Degree404.lean)。最小反例的较大次数至少为 405。见 [404 次证明导读](docs/lean-404.md)和[独立题面](Checks/Degree404.lean)。
+- 已合并的主定理是 [`J2.jc2_le_404`](J2/Degree404.lean)。最小反例的较大次数至少为 405。见 [404 次证明导读](docs/lean-404.md)和[独立题面](Checks/Degree404.lean)。[域扩张下降的推论](J2/Field404.lean)还给出了任意特征零域和复数域的结论。
 - [396–398 次表](docs/lean-398.md)的第 30 条由 [`J2.ThreeNinetyEight.track30`](J2/TwentyFour396/End.lean) 排除，390–400 次的 119 条路径全部通过，401–404 次表为空。整组复核范围与命令见[交接页](docs/lean-handoff.md#复核范围和命令)。局部分支、筛选试算和完整次数定理分开报告。
 
 ## 控制长会话的开销

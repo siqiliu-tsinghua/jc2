@@ -1,6 +1,6 @@
 # 二维 Jacobian 猜想的局部微分代数形式化
 
-**[404 次主定理](J2/Degree404.lean)已通过 Lean 核验。** 在任意特征零代数闭域上，若两个二元多项式的总次数均不超过 404，且雅可比行列式为非零常数，则它们给出多项式自同构。
+**[404 次主定理](J2/Degree404.lean)已通过 Lean 核验。** 在任意特征零域上，若两个二元多项式的总次数均不超过 404，且雅可比行列式为非零常数，则它们给出多项式自同构。先处理代数闭域，再用[域扩张下降](J2/BaseChange.lean)得到[一般域及复数域推论](J2/Field404.lean)。
 
 [404 次证明导读](docs/lean-404.md) · [独立题面](Checks/Degree404.lean) · [交接与复核](docs/lean-handoff.md) · [数学正文](docs/jc2d_1_404.md)
 
@@ -13,12 +13,13 @@
 ```sh
 lake build
 lake env lean Checks/Degree404.lean
+lake env lean Checks/Field404.lean
 lake env lean Checks/Axioms.lean
 lake env lean Checks/GD.lean
 lake env lean Checks/Paths.lean
 ```
 
-`Checks/Degree404.lean` 直接检查偏导行列式和代数自同构的陈述。`Checks/Axioms.lean` 列出关键定理的公理依赖。预期仅含 Lean 的 `propext`、`Classical.choice` 和 `Quot.sound` 或其子集。[方案](docs/lean-formalization-plan.md)中的独立小样和探索性枚举不参与证明。
+`Checks/Degree404.lean` 直接检查代数闭域上偏导行列式和代数自同构的陈述。[一般域检查](Checks/Field404.lean)核验两次多项式复合及复数域结论。`Checks/Axioms.lean` 列出关键定理的公理依赖。预期仅含 Lean 的 `propext`、`Classical.choice` 和 `Quot.sound` 或其子集。[方案](docs/lean-formalization-plan.md)中的独立小样和探索性枚举不参与证明。
 
 ## 已核验的进度
 
@@ -26,7 +27,7 @@ lake env lean Checks/Paths.lean
 
 [全路径筛选](docs/lean-paths.md)从最小反例推出完整的正向分裂路径、水平行和反向首标。1 至 404 次试跑共得 1,242 个配置、6,983 个首标，列出与正文 7,040 个首标的差异和相应检查。加入反向横截距界后，保留 1,234 个配置、6,274 个首标。
 
-[总入口](J2.lean)导出 **[`J2.jc2_le_404`](J2/Degree404.lean)** 和 `J2.MinBad.four_hundred_five_le`。若存在最小反例，两分量总次数的较大者至少为 405。[基本定义](J2/Basic.lean)将多项式自同构写为代入同态的双射性，已证明其等价于存在双侧多项式逆。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
+[总入口](J2.lean)导出 **[`J2.jc2_le_404`](J2/Degree404.lean)**、[`J2.jc2_le_404_field` 与 `J2.jc2_le_404_complex`](J2/Field404.lean) 以及 `J2.MinBad.four_hundred_five_le`。若存在最小反例，两分量总次数的较大者至少为 405。[基本定义](J2/Basic.lean)将多项式自同构写为代入同态的双射性，已证明其等价于存在双侧多项式逆。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
 
 - [定义](J2/Basic.lean)、[链式法则](J2/Calculus.lean)、[偏导与次数](J2/Degree.lean)、[三角变换](J2/Triangular.lean)给出多项式对的基本运算、显式逆和线性分量情形。
 - [最小反例](J2/Reduction.lean)按较大、较小次数的字典序选取，证明整除时降次和任意特征零域上的 `jc2_le_2`。

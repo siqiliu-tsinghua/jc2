@@ -2,7 +2,7 @@
 
 设 $K$ 是特征零代数闭域，$P,Q$ 是 $K[X,Y]$ 中总次数均不超过 404 的多项式。若 $P_X Q_Y-P_Y Q_X$ 是非零常数，则存在一个 $K$ 代数自同构把 $X,Y$ 分别送到 $P,Q$。
 
-[总入口](../J2.lean)公开导出 [`J2.jc2_le_404`](../J2/Degree404.lean)。在本工程中新建检查文件可写成
+[总入口](../J2.lean)公开导出 [`J2.jc2_le_404`](../J2/Degree404.lean) 和[去掉代数闭假设后的推论](../J2/Field404.lean)。在本工程中新建检查文件可写成
 
 ```lean
 module
@@ -12,10 +12,17 @@ import J2
 example (K : Type*) [Field K] [CharZero K] [IsAlgClosed K] : J2.JC₂ 404 K :=
   J2.jc2_le_404 K
 
+example (K : Type*) [Field K] [CharZero K] : J2.JC₂ 404 K :=
+  J2.jc2_le_404_field K
+
+example : J2.JC₂ 404 ℂ := J2.jc2_le_404_complex
+
 #print axioms J2.jc2_le_404
+#print axioms J2.jc2_le_404_field
+#print axioms J2.jc2_le_404_complex
 ```
 
-普通 Lean 文件也可直接从 `import J2` 开始。两种导入方式均已用下述独立题面复核。
+普通 Lean 文件也可直接从 `import J2` 开始。两种导入方式均已用三个域上的结论复核。
 
 [`JC₂` 的定义](../J2/Basic.lean)以 $\max(\deg P,\deg Q)$ 为上界，结论是代入同态的双射性。`isAuto_iff_equiv` 把它改写成上述自同构的存在性，`isAuto_iff_inverse` 则给出双侧多项式逆。[独立检查](../Checks/Degree404.lean)直接陈述偏导行列式、两个总次数的最大值及两个变量的像。
 
@@ -38,6 +45,22 @@ example (K : Type*) [Field K] [CharZero K] [IsAlgClosed K] : J2.JC₂ 404 K :=
 
 从反例方向读，可先用 [`MinBad.le_398_of_le_404`](../J2/FourOhFour/From398.lean)，再用 [`MinBad.le_three_hundred_ninety_five`](../J2/ThreeNinetyEight/Last.lean)，与 395 次定理给出的下界 396 矛盾。这给出 [`J2.MinBad.four_hundred_five_le`](../J2/Degree404.lean)，即假如最小反例存在，较大次数至少为 405。
 
+## 从代数闭域到任意特征零域
+
+设 $L/K$ 是域扩张。[系数映射与代入相容](../J2/Good/Substitution.lean)，所以在自然同构
+$$
+L\otimes_K K[X,Y]\simeq L[X,Y]
+$$
+下，代入同态 $\sigma_{P,Q}$ 扩张标量后，恰好是用 $P,Q$ 在 $L[X,Y]$ 中的像作代入。域扩张忠实平坦，所以这个线性映射在扩张前后双射性等价。这是 [`J2.isAuto_map_iff`](../J2/BaseChange.lean)。
+
+系数嵌入保持支撑和总次数，并与偏导交换。非零常数也保持非零。由此得到 [`J2.JC₂.of_extension`](../J2/BaseChange.lean)。若次数界 $d$ 在 $L$ 上成立，它在 $K$ 上也成立。取 $L$ 为 $K$ 的代数闭包，代入已证的 `jc2_le_404`，即得 [`jc2_le_404_field`](../J2/Field404.lean)。取 $K=\mathbb C$ 就得到 `jc2_le_404_complex`。
+
+[一般域的独立检查](../Checks/Field404.lean)从偏导行列式与总次数界直接得到 $U,V\in K[X,Y]$，使得
+$$
+(U(P,Q),V(P,Q))=(X,Y)=(P(U,V),Q(U,V)).
+$$
+该文件还用复数系数单独检查了代数自同构的表述。
+
 ## 验收
 
 先构建分支和总入口，再检查[独立题面](../Checks/Degree404.lean)与[公理依赖](../Checks/Axioms.lean)。主定理及最小反例下界均只依赖 `propext`、`Classical.choice`、`Quot.sound`。完整命令与本次增量构建范围见[交接页](lean-handoff.md#复核范围和命令)。
@@ -51,7 +74,7 @@ python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Deg
 python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Degree404 J2.Degree395
 ```
 
-第一条列出 7,831 个模块，第二条列出 395 次之后新增的 554 个。两份清单已逐项与源码导入核对。若以 `J2` 为入口，还会列出 `J2.Trace.Fiber` 和 `J2` 本身。
+第一条列出 7,831 个模块，第二条列出 395 次之后新增的 554 个。两份清单已逐项与源码导入核对。`J2.Field404` 在此基础上增加 `J2.BaseChange` 与 `J2.Field404` 两个模块。`J2` 总入口还包含 `J2.Trace.Fiber` 与 `J2` 本身，共 7,835 个。
 
 已分批重放新增的全部 554 个模块。下列命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
 
