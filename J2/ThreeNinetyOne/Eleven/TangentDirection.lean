@@ -27,7 +27,8 @@ theorem dilate_one (h : K[X]) : Good.dilate 1 h = h := by
 theorem speed (x : Lifted O f g h u v z F G H U V Z) (hr : Red O b B) (hn : B ≠ 0) :
     Lifted O f g h (b*u) (b*v) (b^2*z) F G H (B*U) (B*V) (B^2*Z) := by
   have hu := hr.ne hn
-  refine ⟨x.small,x.large,x.root,x.unit,x.df,x.dg,x.fourth,x.fifth,hr.mul x.ru,hr.mul x.rv,
+  refine ⟨x.small,x.large,x.root,x.unit,x.df,x.dg,x.fourth,x.fifth,mul_ne_zero hu x.nonzero,
+    hr.mul x.ru,hr.mul x.rv,
     (hr.pow 2).mul x.rz,x.active.imp (mul_ne_zero hn)
       (fun e => e.imp (mul_ne_zero hn) (mul_ne_zero (pow_ne_zero _ hn))),?_,?_,?_⟩
   · simpa only [dilate_one,map_one,mul_one,one_mul] using x.center.scale 1 b 1

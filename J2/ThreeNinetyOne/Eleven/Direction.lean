@@ -46,6 +46,7 @@ structure Lifted (O : ValuationSubring K) (f g h : K[X]) (u v z : K)
   dg : g.natDegree ≤ 27
   fourth : Agree 49 (h^4) f
   fifth : Agree 49 (h^5) g
+  nonzero : u ≠ 0
   ru : Red O u U
   rv : Red O v V
   rz : Red O z Z
@@ -89,7 +90,7 @@ theorem Conditions.lift (x : Conditions f g h d₁ w l t β z J u v c d)
     hs.specialize x.jn ha (pow_ne_zero 2 hb) hr hh (red_second hr hu hv hz) ht,
     hs'.specialize (neg_ne_zero.mpr x.jn) ha (pow_ne_zero 3 hb) hr
       (hh.lower (by decide)) (red_third hr hu hv hz) ht'⟩,_,_,_,_,_,_,
-      ⟨F,rfl,rfl⟩,⟨G,rfl,rfl⟩,hr,by rw [coeff_map,h₀,map_one],?_,?_,?_,?_,hu,hv,hz,hp,hy,
+      ⟨F,rfl,rfl⟩,⟨G,rfl,rfl⟩,hr,by rw [coeff_map,h₀,map_one],?_,?_,?_,?_,mul_ne_zero hb hn,hu,hv,hz,hp,hy,
         ⟨_,_,_,(hs.scale β⁻¹ 1 a (pow_ne_zero 2 hb)).replace hh ht,?_⟩,
         ⟨_,_,_,(hs'.scale β⁻¹ 1 a (pow_ne_zero 3 hb)).replace
           (hh.lower (by decide)) ht',?_⟩⟩

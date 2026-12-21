@@ -131,3 +131,7 @@ $$
 
 - 从原式到 67 行的证明在 `TangentCoeff`、`TangentTail`。由 $r-r_0h^m=X^n w$ 取尾，$D=X\partial_X$ 给出 $h(D+n)w-m(Dh)w=mJT\bmod X^{12}$。第 $j$ 列乘 $w_j$ 的系数为 $X^j((n+j)h-mDh)$，依次乘 $n+j$ 并减去该列乘当前的第 $j$ 项即可消元。第二组取 $m=7,n=37$，消去前两列，第三组取 $m=6,n=31$，消去前三列。第二组用 $D(h^7)=7h^6 Dh$ 消去因子 7 后再取剩余。
 - `TangentInitial`、`TangentDirection` 用了第二组的前三行。高端列的余数为 $(1,5,3)$，因此 $c=r_0/J$ 整。三行消元给出 $(U-V)^2=0,\ Z=2U^2,\ \bar c=4U^2$，非零条件强迫 $U\ne0$。先缩放自变量使 $h_1=6$，再统一速度使 $u=1$。第三组低端首项余数为 2，高端首项为 0，故第三组的 $r_0\ne 0$ 且 $e=-J/r_0$ 的余数为 0。`Tangent.normal` 于是给出 `Normal`，`Lifted.no_sixth` 得出矛盾。`Conditions.five` 只余 $i=7,11,13,21$ 和 $L_1^7 L_{-2}^4$。
+
+## 负 49 的一次因子
+
+`Lifted.nonzero` 保留了特征零中的 $u\ne0$，由 `Conditions.constant` 和同时缩放 $u,v,z$ 的非零因子得到。因而可用 `MeanAt.scale 1 u⁻¹ u` 将缺项化为 $\operatorname{MeanAt}(h(uX),1,v,z)$，即使 $U=0$ 也保留这条等式。
