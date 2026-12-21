@@ -395,3 +395,13 @@ $$
 ### 等速方向的第一个乘子必有极点
 
 [ThirteenSyncBase](../J2/ThreeNinetyOne/Eleven/ThirteenSyncBase.lean) 及其依赖共 3175 个构建任务已通过。生成消元表用 `python3 -B tools/certificates/generate390_sync_rise.py`。当 $c,e$ 同为整元时，用权 $1,3-\bar c,2-\bar e$ 的组合得到 $\bar c=3,\bar e=2$。把两项偏差与 $t$ 的乘积换入第二轮，由 `Sync.square_zero` 得 $x_1=0$，故 $x_2=0$，再用左逆排除整个核。当 $c$ 是整元而 $e$ 有极点时，后 11 行先乘 $e^{-1}$，用余下两权同样排除。上述分支都适用于任意特征 7 剩余域。`Sync.square_zero`、`Sync.integral`、`Sync.pole`、`Setup.pole` 只依赖三项标准公理。
+
+### 两个乘子都必须有极点
+
+[ThirteenSyncSplit](../J2/ThreeNinetyOne/Eleven/ThirteenSyncSplit.lean) 在 $e$ 为整元时用权 $1,3-\bar e,\bar e-6$ 得到 $\bar e\in\{3,6\}$。重建用 `python3 -B tools/certificates/generate390_sync_rise.py`。
+
+[ThirteenChord](../J2/ThreeNinetyOne/Eleven/ThirteenChord.lean) 排除这两个剩余值，生成器为 `tools/certificates/generate390_chord.py`。保留上述 $P,w,q$，把根参考换成
+$$
+P(X^7)((1+X)^5+3wX^2(1+X)^3+w^2Q(X)).
+$$
+若余数为 3，取 $Q=X^2(1+X)^2$、$\theta=5+4q+4q^2+q^3+6q^4$。若为 6，取 $Q=2X^2+2X^3+5X^4+5X^5$、$\theta=6+2q+2q^2+4q^3+3q^4$。缩放 7、$w^3,w^2/c,w^2(1/e-\theta),z$ 及根第 1 至 54 项误差。低端减去 $w^2$ 项后有界，分别乘 $1/c,1/e-\theta$ 后消失，高端相应减去修正。均值得到的行及两种余数的 59 阶逆已通过核验。不需要第 98 项。共 3182 项构建，`Sync.split`、`Chord.factor`、`Chord.impossible`、`Setup.both_poles` 只依赖三项标准公理。
