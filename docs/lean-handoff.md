@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 七坐标的四个低权组合、每组三次式的六个取值及插值证明已核验，见 `ThirteenSevenForms` 到 `ThirteenSevenCubic`。下一步接回 `Window.link`，先消两个平方再消去共同的 $rs$。完整次数仍为 389。
+
 390 第 11 条指数 13 的第一、三种速度方向已核验到 `ThirteenSevenPoles`。`Seven.scale`、`Seven.upper`、`Seven.Off.pair`、`Seven.poles` 均只依赖三项标准公理。21 权层已得首组乘子倒数、第二个坐标和全部根系数误差的放大余数为零。下一步核验低权和第 98 项，详见[分支笔记](lean-eleven390.md)。
 
 390 第 11 条指数 13 的七坐标 46 行表已逐项核验，`ThirteenSevenApply` 构建通过，`Seven.apply_row`、`Seven.full`、`Seven.Control.frame` 只依赖三项标准公理。下一步构造真实系数的加权放大，先取前 37 行再接其余行。仍有三个速度方向，试算和已证范围见[分支笔记](lean-eleven390.md)。
