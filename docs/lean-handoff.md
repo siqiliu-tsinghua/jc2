@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 的第一、第三种方向，`ThirteenSevenOnly` 已核验只余 $c\ne0$，`Seven.mixed`、`Seven.reduce`、`Residual.vanish`、`Seven.only_c` 均只依赖三项标准公理。接下来用分段刷新和第 98 项在 18 权消去 $c$。
+
 指数 13 七坐标的四个低权组合、每组三次式的六个取值及插值证明已核验，见 `ThirteenSevenForms` 到 `ThirteenSevenCubic`。下一步接回 `Window.link`，先消两个平方再消去共同的 $rs$。完整次数仍为 389。
 
 390 第 11 条指数 13 的第一、三种速度方向已核验到 `ThirteenSevenPoles`。`Seven.scale`、`Seven.upper`、`Seven.Off.pair`、`Seven.poles` 均只依赖三项标准公理。21 权层已得首组乘子倒数、第二个坐标和全部根系数误差的放大余数为零。下一步核验低权和第 98 项，详见[分支笔记](lean-eleven390.md)。
