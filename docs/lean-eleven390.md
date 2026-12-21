@@ -310,3 +310,9 @@ $$
 [ThirteenScale](../J2/ThreeNinetyOne/Eleven/ThirteenScale.lean) 的 `Thirteen.window` 从 `Setup` 取 $u=dp,v=dq$，记 $p,q,d,z$ 的余数为 $A,B,D,Z$。$A,B$ 不全为零，$D,Z$ 不全为零。保留原来的 `Setup`，把乘子换成 $a=u^2c,b=u^3e/d$，低端换成 `small2,small3`。前十项和前九项分别等于 $a,b$ 乘以各自的高端，后六项仍由 `combine` 联系。
 
 [ThirteenHigh](../J2/ThreeNinetyOne/Eleven/ThirteenHigh.lean) 核验 16 项和 15 项高端的余数全为零。第三组第 1 项（从 0 起算）等于 7 乘余数为 2 的整元。[ThirteenInitial](../J2/ThreeNinetyOne/Eleven/ThirteenInitial.lean) 中 `Window.beta` 得 $7b$ 的余数为 $-(3A+2B)Z$。`Window.integral` 由首两行推出若 $a$ 为整元，则 $D\ne0,A=B,Z=0$。`Window.poles` 给出 $(3A+2B)Z\ne0$ 时两乘子均有极。下一步结合余下低阶响应和均值方程，再在退化处比较高阶项。
+
+### 五变量截断
+
+`ThirteenJet`、`ThirteenJetLayer`、`ThirteenJetRead`、`ThirteenControl` 和 `ThirteenFrame` 已核验。$s,t,a,b,c$ 在这里是五个局部坐标，和 `Window` 的两个乘子分开。权重依次为 $1,1,2,2,2$，用 $140,141,310,316,326$ 对应的指数打包。Lean 核验了七权以内 189 个单项式互不混淆。`Jet.Control.frame` 允许先按七权读取 $7,s^7,t^7$，在 $s,t$ 的缩放余数为零后按四权读取 $b^2$，再在 $b$ 也为零后按六权读取 $a^3,c^3$。`Jet.eval` 把线性误差和截断系数一起读出。
+
+下面是试算方案，仍须核验。先处理 $7b$ 余数非零的窗口，此处 $b$ 指 `Window` 的乘子。取 $L=1+X$，根的五个自由方向为 $X^2L^{38},X^2L^{39},X^2L^{40},X^3L^{40},X^7L^{40}$，固定第 2、3、4、5、7 项。把七权误差、7、第一乘子的倒数和五个坐标一起交给 `Good.weighted`。用前 49 项的四次及五次幂缺项、两组高端前十项及前九项做投影。高端乘上两个乘子的倒数后由低端补偿，第三组因 $7b$ 是单位，在 7 的缩放余数为零后无需保留低端。第 98 项用于最后的 $c^3$。
