@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`CubicCorrection`、`CentralRow`、`CentralHigh`、`Central` 已核验。`DoublePlus.Chart.first_correction` 给出 $(g-S)/7$，`Chart.central` 给出中心型 $p/7,q/7$ 的余数为 4、3。两定理与 `Chart.next_gap`、`Basis.next_row` 只用标准三公理。后续需用第二导数方程排除中心型和非中心型，见[接续笔记](lean-eleven390.md)。
+
 正 98 型已由 `DoublePlus.normal`、`Chart.restrict` 得到中心和非中心两类，以及 $7\mid(g-S)$。`CubicNormal` 构建通过，与 `high_rest`、`next_power` 一起只用标准三公理。接下来在中心型计算 $(g-S)/7$ 的余数，再比较第 47、48 项。
 
 `Conditions.eight` 完成第 11 条的分类。只剩 $F=(1+X)^i$（$i=3,7,11,13,17,21,22$）和 $F=(1+X)^7(1-2X)^4$。`Eight` 构建通过，`Response.minor_zero`、`TestRow.contact`、`Model.contact_parameter`、`Model.remnant` 与 `Conditions.eight` 只用标准三公理。四份二次因子的证书及解释均已内核核验。接续正 98 型 $i=22$。
