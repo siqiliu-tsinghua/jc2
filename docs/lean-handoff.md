@@ -243,11 +243,13 @@
 
 ## 390–391 次的进度
 
-`TangentCompare` 通过 3053 项增量构建，`Tangent.Normal.impossible` 及 `Tangent.Rules.all_rows` 已审公理。指数 3 与 17 还需从原式推导 `Normal`，接续 `TangentRows` 的 `meanSlot`、`low2`、`low3` 到 `MeanAt`、`Response`，再完成余数归一化。
+指数 3 和 17 已排除。`TangentEnd` 通过 3058 项增量构建。`Tangent.mean_eq`、`second_rows`、`third_rows`、`normal`、`Lifted.no_sixth`、`Conditions.five` 均只用标准三公理。第 11 条还余 $i=7,11,13,21$ 和 $L_1^7 L_{-2}^4$。下一步从 `Conditions.five` 逐型分析有限行的主项和初式。完整次数仍为 389。
 
-指数 3 与 17 的共同尺度判据已构建。`Tangent.Tracks.mul` 和 `Tangent.checked_kernel` 只用标准三公理。`TangentRows`、`TangentTable` 给出有限系数运算和参考方向。`TangentThree`、`TangentSeventeen` 分别通过 3050 项增量构建，两个 `trivial_kernel` 定理均只用标准三公理。脚本 `tools/certificates/generate390_tangent.py` 可重建两份证书。仍需证明原方程归一化后确实给出这些行，并将共同尺度下的余项代入。
+`TangentCompare` 通过 3053 项增量构建，`Tangent.Normal.impossible` 及 `Tangent.Rules.all_rows` 已审公理。原式与 `Normal` 的联系现已补齐。
 
-正 98 型已排除。`Positive98` 的 3043 项增量构建通过，`DoublePlus.projective_system`、`projective_rank`、`Lifted.no_positive`、`Conditions.seven` 均只用标准三公理。第 11 条还余六个纯幂 $i=3,7,11,13,17,21$ 和 $L_1^7 L_{-2}^4$，接下来利用第二、第三组各自的尾项条件进一步排除。
+指数 3 与 17 的共同尺度判据已构建。`Tangent.Tracks.mul` 和 `Tangent.checked_kernel` 只用标准三公理。`TangentRows`、`TangentTable` 给出有限系数运算和参考方向。`TangentThree`、`TangentSeventeen` 分别通过 3050 项增量构建，两个 `trivial_kernel` 定理均只用标准三公理。脚本 `tools/certificates/generate390_tangent.py` 可重建两份证书。
+
+正 98 型已排除。`Positive98` 的 3043 项增量构建通过，`DoublePlus.projective_system`、`projective_rank`、`Lifted.no_positive`、`Conditions.seven` 均只用标准三公理。这一步留下六个纯幂 $i=3,7,11,13,17,21$ 和 $L_1^7 L_{-2}^4$，接下来利用第二、第三组各自的尾项条件进一步排除。
 
 `CubicRows`、`ProjectiveScale` 构建通过，`DoublePlus.near_front`、`near_tail`、`Basis.scale` 已查公理。取 $B,D$ 为 $dp,dq$ 的余数，$w$ 为 $p^3/q^2$ 的余数。下一步取出 $d^k/q^l$ 缩放后次数齐次的项，并验算矩阵。
 

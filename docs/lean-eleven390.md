@@ -122,9 +122,12 @@ $$
 
 ## 单跳跃的指数 3 与 17
 
-两型分别有 $\bar h=(1+X)^{13},(1+X)^{41}$（模 $X^{49}$）。试算表明可同时取 $h_1=6,u=1$，并由第二方程、均值缺项定出 $v,z$ 的余数为 1、2，第三方程要使用反向的比例。试算见 `tools/certificates/generate390_tangent.py`。以下先写出要核实的步骤。
+两型分别有 $\bar h=(1+X)^{13},(1+X)^{41}$（模 $X^{49}$）。两型已由 `TangentEnd` 排除。`tools/certificates/generate390_tangent.py` 可重建两份矩阵证书。
 
 - 设 $A=1+X$，取 $s,t$ 为小参数。在指数 3 型取参考式 $h=A^{13}+sX^2A^{11}+tX^7A^{13}+5t^2X^{14}A^{13}$，$v=1+4s,z=2+2s,c=4+3s,e=0$。指数 17 型取 $s=0$，参考式 $h=A^{41}+tX^7A^{34}+5t^2X^{14}A^{27}$，四个标量的常项相同。这里每个整系数先取模 7 的最小非负代表，$h_7$ 决定 $t$，指数 3 型的 $h_2$ 决定 $s$。
-- 把 $7,s^2,st,t^3$ 连同 $h_2$ 到 $h_{48}$ 及四个标量与参考式之差这 55 个量作射影化。`TangentPack`、`TangentLayer`、`TangentTest` 已核验这套加减乘法和满秩判据。每次运算保留常数、$s,t,t^2$ 的系数及余项在共同尺度下的初式。`TangentRows`、`TangentTable` 构造了 26 行四次幂、21 行五次幂、1 行均值、10 行第二方程和 9 行第三方程。指数 3 型再固定第 4、9 个坐标，指数 17 型固定第 1、9、2 个坐标（从 0 数起）。`TangentThree`、`TangentSeventeen` 各选出 55 行，内核核对行的全部系数及左逆乘积，得到两个 `trivial_kernel` 定理。待接上原方程。
+- 把 $7,s^2,st,t^3$ 连同 $h_2$ 到 $h_{48}$ 及四个标量与参考式之差这 55 个量作射影化。`TangentPack`、`TangentLayer`、`TangentTest` 已核验这套加减乘法和满秩判据。每次运算保留常数、$s,t,t^2$ 的系数及余项在共同尺度下的初式。`TangentRows`、`TangentTable` 构造了 26 行四次幂、21 行五次幂、1 行均值、10 行第二方程和 9 行第三方程。指数 3 型再固定第 4、9 个坐标，指数 17 型固定第 1、9、2 个坐标（从 0 数起）。`TangentThree`、`TangentSeventeen` 各选出 55 行，内核核对行的全部系数及左逆乘积，得到两个 `trivial_kernel` 定理。
 
-- `TangentRules` 已证明 67 行运算同时保持剩余映射和两参数初式。`TangentCompare` 的 `Tangent.Normal.impossible` 已证明归一化方程组矛盾。归一化条件为 $h_0=1,h_1=6,u=1$，$h$ 的 49 个系数余数取自 `seed`，$v,z,c,e$ 的余数为 $1,2,4,0$，且 `rows h.coeff 1 v z c e` 的前 67 项为零。这里 $s=h_2-1$ 或 0，$t=h_7-1$ 或 $h_7-5$。`Good.weighted` 对 `errors` 给出非零余数向量，两个 `trivial_kernel` 将其消去。剩余目标是从 `Lifted` 的两型导出 `Normal`。
+- `TangentRules` 已证明 67 行运算同时保持剩余映射和两参数初式。`TangentCompare` 的 `Tangent.Normal.impossible` 已证明归一化方程组矛盾。归一化条件为 $h_0=1,h_1=6,u=1$，$h$ 的 49 个系数余数取自 `seed`，$v,z,c,e$ 的余数为 $1,2,4,0$，且 `rows h.coeff 1 v z c e` 的前 67 项为零。这里 $s=h_2-1$ 或 0，$t=h_7-1$ 或 $h_7-5$。`Good.weighted` 对 `errors` 给出非零余数向量，两个 `trivial_kernel` 将其消去。
+
+- 从原式到 67 行的证明在 `TangentCoeff`、`TangentTail`。由 $r-r_0h^m=X^n w$ 取尾，$D=X\partial_X$ 给出 $h(D+n)w-m(Dh)w=mJT\bmod X^{12}$。第 $j$ 列乘 $w_j$ 的系数为 $X^j((n+j)h-mDh)$，依次乘 $n+j$ 并减去该列乘当前的第 $j$ 项即可消元。第二组取 $m=7,n=37$，消去前两列，第三组取 $m=6,n=31$，消去前三列。第二组用 $D(h^7)=7h^6 Dh$ 消去因子 7 后再取剩余。
+- `TangentInitial`、`TangentDirection` 用了第二组的前三行。高端列的余数为 $(1,5,3)$，因此 $c=r_0/J$ 整。三行消元给出 $(U-V)^2=0,\ Z=2U^2,\ \bar c=4U^2$，非零条件强迫 $U\ne0$。先缩放自变量使 $h_1=6$，再统一速度使 $u=1$。第三组低端首项余数为 2，高端首项为 0，故第三组的 $r_0\ne 0$ 且 $e=-J/r_0$ 的余数为 0。`Tangent.normal` 于是给出 `Normal`，`Lifted.no_sixth` 得出矛盾。`Conditions.five` 只余 $i=7,11,13,21$ 和 $L_1^7 L_{-2}^4$。
