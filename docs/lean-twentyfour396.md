@@ -122,3 +122,9 @@ $$
 [Exterior](../J2/TwentyFour396/Exterior.lean) 从外侧重数和局部雅可比方程把界转到小表。重数 72 时另一处小表的重数为 27。[Arc](../J2/TwentyFour396/Arc.lean) 在斜率 $1/s$（$s=1,2$）上，用 `Arc.focus` 和 $27\mid2k$ 将该根跟到深度 $3-s$，再截去平移的高阶部分。重数 108 且二次面不分裂时，$2<w_0/w_1<3$ 的非零根至少占四份 27，故可直接到三次面。
 
 [Stage.far](../J2/TwentyFour396/Far.lean) 选出 $r$，使 $p,q$ 的横向次数分别不超过 27、36，小表满足 `Far` 三种形态之一。编译和公理复核通过。计划先以 $t=1/x$ 取 $t^{9i}p(1/t,T)$，再代 $t=u/T^3$ 并乘 $T^{3i}$（$i=3,4$ 分别代入两张表），最后取 $u=a(1+\epsilon-hT-DT^2)$。三种远端形态依次选取 $(h,D)=(0,0),(-z^2/a,0),(Dc,-z/a)$。还要在此换元下核验小表的 $T$ 次数、两处接触、有限轴共同中心及三层方程。
+
+## 三层源的读取
+
+[Raw](../J2/TwentyFour396/Raw.lean) 的 `Stage.spans` 准备 $i\le9r,3i+j\ge24r$，这里 $r$ 改指 3 或 4。`Span.cover` 给出 $R(\tau Z,Z^3)=Z^{3r}\operatorname{focus}(\tau,Z)$，$R$ 是换元后的未归一化多项式。先前的剪切在三旋坐标中为 $Z\mapsto Z+b\tau^2$。[Source](../J2/TwentyFour396/Source.lean) 的 `panel_source` 允许两张表独立乘以 $\mu,\nu$。代入 $u=a(1+\epsilon-hT-DT^2)$ 后雅可比源为 $J a^2\mu\nu T^{16}(1+\epsilon-hT-DT^2)$。
+
+[Scale](../J2/TwentyFour396/Scale.lean)、[ScaledRows](../J2/TwentyFour396/ScaledRows.lean)、[LayerRead](../J2/TwentyFour396/LayerRead.lean) 已从七重位的 $3i+j\ge7r$、首项 $\epsilon^{7r}(\mathrm{joint}\ b)^r$ 及换元后的源（$-2k=J a^2\mu\nu$）得到 `Layers`。全部编译和公理复核通过。下一步由三旋轨道首项和局部斜率证明上述两项输入，另需有限轴及远端给出的次数、零位和轻位条件。
