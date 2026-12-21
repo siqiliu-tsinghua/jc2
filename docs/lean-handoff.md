@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`Single.equal` 已排除指数 11 及双因子型的二次剩余方向，两个根形各仅余 `Small O plain true`（$v=1,U=1,Z=0$）。`SingleEqual` 3081 项增量构建、两份 50 阶证书及五条公理检查通过。下一步攻两型的等速方向。其余指数 7、13、21 尚未处理，整体仍余五个根形。
+
 `Single.no_flat` 已排除指数 11 与双因子型的 $U=0$ 方向，`Single.two` 余 `Small O plain true` 和 `Quadratic O plain`。`SingleNoFlat` 3074 项增量构建、两张 53 阶左逆及五条公理检查通过。下一步研究 $U=1,V=0,3+Z-Z^2=0$ 的二次剩余方向。根形数仍为五。
 
 一次因子三类的通用检查器 `SingleExpansion`、`SingleCollect`、`SinglePrune`、`SingleScale` 已通过构建和公理检查。$U=0$ 的 `SingleFlat` 两张 53 列表仍在分段验算，不计作排除。稀疏展开不宜用单个 `decide +kernel` 处理整表。

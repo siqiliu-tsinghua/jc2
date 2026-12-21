@@ -155,3 +155,12 @@ $$
 
 - 两型均使用 53 个坐标，第 0 个取 7，第 1–4 个在指数 11 型取 $s^3,t^2s,t^2y,t^4$，双因子型取 $s^3,t^2,0,0$。第 5–51 个为 $h_2$ 到 $h_{48}$ 与参考值之差，第 52 个取 $z$。第 5、10 个坐标恒零。
 - `SingleCompact` 在卷积结束时删去不贡献初式的项。`SingleFlatPair`、`SingleFlatPlain` 分段检查选中的 53 行的全部分量、矩阵左逆。可用 `python3 tools/certificates/generate390_flat.py` 重建。两次分模块编译峰值各约 1.9、3.8 GiB。`SingleFlatTrack` 将这些行接回 65 条原式，`SingleNoFlat` 得到矛盾。
+
+
+### 已排除一次因子的二次方向
+
+`Single.no_quadratic` 排除 $u=1,V=0,Z^2=Z+3$。`Single.equal` 表明两型都只需考虑 `Small O plain true`，即 $v=1,U=1,Z=0$。
+
+- 此时参考多项式仍从 $(1+(D+y/2)X^7)^2(1+X+tX^2)$ 得到，两型都无需二、三阶修正。共 50 个坐标，即 $7,t^2,h_2$ 到 $h_{48}$ 与参考值之差和 $v-t$。其中第 2、7 个坐标恒零。
+- 删去均值行，用第 2 个坐标的零等式填补其位置，再加第 7 个坐标的零等式。`SingleAffine` 证明剩余各行均可从 $z=0,1$ 两次取值恢复。对相应矩阵 $M,N$，`SingleMatrix` 将左逆 $(A+ZB)(M+Z(N-M))=I$ 按 $Z^2=Z+3$ 分为两个分量。`SingleQuadPair`、`SingleQuadPlain` 分段核验两份 50 阶证书，重建命令为 `python3 -B tools/certificates/generate390_quad.py`。
+- `SingleQuadTrack` 将上述矩阵接回归一化方程。下一步试算 $s=u-1,t=h_2+2s^2+2s^3$，同时保留第七项的独立变化。
