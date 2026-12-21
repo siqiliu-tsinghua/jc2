@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`DoubleMinus.no_square` 排除了首行 $f$ 约化为 $(1+X)^2$ 的负 98 型。`Negative98` 模块已构建，`Response.visible`、`DoubleMinus.lifted`、`DoubleMinus.high` 和 `DoubleMinus.no_square` 经独立探针核验只用标准三公理。证明用到的两次整除及第 39–41 项见[第 11 条笔记](lean-eleven390.md)。
+
 已核验 `Model.no_mixed`。第二方程的对数导数极点和第 98 项一起排除了混合型。`Response.clear`、`Mixed.exclude` 和该定理均只用标准三公理。接着处理二次因子和纯幂型。
 
 `Conditions.lift` 通过特征 7 的射影约化得到 `Direction`，同时保留特征零的两组非零源方程。`Conditions.specialize`、`Response.scale`、`Lifted.scale` 一并通过单独构建和三公理检查。接续位置见[笔记](lean-eleven390.md)中的混合型和负 98 型。

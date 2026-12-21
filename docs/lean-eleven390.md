@@ -81,13 +81,13 @@ $$
 - 混合型之后，继续构建 `Remnant`。`Compact` 证明第二方程允许去掉七次幂单位。令 $H=L_a^k t$，$k=5,6$，$t(0)=1$，$1\le\deg t\le2$。若 $t(-1/a)\ne0$，两处极点迫使第二源非零，继而 $v=au$；最高次给出 $2z=(\deg H-2)v^2$。故可归一到 $a=u=v=1$。`Minor` 利用 $r\equiv r(0)H^7\bmod X^{42}$ 和 $\deg s\le38$，在第 39–41 项取得两个行列式条件。与均值的第 5 项联立后，用 `tools/certificates/generate390_quad.py` 生成四份消元证书，次数分别为 12、21、14、20。`QuadEval`、`QuadReject` 负责解释和使用这些证书。
 - 负跳跃型若 $t=L_aL_b$，第 49 项进一步给出 $b^4(b-a)^2(b+2a)=0$。预期 `Model.remnant` 把 $f$ 限制为 $L_a^i$，$i\in\{2,3,7,11,13,17,21,22\}$，或 $L_a^7 L_{-2a}^4$。这九型仍需排除。限制模 7 后，第二、第三源均可能因射影归一化而消失，不能直接假设非零。
 
-## 负 98 型的下一层（工作树，待核验）
+## 负 98 型已排除
 
 `Eight` 经 `Rescale` 把 $a$ 归一到 1，同时保留特征零的两组非零源。以下用 $A=1+bX$，$b=f_1/2$，其余数为 1。$p=f_2-b^2$ 的余数为 0，$Q=A^2+pX^2$。以下同余保留到第 48 项为止。
 
 1. `Binary`、`BinaryWeights` 计算 $[X^i]A^lQ^n$。$p^k b^{i-2k}$ 的系数是 $\binom nk\binom{2(n-k)+l}{i-2k}$。用内核判定三个小范围的整除性。按 $7,p^{14},f-Q$ 所有系数的共同尺度作射影化。若 7 消失，因 $h^{147}\equiv 1+7w$（`SevenPower`），$f^{38}-g$ 在同一尺度下也消失。令 $R$ 和 $y$ 为 $f-Q$ 和 $p^{14}$ 在此尺度下的余数。比较第 28 至 48 项有 $38(1+X)^{25}R$ 与 $p^{14}$ 那一列的和为零。第 48 项只有 $3y$，再由 $X^3\mid R$ 得 $R=0$，矛盾。这给出 $7\mid p^{14}$ 和 $7\mid(f-Q)$（`BinaryGap`、`BinaryLift`）。
 2. 写 $B=Q^{37}$，$h\equiv B+7w$。对 $(h^6Dh-B^6DB)/7$ 取余数得到 $D(\bar B^6\bar w)$。又 $\bar B^2\equiv1+X$，故 $A(h^5-B^5)/7$ 的余数是 $5\bar B^6\bar w$。第 39、40、41 项中 $Ag$ 次数太小，$AB^5/7$ 由上面的二项式系数核验消失。故这三项的 $h^6Dh/7$ 与 $D(Q^{259})/49$ 余数相同，依次为 2、5、2。见 `BinaryDerivative`。
-3. `Visible` 从原第二方程同时减去 $r_0 h^7$ 和 $r_0 h^6Dh$，再除以 $JX^{37}$，得 $w,q$。前五格 $(i+37)w_i=7q_i$ 中，左因子都是单位。`VisibleReduce` 从 $hq-(Dh)w\equiv U$ 归纳得到 $q_i$ 为整，$w_i$ 余数为零，且 $q_2,q_3,q_4$ 的余数正比于 2、5、2。由 $\bar h\equiv(1+X)^4\bmod X^6$，$q_3+q_4=0$ 给出 $768(u-v)^2=0$，$q_2+q_3=0$ 再给出 $z=u^2$。均值缺项不允许这个方向。见 `VisibleConflict`、`Negative98`。待构建到 `Eight` 通过后再计入结果。
+3. `Visible` 从原第二方程同时减去 $r_0 h^7$ 和 $r_0 h^6Dh$，再除以 $JX^{37}$，得 $w,q$。前五格 $(i+37)w_i=7q_i$ 中，左因子都是单位。`VisibleReduce` 从 $hq-(Dh)w\equiv U$ 归纳得到 $q_i$ 为整，$w_i$ 余数为零，且 $q_2,q_3,q_4$ 的余数正比于 2、5、2。由 $\bar h\equiv(1+X)^4\bmod X^6$，$q_3+q_4=0$ 给出 $768(u-v)^2=0$，$q_2+q_3=0$ 再给出 $z=u^2$。均值缺项不允许这个方向。见 `VisibleConflict`、`Negative98`。`DoubleMinus.no_square` 已在归一后的特征零见证下证明矛盾。
 
 ## 正 98 型的试算（尚无 Lean 证明）
 
