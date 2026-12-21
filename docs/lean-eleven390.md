@@ -162,5 +162,5 @@ $$
 `Single.no_quadratic` 排除 $u=1,V=0,Z^2=Z+3$。`Single.equal` 表明两型都只需考虑 `Small O plain true`，即 $v=1,U=1,Z=0$。
 
 - 此时参考多项式仍从 $(1+(D+y/2)X^7)^2(1+X+tX^2)$ 得到，两型都无需二、三阶修正。共 50 个坐标，即 $7,t^2,h_2$ 到 $h_{48}$ 与参考值之差和 $v-t$。其中第 2、7 个坐标恒零。
-- 删去均值行，用第 2 个坐标的零等式填补其位置，再加第 7 个坐标的零等式。`SingleAffine` 证明剩余各行均可从 $z=0,1$ 两次取值恢复。对相应矩阵 $M,N$，`SingleMatrix` 将左逆 $(A+ZB)(M+Z(N-M))=I$ 按 $Z^2=Z+3$ 分为两个分量。`SingleQuadPair`、`SingleQuadPlain` 分段核验两份 50 阶证书，重建命令为 `python3 -B tools/certificates/generate390_quad.py`。
+- 删去均值行，用第 2 个坐标的零等式填补其位置，再加第 7 个坐标的零等式。`SingleAffine` 证明剩余各行均可从 $z=0,1$ 两次取值恢复。对相应矩阵 $M,N$，`SingleMatrix` 将左逆 $(A+ZB)(M+Z(N-M))=I$ 按 $Z^2=Z+3$ 分为两个分量。`SingleQuadPair`、`SingleQuadPlain` 分段核验两份 50 阶证书，重建命令为 `python3 -B tools/certificates/generate390_single_quad.py`。
 - `SingleQuadTrack` 将上述矩阵接回归一化方程。下一步试算 $s=u-1,t=h_2+2s^2+2s^3$，同时保留第七项的独立变化。

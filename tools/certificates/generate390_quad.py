@@ -1,156 +1,138 @@
-"""Generate paired matrices for the two quadratic directions of degree 390.
+"""Write modular certificates for the four possible nonconstant residual factors.
 
-Run from the repo root with Python 3.  Each product is checked again in Lean.
+Run with python-flint available. Lean recomputes the rows from the polynomial
+formulas and independently checks each certificate over any field of characteristic 7.
 """
 
-from generate390_flat import Expansion, ZERO, ROOT, axis, rows, pack
+from pathlib import Path
 
-WIDTH = 50
-
-
-def sample(plain, k):
-    d = 1 if plain else 3
-    r = [{} for _ in range(49)]
-    for i, a in enumerate([1, 2*d, d*d % 7]):
-        for j, b in enumerate((1, 1, 2)):
-            r[i*7+j][b] = a
-            if i:
-                r[i*7+j][3*b] = d if i == 2 else 1
-            if i == 2:
-                r[i*7+j][9*b] = 2
-    h = [Expansion(p, ZERO.error if i < 2 else axis(i)) for i, p in enumerate(r)]
-    v = Expansion({2: 1}, axis(49))
-    out = rows(h, Expansion({1: 1}), v, Expansion({1: k}))
-    out[47] = Expansion({}, axis(2))
-    out.append(Expansion({}, axis(7)))
-    return [a.row([4])[:WIDTH] for a in out]
+from flint import fmpz_mod_mpoly_ctx, nmod_mat
 
 
-def product(x, y):
-    a, b = x
-    c, d = y
-    return (a*c+3*b*d) % 7, (a*d+b*c+b*d) % 7
+R = fmpz_mod_mpoly_ctx.get(["b", "c"], 7)
+b, c = R.gens()
+one = b**0
 
 
-def sub(x, y):
-    return (x[0]-y[0]) % 7, (x[1]-y[1]) % 7
+def product(p, q):
+    """Multiply coefficient lists, keeping just the indices through 41."""
+    out = [one * 0] * min(42, len(p) + len(q) - 1)
+    for i, x in enumerate(p):
+        for j, y in enumerate(q[:len(out) - i]):
+            out[i+j] += x*y
+    return out
 
 
-def inverse(left, right):
-    mat = [[(a, (b-a) % 7) for a, b in zip(l, r)] for l, r in zip(left, right)]
-    n = len(mat)
-    work = [row+[(int(i == j), 0) for j in range(n)] for i, row in enumerate(mat)]
-    pivots = list(range(n))
-    for j in range(WIDTH):
-        k = next(i for i in range(j, n) if work[i][j] != (0, 0))
-        pivots[k], pivots[j] = pivots[j], pivots[k]
-        work[k], work[j] = work[j], work[k]
-        t = next((a, b) for a in range(7) for b in range(7)
-                 if product((a, b), work[j][j]) == (1, 0))
-        work[j] = [product(x, t) for x in work[j]]
-        for i, row in enumerate(work):
-            if i != j and row[j] != (0, 0):
-                work[i] = [sub(x, product(y, row[j])) for x, y in zip(row, work[j])]
-    sel = sorted(pivots[:WIDTH])
-    inv = [[row[WIDTH+j] for j in sel] for row in work[:WIDTH]]
-    for i, row in enumerate(inv):
-        for j in range(WIDTH):
-            ps = [product(a, mat[k][j]) for k, a in zip(sel, row)]
-            assert tuple(sum(c) % 7 for c in zip(*ps)) == (int(i == j), 0)
-    return (sel, [left[j] for j in sel], [right[j] for j in sel],
-            [[a for a, _ in r] for r in inv], [[b for _, b in r] for r in inv])
+def power(p, n):
+    a = [one]
+    for _ in range(n):
+        a = product(a, p)
+    return a
 
 
-def blocks(ends, name):
+def coefficient(p, i):
+    return p[i] if 0 <= i < len(p) else 0*one
+
+
+def drift(p, j):
+    return [(8*i+5*j-48)*coefficient(p, i) + (8*(i-1)+4*j-48)*coefficient(p, i-1)
+            for i in range(len(p)+1)]
+
+
+def equations(k, n, z):
+    h = product(power([one, one], k), [one, b, c if n == 2 else 0*one])
+    t = power(h, 6)
+    first = drift(h, 1)
+    drive = drift(first, 0)
+    for i, v in enumerate(h):
+        drive[i+2] -= 2*z*(i-5)*v
+    mean = product([-v for v in first], t)[:6]
+    weight = product(mean, mean)[:6]
+    weight[2] -= z
+    ob = product(product(mean, power(weight, 3)[:6])[:6],
+                 [(1-i)*v for i, v in enumerate(weight)])[5]
+    dh = product([i*v for i, v in enumerate(h)], t)
+    low = [h[i+2]*drive[0] + h[i+1]*(drive[1]-h[1]*drive[0])-drive[i+2]
+           for i in range(3)]
+    high = [sum(h[j]*coefficient(dh, 39+i-j) for j in range(i+1)) for i in range(3)]
+    return [ob] + [low[0]*high[i]-low[i]*high[0] for i in (1, 2)]
+
+
+def certificate(eqs, target, degree):
+    mons = [(i, j-i) for j in range(degree+1) for i in range(j+1)]
+    idx = {m: n for n, m in enumerate(mons)}
+    rows, tags = [], []
+    for pos, eq in enumerate(eqs):
+        for i, j in mons:
+            if i+j+eq.total_degree() > degree:
+                break
+            row = [0]*len(mons)
+            for (r, s), v in eq.to_dict().items():
+                row[idx[r+i, s+j]] = int(v)
+            rows.append(row)
+            tags.append((pos, i, j))
+    rows.append([int((-target).to_dict().get(m, 0)) for m in mons])
+    rr, _ = nmod_mat(rows, 7).transpose().rref()
+    acc = target
     out = []
-    proof = []
-    lo = 0
-    for hi in ends:
-        pos = "i" if not lo else f"(i.val+{lo})"
-        out.append(f"""set_option maxHeartbeats 5000000 in
-theorem {name}_{hi} : ∀ i : Fin {hi-lo}, {name} {pos} := by
-  decide +kernel
-""")
-        if hi != WIDTH:
-            proof.append(f"  by_cases h{hi} : i.val < {hi}")
-        if not lo:
-            proof.append(f"  · exact {name}_{hi} ⟨_,h{hi}⟩")
-        else:
-            prefix = "  · " if hi != WIDTH else "  "
-            proof.append(f"{prefix}simpa only [Nat.sub_add_cancel (by omega : {lo} ≤ i.val)] using")
-            proof.append(f"      {name}_{hi} ⟨i.val-{lo},by omega⟩")
-        lo = hi
-    out.append(f"theorem {name}_all (i : Fin {WIDTH}) : {name} i := by\n"+"\n".join(proof))
-    return "\n".join(out)
+    for i in range(rr.nrows()):
+        v = int(rr[i, len(tags)])
+        if not v:
+            continue
+        pos, r, s = tags[next(j for j in range(len(tags)) if rr[i, j])]
+        acc += v*eqs[pos]*b**r*c**s
+        out.append(f"({pos},{2**r * 3**s},{v})")
+    assert not acc
+    return out
 
 
-def emit(plain, sel, left, right, a, b):
-    def items(name, data):
-        body = ",\n    ".join(map(str, data))
-        return f"def {name} (i : ℕ) : ℕ :=\n  let data := [\n    {body}]\n  data[i]?.getD 0"
+def code(p):
+    q = sorted((2**i*3**j, int(v)) for (i, j), v in p.to_dict().items())
+    return "[" + ",".join(f"({m},{v if v < 4 else v-7})" for m, v in q) + "]"
 
-    name = "Plain" if plain else "Pair"
-    tag = str(plain).lower()
-    lean = f"""module
 
-public import J2.ThreeNinetyOne.Eleven.SingleQuad
+def group(xs, size, sep):
+    return ["[" + sep.join(xs[i:i+size]) + "]" for i in range(0, len(xs), size)]
 
-/-! # Quadratic direction with {"one repeated factor" if plain else "two factors"}
 
-Generated by tools/certificates/generate390_quad.py.
-The two coordinates of each product are verified over the prime field.
--/
+def generate(k, n, target, degree):
+    z = (k+n-2)*4 % 7
+    eqs = equations(k, n, z)
+    terms = certificate(eqs, target, degree)
+    qs = ",\n   ".join(map(code, eqs))
+    gs = ",\n   ".join(group(group(terms, 6, ","), 6, ",\n    "))
+    return f"""module
+
+public import J2.ThreeNinetyOne.Eleven.QuadCode
+
+/-! # Generated by tools/certificates/generate390_quad.py -/
 
 @[expose] public section
-noncomputable section
-namespace J2.ThreeNinetyOne.Eleven.Single.Quad.{name}
-open IsLocalRing Check.LinearMod
+namespace J2.ThreeNinetyOne.Eleven.QuadCheck.Case{k}{n}
+open Check
 
-{items("selected", sel)}
+def equations : List Check.Sum :=
+  [{qs}]
 
-{items("left", map(pack, left))}
+def proof : Groups :=
+  [{gs}]
 
-{items("right", map(pack, right))}
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 6000 in
+theorem computed : matchesRows (system {k} {z} {code(c if n == 2 else 0*one)}) equations = true := by
+  decide +kernel
 
-{items("base", map(pack, a))}
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 5000 in
+theorem checked : modConsequence 7 equations {code(target)} 1 proof = true := by
+  decide +kernel
 
-{items("part", map(pack, b))}
-
-theorem indices : ∀ i : Fin 50, selected i < 66 := by decide +kernel
-
-def aligned (i : ℕ) : Prop :=
-  test {tag} selected left 0 i ∧ test {tag} selected right 1 i
-
-instance (i : ℕ) : Decidable (aligned i) := by unfold aligned; infer_instance
-
-{blocks([16, 37, 43, 50], "aligned")}
-
-def inverse (i : ℕ) : Prop := ∀ j : Fin 50,
-  (constPart 50 (packed base) (packed part) (packed left) (packed right) i j-identity i j)%7 = 0 ∧
-  linearPart 50 (packed base) (packed part) (packed left) (packed right) i j%7 = 0
-
-instance (i : ℕ) : Decidable (inverse i) := by unfold inverse; infer_instance
-
-{blocks([10, 20, 30, 40, 50], "inverse")}
-
-theorem trivial_kernel {{K : Type*}} [Field K] {{O : ValuationSubring K}}
-    [CharP (ResidueField O) 7] {{σ : ℕ → K}} {{d : K}} {{x : ℕ → ResidueField O}}
-    {{fr : Scale O σ d 50 x generators}} {{Z : ResidueField O}}
-    (h : Vanish fr {tag} Z) (hz : 3+Z-Z^2 = 0) : ∀ i < 50, x i = 0 :=
-  verify h hz indices aligned_all base part
-    (fun i j => (inverse_all i j).1) (fun i j => (inverse_all i j).2)
-
-end J2.ThreeNinetyOne.Eleven.Single.Quad.{name}
+end J2.ThreeNinetyOne.Eleven.QuadCheck.Case{k}{n}
 """
-    (ROOT / f"SingleQuad{name}.lean").write_text(lean, encoding="utf-8")
-
-
-def main():
-    for plain in (True, False):
-        vals = inverse(sample(plain, 0), sample(plain, 1))
-        print("plain" if plain else "pair", len(vals[0]), "pivots")
-        emit(plain, *vals)
 
 
 if __name__ == "__main__":
-    main()
+    directory = Path(__file__).resolve().parents[2]/"J2/ThreeNinetyOne/Eleven"
+    for k, n, target, degree in [(5, 1, b-b*b, 12), (5, 2, one, 21),
+                                 (6, 1, one, 14), (6, 2, 1-b+c, 20)]:
+        (directory/f"Quad{k}{n}.lean").write_text(generate(k, n, target, degree))
