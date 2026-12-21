@@ -18,6 +18,28 @@ variable {K : Type*} [Field K] {O : ValuationSubring K}
 
 open Tangent
 
+def height (i : ℕ) : ℕ := if i = 3 then 1 else if i = 10 then 5 else 0
+
+theorem Slice.Setup.high [CharZero K] [CharP (ResidueField O) 7] {x : ℕ → ResidueField O}
+    (w : Slice.Setup O h p q v z c e d x) (i : ℕ) (hi : i < 16) :
+    Red O (high2 h.coeff i/7) (height i) := by
+  have ht : ∀ i : Fin 16, Check.LinearMod.packed Slice.values i 12 = (height i:ℤ) ∧
+      Check.LinearMod.packed Slice.values i 13 = 0 := by decide +kernel
+  have hc := ht ⟨i,hi⟩
+  have hh : Red O (d*high2 h.coeff i) (Slice.obsAt x i) := by
+    simpa only [Slice.vector,show i < 31 by omega,Slice.heights,hi,↓reduceIte] using
+      w.proj i (by omega)
+  refine hh.solve w.seven (w.active.nonzero w.survive.1) (by field_simp) ?_
+  rw [Slice.obsAt,Check.LinearMod.action,Finset.sum_eq_single_of_mem _
+    (Finset.mem_range.mpr (by decide : 12 < 14))]
+  · rw [hc.1,Int.cast_natCast,mul_comm]
+  intro j hj hn
+  by_cases h₀ : j < 12
+  · rw [w.survive.1 j h₀,mul_zero]
+  have h₁ := Finset.mem_range.mp hj
+  have : j = 13 := by omega
+  rw [this,hc.2,Int.cast_zero,zero_mul]
+
 /-- Remaining data after the first reduction of both response columns. -/
 structure Deep (O : ValuationSubring K) (h : K[X]) (p q v z c e : K)
     (Y : ResidueField O) : Prop where
@@ -35,6 +57,7 @@ structure Deep (O : ValuationSubring K) (h : K[X]) (p q v z c e : K)
   velocity : Red O (v/p) 1
   gap : Red O (z/p^2) 0
   left : Red O c 0
+  high : ∀ i < 16, Red O (high2 h.coeff i/7) (height i)
 
 variable [CharZero K] [IsAlgClosed K] [CharP (ResidueField O) 7]
 
@@ -69,7 +92,7 @@ theorem setup (y : Simultaneous h v z c e)
   have w : Slice.Setup O h p q v z c e d x := ⟨y,h₆,hp,hq,hv,hz,hn,hx⟩
   obtain ⟨Y,hY,he,hy⟩ := w.next
   exact ⟨p,q,Y,y,hm,h₁,by simpa [lead] using h₇,h₁₄,hp,w.point_ne,w.ramified,hY,he,hy,
-    w.slopes.1,w.slopes.2,w.survive.2⟩
+    w.slopes.1,w.slopes.2,w.survive.2,w.high⟩
 
 theorem deep (x : Lifted O f g h u v z F G H U V Z)
     (hf : F = Good.linear 1^21) :
