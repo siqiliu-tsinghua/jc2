@@ -85,7 +85,7 @@ theorem second_factor [CharZero K] (hp : Pure r s f g J) (hrs : r+s = 7)
   · linear_combination h₁
   · linear_combination h₂
 
-theorem Frame.second_vector [CharZero K] (h : Frame r s δ J f g F G H I b)
+theorem LocalFrame.second_vector [CharZero K] (h : LocalFrame r s δ J f g F G H I)
     (hv : First r s δ f g F G U V) :
     ∃ T : Polynomial K, T.natDegree ≤ 23 ∧
       5*X^21*remainder r δ U V f F H = operator r 5 0 f T := by
@@ -96,5 +96,11 @@ theorem Frame.second_vector [CharZero K] (h : Frame r s δ J f g F G H I b)
       ((Nat.add_le_add h.pure.df.le (remainder_degree hv h.pure.dg.le h.dG h.dI)).trans (by omega))
       ((Nat.add_le_add h.pure.dg.le (remainder_degree hv h.pure.df.le h.dF h.dH)).trans (by omega)))
   exact ⟨T,ht,he⟩
+
+theorem Frame.second_vector [CharZero K] (h : Frame r s δ J f g F G H I b)
+    (hv : First r s δ f g F G U V) :
+    ∃ T : Polynomial K, T.natDegree ≤ 23 ∧
+      5*X^21*remainder r δ U V f F H = operator r 5 0 f T :=
+  h.toLocalFrame.second_vector hv
 
 end J2.TwoTwenty

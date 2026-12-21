@@ -66,7 +66,7 @@ theorem top_second (h : First r s δ f g F G U V) (hf : f.natDegree ≤ n)
   rw [add_comm n]
   linear_combination hh
 
-theorem Frame.last [CharZero K] (h : Frame r s δ J f g F G H I b)
+theorem LocalFrame.last [CharZero K] (h : LocalFrame r s δ J f g F G H I)
     (hv : First r s δ f g F G U V) (ht : T.natDegree ≤ 23)
     (hs : 5*X^21*remainder r δ U V f F H = operator r 5 0 f T) :
     2*T.coeff 23 = 5*δ*(δ-U.coeff 1) := by
@@ -87,5 +87,11 @@ theorem Frame.last [CharZero K] (h : Frame r s δ J f g F G H I b)
     rw [show 2*9/2 = 9 by decide]
     rw [coeff_eq_zero_of_natDegree_lt ((h.small rfl).trans_lt (by decide)),hF,hV] at hh
     linear_combination -2*hh
+
+theorem Frame.last [CharZero K] (h : Frame r s δ J f g F G H I b)
+    (hv : First r s δ f g F G U V) (ht : T.natDegree ≤ 23)
+    (hs : 5*X^21*remainder r δ U V f F H = operator r 5 0 f T) :
+    2*T.coeff 23 = 5*δ*(δ-U.coeff 1) :=
+  h.toLocalFrame.last hv ht hs
 
 end J2.TwoTwenty

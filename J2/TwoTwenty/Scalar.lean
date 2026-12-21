@@ -26,7 +26,7 @@ structure Scalar (r : ℕ) (f : Polynomial K) (a c : K) (b T : Polynomial K) : P
 
 variable [CharZero K]
 
-theorem Frame.coordinates (h : Frame r s δ J f g F G H I b) (hv : First r s δ f g F G U V) :
+theorem LocalFrame.coordinates (h : LocalFrame r s δ J f g F G H I) (hv : First r s δ f g F G U V) :
     U = horizontal (U.coeff 1) ∧ V = verticalPart (U.coeff 1)+C (δ/2)*X := by
   obtain ⟨hv₀,hu₀⟩ := h.leading hv
   have hv₁ : V.coeff 1 = 9*U.coeff 1/2+δ/2 := by linear_combination hv.v_one/6
@@ -35,6 +35,10 @@ theorem Frame.coordinates (h : Frame r s δ J f g F G H I b) (hv : First r s δ 
     rw [horizontal,add_comm]
   · rw [eq_X_add_C_of_natDegree_le_one hv.dv,hv₀,hv₁,map_add,map_one C,verticalPart]
     ring
+
+theorem Frame.coordinates (h : Frame r s δ J f g F G H I b) (hv : First r s δ f g F G U V) :
+    U = horizontal (U.coeff 1) ∧ V = verticalPart (U.coeff 1)+C (δ/2)*X :=
+  h.toLocalFrame.coordinates hv
 
 theorem Frame.toScalar (h : Frame r s δ J f g F G H I b)
     (hv : First r s δ f g F G U V) (ht : T.natDegree ≤ 23)

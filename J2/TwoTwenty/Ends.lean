@@ -61,10 +61,9 @@ theorem Sheet.low_second [CharZero K] (h : Sheet 3 1 δ P) :
   linear_combination -he/2
 
 /-- All remaining arguments take place in the single polynomial variable q. -/
-structure Frame (r s : ℕ) (δ J : K) (f g F G H I b : Polynomial K) : Prop extends
+structure LocalFrame (r s : ℕ) (δ J : K) (f g F G H I : Polynomial K) : Prop extends
     Rows r s δ J f g F G H I where
   types : r = 3 ∧ s = 4 ∨ r = 2 ∧ s = 5
-  physical : Physical r δ f F H b
   lead : F.coeff 0 = r
   dF : F.natDegree ≤ r*9/2+1
   dG : G.natDegree ≤ s*9/2+1
@@ -73,13 +72,18 @@ structure Frame (r s : ℕ) (δ J : K) (f g F G H I b : Polynomial K) : Prop ext
   low : r = 3 → H.coeff 15 = δ*F.coeff 14-δ^2*f.coeff 13
   small : r = 2 → H.natDegree ≤ 10
 
+/-- Only the single-corner argument uses the arc constraints in Physical. -/
+structure Frame (r s : ℕ) (δ J : K) (f g F G H I b : Polynomial K) : Prop extends
+    LocalFrame r s δ J f g F G H I where
+  physical : Physical r δ f F H b
+
 theorem Form.frame [CharZero K] [IsAlgClosed K] (h : Form r s P Q δ J)
     (hrs : r+s = 7) (hr : r = 2 ∨ r = 3) :
     ∃ b, Frame r s δ J (head r P) (head s Q)
       (layer r P 1) (layer s Q 1) (layer r P 2) (layer s Q 2) b := by
   obtain ⟨b,hb⟩ := h.physical hrs hr
-  refine ⟨b,h.rows hrs hr,by omega,hb,h.left.first,h.left.degree _,h.right.degree _,
-    h.left.degree _,h.right.degree _,?_,?_⟩
+  refine ⟨b,⟨h.rows hrs hr,by omega,h.left.first,h.left.degree _,h.right.degree _,
+    h.left.degree _,h.right.degree _,?_,?_⟩,hb⟩
   · rintro rfl
     exact h.left.low_second
   · rintro rfl

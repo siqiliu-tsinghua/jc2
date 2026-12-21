@@ -24,7 +24,7 @@ structure First (r s : ℕ) (δ : K) (f g F G U V : Polynomial K) : Prop where
   one : F = action r U V f
   two : G = action s U V g
 
-theorem Frame.factor (h : Frame r s δ J f g F G H I b)
+theorem LocalFrame.factor (h : LocalFrame r s δ J f g F G H I)
     (hz : (wedge r s f g F G).coeff 5 = 0) :
     ∃ U, U.natDegree ≤ 1 ∧ wedge r s f g F G = C J*X^31*U := by
   have ht := h.types
@@ -44,6 +44,11 @@ theorem Frame.factor (h : Frame r s δ J f g F G H I b)
   exact dvd_sub (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (dvd_mul_left _ _) _) _)
     (dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (dvd_mul_left _ _) _) _)
 
+theorem Frame.factor (h : Frame r s δ J f g F G H I b)
+    (hz : (wedge r s f g F G).coeff 5 = 0) :
+    ∃ U, U.natDegree ≤ 1 ∧ wedge r s f g F G = C J*X^31*U :=
+  h.toLocalFrame.factor hz
+
 theorem affine (U : Polynomial K) (δ : K) (hu : U.natDegree ≤ 1) :
     ∃ V : Polynomial K, V.natDegree ≤ 1 ∧ 6*V = D U + 26*U + 3*(C δ*X) := by
   let p := D U+26*U+3*(C δ*X)
@@ -57,7 +62,7 @@ theorem affine (U : Polynomial K) (δ : K) (hu : U.natDegree ≤ 1) :
   · rw [← mul_assoc,← map_ofNat C 6,← map_mul,mul_inv_cancel₀ (by norm_num : (6:K) ≠ 0),
       map_one,one_mul]
 
-theorem Frame.vector (h : Frame r s δ J f g F G H I b)
+theorem LocalFrame.vector (h : LocalFrame r s δ J f g F G H I)
     (hz : (wedge r s f g F G).coeff 5 = 0) :
     ∃ U V, First r s δ f g F G U V := by
   obtain ⟨U,hu,hw⟩ := h.factor hz
@@ -79,7 +84,12 @@ theorem Frame.vector (h : Frame r s δ J f g F G H I b)
     rw [action]
     linear_combination hc - (s:Polynomial K)*g*C J*X^31*he
 
-theorem Frame.leading (h : Frame r s δ J f g F G H I b) (hv : First r s δ f g F G U V) :
+theorem Frame.vector (h : Frame r s δ J f g F G H I b)
+    (hz : (wedge r s f g F G).coeff 5 = 0) :
+    ∃ U V, First r s δ f g F G U V :=
+  h.toLocalFrame.vector hz
+
+theorem LocalFrame.leading (h : LocalFrame r s δ J f g F G H I) (hv : First r s δ f g F G U V) :
     V.coeff 0 = 1 ∧ U.coeff 0 = 3/13 := by
   have hh := h.lead
   rw [hv.one,action,coeff_zero_eq_eval_zero,eval_sub,eval_mul,eval_mul,eval_natCast,eval_mul,
@@ -95,5 +105,9 @@ theorem Frame.leading (h : Frame r s δ J f g F G H I b) (hv : First r s δ f g 
   refine ⟨by rwa [coeff_zero_eq_eval_zero],?_⟩
   rw [coeff_zero_eq_eval_zero]
   linear_combination (6*h₁-hs)/26
+
+theorem Frame.leading (h : Frame r s δ J f g F G H I b) (hv : First r s δ f g F G U V) :
+    V.coeff 0 = 1 ∧ U.coeff 0 = 3/13 :=
+  h.toLocalFrame.leading hv
 
 end J2.TwoTwenty

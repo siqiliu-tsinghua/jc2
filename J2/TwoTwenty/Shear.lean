@@ -42,9 +42,9 @@ theorem shear_coeff (hf : f.coeff 0 = 1)
   rw [coeff_zero_eq_eval_zero,eval_mul,eval_C,eval_mul,eval_natCast,eval_mul,eval_pow,
     ← coeff_zero_eq_eval_zero,hf,one_pow,one_mul,mul_one,mul_comm c]
 
-theorem Frame.shear (h : Frame r s δ J f g F G H I b) (c : K) :
-    Frame r s δ J f g F (subtract r c f G) H (subtractNext r c f F I) b := by
-  refine ⟨shear_rows h.toRows h.types c,h.types,h.physical,h.lead,h.dF,?_,h.dH,?_,h.low,h.small⟩
+theorem LocalFrame.shear (h : LocalFrame r s δ J f g F G H I) (c : K) :
+    LocalFrame r s δ J f g F (subtract r c f G) H (subtractNext r c f F I) := by
+  refine ⟨shear_rows h.toRows h.types c,h.types,h.lead,h.dF,?_,h.dH,?_,h.low,h.small⟩
   · apply (natDegree_sub_le ..).trans
     refine max_le h.dG (natDegree_mul_le.trans ?_)
     rw [natDegree_pow,h.pure.df]
@@ -58,10 +58,20 @@ theorem Frame.shear (h : Frame r s δ J f g F G H I b) (c : K) :
       exact (natDegree_C_mul_le ..).trans_eq (by rw [natDegree_pow,h.pure.df])
     · rcases h.types with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> omega
 
-theorem Frame.normalize [CharZero K] (h : Frame r s δ J f g F G H I b) :
-    ∃ G' I', Frame r s δ J f g F G' H I' b ∧ (wedge r s f g F G').coeff 5 = 0 := by
+theorem Frame.shear (h : Frame r s δ J f g F G H I b) (c : K) :
+    Frame r s δ J f g F (subtract r c f G) H (subtractNext r c f F I) b :=
+  ⟨h.toLocalFrame.shear c,h.physical⟩
+
+theorem LocalFrame.normalize [CharZero K] (h : LocalFrame r s δ J f g F G H I) :
+    ∃ G' I', LocalFrame r s δ J f g F G' H I' ∧ (wedge r s f g F G').coeff 5 = 0 := by
   have hr : (r:K) ≠ 0 := Nat.cast_ne_zero.mpr (by have := h.types; omega)
   refine ⟨_,_,h.shear ((wedge r s f g F G).coeff 5/r),?_⟩
   rw [shear_coeff h.pure.f0,mul_div_cancel₀ _ hr,sub_self]
+
+theorem Frame.normalize [CharZero K] (h : Frame r s δ J f g F G H I b) :
+    ∃ G' I', Frame r s δ J f g F G' H I' b ∧ (wedge r s f g F G').coeff 5 = 0 :=
+  by
+  obtain ⟨G',I',hf,hz⟩ := h.toLocalFrame.normalize
+  exact ⟨G',I',⟨hf,h.physical⟩,hz⟩
 
 end J2.TwoTwenty
