@@ -449,3 +449,5 @@ $$
 `ThirteenDualRows` 至 `ThirteenDualTable` 的 60 组等式已由内核逐一重算。`Dual.record` 从 `Bound` 给出特征零的 42 个主方程、10 个剩余响应、平移后 9–12 号、分别乘两个倒数的均值以及交叉关系两部分的余数。坐标为 `Jet.point h` 的 $s,t,a,b_0$，以及 $b=b_0-5st-5s^2$、$c=h_7-5-a-4b_0-2st-3s^2$，末两个坐标按次序为原乘子倒数。脚本 `python3 -B tools/certificates/generate390_dual.py` 重建数据和检查。3209 项构建通过，四个定理仅用标准公理。下一步用均值的一阶差和 42 阶可逆矩阵控制实际根相对 `Dual.ref` 的误差。
 
 `ThirteenDualDiff` 至 `ThirteenDualCompare` 已证明 `Dual.Compare.same`、`remainder`、`cross`。由 7 个指定位置对齐、42 个主方程和两个乘倒数的均值误差均足够小，推出 49 个系数误差均足够小。核验了均值的速度导数模 7 为 1 和 42 阶雅可比矩阵满秩。证明把 42 个自由误差和两个乘倒数的速度误差一起缩放。3213 项增量构建和公理检查通过。接下来从原 `Setup` 和缩放条件提供比较前提。
+
+`ThirteenDualSource`、`ThirteenDualApply` 已从 `Setup` 得到 `Dual.Source`，核验七个指定位置的修正。对 `Precision`（`Bound` 再加 $d h_6^7$ 的余数为零），实际根与参考根逐项相合，十个响应 `out ξ (42+i)` 及交叉关系 `out ξ 58 + (v-1)*out ξ 59` 乘以 $d$ 后余数为零，平移后的四个系数有同精度展开。这里的速度和半差平方已除以 $u$ 和 $u^2$。3215 项构建和五条公理检查通过。下一步取 $d=δ^2$，从 `Fold.Frame.diff` 给出坐标界，证明 `H = Fold.ray S T A B (Q-B)` 及 `Q=0`。

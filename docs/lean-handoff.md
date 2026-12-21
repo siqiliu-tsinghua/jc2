@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+390.11 双极点已从实际 `Setup` 接入参考根比较，`ThirteenDualApply` 通过。继续证明 `Fold.Frame` 中根的缩放差 `H` 是 `ray`。
+
 390.11 双极点参考根的比较引理 `Dual.Compare.same`、`remainder`、`cross` 已通过。下一步把实际 `Setup` 接到这些引理上。
 
 390.11 的 `ThirteenDualTable` 已在 `Dual.Bound` 下核验 60 个参考展开式。继续证明实际根和参考根在同一精度下一致，详见分支笔记末尾。
