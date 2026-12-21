@@ -134,3 +134,9 @@ $$
 [Leading](../J2/TwentyFour396/Leading.lean) 的 `Stage.childFace` 把两张表乘以非零常数 $\alpha,\gamma$ 后得到三旋子表。取 $\mu=\alpha(ea^9)^{-3}$、$\nu=\gamma(ea^9)^{-4}$ 后 $T=0$ 的首项符合要求。[Descent](../J2/TwentyFour396/Descent.lean) 用首项可逆把界传回。代 $Z=z+u$、$T=\tau Z$、$\epsilon=Z^3/a-1+hT+DT^2$ 后，$z^3=a$ 时两坐标的首项是 $z\tau,3z^2u/a$。[Heavy](../J2/TwentyFour396/Heavy.lean) 已把七重位处的界、首项、源及非零性合并为 `prepared_layers`，对任意 $h,D$ 得到 `Layers`。编译和公理复核通过。
 
 [Light](../J2/TwentyFour396/Light.lean) 用斜率 $8/3$ 的强制路径取三旋轻位 $z^3=aw$ 处前两项 $u,v$。在 $(T,\epsilon)$ 坐标里相应平移为 $w-1+AT+BT^2$，$A=h+3zu/a,\ B=D+3v/a$。平移后 $3i+8j\ge24$。在零位按 $-1+hT+DT^2$ 平移也有同一界。两处已编译和复核公理。随后把界沿 $T=\epsilon^3 t$ 转到缩放后的表，构造模 $t^6$ 的立方根。
+
+## 立方根到五阶
+
+[Rays](../J2/TwentyFour396/Rays.lean) 给出 $\epsilon^{21} S=P(\epsilon^3 t,\epsilon)$，此处 $S$ 的变量顺序为 $t,\epsilon$，即 `turned (scaled 3 P)`。原来的平移 $c+AT+BT^2$ 在 $c\ne0$ 时改为 $c+A't+B't^2$，其中 $A'=Ac^3,B'=3Ac^2 A'+Bc^6$。支撑界仍为 $3i+8j\ge24$。
+
+[JetCube](../J2/TwentyFour396/JetCube.lean) 和 [LiftCube](../J2/TwentyFour396/LiftCube.lean) 已证明可取多项式 $Q$ 满足 $t^6\mid S-Q^3$，首项为 $J$。若已吻合到 $t^{n-1}$，在上述任一平移后首项有简单零点，故 $i<n,i\le2$ 的各项也都有零点。于是 $n<6$ 时立方的第 $n$ 项至少有双零点。两处互素，余项的第 $n$ 项可除以 $3J^2$。上述结论均已编译和复核公理。
