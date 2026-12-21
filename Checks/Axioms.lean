@@ -78,9 +78,11 @@ import J2.Twelve400.End
 import J2.Fourteen400.End
 import J2.Sixteen400.End
 
+#print axioms J2.isAuto_iff_equiv
 #print axioms J2.isAuto_iff_inverse
 #print axioms J2.Keller.of_linear_left
 #print axioms J2.Keller.shear_drop
+#print axioms J2.jc2_of_no_minBad
 #print axioms J2.jc2_le_2
 #print axioms J2.MinBad.leading_common
 #print axioms J2.ClearsLog.dvd_pow
@@ -223,7 +225,6 @@ import J2.Sixteen400.End
 #print axioms J2.OneTwentySix.exclude
 #print axioms J2.jc2_le_127
 #print axioms J2.Clock.integral_orders
-#print axioms J2.Residue.Piece.mirror_split
 #print axioms J2.OneTwentyEight.child
 #print axioms J2.OneTwentyEight.no_short
 #print axioms J2.OneTwentyEight.exclude
@@ -773,7 +774,6 @@ import J2.Sixteen400.End
 #print axioms J2.jc2_le_279
 #print axioms J2.Sieve.to284
 #print axioms J2.TwoEighty.first
-#print axioms J2.ThreeFives.Quintic.exclude
 #print axioms J2.TwoEighty.third
 #print axioms J2.TwoEighty.fourth
 #print axioms J2.TwoEighty.fifth

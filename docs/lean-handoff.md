@@ -25,6 +25,12 @@
 
 以下各节保留分支推进时的记录。其中的待办指当时的进度。各区间当前结论以上表和总入口为准。
 
+## 总入口的导入复核
+
+提交 `e4e27c9d` 按项目的 `module` 格式通过整组验收。用普通文件直接 `import J2` 的附加测试发现 [Minors.Augmented](../J2/Minors/Augmented.lean) 和 [Minors.Borders](../J2/Minors/Borders.lean) 的 `extra` 重名。已把前者改名为 `augmentedWeights`。另外，[Local.Beyond](../J2/Local/Beyond.lean) 复用 [Local.Outward](../J2/Local/Outward.lean) 的四条同名引理。两处改动及直接调用点已编译。
+
+继续复核时先查看 `.lake/tmp/integrate404.log`。当前在串行构建 `J2.ThreeEightyNine.EightSquare` 和 `J2.ThreeNinetyOne.Eleven.Last`。构建完成后按页末命令复跑，并分别在带和不带 `module` 的文件中只导入 `J2` 检查独立题面。公理清单还去掉了两次重复打印，补入 `J2.isAuto_iff_equiv` 和 `J2.jc2_of_no_minBad`，共 1,525 个不同的声明。
+
 ## 400 次的进度
 
 [完整导读](lean-400.md)列出 35 条路径的排除定理和归约验证结果。
