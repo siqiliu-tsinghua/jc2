@@ -207,3 +207,11 @@ $$
 `SepticTallProof` 核验 54 阶左逆。先用不涉及最后一行的线性组合读出 $x_1=0$，由 $x_3^2=x_1x_2$ 得 $x_3=0$，此时才能使用最后一行，推出全部余数为零。重建用 `python3 -B tools/certificates/generate390_septic.py`。
 
 `Septic.Tall.impossible` 接回原方程的两列比例，`Septic.Tall.velocity` 证明指数 21 时必有 $V=0$。下一步检验 $Z\ne 0$ 时第三列的首个非零近似，以及 $V=Z=0$ 的退化情形。
+
+### 指数 21 的 $V=0,\ Z\ne 0$ 分支
+
+若 $u/v$ 整，则用 $v$ 作为公因子，`Single.divided` 在约化后立即给出第三列的比例。否则 $b=v/u$ 约化为零，把 $u$ 提出后再对 $b$ 和 $h$ 作一阶比较。
+
+`Septic.Gap.observe` 以 $7,y^2,h_i-a_{i/7}-b_{i/7}y$（下标不整时视两个参考系数为零）、第二列首项和 $b$ 为共同尺度。使用第四、第五幂和第二列的比例，有六个自由坐标 $A,B,C,D,E,W$，分别为 $h_1,h_2,h_3,h_4,h_8,b$ 的缩放余数。`Septic.Image.project` 核验所选矩阵的左逆，并把任意观测行写成自由坐标的线性组合。`SepticGapProof` 核验了 30 个这样的组合，重建用 `python3 -B tools/certificates/generate390_gap.py`。
+
+`Septic.Gap.isolate` 用第 1 与 3、第 2 与 4、第 3 与 5 格的交叉乘积得到 $B=C=D=0$。缺项式给出 $A+5W=0$，第 2 格与第 0、7 格又给出 $A+E=0$。六个坐标不全为零，第三列的首项非零，其余项满足所需比例。`Septic.Gap.zero` 据此排除 $Z\ne 0$。指数 21 只剩 $U\ne 0,V=Z=0$，此时两组响应都必须重新比较。
