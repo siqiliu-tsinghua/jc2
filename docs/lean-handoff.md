@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 的双极点分支已由 `ThirteenResonance` 推出 $z\ne0$、$z/(7u^2 e)$ 余数为 4 和两行交叉等式。见 [双极点笔记](lean-eleven390.md#双极点下的两条共振行)。3185 项构建和公理检查通过。继续用交叉等式控制第七项，尚未排除该分支。
+
 指数 13 的 [ThirteenChord](../J2/ThreeNinetyOne/Eleven/ThirteenChord.lean) 已通过，`Setup.both_poles` 得 $c,e$ 都有极点。现仅余 $U=V\ne0,Z=0$ 的双极情形。见 [390 第 11 条](lean-eleven390.md) 末尾，接下来对这个情形比较两列的高阶项。
 
 指数 13 的 [ThirteenSyncBase](../J2/ThreeNinetyOne/Eleven/ThirteenSyncBase.lean) 已通过。`Setup.base` 把 `Setup` 送入等速比较，`Setup.pole` 证明第一个乘子 $c$ 必有极点。还需处理第二乘子 $e$ 为整元或也有极点的情况。

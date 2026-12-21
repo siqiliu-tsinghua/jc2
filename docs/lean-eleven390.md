@@ -405,3 +405,11 @@ $$
 P(X^7)((1+X)^5+3wX^2(1+X)^3+w^2Q(X)).
 $$
 若余数为 3，取 $Q=X^2(1+X)^2$、$\theta=5+4q+4q^2+q^3+6q^4$。若为 6，取 $Q=2X^2+2X^3+5X^4+5X^5$、$\theta=6+2q+2q^2+4q^3+3q^4$。缩放 7、$w^3,w^2/c,w^2(1/e-\theta),z$ 及根第 1 至 54 项误差。低端减去 $w^2$ 项后有界，分别乘 $1/c,1/e-\theta$ 后消失，高端相应减去修正。均值得到的行及两种余数的 59 阶逆已通过核验。不需要第 98 项。共 3182 项构建，`Sync.split`、`Chord.factor`、`Chord.impossible`、`Setup.both_poles` 只依赖三项标准公理。
+
+### 双极点下的两条共振行
+
+[ThirteenTwin](../J2/ThreeNinetyOne/Eleven/ThirteenTwin.lean)、[ThirteenTwinRules](../J2/ThreeNinetyOne/Eleven/ThirteenTwinRules.lean)、[ThirteenResonance](../J2/ThreeNinetyOne/Eleven/ThirteenResonance.lean) 已核验。写 $x=v/u$，$y=z/u^2$，$b=e^{-1}$。对 $r=0,1$，第三组第 $1+7r$ 行在特征零中精确给出
+$$
+yb\,S_r=7D_r,\qquad D_r=31\cdot32\cdot33\,C_r-b P_r.
+$$
+$C_r$ 为高端除以 7，低端未除分母时是 $7P_r+y S_r$，见 `Twin.portion`、`Twin.divided`、`Twin.slope`。$D_0$ 和 $S_0$ 的余数为 $1,2$。由此 `Setup.resonance` 得到精确关系 $D_0 S_1-D_1 S_0=0$，$yb/7$ 的余数为 4，且 $z\ne0$。共 3185 个构建任务，主要定理仅用标准三公理的子集。下一步将新关系用于约束第七项，注意它的线性项没有消失。
