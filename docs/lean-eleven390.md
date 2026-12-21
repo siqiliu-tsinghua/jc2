@@ -334,3 +334,17 @@ $$
 [X^{49}]\bigl(w(2g-Xg')g^{44}-w(0)f^4g^{44}\bigr)=0.
 $$
 `ThirteenRefresh` 和 `ThirteenFinal` 使六权截断可以逐段重用。先用 $h$ 得到 $f,g$，再求 $g^7$ 和 $w$ 的前 50 项。利用 $g^{44}=(g^7)^6g^2$ 读出 $6x_6^3=0$，与 `Jet.last_ne` 矛盾。`python3 -B tools/certificates/generate390_jet98.py` 生成 `ThirteenExtraData` 至 `ThirteenExtraProof`，151 条中间等式和最终读数均由 Lean 内核核验。`ThirteenExtraRead` 的 `Jet.Last.zero` 和 `Window.beta_zero` 已独立检查标准三公理。下一步用均值方程约束剩余的余数，再处理两个乘子。
+
+### 均值消去与三种方向
+
+[ThirteenCenter](../J2/ThreeNinetyOne/Eleven/ThirteenCenter.lean) 在特征零精确约去 $t_0^4$，其中 $t=\mathrm{meanAux}(h,p,q,6)$，$t_0=43p$。将均值方程乘回 $d^4p^5$ 后无需除以可能余数为零的参数。`ThirteenMean` 核验
+$$
+D^4A^4(A-B)+D^2 Z(-2A^3-3A^2B-2AB^2+B^3)-2(A+B)Z^2=0.
+$$
+[ThirteenDirections](../J2/ThreeNinetyOne/Eleven/ThirteenDirections.lean) 的 `Window.split` 和 `Setup.directions` 给出 $D\ne0$，且原速度余数 $U=DA,V=DB$ 落在三种情形之一。
+
+1. $U=Z=0,\ V\ne0$。
+2. $U=V\ne0,\ Z=0$。
+3. $U\ne0,\ V=2U,\ Z\ne0,\ Z^2=U^2 Z+U^4$。
+
+三个模块均已构建并核对标准三公理。第一、三种情形的两组低端都有非零余数，可比较两个乘子倒数。第二种情形两组均消失，需要保留更高项。
