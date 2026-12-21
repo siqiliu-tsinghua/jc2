@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+正 98 型的 `CubicGap` 已构建。`DoublePlus.Basis.bound` 给出 $t^{21}$ 整除 $g-S$，与 `Basis.first`、`Basis.second`、`first_equations` 均通过标准三公理检查。尚需说明代入 $g$ 后第 47、48 项的初式仍成立，再处理中心和非中心情形。
+
 `DoubleMinus.no_square` 排除了首行 $f$ 约化为 $(1+X)^2$ 的负 98 型。`Negative98` 模块已构建，`Response.visible`、`DoubleMinus.lifted`、`DoubleMinus.high` 和 `DoubleMinus.no_square` 经独立探针核验只用标准三公理。证明用到的两次整除及第 39–41 项见[第 11 条笔记](lean-eleven390.md)。
 
 已核验 `Model.no_mixed`。第二方程的对数导数极点和第 98 项一起排除了混合型。`Response.clear`、`Mixed.exclude` 和该定理均只用标准三公理。接着处理二次因子和纯幂型。
