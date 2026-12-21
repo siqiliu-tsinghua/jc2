@@ -381,3 +381,13 @@ $$
 [ThirteenDiagonal](../J2/ThreeNinetyOne/Eleven/ThirteenDiagonal.lean) 已通过。重建中间证书用 `python3 -B tools/certificates/generate390_seven98.py`。前 151 项是 $f,g,g^7$ 和 $X^{-49}(f^5-g^4)$ 的系数。第 98 项的两个部分以及 $Y_{54}$ 分开核验，最后重新组合。核验过程中只保留权不超过 18 的 265 个单项式。合并计算曾触发启动器 5120 MiB 保护，拆开后的 `ThirteenSevenExtraProof` 峰值约 3162 MiB。由 `Seven.corrected` 得到 $6c^3=0$，与 `Seven.only_c` 矛盾。定理 `Thirteen.Setup.diagonal` 现从 `Setup` 推出 $U\ne 0,U=V,Z=0$。共 3162 个构建任务，`Seven.Last.cubic` 只依赖 propext，`Seven.corrected`、`Seven.impossible`、`Setup.diagonal` 只依赖三项标准公理。
 
 等速方向的初步试算尚未核验。取 $w=v/u-1$, $q=h_7-5$，半差平方改成 $z/u^2$。根以 $(1+X)^{40}(1+X^{49})$ 为基点，七阶倍数的自由方向为 $X^7(1+X)^{40}$，速度自由方向为 $3X^2(1+X)^{38}$。试将 7、$w^2$、归一半差平方及根第 2–54 项去掉第 7 项的参考误差共同缩放。先用四五幂与均值行得到 12 个自由量。只在 $\mathbf F_7$ 的枚举里，两个乘子余数为 $(3,2)$、第一有极而第二余 3 或 6、两者均有极时有非平凡核。还需核验任意剩余域和高阶项。
+
+### 等速方向的两轮缩放
+
+[ThirteenSyncProject](../J2/ThreeNinetyOne/Eleven/ThirteenSyncProject.lean) 已核验 `Sync.scale`，共 3090 个任务。`Sync.eqn`、`Sync.linearized`、`Sync.scale` 只依赖三项标准公理。用 `python3 -B tools/certificates/generate390_sync.py` 重建。设 $w=v/u-1$, $q=h_7-5$, $t=h_3-3-2w$，以归一化后的半差平方为 $z$。参考根取
+$$
+P(X^7)((1+X)^5+3wX^2(1+X)^3)+tR(X).
+$$
+生成器的 `reference` 给出 $P$ 的八项与 $R$ 的系数，整系数代表取 0 到 6。保留 $q^i,wq^i$（$0\le i<8$），$t$，$w^2,t^2,wt,qt$。不用假设 $q$ 与 7 的相对大小。均值行中间次数最高到 11，打包时第二个维度取 12。第 20 行用 $s_{10}+72(r_{11}+5r_{10})=0$，来自联合方程第 0、1 项，其中 $r,s$ 为两个响应残差。
+
+初始 62 个坐标从第 0 项起为 $7,w^2,t^2,wt,qt,a,b,z$ 和 54 项根误差。用四五幂、均值和归一化的 46 行消掉 46 个坐标。剩余 16 维 $x$ 的前六项恰为缩放后的 $w^2,t^2,wt,qt,a,b$。三组各 21 项由 `response x` 依次读出，已减去 $t$ 倍首项。第一轮设 $a=t,b=0$，此时 $x_1,x_2,x_3,x_5$ 消失。两个乘子余数为 $(3,2)$ 时设 $a=(c-3)t,b=(e-2)t$，试算预期得到 $x_1=0$，再用 $x_2^2=x_0x_1$ 排除非零核。

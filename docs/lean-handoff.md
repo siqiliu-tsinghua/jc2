@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 等速方向的 [ThirteenSyncProject](../J2/ThreeNinetyOne/Eleven/ThirteenSyncProject.lean) 已通过。`Sync.scale` 同时支持初次缩放和乘子余数为 3、2 时的二次缩放。62 个坐标缩为 16 个，保留 21 行响应。接下来在剩余域处理乘子，先做整元情形。
+
 390 第 11 条，`Thirteen.Setup.diagonal` 已排除指数 13 的第一、第三种方向，只剩 $U=V\ne0,Z=0$。`ThirteenDiagonal` 构建及三项标准公理检查通过。第 98 项的 18 权证书、生成命令及等速方向试算见[分支笔记](lean-eleven390.md)。指数 7 和 396 次第 30 条也仍未排除。
 
 指数 13 的第一、第三种方向，`ThirteenSevenOnly` 已核验只余 $c\ne0$，`Seven.mixed`、`Seven.reduce`、`Residual.vanish`、`Seven.only_c` 均只依赖三项标准公理。接下来用分段刷新和第 98 项在 18 权消去 $c$。
