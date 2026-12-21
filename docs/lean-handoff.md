@@ -1,6 +1,6 @@
 # Lean 证明交接
 
-**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。已有[从 391 次到 395 次的归约](lean-395.md)和[从 398 次到 399 次的归约](lean-399.md)。另有 396–398 次第 30 条可独立推进。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
+**主线已合并至 389 次。** [390–391 次表](../J2/ThreeNinetyOne/Table.lean)只余[第 11 条](lean-eleven390.md)的消元。已有[从 391 次到 395 次的归约](lean-395.md)和[从 398 次到 404 次的归约](../J2/FourOhFour/From398.lean)。另有 396–398 次第 30 条可独立推进。按单代理、串行构建继续，最终目标是 `J2.JC₂ 404 K`。
 
 ## 进度以次数定理为准
 
@@ -16,12 +16,15 @@
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [12 / 12](../J2/ThreeNinetyFive/Table.lean) | 已核验[从 391 次到 395 次的归约](lean-395.md) |
 | 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
 | 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [5 / 5](../J2/ThreeNinetyNine/Table.lean) | 已核验[从 398 次到 399 次的归约](lean-399.md) |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [35 / 35](../J2/FourHundred/Table.lean) | 已逐条排除，见[两角证明](lean-pair400.md) |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [35 / 35](../J2/FourHundred/Table.lean) | 已核验[从 399 次到 400 次的归约](lean-400.md) |
 | 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 117 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。
+**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 117 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。合成后的 [`J2.jc2_404_of_398`](../J2/FourOhFour/From398.lean) 已通过 4527 项构建和标准三公理检查。
 
 ## 400 次的进度
+
+[完整导读](lean-400.md)列出 35 条排除定理和归约验证结果。
+
 - [TripleEight](../J2/FourHundred/TripleEight.lean) 第 8 条已排除。推广 `TwoFifty.two_triples_at` 的双轨三重根证明，保留原接口。3:8 终角的第 26 格满足 `8uv² = −5J`，两轨权重相反，与时钟矛盾。`track8` 及 `triple38` 单独构建与公理检查通过。第 30、32 条见 [Index](../J2/FourHundred/Index.lean)。
 - [FourSide](../J2/FourHundred/FourSide.lean) 第 15 条已排除。`side_series_custom` 允许逐根验证中间层的留数消失。第 23 格在四重根分裂后落到第 3 格或第 1 格，两者都早于首项，传到内层第 5 格后与 `TwoTwentyFour.eighth_local` 矛盾。`track15` 和两个分裂引理单独构建与公理检查通过。
 - [DoubleCovers](../J2/FourHundred/DoubleCovers.lean) 第 7、9 条已排除。共同的斜率 5 中间层上非零根均轻，水平零值从第 123、43 格传至二重覆盖的第 16、6 格，分别用双轨三重根与 4:5 四重根定律完成。两条单独构建与公理检查通过。

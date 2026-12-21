@@ -133,6 +133,6 @@ lake env lean Checks/Paths.lean
 - [392 至 395 次证明导读](docs/lean-395.md)列出全部 12 条路径，含第 12 条的两处四重根消元。
 - [396 至 398 次路径表](J2/ThreeNinetyEight/Table.lean)只余第 30 条。
 - [399 次证明导读](docs/lean-399.md)列出五条路径，含第 5 条的两轨道二次权证明。
-- [400 次路径表](J2/FourHundred/Table.lean)的 35 条路径均已排除。第 1 条见[五中心证明](docs/lean-five400.md)，第 16 条见[两角证明](docs/lean-pair400.md)。[401 至 404 次归约](J2/FourOhFour/Last.lean)已通过。
+- [400 次证明导读](docs/lean-400.md)列出全部 35 条路径，含[五中心证明](docs/lean-five400.md)和[两角证明](docs/lean-pair400.md)。已合成[从 398 次到 404 次的归约](J2/FourOhFour/From398.lean)。
 
 **404 次主定理尚未完成。** 完整覆盖和逐分支排除都需要独立证明。见[交接页](docs/lean-handoff.md)中的定理入口与验收步骤。
