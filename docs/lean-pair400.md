@@ -7,6 +7,7 @@
 - [Contract](../J2/Pair400/Contract.lean) 从 220 次的收缩恒等式得到两族额外的六次约束。
 - [Mark](../J2/Pair400/Mark.lean) 设 $L_a=1+a q$。每个非退化约化的三次根 $k$ 到 $q^{31}$ 为 $L_a^m L_b^n$，其中 $a\ne0$。$(m,n)=(24,1),(11,1),(24,11)$。前两族的 $b/a$ 等于 0、1 或分别满足 $\mathrm{tenTest}$、$\mathrm{twoTest}$。第三族 $b\ne0,a\ne b$ 且满足原三次式。
 - [Cut](../J2/Pair400/Cut.lean)、[Mass](../J2/Pair400/Mass.lean)、[Signal](../J2/Pair400/Signal.lean)、[Secant](../J2/Pair400/Secant.lean) 在特征 31 下完成两侧首修正的比较。把首修正射影化为 $w(1-5D)k+u q(20-D)k$。先消去两侧的高重因子，再用余下的三次多项式比较。即使 $w=0$，只要坐标非零，同一 $w$ 的两侧前十项相等也推出两个标记的二项式积相同。常数角与任一非退化角也已分开。
+- [Tangent](../J2/Pair400/Tangent.lean) 已排除各族的非零一阶差。设 $\ell=\delta k$，则 $p=k^2\ell,\;q_1=k^3\ell$ 在模 $q^{31}$ 下分别有 13、18 次代表。第一和第三族直接有 $L_1^7 q_1=L_t^n p$，第二族有 $q_1=L_1^{11}L_t p$。由此抽出 6 或 7 次的多项式代表。[Difference](../J2/Pair400/Difference.lean) 从首修正之差逐阶恢复 $\ell$，把次数界代入[检验](../J2/Pair400/Test.lean)。[五组证书](../J2/Pair400/Data.lean)使用[生成器](../tools/certificates/generate400_pair.py)求线性组合，逐项由内核核验。
 
 ## 待证的路线
 
