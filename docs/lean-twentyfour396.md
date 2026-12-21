@@ -140,3 +140,5 @@ $$
 [Rays](../J2/TwentyFour396/Rays.lean) 给出 $\epsilon^{21} S=P(\epsilon^3 t,\epsilon)$，此处 $S$ 的变量顺序为 $t,\epsilon$，即 `turned (scaled 3 P)`。原来的平移 $c+AT+BT^2$ 在 $c\ne0$ 时改为 $c+A't+B't^2$，其中 $A'=Ac^3,B'=3Ac^2 A'+Bc^6$。支撑界仍为 $3i+8j\ge24$。
 
 [JetCube](../J2/TwentyFour396/JetCube.lean) 和 [LiftCube](../J2/TwentyFour396/LiftCube.lean) 已证明可取多项式 $Q$ 满足 $t^6\mid S-Q^3$，首项为 $J$。若已吻合到 $t^{n-1}$，在上述任一平移后首项有简单零点，故 $i<n,i\le2$ 的各项也都有零点。于是 $n<6$ 时立方的第 $n$ 项至少有双零点。两处互素，余项的第 $n$ 项可除以 $3J^2$。上述结论均已编译和复核公理。
+
+[ContactRead](../J2/TwentyFour396/ContactRead.lean) 的 `root_of_sites` 已将立方根读为 `Cubic` 和 `Contact`。零位的两个平移系数是 $-h,D-3h^2$。结合一阶消元恰好给出带 $D$ 的二阶接触公式。编译和公理复核通过。余下几何条件是远端的 $T$ 次数至多 9，以及有限轴给出的五个二次界和中心关系。

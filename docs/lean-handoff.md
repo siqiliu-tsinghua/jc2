@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [root_of_sites](../J2/TwentyFour396/ContactRead.lean) 已把立方根和两个接触条件接到 `Cubic` 和 `Contact`，复核公理通过。待由 `Far` 证明小表 `T` 次数至多 9，并由 `Box.finite` 证明共同中心平移后的次数上界。
 - 第 30 条已证明 [build_cube](../J2/TwentyFour396/LiftCube.lean)，零位及轻位支撑界保证归一化小表有模 `t⁶` 的多项式立方根。公理复核通过。下一步把这个根读作 `Cubic` 和 `Contact`，再由远端和有限轴给出 `Quadratic` 需要的次数界。
 - 第 30 条的 [prepared_light、Span.zero_site](../J2/TwentyFour396/Light.lean) 已给出轻位和零位平移后的 `3i+8j ≥ 24`。公理复核通过。下一步在 `T = ε³t` 后构造模 `t⁶` 的立方根，并读取零位两项接触。
 - 第 30 条的 [prepared_layers](../J2/TwentyFour396/Heavy.lean) 已从三旋子表、七重位及两张原表的支撑界和雅可比源得到前三层方程，允许任意平移参数 `h,D`。已复核公理。下一步是轻位与零位、截断立方根和远端、有限轴的次数界，详见[工作笔记](lean-twentyfour396.md)。
