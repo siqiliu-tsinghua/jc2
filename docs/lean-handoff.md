@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`SepticSlice` 的 `Septic.Slice.reduce` 已通过单模块构建和标准三公理检查。指数 21、`V=Z=0` 的 58 个量降至 14 个坐标，见 `docs/lean-eleven390.md` 末节。下一步把 `Joint.project2`、`project3` 和 `joint` 接到这 66 行投影，按两个乘子有无极分情况消元。指数 7、13 及 396 次最后一条仍未闭合。
+
 修改 `Lifted` 后已重建 `SingleThree` 和 `SepticGapEnd`（3,111 项）。`SepticJointReduction`、`SepticProjection`、`SepticFourthOrder`、`SepticExtend` 已核验双退化分支的比例消去、三项高阶修正和后六项余数，相关公理检查通过。下一步把特征 7 一阶方程投影到 14 个坐标，分别处理两个乘子有极或为整的情形。
 
 `SepticResidual` 和 `SepticJoint` 已核验第 12 至 17 项的六条联合等式。`Septic.simultaneous` 恢复归一化后的全部 25 条响应式，四项公理检查通过。下一步用这些等式消去指数 21 的双退化分支，系数和下标约定见 `docs/lean-eleven390.md`。
