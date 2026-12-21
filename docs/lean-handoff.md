@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+**390 次第 11 条现只剩指数 7。** [`ThirteenOne`](../J2/ThreeNinetyOne/Eleven/ThirteenOne.lean) 的 `Lifted.no_thirteen` 和 `Conditions.one_shape` 已通过 3298 项构建及标准三公理检查。指数 13 的双极点由第 42、43、51 行的第二阶比较排除。下一步从 `Septic.normalize (tall:=false)` 和[第 11 条笔记](lean-eleven390.md)的指数 7 段继续。
+
 指数 13 的双极点已推进到 [`Dual.Far.Frame.slopes`](../J2/ThreeNinetyOne/Eleven/ThirteenDualFarSlopes.lean)，剩下两种倒数比例，下一步用第 42、43、51 行的下一阶项排除。3232 项构建和公理检查通过。
 
 指数 13 的双极点情形已有 [`Dual.Stage.not_bounded`](../J2/ThreeNinetyOne/Eleven/ThirteenDualQuartics.lean)，排除两个倒数乘 $δ^2$ 都整的情况。3227 项构建与标准三公理检查通过。下一步按[第 11 条笔记末尾](lean-eleven390.md)对至少一个不整的情形分两次读首项。

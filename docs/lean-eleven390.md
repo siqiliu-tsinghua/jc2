@@ -1,6 +1,6 @@
 # 390 次第 11 条的两组尾项
 
-目标是排除 [390–391 次表](../J2/ThreeNinetyOne/Table.lean)第 11 条，较小次数 312，较大次数 390。所有下列 Lean 模块均在 [ThreeNinetyOne/Eleven](../J2/ThreeNinetyOne/Eleven) 中。原稿 §5.78 至 §5.81 分别讨论不同首移。Lean 的局部假设目前把晚分裂和未分裂放在同一个方程组中，目前只剩指数 7、13 两种余型，见 [SepticTwo](../J2/ThreeNinetyOne/Eleven/SepticTwo.lean)。
+目标是排除 [390–391 次表](../J2/ThreeNinetyOne/Table.lean)第 11 条，较小次数 312，较大次数 390。所有下列 Lean 模块均在 [ThreeNinetyOne/Eleven](../J2/ThreeNinetyOne/Eleven) 中。原稿 §5.78 至 §5.81 分别讨论不同首移。Lean 的局部假设把晚分裂和未分裂放在同一个方程组中，目前只剩指数 7 的余型，见 [ThirteenOne](../J2/ThreeNinetyOne/Eleven/ThirteenOne.lean) 中的 `Conditions.one_shape`。
 
 ## 从路径到四次式
 
@@ -459,3 +459,9 @@ $$
 `ThirteenDualZoom` 至 `ThirteenDualQuartics` 已在 Lean 中完成上述加权缩放。`Dual.Stage.not_bounded` 先利用交叉关系与第 46、49 行消掉三个坐标，再由第 50、43 行得到四次式，两个三次乘子的线性组合给出 $x^7=0$，故所有坐标皆零，矛盾。3227 项构建与公理检查通过。令 $μ=δ^{-2}$，剩下的情形是 $P=\max(|i|,|j|)>|μ|$。接下来对 $E=\max(|t|,|a|,|b|,|c|,|μ|^2)$ 和 $P$ 分别归一化，在 $PE$ 读首项，在 $\max(P^2E,|bi|,|s^2i|)$ 读下一批。
 
 `ThirteenDualFar` 至 `ThirteenDualFarSlopes` 已完成 $P,E$ 的归一化。`Far.Frame` 用 $p,e$ 分别表示两尺度的逆，$η$ 的坐标为 $es^2,et,ea,eb,ec,pi,pj$ 的余数。`Frame.nonzero` 用平移后的第 9、10 项排除前五项全零，`Frame.slopes` 由 $PE$ 上的第 42、46–48、50、51 行推出 $η.j,η.t\ne0$ 且 $η.s=η.b=η.c=0$（最后一项见 `c_zero`），仅余 $(η.k,η.a)=(4η.j,0)$ 或 $(η.j,3η.t)$。下一步同时缩放 $b,s^2,(pe)^{-1}$，在第 42、43、51 行把 $bi,bb,bc,s^2i$ 单独取出，其他项用 `Frame.term` 和 `Frame.precision`（$n=2$）。
+
+`ThirteenDualFarBlock` 和 `ThirteenDualEnd` 实现上面的第二轮比较。第 42、43、51 行的系数取 $-6,2,5$，两种比例下都得到 $5Dη.t(η.j)^2=0$，其中 $D$ 是 $(pe)^{-1}$ 再缩放后的余数。于是三项全为零，矛盾。`ThirteenOne` 中的 `Lifted.no_thirteen` 和 `Conditions.one_shape` 已通过 3298 项构建和公理检查。至此第 11 条只余指数 7。
+
+## 指数 7
+
+`Conditions.one_shape` 给出 $F=(1+X)^7$。用 `Septic.normalize` 取 `tall := false`，$h_7=2$、模 $X^{49}$ 的余根为 $(1+X)^{14}$。`Septic.simultaneous` 与 `Septic.Joint.extend` 仍适用。优先尝试上述两列高项比例的线性消元。
