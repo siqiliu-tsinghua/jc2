@@ -322,3 +322,7 @@ $$
 `python3 -B tools/certificates/generate390_jet.py` 生成 `ThirteenTableData`、`ThirteenTableFront`、`ThirteenTableMiddle`、`ThirteenTableBack`、`ThirteenTableSquare`、`ThirteenTableCube` 和 `ThirteenTableProof`。`ThirteenTable` 定义原行和运算。`ThirteenTableApply`、`ThirteenPair` 已通过构建。生成器只选系数，`Jet.entries` 对 49 组组合从头重算，`Jet.invertible` 验证前 47 行的逆。全部核验在内核中分段完成。
 
 令 $\delta$ 是统一放大因子。前 47 行的列依次为 $7\delta^7,(\delta s)^7,(\delta t)^7$，首组高端第 0、1 项放大 $\delta^7$ 的结果，根的第 6、8 至 48 项相对 `reference` 之差放大 $\delta^7$ 的结果。只要先接上前 37 行，`Jet.seven` 就给出第 0 列为零。由 $7b$ 为单位推得第三组高端放大后为零，再由 `Jet.reading_eq` 接上首组，`Jet.full` 令全部 47 列为零。后两行改用 $\delta^4,\delta^6$，第 1 列依次读 $b^2,a^3$（局部坐标）。还须从特征零的窗口实现这些缩放，另用第 98 项读出 $c^3$。
+
+### $7b$ 为单位时只余一个缩放坐标
+
+`ThirteenPoint` 用第 2、3、4、5、7 项给出精确坐标。`ThirteenWeighted` 以 $7,a^{-1}$、上述五个坐标、根第 6 项和第 8 至 48 项的误差共 49 个数作加权归一化，其中 $a$ 是首组乘子。`ThirteenTrack`、`ThirteenUpper` 和 `ThirteenLower` 已将矩阵和原方程接上。`Jet.scale`、`Jet.top_vanish`、`Jet.first_four`、`Jet.last_ne` 已核验标准三公理。对 $y:\mathrm{Window}$、$(3A+2B)Z\ne0$ 及 $hs:\mathrm{Scaled}$，现在得到 $x_2=x_3=x_4=x_5=0$ 且 $x_6\ne0$。需要按六权读取 $\mathrm{Setup.extra}$ 的第 98 项，目标是推出 $x_6^3=0$。

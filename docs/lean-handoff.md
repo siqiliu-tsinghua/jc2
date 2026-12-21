@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`ThirteenLower` 已把 $(3A+2B)Z\ne0$ 的情形降至最后一个坐标。下一步在 `ThirteenFrame` 的六权层读取第 98 项。此处尚未涉及 $(3A+2B)Z=0$。
+
 五变量比较已核验 47 行、左逆和两条较低权重的投影，见 `ThirteenTableApply` 和 `ThirteenPair`。接下来先做局部坐标和 `Good.weighted` 的缩放，再将窗口接入 `Jet.apply_row`。注意 $7b$ 非零余数在此处仍是假设。
 
 指数 13 的五变量截断读取和赋值界已存于 `ThirteenJet` 至 `ThirteenFrame`，`Jet.eval`、`Jet.Control.frame` 仅依赖标准三公理。仍须生成并核验实际系数和投影，先处理 $7b$ 为单位的情形。
