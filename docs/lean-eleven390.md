@@ -292,3 +292,15 @@ $$
 `SepticBlockSix` 核验了 55 条公共关系、6 个自由坐标组成的方阵的左逆以及 105 行观测的投影。自由坐标依次是 $x_2,x_5,x_8,x_{18},x_{19},x_{21}$。`SepticBlockProject` 使用 `Cut.coordinates` 把非零性与方程传到这六个坐标。整时依次取末表的第 12、2、9、13、10、0 行，按第 5、1、3、2、4、0 坐标的顺序消去，不需假设 $\bar e\ne0$。有极时取第 4、12、3、6、0、2 行直接得到六个坐标为零。`Septic.Deep.impossible` 由此矛盾。
 
 用 `python3 -B tools/certificates/generate390_end.py` 重建六维投影。`SepticTwo` 的 `Lifted.no_twenty_one` 和 `Conditions.two_shapes` 已通过检查。第 11 条只剩指数 7 和 13。
+
+## 指数 13
+
+`ThirteenRoot` 的 `Thirteen.setup` 已将特征零根的第 1 项归一为 5，保留 $u\ne0$ 以及 $U,V,Z$ 不全为零。$h$ 前 55 项的余数为 $(1+X)^{40}(1+X^{49})$。两组响应的乘子仍按 `Septic.Simultaneous` 中 $u=1$ 的形式，速度和半差平方为 $v/u,z/u^2$。
+
+`Thirteen98` 给出了不要求额外非退化条件的第 98 格。写 $D=X\partial_X$，$P=f^5-g^4$。$\Theta=5(Df)g-4fDg$ 在 49 次以下为零，次数又不超过 49。由 $D(Pg^{45})=\Theta f^4 g^{44}+49P(Dg)g^{44}$ 的第 49、98 项在特征零下得到
+
+$$
+2[X^{98}](Pg^{45})-[X^{49}]P\,[X^{49}](f^4g^{44})-[X^{98}](P(Dg)g^{44})=0.
+$$
+
+这是 `Thirteen.Setup.extra`。它在消元中可用于约束 $X^7$ 的微扰。
