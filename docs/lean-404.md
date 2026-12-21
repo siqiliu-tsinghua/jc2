@@ -15,6 +15,8 @@ example (K : Type*) [Field K] [CharZero K] [IsAlgClosed K] : J2.JC₂ 404 K :=
 #print axioms J2.jc2_le_404
 ```
 
+普通 Lean 文件也可直接从 `import J2` 开始。两种导入方式均已用下述独立题面复核。
+
 [`JC₂` 的定义](../J2/Basic.lean)以 $\max(\deg P,\deg Q)$ 为上界，结论是代入同态的双射性。`isAuto_iff_equiv` 把它改写成上述自同构的存在性，`isAuto_iff_inverse` 则给出双侧多项式逆。[独立检查](../Checks/Degree404.lean)直接陈述偏导行列式、两个总次数的最大值及两个变量的像。
 
 ## 如何合并次数
@@ -32,7 +34,7 @@ example (K : Type*) [Field K] [CharZero K] [IsAlgClosed K] : J2.JC₂ 404 K :=
 | [400](lean-400.md) | 35 | [`jc2_400_of_399`](../J2/FourHundred/Last.lean) | [`jc2_le_400`](../J2/Degree404.lean) |
 | [401–404](../J2/FourOhFour/Table.lean) | 0 | [`jc2_404_of_400`](../J2/FourOhFour/Last.lean) | [`jc2_le_404`](../J2/Degree404.lean) |
 
-390–400 次的 119 条路径均已排除。最后完成的[396 次第 30 条](lean-twentyfour396.md)对应 $(297,396)$，用三层方程、共同中心的次数界及模 43 消元排除。[401–404 次角表](../J2/FourOhFour/Cases.lean)由内核证明为空，因此该段也没有幸存路径。
+390–400 次的 119 条路径均已排除。有些排除定理适用于多种水平质量或重数，合计使用 113 条不同的排除定理。最后完成的[396 次第 30 条](lean-twentyfour396.md)对应 $(297,396)$，用三层方程、共同中心的次数界及模 43 消元排除。[401–404 次角表](../J2/FourOhFour/Cases.lean)由内核证明为空，因此该段也没有幸存路径。
 
 从反例方向读，可先用 [`MinBad.le_398_of_le_404`](../J2/FourOhFour/From398.lean)，再用 [`MinBad.le_three_hundred_ninety_five`](../J2/ThreeNinetyEight/Last.lean)，与 395 次定理给出的下界 396 矛盾。这给出 [`J2.MinBad.four_hundred_five_le`](../J2/Degree404.lean)，即假如最小反例存在，较大次数至少为 405。
 

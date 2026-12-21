@@ -34,4 +34,4 @@
 python3 tools/lean_memory.py --wait lake build J2.ThreeNinetyFive.Last
 ```
 
-区间入口和最小反例引理均已单独核验，公理为 `propext`、`Classical.choice` 和 `Quot.sound`。已合入总入口，并通过 [395 次独立题面](../Checks/Degree395.lean)和全量 [1,413 项公理检查](../Checks/Axioms.lean)。
+区间入口和最小反例引理均已单独核验，公理为 `propext`、`Classical.choice` 和 `Quot.sound`。合入 395 次定理时，[独立题面](../Checks/Degree395.lean)和当时的 1,413 项公理检查均已通过。合入 [404 次定理](lean-404.md)后再次复核了该题面和更新后的[公理清单](../Checks/Axioms.lean)。

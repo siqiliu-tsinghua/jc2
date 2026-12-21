@@ -23,13 +23,13 @@
 
 [前期归约](../J2/FourOhFour/Remaining.lean)先把结论化为排除 390 和 396 次的两条路径。[Only396](../J2/FourOhFour/Only396.lean) 在完成 395 次后给出 `JC₂ 404 K ↔ ¬ FourOhFour.case396 K`。最终证明由 [395 次](../J2/Degree395.lean)起依次升至 [398](../J2/ThreeNinetyEight/Last.lean)、[399](../J2/ThreeNinetyNine/Last.lean)、[400](../J2/FourHundred/Last.lean)、[404](../J2/FourOhFour/Last.lean) 次。
 
-以下各节保留分支推进时的记录。其中的待办指当时的进度。各区间当前结论以上表和总入口为准。
-
 ## 总入口的导入复核
 
-提交 `e4e27c9d` 按项目的 `module` 格式通过整组验收。用普通文件直接 `import J2` 的附加测试发现 [Minors.Augmented](../J2/Minors/Augmented.lean) 和 [Minors.Borders](../J2/Minors/Borders.lean) 的 `extra` 重名。已把前者改名为 `augmentedWeights`。另外，[Local.Beyond](../J2/Local/Beyond.lean) 复用 [Local.Outward](../J2/Local/Outward.lean) 的四条同名引理。两处改动及直接调用点已编译。
+提交 `e4e27c9d` 在仓库的 `module` 格式下完成 404 次验收。提交 `747cf156` 还修正了直接 `import J2` 时的同名问题。[Minors.Augmented](../J2/Minors/Augmented.lean) 中表示多项式权的 `extra` 改为 `augmentedWeights`，[Minors.Borders](../J2/Minors/Borders.lean) 的行列索引仍用 `extra`。[Local.Beyond](../J2/Local/Beyond.lean) 复用 [Local.Outward](../J2/Local/Outward.lean) 的四条同名引理。
 
-继续复核时先查看 `.lake/tmp/integrate404.log`。当前在串行构建 `J2.ThreeEightyNine.EightSquare` 和 `J2.ThreeNinetyOne.Eleven.Last`。构建完成后按页末命令复跑，并分别在带和不带 `module` 的文件中只导入 `J2` 检查独立题面。公理清单还去掉了两次重复打印，补入 `J2.isAuto_iff_equiv` 和 `J2.jc2_of_no_minBad`，共 1,525 个不同的声明。
+已重建 389、390 次受影响的分支，并按[页末命令](#复核范围和命令)重新验收。在带和不带 `module` 的文件中，只导入 `J2` 均可证明 [404 次独立题面](../Checks/Degree404.lean)，两次对该陈述的公理复核均只得到标准三公理。390–400 次 119 行所用的 113 条不同排除定理均在[公理清单](../Checks/Axioms.lean)中。
+
+以下各节保留分支推进时的记录。其中的待办指当时的进度。各区间当前结论以上表和总入口为准。
 
 ## 400 次的进度
 
@@ -485,7 +485,9 @@
 
 ## 复核范围和命令
 
-2026-12-22 使用既有 Lake 缓存串行复核。分支合并通过 10,423 项构建，`J2.Degree404` 与 `J2` 通过 10,427 项构建。404 次独立题面、GD 和路径回归检查通过。`Checks/Axioms.lean` 的 1,525 条请求与输出逐项匹配，公理依赖均限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。主定理和 405 次下界均只用这三条公理。
+2026-12-22 使用既有 Lake 缓存串行复核。分支合并通过 10,423 项构建，`J2.Degree404` 与 `J2` 通过 10,427 项构建。389、395、404 次独立题面、GD 和路径回归检查通过。`Checks/Axioms.lean` 的 1,525 个不同声明与输出逐项匹配，公理依赖均限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。主定理和 405 次下界均只用这三条公理。
+
+另用 `leanchecker --verbose J2.Degree404` 成功重放主定理模块，及 `ThreeNinetyEight.Last`、`ThreeNinetyEight.Remaining`、`FourOhFour.Last`、`FourOhFour.Only396` 四个归约模块。附加的 `leanchecker --fresh J2.Degree404` 单次尝试在 5 GiB 保护线处停止，以下验收采用既有 Lake 缓存。
 
 在仓库根目录使用[受限构建命令](lean-memory.md)，按下列顺序串行复核。新检查文件沿用仓库的 `module` 格式。
 
@@ -497,4 +499,6 @@ python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Degree404.l
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Axioms.lean
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/GD.lean
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Paths.lean
+python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Degree389.lean
+python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Degree395.lean
 ```
