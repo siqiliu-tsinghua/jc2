@@ -82,3 +82,7 @@ $$
 此处 $\mu$ 为另选的射影倍率。六条线性式和 $x_3(x_4+zu x_5)=x_4(x_2-2u x_4)$ 在模 43 下须分别处理 $u=1$ 和 $(z,u)=(1,0)$。可直接对六个平方构造线性组合证书，避免在内核中展开行列式。待连接好约化、末表缺项及消元。
 
 [Modular](../J2/TwentyFour396/Modular.lean) 证明 $b\mapsto14$ 时 $(u,v,w_*)\mapsto(23,38,31)$，并将七个方程全部约化。[Limit](../J2/TwentyFour396/Limit.lean) 的 `Layers.specialize` 使用好约化保住七次、九次和立方根前六项。其输入为 `Layers`、`Cubic`、`Boundary`、`Red O b 14` 及剩余域中七次表一次项非零。输出含两种射影情形的 `Limit` 与一次项为 1 的 `Plate`。全部已编译及复核公理。
+
+## 七次末表的两个分支
+
+[SevenRead](../J2/TwentyFour396/SevenRead.lean) 中 `Plate.first` 由七次项非零和六个缺项推出一次项非零。`Seven.one` 与 `Seven.root` 读出一次项归一为 1 时的缺项和根的前六项。证书由 [generate396_terminal.py](../tools/certificates/generate396_terminal.py) 生成（需要 python-flint），`SevenJets` 复算欧拉递推，`SevenNonzero` 核验一次项为 0 时的 17 步消去。三个模块和公理检查已通过。
