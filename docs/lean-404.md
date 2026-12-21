@@ -42,9 +42,31 @@ example (K : Type*) [Field K] [CharZero K] [IsAlgClosed K] : J2.JC₂ 404 K :=
 
 先构建分支和总入口，再检查[独立题面](../Checks/Degree404.lean)与[公理依赖](../Checks/Axioms.lean)。主定理及最小反例下界均只依赖 `propext`、`Classical.choice`、`Quot.sound`。完整命令与本次增量构建范围见[交接页](lean-handoff.md#复核范围和命令)。
 
-作为附加检查，已分批重放从 395 次到 404 次新增的 554 个仓库模块。下列两条命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
+## 逐模块复核
+
+[清单工具](../Checks/ProjectModules.lean)从构建后的 `.olean` 文件读取直接导入，逐层列出工程内的 `J2` 模块，每个模块只列一次。清单包括指定的入口本身，第二个参数可扣除较早入口及其全部依赖。工具只用于复核，证明不依赖其输出。
+
+```sh
+python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Degree404
+python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Degree404 J2.Degree395
+```
+
+第一条列出 7,831 个模块，第二条列出 395 次之后新增的 554 个。两份清单已逐项与源码导入核对。若以 `J2` 为入口，还会列出 `J2.Trace.Fiber` 和 `J2` 本身。
+
+已分批重放新增的全部 554 个模块。下列命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
 
 ```sh
 python3 tools/lean_memory.py --wait lake env leanchecker --verbose J2.Degree404
 python3 tools/lean_memory.py --wait lake env leanchecker --verbose J2.TwentyFour396
 ```
+
+复核新增部分时，可将第二份清单按批次作为 `leanchecker --verbose` 的参数。下例在仓库根目录运行，每批最多 16 个模块。只计入成功退出的批次，若触发保护线，可将该批拆小。比较前保留重复行，这样同一模块重放两次也会显示差异。
+
+```sh
+mkdir -p .lake/tmp
+python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Degree404 J2.Degree395 > .lake/tmp/added404.txt &&
+  xargs -r -n 16 python3 tools/lean_memory.py --wait lake env leanchecker --verbose < .lake/tmp/added404.txt > .lake/tmp/added404.log &&
+  sed -n 's/^replaying //p' .lake/tmp/added404.log | LC_ALL=C sort | diff -u .lake/tmp/added404.txt -
+```
+
+用于其他区间时，注意 `leanchecker` 会展开同名目录。例如，指定 `J2.TwoTwentyFour.First` 会同时重放该入口和目录中的四个模块。核对时以实际的 `replaying` 输出为准。
