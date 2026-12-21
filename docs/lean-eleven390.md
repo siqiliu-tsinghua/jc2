@@ -451,3 +451,5 @@ $$
 `ThirteenDualDiff` 至 `ThirteenDualCompare` 已证明 `Dual.Compare.same`、`remainder`、`cross`。由 7 个指定位置对齐、42 个主方程和两个乘倒数的均值误差均足够小，推出 49 个系数误差均足够小。核验了均值的速度导数模 7 为 1 和 42 阶雅可比矩阵满秩。证明把 42 个自由误差和两个乘倒数的速度误差一起缩放。3213 项增量构建和公理检查通过。接下来从原 `Setup` 和缩放条件提供比较前提。
 
 `ThirteenDualSource`、`ThirteenDualApply` 已从 `Setup` 得到 `Dual.Source`，核验七个指定位置的修正。对 `Precision`（`Bound` 再加 $d h_6^7$ 的余数为零），实际根与参考根逐项相合，十个响应 `out ξ (42+i)` 及交叉关系 `out ξ 58 + (v-1)*out ξ 59` 乘以 $d$ 后余数为零，平移后的四个系数有同精度展开。这里的速度和半差平方已除以 $u$ 和 $u^2$。3215 项构建和五条公理检查通过。下一步取 $d=δ^2$，从 `Fold.Frame.diff` 给出坐标界，证明 `H = Fold.ray S T A B (Q-B)` 及 `Q=0`。
+
+`ThirteenDualLinear` 至 `ThirteenDualStage` 已完成共同缩放下的一阶比较。`Dual.adjust` 由 `Setup` 给出 `Stage`，其中 $δ^2(s,t,a,b,c)$ 的余数为 $(S,T,A,B,0)$，$H=\mathrm{ray}(S,T,A,B,-B)$，$δ^{14}·7$ 的余数为零，$δ^2h_6$ 的余数为 $T+5A+3B$，并有 `Fold.order` 的三次幂空段和第 25 项。`Stage.coeff` 把 9–12 号系数接回 `translate`。3219 项构建通过，五条定理公理检查通过。下一步先假设两个倒数乘以 $δ^2$ 都整，取 $d=δ^4$ 读出二次式，联用 `Fold.pure`，再排除某个倒数相对更大的情形。
