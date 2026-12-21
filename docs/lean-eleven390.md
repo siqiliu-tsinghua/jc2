@@ -169,4 +169,4 @@ $$
 
 `SingleDigits`、`SingleRead`、`SingleLayer`、`SingleBundle` 给出 `Single.Wide`。按混合进制编码四个指数，用 $2^{256}$ 作系数进制。每次乘法只保留规定数目的低位，最终逐行检查无进位、指数不越界。取负用正系数 48 代替，因为 $49d$ 的余数为零。`Window.drop` 要求所有省略的单项式经缩放后的余数均为零。读回的系数仍由 `SingleCollect` 逐项核对，误差用原线性表。`read_digit`、`Encodes.select`、`rules`、`checked_kernel` 已检查公理。
 
-先试双因子型。取 $s=u-1, y=h_7-6, t=h_2-5s^2-5s^3$，共同尺度包括 $7,t^2,s^5,ts^3$、47 个参考误差和 $z$。其中 $(dts^3)^2=(dt^2)(ds^5)s$ 表明该坐标的余数恒为零，另有两个参考误差恒零。具体矩阵和秩尚待内核核验。
+双因子型的等速方向已排除。取 $s=u-1, y=h_7-6, t=h_2-5s^2-5s^3$，共同尺度包括 $7,t^2,s^5,ts^3$、47 个参考误差和 $z$。其中 $(dts^3)^2=(dt^2)(ds^5)s$ 表明该坐标的余数恒为零，另有两个参考误差恒零。另用一个零坐标补到 53 阶。`SingleEvenPairProof` 已检查选中的 53 行和左逆，`SingleEvenTrack` 证明从原方程得到这些行。可用 `python3 -B tools/certificates/generate390_equal.py` 重建两份表。`SingleFour` 给出 `Lifted.no_pair` 和 `Conditions.four`，只剩 $F=L^i$，其中 $i=7,11,13,21$，$L=1+X$。
