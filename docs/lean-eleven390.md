@@ -170,3 +170,16 @@ $$
 `SingleDigits`、`SingleRead`、`SingleLayer`、`SingleBundle` 给出 `Single.Wide`。按混合进制编码四个指数，用 $2^{256}$ 作系数进制。每次乘法只保留规定数目的低位，最终逐行检查无进位、指数不越界。取负用正系数 48 代替，因为 $49d$ 的余数为零。`Window.drop` 要求所有省略的单项式经缩放后的余数均为零。读回的系数仍由 `SingleCollect` 逐项核对，误差用原线性表。`read_digit`、`Encodes.select`、`rules`、`checked_kernel` 已检查公理。
 
 双因子型的等速方向已排除。取 $s=u-1, y=h_7-6, t=h_2-5s^2-5s^3$，共同尺度包括 $7,t^2,s^5,ts^3$、47 个参考误差和 $z$。其中 $(dts^3)^2=(dt^2)(ds^5)s$ 表明该坐标的余数恒为零，另有两个参考误差恒零。另用一个零坐标补到 53 阶。`SingleEvenPairProof` 已检查选中的 53 行和左逆，`SingleEvenTrack` 证明从原方程得到这些行。可用 `python3 -B tools/certificates/generate390_equal.py` 重建两份表。`SingleFour` 给出 `Lifted.no_pair` 和 `Conditions.four`，只剩 $F=L^i$，其中 $i=7,11,13,21$，$L=1+X$。
+
+### 排除指数 11
+
+`SingleEvenPlain` 取 $s=u-1, t=h_2-5s^2-5s^3-2s^4, y=h_7-2-2s^2$。选取这个 $y$ 是为了抵消与 $ys^5$ 成比例的七次项，留下第八次约束。共同尺度前六项为 $7,t^2,ys^5,s^8,ts^5,tys^4$。后两项余数恒零，由
+$$
+(dts^5)^2=(dt^2)(ds^8)s^2,\qquad
+(dtys^4)^2=(dt^2)(dys^5)ys^3
+$$
+得到。第 6–52 项为 $h_2$ 至 $h_{48}$ 相对参考值的误差，第 53 项取 $z$。参考值在第 2、7 项与实际值相等。
+
+`SingleWindow` 给出两型通用的省略规则。按 $y,t,1,s$ 展平，前两层宽度分别为 10、12；保留第 0 至第 960 位内各段的前 21 位，其余均为 $t^2$ 或 $s^8$ 的严格倍数。双因子型用相同规则保留第 0 至第 600 位内的相应项。
+
+`SingleEvenPlainProof` 核验 54 阶左逆，`SingleEvenPlainTrack` 对照数值和方程，`SingleThree` 结合 `Single.equal` 排除指数 11。重建仍用 `python3 -B tools/certificates/generate390_equal.py`，已验证另外两组生成脚本输出未变。`Conditions.three_shapes` 保留指数 7、13、21。

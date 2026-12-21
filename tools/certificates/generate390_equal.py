@@ -1,15 +1,15 @@
-"""Build the double-root certificate for the equal first velocities.
+"""Build both simple-factor certificates for the equal first velocities.
 
 Regenerate from the repository root with python3 -B tools/certificates/generate390_equal.py.
 Every coefficient and elimination step used in the conclusion is checked in Lean.
 """
 
-from generate390_flat import ROOT, WIDTH, Expansion, axis, blocks, inverse, pack, rows
+from generate390_flat import ROOT, Expansion, axis, blocks, inverse, pack, rows
 
-# Reference coefficient i, in base 7, digit b+3*(c+5*a) for y^b*t^a*s^c.
+# Reference coefficient i, in base 7, digit b+3*(c+stride*a) for y^b*t^a*s^c.
 # The tail from index 17 repeats with period 14. These are candidate values
 # only. Lean checks the reference and its residuals on every selected row.
-INITIAL = [
+PAIR = [
     1, 1, 4747763866223,
     2797614602734248283, 2799243030254506094, 3356160494621167513,
     2240697180173923716, 13, 1677266061374678662,
@@ -22,91 +22,115 @@ INITIAL = [
     191019431600665111143, 94451439860808429, 32950952062755227956,
     158162930853199106807,
 ]
-REFERENCE = (INITIAL[:17]+INITIAL[17:]*3)[:49]
-GENERATORS = [4, 3125, 250]  # t², s⁵, ts³
+PLAIN = [
+    1, 1,
+    191581231408451345083, 13281960104297612419386781066533,
+    13297422157448272575507529664295, 7986251945639417428549487603554,
+    5342207080530700357598258520848, 235307,
+    5334453350334168781327437682931, 15910407813362322425503662166584,
+    2845908839560667257188077216874, 8257604969055892805279354874465,
+    10863129641620172955525741828994, 5605693808473912162386490779512,
+    2930048919705165253897379200745, 16042355738192627639359375251574,
+    7963105443426417753030804574668, 2492712580203063781858782818597,
+    1302123447839338255859824269810, 600827974223227712715000029195,
+    1299914592490850415925637143849, 2489399297180332017216861263313,
+    168980654065075674110988088768, 218695998934831169089411852163,
+    545590490982252613132785010153, 1736179623345978139145584846141,
+    2437475096962088682290409086756, 1738388478694465979079771972102,
+    541172780285276933264410758231, 217591571260587249115397645582,
+    167876226390831754136973882187,
+]
 
 
-def terms(n):
-    for j in range(24):
-        n, v = divmod(n, 7)
-        if v:
-            a, c = divmod(j//3, 5)
-            yield (j % 3, a, 0, c, v)
-    assert n == 0
+def reference(plain):
+    initial = PLAIN if plain else PAIR
+    stride = 8 if plain else 5
+    for n in (initial[:17]+initial[17:]*3)[:49]:
+        row = []
+        for j in range(3*(stride+5)):
+            n, v = divmod(n, 7)
+            if v:
+                a, c = divmod(j//3, stride)
+                row.append((j % 3, a, 0, c, v))
+        assert n == 0
+        yield row
 
 
-def equations():
-    def ref(i, n):
-        p = {3**b * 2**a * 5**c: v for b, a, _, c, v in terms(n)}
-        return Expansion(p, axis(i+3) if i >= 2 else (0,)*WIDTH)
+def equations(plain, width, gens, fixes):
+    def ref(i, terms):
+        p = {3**b * 2**a * 5**c: v for b, a, _, c, v in terms}
+        return Expansion(p, axis(i+width-50, width) if i >= 2 else (0,)*width)
 
-    h = [ref(i, n) for i, n in enumerate(REFERENCE)]
-    main = rows(h, Expansion({1: 1, 5: 1}), Expansion({1: 1}), Expansion({}, axis(52)))
-    # h₂ and h₇ are fixed by the coordinates. ts³ has zero scaled
-    # residue. Coordinate 4 is unused in this shape.
-    return [a.row(GENERATORS) for a in main]+[list(axis(j)) for j in (5, 10, 3, 4)]
+    h = [ref(i, row) for i, row in enumerate(reference(plain))]
+    main = rows(h, Expansion({1: 1, 5: 1}), Expansion({1: 1}), Expansion({}, axis(width-1, width)))
+    return [a.row(gens) for a in main]+[list(axis(j, width)) for j in fixes]
 
-def emit(sel, mat, inv):
+def emit(plain, width, gens, fixes, sel, mat, inv):
+    name = "Plain" if plain else "Pair"
+    shape = "single" if plain else "double"
+    generators = ",".join(f"({g},{i+1})" for i, g in enumerate(gens))
+    cut = 961 if plain else 601
+
     def items(name, data):
         body = ",\n    ".join(map(str, data))
         return f"def {name} (i : ℕ) : ℕ :=\n  let data := [\n    {body}]\n  data[i]?.getD 0"
 
     # Keep identical tails shared in the generated code.
     variants = {}
-    for i, n in enumerate(REFERENCE):
-        variants.setdefault(n, []).append(i)
+    for i, row in enumerate(reference(plain)):
+        variants.setdefault(tuple(row), []).append(i)
     lookup = []
-    for n, positions in variants.items():
+    for row, positions in variants.items():
         arms = " | ".join(map(str, positions))
-        data = ",".join("("+",".join(map(str, t))+")" for t in terms(n))
+        data = ",".join("("+",".join(map(str, t))+")" for t in row)
         lookup.append(f"  | {arms} => [{data}]")
     body = "\n".join(lookup)
     lean = f"""module
 
 public import J2.ThreeNinetyOne.Eleven.SingleBundle
 
-/-! # Reference coefficients at equal velocities for the double root shape
+/-! # Reference coefficients at equal velocities for the {shape} root shape
 
 Generated by tools/certificates/generate390_equal.py.
 -/
 
 @[expose] public section
 noncomputable section
-namespace J2.ThreeNinetyOne.Eleven.Single.EvenPair
+namespace J2.ThreeNinetyOne.Eleven.Single.Even{name}
 open J2.ThreeNinetyOne.Eleven.Single.Wide Check.Packed
 
-def generators : List (ℕ × ℕ) := [(4,1),(3125,2),(250,3)]
+def generators : List (ℕ × ℕ) := [{generators}]
 
-def layout : Layout := ⟨(10,12,1),601⟩
+def layout : Layout := ⟨(10,12,1),{cut}⟩
 
-def kept := (List.range 601).filter (fun i => i%120 < 21)
+def kept := (List.range {cut}).filter (fun i => i%120 < 21)
 
 def terms : ℕ → Terms
 {body}
   | _ => []
 
 def seed (i : ℕ) : Wide.Layer layout :=
-  Wide.input layout (sample false i) (terms i) (if i < 2 then lit 0 else Tangent.axis (3+i))
+  Wide.input layout (sample {str(plain).lower()} i) (terms i) (if i < 2 then lit 0 else Tangent.axis ({width-50}+i))
 
 def vel : Wide.Layer layout := Wide.input layout 1 [(0,0,0,0,1),(0,0,0,1,1)] (lit 0)
 
-def gap : Wide.Layer layout := Wide.input layout 0 [] (Tangent.axis 52)
+def gap : Wide.Layer layout := Wide.input layout 0 [] (Tangent.axis {width-1})
 
 def fixedIndex (i : ℕ) : ℕ :=
-  if i = 65 then 5 else if i = 66 then 10 else if i = 67 then 3 else 4
+  if i = 65 then {fixes[0]} else if i = 66 then {fixes[1]} else if i = 67 then {fixes[2]} else {fixes[3]}
 
 def table (i : ℕ) : Wide.Layer layout :=
   if i < 65 then equations seed vel ((1:ℕ):Wide.Layer layout) gap i
   else Wide.input layout 0 [] (Tangent.axis (fixedIndex i))
 
-end J2.ThreeNinetyOne.Eleven.Single.EvenPair
+end J2.ThreeNinetyOne.Eleven.Single.Even{name}
 """
-    (ROOT / "SingleEvenPair.lean").write_text(lean, encoding="utf-8")
+    (ROOT / f"SingleEven{name}.lean").write_text(lean, encoding="utf-8")
     cert = f"""module
 
-public import J2.ThreeNinetyOne.Eleven.SingleEvenPair
+public import J2.ThreeNinetyOne.Eleven.SingleEven{name}
 
-/-! # Left inverse at equal velocities for the double root shape
+/-! # Left inverse at equal velocities for the {shape} root shape
 
 Generated by tools/certificates/generate390_equal.py.
 All selected entries are recomputed from the reference coefficients.
@@ -114,7 +138,7 @@ All selected entries are recomputed from the reference coefficients.
 
 @[expose] public section
 noncomputable section
-namespace J2.ThreeNinetyOne.Eleven.Single.EvenPair
+namespace J2.ThreeNinetyOne.Eleven.Single.Even{name}
 open IsLocalRing Check.LinearMod
 
 {items("selected", sel)}
@@ -123,33 +147,33 @@ open IsLocalRing Check.LinearMod
 
 {items("inverse", map(pack, inv))}
 
-theorem indices : ∀ i : Fin 53, selected i < 69 := by decide +kernel
+theorem indices : ∀ i : Fin {width}, selected i < 69 := by decide +kernel
 
 def aligned (i : ℕ) : Prop :=
   (table (selected i)).checked generators kept ∧
-    ∀ j : Fin 53,
+    ∀ j : Fin {width},
       (matrix generators (fun k => (table (selected k)).unpack kept) i j-packed original i j) % 7 = 0
 
 instance (i : ℕ) : Decidable (aligned i) := by unfold aligned; infer_instance
 
-{blocks([18, 36, 37, 44, 53])}
+{blocks([18, 36, 37, 44, width])}
 
 def isEntry (i j : ℕ) :=
-  (product 53 (packed inverse) (packed original) i j-identity i j) % 7 = 0
+  (product {width} (packed inverse) (packed original) i j-identity i j) % 7 = 0
 
 instance (i j : ℕ) : Decidable (isEntry i j) := by unfold isEntry; infer_instance
 
 set_option maxHeartbeats 3000000 in
-theorem first : ∀ i : Fin 20, ∀ j : Fin 53, isEntry i j := by decide +kernel
+theorem first : ∀ i : Fin 20, ∀ j : Fin {width}, isEntry i j := by decide +kernel
 
 set_option maxHeartbeats 3000000 in
-theorem middle : ∀ i : Fin 20, ∀ j : Fin 53, isEntry (i.val+20) j := by decide +kernel
+theorem middle : ∀ i : Fin 20, ∀ j : Fin {width}, isEntry (i.val+20) j := by decide +kernel
 
 set_option maxHeartbeats 3000000 in
-theorem last : ∀ i : Fin 13, ∀ j : Fin 53, isEntry (i.val+40) j := by decide +kernel
+theorem last : ∀ i : Fin {width-40}, ∀ j : Fin {width}, isEntry (i.val+40) j := by decide +kernel
 
-theorem left_inverse : ∀ i j : Fin 53,
-    (product 53 (packed inverse) (packed original) i j-identity i j) % 7 = 0 := by
+theorem left_inverse : ∀ i j : Fin {width},
+    (product {width} (packed inverse) (packed original) i j-identity i j) % 7 = 0 := by
   intro i j
   change isEntry i j
   by_cases h : i.val < 20
@@ -162,24 +186,29 @@ theorem left_inverse : ∀ i j : Fin 53,
 
 theorem trivial_kernel {{K : Type*}} [Field K] {{O : ValuationSubring K}}
     [CharP (ResidueField O) 7] {{σ : ℕ → K}} {{d : K}} {{x : ℕ → ResidueField O}}
-    {{fr : Scale O σ d 53 x generators}} (hw : Wide.Window O σ d layout kept)
-    (h : ∀ i < 69, Wide.Tracks fr (table i) 0) : ∀ i < 53, x i = 0 := by
+    {{fr : Scale O σ d {width} x generators}} (hw : Wide.Window O σ d layout kept)
+    (h : ∀ i < 69, Wide.Tracks fr (table i) 0) : ∀ i < {width}, x i = 0 := by
   refine Wide.checked_kernel (fr:=fr) (table ∘ selected) ?_ hw ?_ inverse original
     (fun i => (entries i).2) left_inverse
   · exact fun i hi => h _ (indices ⟨i,hi⟩)
   · exact fun i => (entries i).1
 
-end J2.ThreeNinetyOne.Eleven.Single.EvenPair
+end J2.ThreeNinetyOne.Eleven.Single.Even{name}
 """
-    (ROOT / "SingleEvenPairProof.lean").write_text(cert, encoding="utf-8")
+    (ROOT / f"SingleEven{name}Proof.lean").write_text(cert, encoding="utf-8")
 
 
 def main():
-    sel, mat, inv = inverse(equations())
-    assert len(sel) == WIDTH
-    assert all(sum(a*b for a, b in zip(row, col)) % 7 == int(i == j)
-               for i, row in enumerate(inv) for j, col in enumerate(zip(*mat)))
-    emit(sel, mat, inv)
+    for plain in (False, True):
+        # Fixed coordinates: the h₂ and h₇ errors, then two zero residues.
+        width = 54 if plain else 53
+        generators = [4, 9375, 390625, 6250, 3750] if plain else [4, 3125, 250]
+        fixes = [6, 11, 4, 5] if plain else [5, 10, 3, 4]
+        sel, mat, inv = inverse(equations(plain, width, generators, fixes))
+        assert len(sel) == width
+        assert all(sum(a*b for a, b in zip(row, col)) % 7 == int(i == j)
+                   for i, row in enumerate(inv) for j, col in enumerate(zip(*mat)))
+        emit(plain, width, generators, fixes, sel, mat, inv)
 
 
 if __name__ == "__main__":

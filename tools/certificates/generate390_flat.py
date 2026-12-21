@@ -5,6 +5,7 @@ Lean recomputes every selected entry from SingleFlat, then checks the inverses.
 """
 
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from pathlib import Path
 
 ROOT = Path("J2/ThreeNinetyOne/Eleven")
@@ -12,8 +13,8 @@ WIDTH = 53
 DEG = 49
 
 
-def axis(i):
-    return tuple(int(i == j) for j in range(WIDTH))
+def axis(i, width=WIDTH):
+    return tuple(int(i == j) for j in range(width))
 
 
 @dataclass(frozen=True)
@@ -26,7 +27,8 @@ class Expansion:
         r = self.ref.copy()
         for i, a in other.ref.items():
             r[i] = r.get(i, 0)+a
-        return Expansion(r, tuple((x+y) % 7 for x, y in zip(self.error, other.error)))
+        return Expansion(r, tuple((x+y) % 7 for x, y in
+                                  zip_longest(self.error, other.error, fillvalue=0)))
 
     def __sub__(self, other):
         return self + other * (-1)
@@ -39,7 +41,8 @@ class Expansion:
         for i, v in self.ref.items():
             for j, w in other.ref.items():
                 r[i*j] = r.get(i*j, 0)+v*w
-        return Expansion(r, tuple((a*y+b*x) % 7 for x, y in zip(self.error, other.error)))
+        return Expansion(r, tuple((a*y+b*x) % 7 for x, y in
+                                  zip_longest(self.error, other.error, fillvalue=0)))
 
     __rmul__ = __mul__
 
@@ -141,10 +144,11 @@ def equations(plain):
 
 
 def inverse(mat):
+    width = len(mat[0])
     work = [list(row)+[int(i == j) for j in range(len(mat))]
             for i, row in enumerate(mat)]
     pivots = list(range(len(mat)))
-    for j in range(WIDTH):
+    for j in range(width):
         k = next(i for i in range(j, len(mat)) if work[i][j])
         pivots[k], pivots[j] = pivots[j], pivots[k]
         work[k], work[j] = work[j], work[k]
@@ -153,8 +157,8 @@ def inverse(mat):
         for i, row in enumerate(work):
             if i != j and row[j]:
                 work[i] = [(x-y*row[j]) % 7 for x, y in zip(row, work[j])]
-    sel = sorted(pivots[:WIDTH])
-    inv = [[row[WIDTH+j] for j in sel] for row in work[:WIDTH]]
+    sel = sorted(pivots[:width])
+    inv = [[row[width+j] for j in sel] for row in work[:width]]
     return sel, [mat[j] for j in sel], inv
 
 
@@ -163,6 +167,7 @@ def pack(row):
 
 
 def blocks(ends):
+    width = ends[-1]
     out = []
     proof = []
     lo = 0
@@ -172,16 +177,16 @@ def blocks(ends):
 theorem upto_{hi} : ∀ i : Fin {hi-lo}, aligned {pos} := by
   decide +kernel
 """)
-        if hi != WIDTH:
+        if hi != width:
             proof.append(f"  by_cases h{hi} : i.val < {hi}")
         if not lo:
             proof.append(f"  · exact upto_{hi} ⟨_,h{hi}⟩")
         else:
-            prefix = "  · " if hi != WIDTH else "  "
+            prefix = "  · " if hi != width else "  "
             proof.append(f"{prefix}simpa only [Nat.sub_add_cancel (by omega : {lo} ≤ i.val)] using")
             proof.append(f"      upto_{hi} ⟨i.val-{lo},by omega⟩")
         lo = hi
-    out.append(f"theorem entries (i : Fin {WIDTH}) : aligned i := by\n"+"\n".join(proof))
+    out.append(f"theorem entries (i : Fin {width}) : aligned i := by\n"+"\n".join(proof))
     return "\n".join(out)
 
 

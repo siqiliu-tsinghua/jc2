@@ -1,6 +1,7 @@
 module
 
 public import J2.ThreeNinetyOne.Eleven.SingleEvenPair
+public import J2.ThreeNinetyOne.Eleven.SingleWindow
 
 /-! # Scaled errors at equal velocities for the double root shape -/
 
@@ -85,35 +86,8 @@ theorem mixed (fr : Scale O σ d 53 x generators) : x 3 = 0 := by
   by_contra h
   exact pow_ne_zero 2 h hb
 
-theorem tail_zero (fr : Scale O σ d 53 x generators) {i j k : ℕ}
-    (hn : 0 < i ∨ 0 < j ∨ 0 < k) :
-    Red O (σ 3^i*σ 2^j*σ 5^k) 0 := by
-  have he := (((fr.small 3).pow i).mul ((fr.small 2).pow j)).mul ((fr.small 5).pow k)
-  rcases hn with hn|hn|hn <;> simpa only [zero_pow hn.ne',zero_mul,mul_zero] using he
-
-theorem window (fr : Scale O σ d 53 x generators) : Wide.Window O σ d layout kept := by
-  refine ⟨(List.nodup_range (n:=601)).filter _,?_,?_⟩
-  · exact fun _ hi => List.mem_range.mp (List.mem_filter.mp hi).1
-  intro i hi
-  simp only [kept,List.mem_filter,List.mem_range,decide_eq_true_eq] at hi
-  simp only [Layout.label,layout,eval_key,Nat.mod_one,Nat.div_one,pow_zero,mul_one]
-  by_cases hs : 601 ≤ i
-  · have he := tail_zero fr (i:=i%10) (j:=i/10%12) (k:=i/10/12-5) (by omega)
-    have hr := (fifth fr).mul he
-    rw [mul_zero] at hr
-    convert hr using 1
-    have hb : σ 5^5*σ 5^(i/10/12-5) = σ 5^(i/10/12) := by
-      rw [← pow_add,Nat.add_sub_cancel' (by omega)]
-    rw [← hb]
-    ring
-  have he := tail_zero fr (i:=i%10) (j:=i/10%12-2) (k:=i/10/12) (by omega)
-  have hr := (square fr).mul he
-  rw [mul_zero] at hr
-  convert hr using 1
-  have hb : σ 2^2*σ 2^(i/10%12-2) = σ 2^(i/10%12) := by
-    rw [← pow_add,Nat.add_sub_cancel' (by omega)]
-  rw [← hb]
-  ring
+theorem window (fr : Scale O σ d 53 x generators) : Wide.Window O σ d layout kept :=
+  Wide.window 5 fr.small (square fr) (fifth fr)
 
 theorem origin_seed : ∀ i : Fin 49, origin (named (terms i)) = sample false i := by
   decide +kernel

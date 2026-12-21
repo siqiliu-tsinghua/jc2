@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+**390 次第 11 条只余指数 7、13、21。** [SingleThree](../J2/ThreeNinetyOne/Eleven/SingleThree.lean) 的 `Conditions.three_shapes` 已通过 3094 项增量构建、七条定理的公理检查。见[排除指数 11](lean-eleven390.md#排除指数-11)。接下来从 `Lifted` 的方程筛另外三种根形。
+
 **390 次第 11 条已排除双因子型，余指数 7、11、13、21。** [SingleFour](../J2/ThreeNinetyOne/Eleven/SingleFour.lean) 的 `Conditions.four` 已通过 3089 项增量构建，五条关键定理公理检查通过。下一步为指数 11 型排除 `Small O true true`，等速双因子型的矩阵和缩放见[笔记](lean-eleven390.md#等速方向的多参数检查器)。
 
 390 次第 11 条的两种一次因子根形均只剩等速情形。`SingleBundle` 等四个模块已核验多参数打包与截断规则。下一步见[等速方向笔记](lean-eleven390.md)，先做双因子型的比较矩阵。
