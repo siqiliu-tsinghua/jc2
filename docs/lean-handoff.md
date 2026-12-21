@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`SepticEntries` 已完成 6 组残余线性消元证书，`integral`、`first_pole`、`second_pole`、`second_zero`、`double_pole` 均已构建且只依赖标准三公理。下一步用 `Joint.project2`、`project3`、`joint` 将 `Slice.reduce` 给出的坐标代入 `Slice.Relations`，再推得第一乘子余零及 `7/p^14` 的余数。
+
 `SepticSlice` 的 `Septic.Slice.reduce` 已通过单模块构建和标准三公理检查。指数 21、`V=Z=0` 的 58 个量降至 14 个坐标，见 `docs/lean-eleven390.md` 末节。下一步把 `Joint.project2`、`project3` 和 `joint` 接到这 66 行投影，按两个乘子有无极分情况消元。指数 7、13 及 396 次最后一条仍未闭合。
 
 修改 `Lifted` 后已重建 `SingleThree` 和 `SepticGapEnd`（3,111 项）。`SepticJointReduction`、`SepticProjection`、`SepticFourthOrder`、`SepticExtend` 已核验双退化分支的比例消去、三项高阶修正和后六项余数，相关公理检查通过。下一步把特征 7 一阶方程投影到 14 个坐标，分别处理两个乘子有极或为整的情形。
