@@ -153,3 +153,7 @@ $P(T,\epsilon)=\mu T^9 (u/T^3)^{27} p(T^3/u,T)$，$u=a(1+\epsilon-hT-DT^2)$。
 下一步令 $X=d+l/\epsilon+v/\epsilon^2+W/\epsilon^3$，$d=-1/\beta$，$r=adl$。取 $d^2(l+v)=l(d(h-2l)+D)$ 后，$a(1+\beta X)((1+\epsilon)X^2-hX-D)+r$ 的 $\epsilon$ 次数至多 $-2$。由有限轴支撑界证明 $X^9P(1/X,\epsilon)$ 的 $\epsilon$ 次数至多 0。乘以 $\epsilon^6$ 得到 $S$ 的倒序表沿共同中心平移后每项次数至多 6，读出立方根的五个二次界。
 
 [Height](../J2/TwentyFour396/Height.lean)、[Centre](../J2/TwentyFour396/Centre.lean) 和 [Finite](../J2/TwentyFour396/Finite.lean) 已证明上面的中心关系和 $X^9P(1/X,\epsilon)$ 的有理函数次数界。具体记 $N=v+W/\epsilon,M=l+N/\epsilon,X=d+M/\epsilon$，$Z=(1+\epsilon)X^2-hX-D$。则 $Z=d^2\epsilon+U+R/\epsilon$，其中 $U=d^2+2dl-hd-D$，$R$ 次数不超过 0。$d^2v+lU=0$ 恰保证 $a(1+\beta X)Z+r$ 的次数至多 $-2$。编译和公理复核通过。
+
+## 五个次数界已核验
+
+[Translated](../J2/TwentyFour396/Translated.lean) 令 $S$ 的次数按 $t$ 计至多 9，$L=v\epsilon+l\epsilon^2+d\epsilon^3$。倒序再平移得到 $(W+L)^9 S(1/(W+L),\epsilon)=\epsilon^6 X^9 P(1/X,\epsilon)$，故每个 $W$ 系数的次数至多 6。[Binomial](../J2/TwentyFour396/Binomial.lean) 和 [Upper](../J2/TwentyFour396/Upper.lean) 读取 $W$ 的 8 至 4 次项，只用到 $S$ 的前六项。各式为修正后立方根系数的立方卷积，第五项修正为 $a_5-La_4$。[Degrees](../J2/TwentyFour396/Degrees.lean) 逐次扣去已知次数至多 6 的项，再用 $\deg(3J^2)=4$ 得到 `Quadratic`。编译和公理复核通过。

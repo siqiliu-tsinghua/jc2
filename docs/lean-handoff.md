@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [read_quadratic](../J2/TwentyFour396/Degrees.lean) 已给出五个二次界，公理复核通过。局部输入齐备，接下来合并 `frame`、`prepared_layers`、`root_of_sites`、`translated_bound`、`read_quadratic`、`Quadratic.boundary` 和 `Layers.exclude`。
 - 第 30 条的 [finite_bound](../J2/TwentyFour396/Finite.lean) 已从有限轴支撑界证明共同中心关系和有理函数次数界，公理复核通过。接下来将它转成倒序表沿 `shift d l v` 平移后各项次数至多 6，并提取 `Quadratic`。
 - 第 30 条的 [Far.cap](../J2/TwentyFour396/Double.lean) 已证明可选择 `h,D` 使归一化小表的 `T` 次数至多 9，三种形态的公理复核通过。待由有限轴支撑界证明共同中心平移后的次数上界并接到 `Quadratic.boundary`。
 - 第 30 条的 [root_of_sites](../J2/TwentyFour396/ContactRead.lean) 已把立方根和两个接触条件接到 `Cubic` 和 `Contact`，复核公理通过。待由 `Far` 证明小表 `T` 次数至多 9，并由 `Box.finite` 证明共同中心平移后的次数上界。
