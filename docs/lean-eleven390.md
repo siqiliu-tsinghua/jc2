@@ -535,3 +535,13 @@ $$
 [ShortCoarse](../J2/ThreeNinetyOne/Eleven/ShortCoarse.lean) 把 $v^3s,v^3b$ 与外列和它的 $c$ 倍一起放大。若 $7d$ 的剩余为零，第 4 项以后的放大值为零，第 2、3 项与后续重复列比较也得零。由此 [ShortCoarseRows](../J2/ThreeNinetyOne/Eleven/ShortCoarseRows.lean) 结合已有的比例关系排除所有放大值都为零的情形。于是 [ShortSolid](../J2/ThreeNinetyOne/Eleven/ShortSolid.lean) 得 $c\in O,\ r_i,l_i\in7O$（$1\le i\le6$）。
 
 下一步考虑 $r_i/(4v^i)$（$1\le i\le5$）、$s,b$ 和 $7$ 的共同放大。用首组与次组第二响应及均值作线性比较。
+
+### 第二响应的两组差
+
+[ShortCorrection](../J2/ThreeNinetyOne/Eleven/ShortCorrection.lean) 对 $l-(1+X^7)^2$ 除以 7，再模 $(7)$ 比较。$(1+X^7)^7\equiv1\bmod(7,X^{49})$ 给出 $l_{7+i}-l_i\in49O$（$1\le i\le6$）。
+
+[ShortWindow](../J2/ThreeNinetyOne/Eleven/ShortWindow.lean) 至 [ShortChange](../J2/ThreeNinetyOne/Eleven/ShortChange.lean) 记 $A_i=v^{-i}h_i,\ B_i=v^{-i}h_{7+i}$，$C_i=B_i-h_7A_i$。$A_i$ 在前七项的剩余为 $1,2,1,0,0,0,0$。若 $7d$ 剩余为零，$d C_i$ 剩余为零可推出 $d(A_i-[X^i](1+\beta X)^2)$ 剩余为零。用到 $h=l w$ 的截断卷积按第七项切开，及内层分组公式。
+
+[ShortContrast](../J2/ThreeNinetyOne/Eleven/ShortContrast.lean) 取 $R_i$ 为第二响应低列的六倍，比较 $v^{-i}(R_{7+i}-h_7R_i)$（$1\le i\le 3$）。[ShortTriangular](../J2/ThreeNinetyOne/Eleven/ShortTriangular.lean) 已证若上述三个差的 $d$ 倍剩余为零，则三个 $d C_i$ 的剩余都为零，进而上述三项 $A_i$ 的偏差消失。
+
+接下来只需对 $7,A_1-2,A_2-1,A_3,A_4,A_5,b=v^{-2}z$ 取公共尺度 $d$。先从第 5 项证明 $7dc/v^5\in O$，从而第 2–4、8–10 项相应的差消失。用首组三项和均值证明 $7d$ 必为单位，再取 $d=1/7$ 与第三响应比较。
