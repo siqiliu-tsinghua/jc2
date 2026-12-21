@@ -30,8 +30,9 @@ theorem speed (x : Lifted O f g h u v z F G H U V Z) (hr : Red O b B) (hn : B �
   refine ⟨x.small,x.large,x.root,x.unit,x.df,x.dg,x.fourth,x.fifth,mul_ne_zero hu x.nonzero,
     hr.mul x.ru,hr.mul x.rv,
     (hr.pow 2).mul x.rz,x.active.imp (mul_ne_zero hn)
-      (fun e => e.imp (mul_ne_zero hn) (mul_ne_zero (pow_ne_zero _ hn))),?_,?_,?_⟩
+      (fun e => e.imp (mul_ne_zero hn) (mul_ne_zero (pow_ne_zero _ hn))),?_,?_,?_,?_⟩
   · simpa only [dilate_one,map_one,mul_one,one_mul] using x.center.scale 1 b 1
+  · simpa only [dilate_one,mul_one] using x.origin.scale one_ne_zero hu
   · obtain ⟨r,s,j,hj,hj'⟩ := x.second
     have ht := hj.scale 1 1 1 (pow_ne_zero 2 hu)
     rw [← second_scaled] at ht

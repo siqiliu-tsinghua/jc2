@@ -34,6 +34,25 @@ theorem Direction.replace (x : Direction h u v z) (ha : Agree 49 g h) :
     x.center.replace (ha.lower (by decide)),⟨r,s,j,hj.replace ha (second_congr ha u v z),hn⟩,
     ⟨r',s',j',hj'.replace he (third_congr he u v z),hn'⟩⟩
 
+/-- Keep the simultaneous source for both responses, including the six
+additional coefficients. The root may have been truncated after scaling. -/
+def Origin (h : K[X]) (u v z : K) : Prop :=
+  ∃ (f g r d w l t : K[X]) (β z₀ J u₀ v₀ c e a b : K),
+    Conditions f g r d w l t β z₀ J u₀ v₀ c e ∧ a ≠ 0 ∧ b ≠ 0 ∧
+    Agree 49 h (C β⁻¹ * Good.dilate a r) ∧
+    u = b*u₀ ∧ v = b*a*v₀ ∧ z = (b*a)^2*z₀
+
+theorem Origin.scale (x : Origin h u v z) (ha : a ≠ 0) (hb : b ≠ 0) :
+    Origin (Good.dilate a h) (b*u) (b*a*v) ((b*a)^2*z) := by
+  obtain ⟨f,g,r,d,w,l,t,β,z₀,J,u₀,v₀,c,e,i,j,hx,hi,hj,hr,rfl,rfl,rfl⟩ := x
+  have eq : Good.dilate a (Good.dilate i r) = Good.dilate (a*i) r := by
+    ext k
+    rw [coeff_dilate,coeff_dilate,coeff_dilate,mul_pow]
+    ring
+  refine ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hx,mul_ne_zero ha hi,mul_ne_zero hb hj,
+    ?_,by ring,by ring,by ring⟩
+  simpa only [map_mul,dilate_C,eq] using agree_dilate hr a
+
 /-- The common parameters before and after specialization. Unlike the
 projectivized responses, both equations here have nonzero sources. -/
 structure Lifted (O : ValuationSubring K) (f g h : K[X]) (u v z : K)
@@ -52,6 +71,7 @@ structure Lifted (O : ValuationSubring K) (f g h : K[X]) (u v z : K)
   rz : Red O z Z
   active : U ≠ 0 ∨ V ≠ 0 ∨ Z ≠ 0
   center : MeanAt h u v z
+  origin : Origin h u v z
   second : ∃ r s J, Response 7 37 38 h r s (secondDrive h u v z) J ∧ J ≠ 0
   third : ∃ r s J, Response 6 31 33 h r s (thirdDrive h u v z) J ∧ J ≠ 0
 
@@ -91,6 +111,7 @@ theorem Conditions.lift (x : Conditions f g h d₁ w l t β z J u v c d)
     hs'.specialize (neg_ne_zero.mpr x.jn) ha (pow_ne_zero 3 hb) hr
       (hh.lower (by decide)) (red_third hr hu hv hz) ht'⟩,_,_,_,_,_,_,
       ⟨F,rfl,rfl⟩,⟨G,rfl,rfl⟩,hr,by rw [coeff_map,h₀,map_one],?_,?_,?_,?_,mul_ne_zero hb hn,hu,hv,hz,hp,hy,
+        ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,x,ha,hb,hh,rfl,rfl,rfl⟩,
         ⟨_,_,_,(hs.scale β⁻¹ 1 a (pow_ne_zero 2 hb)).replace hh ht,?_⟩,
         ⟨_,_,_,(hs'.scale β⁻¹ 1 a (pow_ne_zero 3 hb)).replace
           (hh.lower (by decide)) ht',?_⟩⟩
