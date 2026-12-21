@@ -10,6 +10,7 @@
 - [Tangent](../J2/Pair400/Tangent.lean) 已排除各族的非零一阶差。设 $\ell=\delta k$，则 $p=k^2\ell,\;q_1=k^3\ell$ 在模 $q^{31}$ 下分别有 13、18 次代表。第一和第三族直接有 $L_1^7 q_1=L_t^n p$，第二族有 $q_1=L_1^{11}L_t p$。由此抽出 6 或 7 次的多项式代表。[Difference](../J2/Pair400/Difference.lean) 从首修正之差逐阶恢复 $\ell$，把次数界代入[检验](../J2/Pair400/Test.lean)。[五组证书](../J2/Pair400/Data.lean)使用[生成器](../tools/certificates/generate400_pair.py)求线性组合，逐项由内核核验。
 - [Unique](../J2/Pair400/Unique.lean) 的 `J2.Pair400.same` 在特征零下完成第 3 步。[Model](../J2/Pair400/Model.lean) 选择公共尺度，[Ray](../J2/Pair400/Ray.lean) 将原式和差式射影化，[Lift](../J2/Pair400/Lift.lean) 归一化两根之差，用模 31 的相等性和一阶差消元得到特征零的相等性。该定理仍需两端首修正前十项相等的输入。
 - [Obstruction](../J2/Pair400/Obstruction.lean) 的 `Root.obstruction` 已排除第二修正中常数共振列为零时的非零解。使用 [ShortRows](../J2/Pair400/ShortRows.lean) 的六行和一个二次关系。$c$ 列取 $qk$，权重为 1。[三份证书](../J2/Pair400/SixData.lean)由[生成器](../tools/certificates/generate400_six.py)构造，[Six](../J2/Pair400/Six.lean) 逐项还原。前两族适用于任意参数，第三族只用三次式。
+- [Response](../J2/Pair400/Response.lean) 已证明 `Balanced.unique`。设 $T$ 次数至多 22 且 $kDT-5(Dk)T+q^{21}(h\cdot\mathrm{correction}+c qk)$ 被 $q^{31}$ 整除。当 $T(0)=0$ 时，$T=q^{21}(A+wq)$，上述六行消元推出 $h=c=0,T=0$。任取两个 $h=1$ 的解，交叉消去常数项，因此 $c,T$ 唯一。
 
 ## 主线接入方案
 
