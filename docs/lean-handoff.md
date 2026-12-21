@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 的 [ThirteenSyncBase](../J2/ThreeNinetyOne/Eleven/ThirteenSyncBase.lean) 已通过。`Setup.base` 把 `Setup` 送入等速比较，`Setup.pole` 证明第一个乘子 $c$ 必有极点。还需处理第二乘子 $e$ 为整元或也有极点的情况。
+
 指数 13 等速方向的 [ThirteenSyncProject](../J2/ThreeNinetyOne/Eleven/ThirteenSyncProject.lean) 已通过。`Sync.scale` 同时支持初次缩放和乘子余数为 3、2 时的二次缩放。62 个坐标缩为 16 个，保留 21 行响应。接下来在剩余域处理乘子，先做整元情形。
 
 390 第 11 条，`Thirteen.Setup.diagonal` 已排除指数 13 的第一、第三种方向，只剩 $U=V\ne0,Z=0$。`ThirteenDiagonal` 构建及三项标准公理检查通过。第 98 项的 18 权证书、生成命令及等速方向试算见[分支笔记](lean-eleven390.md)。指数 7 和 396 次第 30 条也仍未排除。
