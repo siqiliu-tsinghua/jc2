@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`CubicRows`、`ProjectiveScale` 构建通过，`DoublePlus.near_front`、`near_tail`、`Basis.scale` 已查公理。取 $B,D$ 为 $dp,dq$ 的余数，$w$ 为 $p^3/q^2$ 的余数。下一步取出 $d^k/q^l$ 缩放后次数齐次的项，并验算矩阵。
+
 `SeventhCongruence`、`CubicProducts` 已构建，`DoublePlus.root_forms`、`eval_deriv`、`eval_convolution` 只用标准三公理。非中心型改取 $e=5d/q^4$，先将六行化成关于 $p,q$ 的整系数和，再核验射影缩放后的余数和秩。
 
 正 98 的中心型已排除。`NoCentral` 构建通过，`DoublePlus.central_rank`、`no_central`、`noncentral` 只用标准三公理。非中心型下一步用 $d$ 将 $p,q$ 射影化，取 $e=d/q^4$，核验前六行的约化。
