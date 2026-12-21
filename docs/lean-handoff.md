@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+五变量比较已核验 47 行、左逆和两条较低权重的投影，见 `ThirteenTableApply` 和 `ThirteenPair`。接下来先做局部坐标和 `Good.weighted` 的缩放，再将窗口接入 `Jet.apply_row`。注意 $7b$ 非零余数在此处仍是假设。
+
 指数 13 的五变量截断读取和赋值界已存于 `ThirteenJet` 至 `ThirteenFrame`，`Jet.eval`、`Jet.Control.frame` 仅依赖标准三公理。仍须生成并核验实际系数和投影，先处理 $7b$ 为单位的情形。
 
 指数 13 已经由 `Thirteen.window` 归一化两个乘子。`ThirteenInitial` 的 `Window.integral`、`Window.beta` 和 `Window.poles` 及 `window` 已单独构建并核对标准三公理。详见[分支笔记末段](lean-eleven390.md)。仍须排除指数 7、13。

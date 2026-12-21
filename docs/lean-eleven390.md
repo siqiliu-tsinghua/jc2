@@ -316,3 +316,9 @@ $$
 `ThirteenJet`、`ThirteenJetLayer`、`ThirteenJetRead`、`ThirteenControl` 和 `ThirteenFrame` 已核验。$s,t,a,b,c$ 在这里是五个局部坐标，和 `Window` 的两个乘子分开。权重依次为 $1,1,2,2,2$，用 $140,141,310,316,326$ 对应的指数打包。Lean 核验了七权以内 189 个单项式互不混淆。`Jet.Control.frame` 允许先按七权读取 $7,s^7,t^7$，在 $s,t$ 的缩放余数为零后按四权读取 $b^2$，再在 $b$ 也为零后按六权读取 $a^3,c^3$。`Jet.eval` 把线性误差和截断系数一起读出。
 
 下面是试算方案，仍须核验。先处理 $7b$ 余数非零的窗口，此处 $b$ 指 `Window` 的乘子。取 $L=1+X$，根的五个自由方向为 $X^2L^{38},X^2L^{39},X^2L^{40},X^3L^{40},X^7L^{40}$，固定第 2、3、4、5、7 项。把七权误差、7、第一乘子的倒数和五个坐标一起交给 `Good.weighted`。用前 49 项的四次及五次幂缺项、两组高端前十项及前九项做投影。高端乘上两个乘子的倒数后由低端补偿，第三组因 $7b$ 是单位，在 7 的缩放余数为零后无需保留低端。第 98 项用于最后的 $c^3$。
+
+### 47 维比较矩阵
+
+`python3 -B tools/certificates/generate390_jet.py` 生成 `ThirteenTableData`、`ThirteenTableFront`、`ThirteenTableMiddle`、`ThirteenTableBack`、`ThirteenTableSquare`、`ThirteenTableCube` 和 `ThirteenTableProof`。`ThirteenTable` 定义原行和运算。`ThirteenTableApply`、`ThirteenPair` 已通过构建。生成器只选系数，`Jet.entries` 对 49 组组合从头重算，`Jet.invertible` 验证前 47 行的逆。全部核验在内核中分段完成。
+
+令 $\delta$ 是统一放大因子。前 47 行的列依次为 $7\delta^7,(\delta s)^7,(\delta t)^7$，首组高端第 0、1 项放大 $\delta^7$ 的结果，根的第 6、8 至 48 项相对 `reference` 之差放大 $\delta^7$ 的结果。只要先接上前 37 行，`Jet.seven` 就给出第 0 列为零。由 $7b$ 为单位推得第三组高端放大后为零，再由 `Jet.reading_eq` 接上首组，`Jet.full` 令全部 47 列为零。后两行改用 $\delta^4,\delta^6$，第 1 列依次读 $b^2,a^3$（局部坐标）。还须从特征零的窗口实现这些缩放，另用第 98 项读出 $c^3$。
