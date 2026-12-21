@@ -364,8 +364,10 @@ $$
 F=E_{60}-E_{62}+2E_{63}-3E_{64}+6Y_{54}+4E_{65}+t E_{62},
 $$
 $$
-G=E_{61}-2E_{62}+3E_{63}+3E_{64}+4Y_{54}+(3s+t) E_{62}.
+G=E_{61}-2E_{62}+3E_{63}+3E_{64}+4Y_{54}+5E_{65}+(3s+t) E_{62}.
 $$
 其中 $Y_{54}$ 是首组第 7 行减插值。9 权首项是 $rs$ 乘两个系数，至少一个为单位。再以同一对系数交叉消去 $rs$，12 权给 $r^2$ 乘单位。$j,k$ 随之消失。最后第 98 项要用 $Y_{54}$ 修正 17 权，于 18 权取 $c^3$。第二种方向仍需另行分析。
 
 `ThirteenSevenTableProof`、`ThirteenSevenApply` 已通过。生成器 `tools/certificates/generate390_seven.py` 给出 46 行组合及左逆，`Narrow` 的 112 位分隔由内核逐次核对无进位，构建时峰值约 4981 MiB。`Seven.apply_row` 在给定根、两组响应及第 35 行修正项的读取时得到对应矩阵行为零，`Seven.seven` 用前 37 行读第 0 坐标，`Seven.full` 用全部 46 行。还需给原系数构造这些读取并应用左逆。
+
+`ThirteenSevenPoint` 到 `ThirteenSevenPoles` 已核验。`Seven.original` 令 $D=1$。`Seven.Off` 表示第一或第三种方向，`Seven.poles` 和 `Seven.Off.pair` 分别给出两个极及首组两项之和非零。`Seven.scale` 同时放大 52 项。`Seven.upper` 已接回原系数，得到 $x_0=x_1=t=0$、第 35 行多项式为零，$x_7$ 至 $x_{48}$ 全为零。$s,t,a,b,c$ 是 $x_2$ 至 $x_6$，$j,k,r$ 是 $x_{49},x_{50},x_{51}$。接下来处理低权，注意 $G$ 也含 $5E_{65}$，已更正上面的试算式。
