@@ -126,3 +126,5 @@ $$
 
 - 设 $A=1+X$，取 $s,t$ 为小参数。在指数 3 型取参考式 $h=A^{13}+sX^2A^{11}+tX^7A^{13}+5t^2X^{14}A^{13}$，$v=1+4s,z=2+2s,c=4+3s,e=0$。指数 17 型取 $s=0$，参考式 $h=A^{41}+tX^7A^{34}+5t^2X^{14}A^{27}$，四个标量的常项相同。这里每个整系数先取模 7 的最小非负代表，$h_7$ 决定 $t$，指数 3 型的 $h_2$ 决定 $s$。
 - 把 $7,s^2,st,t^3$ 连同 $h_2$ 到 $h_{48}$ 及四个标量与参考式之差这 55 个量作射影化。`TangentPack`、`TangentLayer`、`TangentTest` 已核验这套加减乘法和满秩判据。每次运算保留常数、$s,t,t^2$ 的系数及余项在共同尺度下的初式。`TangentRows`、`TangentTable` 构造了 26 行四次幂、21 行五次幂、1 行均值、10 行第二方程和 9 行第三方程。指数 3 型再固定第 4、9 个坐标，指数 17 型固定第 1、9、2 个坐标（从 0 数起）。`TangentThree`、`TangentSeventeen` 各选出 55 行，内核核对行的全部系数及左逆乘积，得到两个 `trivial_kernel` 定理。待接上原方程。
+
+- `TangentRules` 已证明 67 行运算同时保持剩余映射和两参数初式。`TangentCompare` 的 `Tangent.Normal.impossible` 已证明归一化方程组矛盾。归一化条件为 $h_0=1,h_1=6,u=1$，$h$ 的 49 个系数余数取自 `seed`，$v,z,c,e$ 的余数为 $1,2,4,0$，且 `rows h.coeff 1 v z c e` 的前 67 项为零。这里 $s=h_2-1$ 或 0，$t=h_7-1$ 或 $h_7-5$。`Good.weighted` 对 `errors` 给出非零余数向量，两个 `trivial_kernel` 将其消去。剩余目标是从 `Lifted` 的两型导出 `Normal`。
