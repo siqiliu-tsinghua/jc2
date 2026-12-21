@@ -132,3 +132,5 @@ $$
 ## 七重位接入三层方程
 
 [Leading](../J2/TwentyFour396/Leading.lean) 的 `Stage.childFace` 把两张表乘以非零常数 $\alpha,\gamma$ 后得到三旋子表。取 $\mu=\alpha(ea^9)^{-3}$、$\nu=\gamma(ea^9)^{-4}$ 后 $T=0$ 的首项符合要求。[Descent](../J2/TwentyFour396/Descent.lean) 用首项可逆把界传回。代 $Z=z+u$、$T=\tau Z$、$\epsilon=Z^3/a-1+hT+DT^2$ 后，$z^3=a$ 时两坐标的首项是 $z\tau,3z^2u/a$。[Heavy](../J2/TwentyFour396/Heavy.lean) 已把七重位处的界、首项、源及非零性合并为 `prepared_layers`，对任意 $h,D$ 得到 `Layers`。编译和公理复核通过。
+
+[Light](../J2/TwentyFour396/Light.lean) 用斜率 $8/3$ 的强制路径取三旋轻位 $z^3=aw$ 处前两项 $u,v$。在 $(T,\epsilon)$ 坐标里相应平移为 $w-1+AT+BT^2$，$A=h+3zu/a,\ B=D+3v/a$。平移后 $3i+8j\ge24$。在零位按 $-1+hT+DT^2$ 平移也有同一界。两处已编译和复核公理。随后把界沿 $T=\epsilon^3 t$ 转到缩放后的表，构造模 $t^6$ 的立方根。

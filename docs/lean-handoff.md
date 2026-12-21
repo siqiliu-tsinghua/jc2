@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [prepared_light、Span.zero_site](../J2/TwentyFour396/Light.lean) 已给出轻位和零位平移后的 `3i+8j ≥ 24`。公理复核通过。下一步在 `T = ε³t` 后构造模 `t⁶` 的立方根，并读取零位两项接触。
 - 第 30 条的 [prepared_layers](../J2/TwentyFour396/Heavy.lean) 已从三旋子表、七重位及两张原表的支撑界和雅可比源得到前三层方程，允许任意平移参数 `h,D`。已复核公理。下一步是轻位与零位、截断立方根和远端、有限轴的次数界，详见[工作笔记](lean-twentyfour396.md)。
 - 第 30 条的 [Stage.spans 与 Span.cover](../J2/TwentyFour396/Raw.lean)、[panel_source](../J2/TwentyFour396/Source.lean)、[read_layers](../J2/TwentyFour396/LayerRead.lean) 已通过编译与公理复核。已从换元后的源、首项和七重位支撑界推出 `Layers`，下一步从实际路径读出首项和七重位斜率。
 - 第 30 条的 [Stage.far](../J2/TwentyFour396/Far.lean) 已给出共同的平移 $r$、两表横向次数界 27、36 和小表在无穷远处的三种形态。三个模块的编译和公理检查通过。接下来做 $t=1/x$ 与 $u=T^3t$ 的换元，提取七重位、轻位和有限轴信息，详见[笔记](lean-twentyfour396.md)。
