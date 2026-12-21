@@ -503,3 +503,7 @@ $$
 [ShortSplit](../J2/ThreeNinetyOne/Eleven/ShortSplit.lean) 的 `prepare` 先按剩余根 $-1$ 提取七次因子，再通过一个约化为 1 的膨胀使其首项和常数项均为 1，保持 $U,V,Z$。此后才用 `source` 和 `choose`。记 $f=rt$，外因子 $r$ 余 $1+X^7$，内因子 $t$ 余 1，$t(\delta X)$ 余 $P$。`Source.full` 将四次幂的相等延至模 $X^{55}$，[ShortRoots](../J2/ThreeNinetyOne/Eleven/ShortRoots.lean) 的 `Split.roots` 给出 $l^4=r,w^4=t,h=lw$（均模 $X^{55}$），$w(\delta X)$ 整且其余式 $H$ 满足 $H^4=P$ 模 $X^{55}$。3241 项构建及三处公理检查通过。
 
 下一步在 7 及 $r_1/4,\ldots,r_6/4$ 的尺度计算 $l$ 的一阶偏差。以 $S=(1+X^7)^2$ 为基点。对任一系数表达式 $T$，$T(lw,v,z)-T(Sw,v,z)$ 的一阶余数等于 $T(l,0,0)-T(S,0,0)$ 的一阶余数（$w$ 余 1，$v,z$ 余 0，验证第二响应高端时不涉及 $v,z$）。高端用 $S^7$ 在 49 项内除常数外均有因子 7，与 $w_j$ 带 $\delta^{-j}$。
+
+### 外因子的响应表
+
+[ShortEdge](../J2/ThreeNinetyOne/Eleven/ShortEdge.lean) 以 1、37、29、28、42、42、28 作七倍项提升，四次方在模 $49,X^{49}$ 下是 $1+X^7$。记 $x_0=\overline{7d}$，$x_i=\overline{dr_i/4}$（$1\le i\le6$），$d$ 为任意使上述数整的乘子。`Edge.Bound` 只记录整性及余数，不要求非零。[ShortEdgeRead](../J2/ThreeNinetyOne/Eleven/ShortEdgeRead.lean) 和 [ShortEdgeRows](../J2/ThreeNinetyOne/Eleven/ShortEdgeRows.lean) 的 `Edge.root`、`Edge.rows` 已证明 $l$ 的前 49 项符合输入表以及四组输出表 `y₂, y₃, a₂, a₃`，分别对应 $d$ 乘 $\mathrm{high}_2,\mathrm{high}_3,6\mathrm{low}_2,2\mathrm{low}_3$。低端此处用 $u=1,v=z=0$。3244 项构建和两处公理检查通过。
