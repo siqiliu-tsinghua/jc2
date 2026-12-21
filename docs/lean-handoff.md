@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 的双极点已推进到 [`Dual.Far.Frame.slopes`](../J2/ThreeNinetyOne/Eleven/ThirteenDualFarSlopes.lean)，剩下两种倒数比例，下一步用第 42、43、51 行的下一阶项排除。3232 项构建和公理检查通过。
+
 指数 13 的双极点情形已有 [`Dual.Stage.not_bounded`](../J2/ThreeNinetyOne/Eleven/ThirteenDualQuartics.lean)，排除两个倒数乘 $δ^2$ 都整的情况。3227 项构建与标准三公理检查通过。下一步按[第 11 条笔记末尾](lean-eleven390.md)对至少一个不整的情形分两次读首项。
 
 390.11 的 `Dual.Stage.axis` 在两个倒数乘 $δ^2$ 均整时把根的方向约束为第二轴，继续做该轴加权放大。见分支笔记末尾。
