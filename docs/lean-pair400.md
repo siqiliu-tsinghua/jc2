@@ -14,6 +14,7 @@
 - [Resolution](../J2/Pair400/Resolution.lean) 已从归一化的 `Angle` 导出首修正、第二修正和方差恒等式。平移为 $H_0=H+3(7a^2/5)qf$，$I_0=I+4(7a^2/5)qg$。220 次的 `LocalFrame` 抽出不需要 `Physical` 的公共部分，原有 `Frame` 保留物理条件。`TwoTwenty.End` 的 2771 项构建及 `TwoTwenty.exclude` 独立公理检查已通过。
 - [Compare](../J2/Pair400/Compare.lean) 的 `J2.Pair400.compare` 已证明第 3、4 步。在两端 `Angle` 和 `Prefix` 成立、$a^7J=b^7J'$ 的条件下得到 $a=b,f=f',F=F',H=H'$。第二修正系数是 $-50(ab+7a^2/5)$。现在缺第 1、2 步的几何输入与第 5 步的回代。
 - 无穷远处的公共平移已由 [Distant](../J2/Pair400/Distant.lean)、[Unsplit](../J2/Pair400/Unsplit.lean) 和 [Far](../J2/Pair400/Far.lean) 核验。保留两端距离 $d\ne0$，在第一端取 $U=x^{15}P(x,Y/x^5)$、$V=x^{20}Q(x,Y/x^5)$，源为 $Jx^{31}$。`Outward.obtain_outer` 先取零常数平移 $b$ 把 $(1,6)$ 的上界降至 $(1,4)$ 的 $255,340$，再在反转后以同一 $p$ 得到 `Deep 8 240` 和 `Deep 8 320`。若在斜率 $0<a/b<8$ 提前分裂，两种整除条件先迫使每个正重数均为 15，再得 $2(8b-a)\mid a$。此时 $b\nmid 2a$，稀疏性强迫有根重数至多 10，矛盾。下一步用第二端的整除性把两个因子一起清掉，构造 $T^{15}P(x,(Y+\Phi)/T^5)$ 和 $T^{20}Q(x,(Y+\Phi)/T^5)$，$T=x(x-d)$，总次数界应为 30 和 40。
+- [Clear](../J2/Pair400/Clear.lean) 已用两个互素因子合成 `Raised (X*(X-C d)) n P R`，也即 $R(x,T^5Y)=T^n P(x,Y)$。在 [Reverse](../J2/Pair400/Reverse.lean) 中，乘上第二端因子后，外权从 $(1,4)$ 变到 $(1,9)$，反转后第二端因子变为 $1-dX$。其常数项为 1，故可以传递八阶界。[Shear](../J2/Pair400/Shear.lean) 的 `Outward.small` 用一次公共平移把总次数降到 $30,40$，尚可再加线性多项式匹配两端中心。
 
 ## 主线接入方案
 
