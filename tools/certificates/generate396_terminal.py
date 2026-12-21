@@ -4,6 +4,13 @@ Generate Lean kernel proofs for both charts of F_1.  Only the particular
 nonzero label F_7 is cancelled.  All monomials are prime products.
 """
 from pathlib import Path
+from functools import lru_cache
+from heapq import heappush, heappop, heapify
+from math import prod
+import flint
+from macaulay import monomials
+from modular import clean
+from packed import encode
 from linear import combine, lean_list, literal
 from reduction import PRIMES
 import generate200 as series
@@ -132,6 +139,273 @@ def nonzero():
     save("SevenNonzero", text)
 
 
+def saturation():
+    # Expand the multipliers in homogeneous coordinates, then put F_1 = 1.
+    prime = series.P
+    try:
+        series.P = P
+        homogeneous = series.power(4, 15)[10:]
+    finally:
+        series.P = prime
+    rows = [set_first(row, 1) for row in homogeneous]
+    steps = []
+    for k, row, sol in saturate.search(homogeneous, F, P, 23, drops=23):
+        assert k == H
+        expr = [(j, m // (m & -m), c) for j, m, c in sol]
+        steps.append((k, set_first(row, 1), expr))
+    return rows, steps
+
+
+def emit_saturation(rows, steps):
+    mod = "J2.TwentyFour396.SevenJets"
+    imports, body = saturate.lean_cancellations(rows, steps, P, mod, "initial", None)
+    cut = body.index("def row14 : Check.Sum")
+    text = header("Thirteen cancellations on the normalized plate",
+                  ("public import " + mod + "\n" + imports).rstrip())
+    text += FRAME + "def initial := gaps atOne\n\n" + body[:cut]
+    save("SevenDrops", text)
+    text = header("Ten more relations for the multiplication table",
+                  ("public import " + NS + "Drops\n" + imports.replace(mod, NS + "Drops")).rstrip())
+    save("SevenRelations", text + FRAME + body[cut:])
+
+
+@lru_cache(None)
+def order(m):
+    exps = []
+    for p in F[1:]:
+        i = 0
+        while m % p == 0:
+            m //= p
+            i += 1
+        exps.append(i)
+    assert m == 1
+    return (sum(j*t for j, t in enumerate(exps, 2)), *[-i for i in exps[::-1]])
+
+
+def degree(row):
+    return max(order(m)[0] for m in row)
+
+
+
+class Triangle:
+    """Stop reducing at the first unclaimed leading term to keep the proofs short."""
+
+    def __init__(self):
+        self.basis = {}
+
+    def reduce(self, row, co=None):
+        co = {} if co is None else co
+        for m in sorted(self.basis, key=order, reverse=True):
+            if (t := row.get(m, 0)) % P:
+                q, v = self.basis[m]
+                combine(row, -t%P, q)
+                combine(co, -t%P, v)
+        return clean(row,P), clean(co,P)
+
+    def insert(self, row, co):
+        while row:
+            m = max(row, key=order)
+            t = row[m]%P
+            if not t:
+                del row[m]
+            elif m in self.basis:
+                q, v = self.basis[m]
+                combine(row, -t, q)
+                combine(co, -t, v)
+                row.pop(m, None)
+            else:
+                a = pow(t,-1,P)
+                self.basis[m] = clean({n:r*a for n,r in row.items()}, P), clean({n:r*a for n,r in co.items()},P)
+                return m
+
+
+class Proof:
+    def __init__(self, rows, drops):
+        self.rows = rows + [q for _, q, _ in drops]
+        self.size = len(self.rows)
+        self.certs = []
+
+    def append(self, expr, expected=None):
+        expr = clean(expr, P)
+        if sum(len(self.rows[j]) for j, m in expr) > 7200:
+            parts = {}
+            keys = list(expr)
+            for chunk in saturate.chunks(keys, 28):
+                parts[self.append({key: expr[key] for key in chunk}), 1] = 1
+            expr = parts
+        total = {}
+        for (j, m), t in expr.items():
+            combine(total, t, {k*m: v for k, v in self.rows[j].items()})
+        if expected is None:
+            expected = clean(total, P)
+        assert clean(total, P) == clean(expected, P)
+        i = len(self.rows)
+        self.rows.append(expected)
+        self.certs.append(expr)
+        return i
+
+    def compress(self, targets):
+        # Retain only the rows used in the six output identities.  The
+        # original six gaps are in order under the 23 most recent drops.
+        needed = set(targets)
+        for j in reversed(range(self.size, len(self.rows))):
+            if j in needed:
+                needed.update(i for i, _ in self.certs[j-self.size])
+        refs = {i: self.size-6+i if i < 6 else self.size-1-i for i in range(self.size)}
+        sizes = list(map(len, self.rows))
+        result = []
+        costs = []
+        for j, co in enumerate(self.certs, self.size):
+            if j not in needed:
+                continue
+            costs.append(sum(sizes[i] for i, _ in co))
+            expr = sorted((refs[i]+len(result), m, t) for (i, m), t in co.items())
+            result.append((0, self.rows[j], expr))
+            refs[j] = -len(result)
+        assert all(refs[j]+len(result) == i for i, j in enumerate(reversed(targets)))
+        return result, costs
+
+
+def multiplication(s, cap=20):
+    # A span closed under multiplication by B=F_2 suffices.  No assertion
+    # of completeness of the resulting basis is needed by the proof.
+    cols = sorted((prod(k**w for k, w in zip(F[1:], exps))
+                   for i in range(cap+1) for exps in monomials(i, (2,3,4,5,6,7))),
+                  key=order, reverse=True)
+    queue = [(degree(row), j, 1) for j, row in enumerate(s.rows)]
+    heapify(queue)
+    span = Triangle()
+    while queue:
+        _, j, m = heappop(queue)
+        k = span.insert({u*m:t for u, t in s.rows[j].items()}, {(j,m):1})
+        if k is None:
+            continue
+        row, co = span.basis[k]
+        ref = s.append(co, row)
+        span.basis[k] = row, {(ref,1):1}
+        for v in F[1:]:
+            n = degree(row)+order(v)[0]
+            if n <= cap:
+                heappush(queue, (n, ref, v))
+    basis = [m for m in reversed(cols) if m not in span.basis]
+    assert len(basis) == 56
+    matrix = {}
+    for k in basis:
+        r, co = span.reduce({B*k:1})
+        assert not set(r)-set(basis)
+        q = dict(r)
+        combine(q, -1, {B*k:1})
+        matrix[k] = (r, s.append(co, clean(q,P)) if co else None)
+    return basis, matrix
+
+
+def affine(s):
+    basis, matrix = multiplication(s)
+    vec, prev = {1:1}, None
+    powers = [(vec, prev)]
+    for i in range(56):
+        h, co = {}, {}
+        if prev is not None:
+            co[prev,B] = 1
+        for k, v in vec.items():
+            r, j = matrix[k]
+            combine(h, v, r)
+            if j is not None:
+                co[j,1] = v
+        vec = clean(h, P)
+        combine(h, -1, {B**(i+1):1})
+        prev = s.append(co, clean(h,P)) if co else None
+        powers.append((vec, prev))
+
+    def coordinates(r):
+        assert not set(r)-set(basis)
+        return [r.get(k,0) for k in basis]
+
+    inv = flint.nmod_mat([coordinates(r) for r, _ in powers[:56]], P).inv()
+    codes, targets = [], []
+    for i, row in enumerate(power(1, 1, 5)):
+        # The last five targets are digits(B) - [t^i] F^(1/3).
+        # The first is the monic annihilating polynomial of B.
+        r = row if i else powers[56][0]
+        a = flint.nmod_mat([coordinates(r)], P)*inv
+        co = {} if i else {(powers[56][1],1):-1}
+        h = {}
+        for j, t in enumerate(a.entries()):
+            if t:
+                c = int(t) if i else (-int(t)) % P
+                h[B**j] = c
+                if powers[j][1] is not None:
+                    co[powers[j][1],1] = -c
+        if not i:
+            h[B**56] = 1
+        codes.append(encode([h.get(B**j,0) for j in range(57)]))
+        if i:
+            combine(h, -1, row)
+        targets.append(s.append(co, h))
+    steps, costs = s.compress(targets)
+    return codes, steps, costs
+
+
+def emit_affine(codes, steps, costs):
+    batches = []
+    block, cost = [], 0
+    for (n, row, sol), work in zip(steps, costs):
+        assert n == 0
+        if block and (len(block) >= 12 or work + cost > 7500):
+            batches.append(block)
+            block, cost = [], 0
+        block.append((row, saturate.chunks(saturate.chunks(sol, 6), 6)))
+        cost += work
+    batches.append(block)
+    text = header("Echelon steps for the normalized terminal plate",
+                  "public import J2.TwentyFour396.SevenRelations\n"
+                  "public import J2.TwentyFour396.SevenBatch")
+    text += FRAME
+    prev, proof = "db23", "step23"
+    for i, block in enumerate(batches, 1):
+        if i == 1+len(batches)//2:
+            save("SevenMatrix", text)
+            text = header("Powers of the parameter and the five cube-root coefficients",
+                          "public import J2.TwentyFour396.SevenMatrix\n"
+                          "public import J2.Check.Packed")
+            text += FRAME
+        name = f"table{i}"
+        text += f"""def {name}Steps : Block := {lean_list(block)}
+
+def {name} := extend {prev} {name}Steps
+
+theorem {name}_ok : verify {prev} {name}Steps = true := by decide +kernel
+
+theorem {name}_zero (hn : value σ 17 ≠ 0) (he : Zeroes σ initial) : Zeroes σ {name} :=
+  verify_ok ({proof} hn he) {name}_ok
+
+"""
+        proof = name+"_zero"
+        prev = name
+    text += f"""def relation : ℕ := {codes[0]}
+
+def cube : ℕ → ℕ
+  | 0 => 1
+"""
+    for i, c in enumerate(codes[1:],1):
+        text += f"  | {i} => {c}\n"
+    text += f"""  | _ => 0
+
+def result (i : ℕ) := add (Packed.digits 3 64 (cube i)) (times (1,-1) (atRoot i))
+
+def outputs := [result 5,result 4,result 3,result 2,result 1,Packed.digits 3 64 relation]
+
+theorem table (hn : value σ 17 ≠ 0) (he : Zeroes σ initial) : Zeroes σ outputs := by
+  rw [← show {prev}.take 6 = outputs by decide +kernel]
+  exact ({proof} hn he).take 6
+
+"""
+    save("SevenPowers", text)
+
+
 if __name__ == "__main__":
     jets()
     nonzero()
+    rows, drops = saturation()
+    emit_saturation(rows, drops)
+    emit_affine(*affine(Proof(rows, drops)))

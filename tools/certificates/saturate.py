@@ -12,11 +12,12 @@ from linear import combine, grouped_cuts, lean_list, literal
 from macaulay import monomials
 
 
-def search(inputs, variables, prime, cap, *, eliminated=()):
+def search(inputs, variables, prime, cap, *, eliminated=(), drops=None):
     """Each input maps a product of prime labels to its integral coefficient.
 
     Omit variables already solved for, keeping the original weights and period.
-    The final variable is still the one that is cancelled.
+    The final variable is still the one that is cancelled. If drops is
+    given, return the first such weight drops instead of looking for a unit.
     """
     period = len(variables)
     weights = tuple(i for i in range(1, period) if i not in eliminated)
@@ -58,6 +59,7 @@ def search(inputs, variables, prime, cap, *, eliminated=()):
         polys.append(row)
 
     pivots, rows, history = {}, [], []
+    targets = set()
     while any(levels):
         degree = next(i for i, level in enumerate(levels) if level)
         src, var = levels[degree].popleft()
@@ -85,15 +87,23 @@ def search(inputs, variables, prime, cap, *, eliminated=()):
         pivots[lead] = idx
         rows.append({k: a*scale % prime for k, a in row.items()})
         history.append((degree, src, var, used, scale))
-        if lead == (0, 0):
-            break
+        if drops is None:
+            if lead == (0, 0):
+                targets.add(idx)
+                break
+        elif degree > lead[0]:
+            targets.add(idx)
+            if len(targets) == drops:
+                break
         for j, w in enumerate(weights):
             if lead[0]+w <= cap:
                 levels[lead[0]+w].append((idx, j))
     else:
+        if drops is not None:
+            raise ArithmeticError("Not enough weight drops in this degree range")
         raise ArithmeticError("No unit in this degree range")
 
-    needed = {len(rows)-1}
+    needed = targets.copy()
     for i in reversed(range(len(rows))):
         if i in needed:
             _, src, _, used, _ = history[i]
@@ -138,7 +148,10 @@ def search(inputs, variables, prime, cap, *, eliminated=()):
             combine(total, c, {v*m: a for m, a in full[j].items()})
         assert all(a % prime == 0 for a in total.values())
         steps.append((k, full[t], proof))
-    assert full[-1] == {1: 1}
+    if drops is None:
+        assert full[-1] == {1: 1}
+    else:
+        assert len(steps) == drops
     return steps
 
 
@@ -179,6 +192,8 @@ theorem step{i} (hx : value σ {x} ≠ 0) (h : Zeroes σ {source}) : Zeroes σ d
 """
         sizes.insert(0, len(row))
         prev, proof = f'db{i}', f'(step{i} hx h)'
+    if conclusion is None:
+        return imports, out
     out += f"""theorem {conclusion} (hx : value σ {x} ≠ 0) (h : Zeroes σ {source}) : False :=
   Zeroes.impossible {proof}
 

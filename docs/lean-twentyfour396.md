@@ -86,3 +86,7 @@ $$
 ## 七次末表的两个分支
 
 [SevenRead](../J2/TwentyFour396/SevenRead.lean) 中 `Plate.first` 由七次项非零和六个缺项推出一次项非零。`Seven.one` 与 `Seven.root` 读出一次项归一为 1 时的缺项和根的前六项。证书由 [generate396_terminal.py](../tools/certificates/generate396_terminal.py) 生成（需要 python-flint），`SevenJets` 复算欧拉递推，`SevenNonzero` 核验一次项为 0 时的 17 步消去。三个模块和公理检查已通过。
+
+## 已核验 56 次参数关系
+
+[SevenParameter](../J2/TwentyFour396/SevenParameter.lean) 的 `Seven.parameter` 从归一化的 `Plate` 得到 $t=F_2$ 的首一 56 次关系与 $Y_1,\ldots,Y_5$ 关于 $t$ 的表达式。`SevenDrops`、`SevenRelations` 共核验 23 次利用 $F_7\ne0$ 的约消。`SevenBatch`、`SevenMatrix`、`SevenPowers` 分块核验由此推出的线性组合，包括 $F_2$ 的乘法和各次幂。结论只需这些关系成立，不用断言存在 56 个不同解。公理复核通过。`SevenCheck` 为后续乘积保留 128 个数位，已核验。下一步从 `Live` 读出七行整数系数，按 $(z,u)=(z,1)$ 和 $(1,0)$ 分别消元。
