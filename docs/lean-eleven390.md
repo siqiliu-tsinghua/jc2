@@ -304,3 +304,9 @@ $$
 $$
 
 这是 `Thirteen.Setup.extra`。它在消元中可用于约束 $X^7$ 的微扰。
+
+### 指数 13 的两个乘子
+
+[ThirteenScale](../J2/ThreeNinetyOne/Eleven/ThirteenScale.lean) 的 `Thirteen.window` 从 `Setup` 取 $u=dp,v=dq$，记 $p,q,d,z$ 的余数为 $A,B,D,Z$。$A,B$ 不全为零，$D,Z$ 不全为零。保留原来的 `Setup`，把乘子换成 $a=u^2c,b=u^3e/d$，低端换成 `small2,small3`。前十项和前九项分别等于 $a,b$ 乘以各自的高端，后六项仍由 `combine` 联系。
+
+[ThirteenHigh](../J2/ThreeNinetyOne/Eleven/ThirteenHigh.lean) 核验 16 项和 15 项高端的余数全为零。第三组第 1 项（从 0 起算）等于 7 乘余数为 2 的整元。[ThirteenInitial](../J2/ThreeNinetyOne/Eleven/ThirteenInitial.lean) 中 `Window.beta` 得 $7b$ 的余数为 $-(3A+2B)Z$。`Window.integral` 由首两行推出若 $a$ 为整元，则 $D\ne0,A=B,Z=0$。`Window.poles` 给出 $(3A+2B)Z\ne0$ 时两乘子均有极。下一步结合余下低阶响应和均值方程，再在退化处比较高阶项。

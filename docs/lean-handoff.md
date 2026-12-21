@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 13 已经由 `Thirteen.window` 归一化两个乘子。`ThirteenInitial` 的 `Window.integral`、`Window.beta` 和 `Window.poles` 及 `window` 已单独构建并核对标准三公理。详见[分支笔记末段](lean-eleven390.md)。仍须排除指数 7、13。
+
 `Thirteen98`、`ThirteenRoot` 和 `Thirteen.setup` 已通过受限构建及公理检查，取得指数 13 的 55 项根形和第 98 项恒等式。初步试算中 $A=1+X$，当两列高项同时消失且 $h_1$ 固定时，根的一阶自由方向为 $A^{38}X^2,A^{39}X^2,A^{40}X^2,A^{40}X^3,A^{40}X^7$。第 98 格对最后一种微扰出现非零三次项。下一步要先证明两个乘子的界，处理低端响应退化的例外。
 
 已排除指数 21。`SepticTwo` 构建通过（3149 项），`Septic.Deep.impossible`、`Lifted.no_twenty_one`、`Conditions.two_shapes` 只用标准三公理。第 11 条还剩指数 7 和 13，尚不能合并 391 次。下一步先看指数 13，可复用 `Septic.simultaneous`、`TangentRows`、`Cut.coordinates`。原稿 §5.79 附加了较早系数消失的条件，引用前先核对现有假设。
