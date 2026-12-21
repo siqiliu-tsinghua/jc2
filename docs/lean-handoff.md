@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+第 11 条已排除，390–391 次的 15 条均已通过。`ShortFinish` 用 $F_6=F_1-F_2-F_5$ 及 $x_0=2F_0+F_1+3F_3+3F_5-F_7$ 得出 $1=0$。`ShortEliminate` 接回 `Conditions`，`Eleven.Last` 对外仅导入 `Path.Witness`，防止 `Local.Beyond` 和 `Local.Outward` 公开的 `Tall.right_rotate` 冲突。已核验 `Short.Profile.impossible`、`Lifted.no_seven`、`Conditions.impossible` 和 `J2.ThreeNinetyOne.track11` 均只用标准三公理。下文按时间倒序保留各次推导记录。
+
 七次幂的第三响应高列已通过 `ShortUpper` 增量构建，`Short.Fine.sample.outer_linear`、`Short.Profile.direction`、`Short.Sixth.upper`、`Short.Sixth.columns` 均仅用标准三公理。接下来用中列确定第三响应公因子的缩放，再用两侧列和八行变分表消元。
 
 指数 7 的 [`Short.Fine.refined`](../J2/ThreeNinetyOne/Eleven/ShortRefined.lean) 证得按速度幂缩放后的前五项和间距可在 7 的尺度比较。增量构建 3293 项和四个关键定理的公理检查通过。余下需要控制第三响应的三个高列，才能使用已经核验的八行表。详细接手位置在[分支记录末尾](lean-eleven390.md)。

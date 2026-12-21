@@ -1,6 +1,6 @@
 # 390 次第 11 条的两组尾项
 
-目标是排除 [390–391 次表](../J2/ThreeNinetyOne/Table.lean)第 11 条，较小次数 312，较大次数 390。所有下列 Lean 模块均在 [ThreeNinetyOne/Eleven](../J2/ThreeNinetyOne/Eleven) 中。原稿 §5.78 至 §5.81 分别讨论不同首移。Lean 的局部假设把晚分裂和未分裂放在同一个方程组中，目前只剩指数 7 的余型，见 [ThirteenOne](../J2/ThreeNinetyOne/Eleven/ThirteenOne.lean) 中的 `Conditions.one_shape`。
+已排除 [390–391 次表](../J2/ThreeNinetyOne/Table.lean)第 11 条，较小次数 312，较大次数 390。所有下列 Lean 模块均在 [ThreeNinetyOne/Eleven](../J2/ThreeNinetyOne/Eleven) 中。原稿 §5.78 至 §5.81 分别讨论不同首移。Lean 的局部假设把晚分裂和未分裂放在同一个方程组中，[ThirteenOne](../J2/ThreeNinetyOne/Eleven/ThirteenOne.lean) 将问题化到指数 7，[ShortFinish](../J2/ThreeNinetyOne/Eleven/ShortFinish.lean) 排除该余型。结论见 [`J2.ThreeNinetyOne.track11`](../J2/ThreeNinetyOne/Eleven/Last.lean)。
 
 ## 从路径到四次式
 
@@ -559,3 +559,11 @@ $$
 [ShortLinear](../J2/ThreeNinetyOne/Eleven/ShortLinear.lean) 把任意满足 $7d$ 剩余为零的缩放因子用于前三项的三角关系，得到外根一次项除以 $7v$ 仍整，且 $v^{-1}h_1\equiv 2\beta\pmod 7$。[ShortSupport](../J2/ThreeNinetyOne/Eleven/ShortSupport.lean) 到 [ShortFlow](../J2/ThreeNinetyOne/Eleven/ShortFlow.lean) 把外根的径向导数和内根的修正导数相加，经乘积法则得到原根的微分方程。在下标模 7 余 1 的位置，除以 7 后仍含因子 $v$。
 
 [ShortSixth](../J2/ThreeNinetyOne/Eleven/ShortSixth.lean) 对六次幂应用同一方程，读取第 34、35、36 项。[ShortUpper](../J2/ThreeNinetyOne/Eleven/ShortUpper.lean) 的 `Short.Sixth.columns` 给出 $H_i=\operatorname{high3}(h,i)$ 的三个界，$H_0/7$ 整，$H_1/7$ 剩余为 5，$H_2/(7v)$ 整。
+
+### 七次幂的消元和第 11 条的结论
+
+记八行变分表的行值为 $F_0,\ldots,F_7$，坐标为 $x_0,\ldots,x_6$。已知 $x_0=1$ 且 $F_0,\ldots,F_3$ 均为零。令 $a=2\cdot31\cdot32\cdot33\,e/v^4$。由第三响应的中列，$a$ 整且剩余为 $F_6/5$。低列给出 $F_5$ 是 $avH_0/7$ 的剩余，所以 $F_5=0$。在特征 7 下，$F_6=F_1-F_2-F_5=0$，因此 $a$ 的剩余为零。高列给出 $F_7$ 是 $aH_2/(7v)$ 的剩余，因而也为零。最后
+
+$$x_0=2F_0+F_1+3F_3+3F_5-F_7=0,$$
+
+与归一化矛盾。两条行关系和上述消元都在 [ShortFinish](../J2/ThreeNinetyOne/Eleven/ShortFinish.lean) 中核验。[ShortEliminate](../J2/ThreeNinetyOne/Eleven/ShortEliminate.lean) 将最后一种余型的矛盾接回两组响应与均值方程，[Last](../J2/ThreeNinetyOne/Eleven/Last.lean) 的 `J2.ThreeNinetyOne.track11` 从原始路径直接推出 `False`。
