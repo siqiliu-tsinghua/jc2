@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+390 第 11 条，`Thirteen.Setup.diagonal` 已排除指数 13 的第一、第三种方向，只剩 $U=V\ne0,Z=0$。`ThirteenDiagonal` 构建及三项标准公理检查通过。第 98 项的 18 权证书、生成命令及等速方向试算见[分支笔记](lean-eleven390.md)。指数 7 和 396 次第 30 条也仍未排除。
+
 指数 13 的第一、第三种方向，`ThirteenSevenOnly` 已核验只余 $c\ne0$，`Seven.mixed`、`Seven.reduce`、`Residual.vanish`、`Seven.only_c` 均只依赖三项标准公理。接下来用分段刷新和第 98 项在 18 权消去 $c$。
 
 指数 13 七坐标的四个低权组合、每组三次式的六个取值及插值证明已核验，见 `ThirteenSevenForms` 到 `ThirteenSevenCubic`。下一步接回 `Window.link`，先消两个平方再消去共同的 $rs$。完整次数仍为 389。

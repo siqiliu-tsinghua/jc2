@@ -375,3 +375,9 @@ $$
 `ThirteenSevenQuiet`、`ThirteenSevenRows`、`ThirteenSevenForms`、`ThirteenSevenSquares`、`ThirteenSevenLinear`、`ThirteenSevenCubic` 已通过。`Form.squareA`、`squareB`、`first`、`second` 依次在 8、10、12、12 权给四个组合，9 号位置表示 $Y=\mathrm{high2}_7+2\mathrm{high2}_0$。前两组直接用第 62、64 行，后两组把第 57–59 行的常数和一次修正一起列入 `plan`。每组低端先去掉分母 $31\cdot32\cdot33$，在 $(1,0,0),(0,1,0),(1,1,0),(1,2,0),(1,0,1),(0,1,1)$ 处减去 $s$ 的一次项并读取权重比高端少 6 的项。`Cubic.measured` 配合 `Cubic.interpolate` 从六个值重建两倍低端，恰有 $2\cdot31\cdot32\cdot33\equiv1\pmod7$。四个 `Verified` 均只依赖 propext。待用 `read_high`、`read_low` 以及 `Window.link` 合成真正的缩放等式。
 
 `ThirteenSevenInterpolate` 到 `ThirteenSevenOnly` 已通过。`Seven.mixed` 得到 $\delta^{w+6}sb^{-1}\alpha$ 的余数为 `Form.value`，这里 $b$ 是 `Window` 的第三组乘子。`Seven.reduce` 先取 9 权，再在 12 权交叉消去同一项，`Residual.vanish` 和 `Seven.only_c` 证明两个方向放大后只能剩下 $c\ne0$。上述主要引理均已查三项标准公理。第 98 项的试算中 17 权正好是 $(-2c-2k+3s^2+st)Y_{54}$，减去该项后 18 权在其余坐标为零时给 $-c^3$。下一步用 `Seven.Quiet` 核验此式。
+
+### 指数 13 只剩等速方向
+
+[ThirteenDiagonal](../J2/ThreeNinetyOne/Eleven/ThirteenDiagonal.lean) 已通过。重建中间证书用 `python3 -B tools/certificates/generate390_seven98.py`。前 151 项是 $f,g,g^7$ 和 $X^{-49}(f^5-g^4)$ 的系数。第 98 项的两个部分以及 $Y_{54}$ 分开核验，最后重新组合。核验过程中只保留权不超过 18 的 265 个单项式。合并计算曾触发启动器 5120 MiB 保护，拆开后的 `ThirteenSevenExtraProof` 峰值约 3162 MiB。由 `Seven.corrected` 得到 $6c^3=0$，与 `Seven.only_c` 矛盾。定理 `Thirteen.Setup.diagonal` 现从 `Setup` 推出 $U\ne 0,U=V,Z=0$。共 3162 个构建任务，`Seven.Last.cubic` 只依赖 propext，`Seven.corrected`、`Seven.impossible`、`Setup.diagonal` 只依赖三项标准公理。
+
+等速方向的初步试算尚未核验。取 $w=v/u-1$, $q=h_7-5$，半差平方改成 $z/u^2$。根以 $(1+X)^{40}(1+X^{49})$ 为基点，七阶倍数的自由方向为 $X^7(1+X)^{40}$，速度自由方向为 $3X^2(1+X)^{38}$。试将 7、$w^2$、归一半差平方及根第 2–54 项去掉第 7 项的参考误差共同缩放。先用四五幂与均值行得到 12 个自由量。只在 $\mathbf F_7$ 的枚举里，两个乘子余数为 $(3,2)$、第一有极而第二余 3 或 6、两者均有极时有非平凡核。还需核验任意剩余域和高阶项。
