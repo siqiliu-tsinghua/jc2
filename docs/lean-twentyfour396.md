@@ -112,3 +112,7 @@ $$
 [Quadratic](../J2/TwentyFour396/Quadratic.lean) 的 `Quadratic.boundary` 已从五个二次界、两条零位接触条件及含 $D$ 的中心式读出 `Boundary`。[Forward](../J2/TwentyFour396/Forward.lean) 的 `Stage.forward` 已证明 $[x^{18}y^{-1}]U^2/V$ 非零。它在三旋后是第 5 项，轻位无贡献，七重位使用已核验的 `FourHundred.SevenSwitch.test`（七次末表 $2/3$ 次幂第五项非零）。两个模块公理已核验。
 
 反向用 $t=1/x,Z=y/x$，分母、分子分别除以 $x^{108},x^{162}$，无穷远余项第 107 行的第 $162-107-18=37$ 项非零。反向源高度为 $72,108$ 且 $c=-1$。由 `Piece.power_weight` 存在重数至少 72 的分母根。若为 72，`Piece.power_sharp` 直接给出斜率至少 1。若为 108，首次斜率 $a/b<1/2$ 时局部非零项要求 $(b-a)l\ge 72b-108a$，即 $l>36$，然而 $b\ge3$ 且正高各根重数被 36 整除。拟据此排除提前分裂，取代上方的第 80 项草稿。
+
+## 两种反向重数
+
+[frame](../J2/TwentyFour396/Frame.lean) 已从原路径同时保留有限轴 $i+3j\ge9r$ 和远端 $i+j\le27r$ 两个界。[Stage.backward](../J2/TwentyFour396/Backward.lean) 把第 18 项转成反向第 37 项，得到 $m=72,108$ 两种选择。[Back.edge72、Back.edge108](../J2/TwentyFour396/Early.lean) 在相应平移后分别证明大表的 $i\le36$ 或 $2i+j\le108$，已按上述不等式排除 $a/b<1/2$。编译、公理复核均通过。下一步把界转到小表，取另一根或二次轨道处的平移，处理 $s$ 坐标中的最高次数。

@@ -26,18 +26,17 @@ structure Stage (P Q H : Plane K) (f L : K[X]) (J z : K) : Prop extends
   orbits : Orbits (GD.unitLeading (col H)) L 3 0
   orders : masses L = [7,1]
 
-theorem reduce (h : Routed P Q H z 3 4 72 27 72 27 3 1 9 2 24 ⟨72,9,[]⟩) :
-    ∃ U V R L J w, Stage U V R (GD.unitLeading (col H)) L J w ∧
-      ∀ {n p e : ℕ}, 0 < n*(4*27) → p*(3*9)+3 = n*(4*9)+e →
-        Series (Q^n) (P^p) (V^n) (U^p) (n*(4*27)) 3 1 e := by
+theorem reduce_at (h : Branch P Q H z 99 3 4 72 27 3 1 9 2 24)
+    (hc₀ : Centered P Q 3 4 72 27 72)
+    (g : Face 3 4 9 2 27 U V (GD.unitLeading (col H)) J)
+    (ser : Series (Q^1) (P^2) (V^1) (U^2) (1*(4*27)) 3 1 21) :
+    ∃ R L w, Stage U V R (GD.unitLeading (col H)) L J w := by
   obtain ⟨L,κ,ho,hz⟩ := h.positions
   have ht := h.column_positions ho
   have hw : 0 < L.rootMultiplicity (z^3) := hz.symm ▸ h.edge.kp
   obtain ⟨w,hw₀,hw'⟩ := Cluster.realize h.col_ne ht
     ((masses_mem L).mpr ⟨_,(GD.root_mem ht.ne).mpr hw,hz⟩)
-  obtain ⟨T,hT⟩ := h.centered.toNormal.horizontal_data
-  obtain ⟨U,V,J,g,ser⟩ := RatioMoment.right_series h.toBranch
-    (hT.minimal.horizontal_right hT.right)
+  obtain ⟨T,hT⟩ := hc₀.toNormal.horizontal_data
   have he : (GD.unitLeading (col H)).rootMultiplicity w = 24 := (GD.unit_order h.col_ne w).trans hw'
   obtain ⟨i,hi⟩ := CommonRow.index g (z := w) (by rw [he]; decide) (by rw [he]; decide)
   have hm := hi.mem g (l := [24]) (by simp only [List.mem_singleton]; rintro _ rfl; exact ⟨w,he⟩) 2
@@ -55,10 +54,21 @@ theorem reduce (h : Routed P Q H z 3 4 72 27 72 27 3 1 9 2 24 ⟨72,9,[]⟩) :
   rcases hl with ⟨rfl,rfl,rfl,rfl,h₀,hL⟩|⟨rfl,rfl,rfl,rfl,h₀,hL⟩
   · rw [h₀] at hs
     obtain ⟨rfl,rfl⟩ := Sixfold.same path t (by decide)
-    exact (forbid hT h.centered (ser (n := 1) (p := 2) (e := 21) (by decide) rfl) g he
+    exact (forbid hT hc₀ ser g he
       (fun hv hi => critical hc t u sp hs hL hv hi)).elim
   rw [h₀] at hs
   obtain ⟨rfl,rfl⟩ := Sixfold.same path t (by decide)
-  exact ⟨U,V,R,M,J,w,⟨g,hw₀,he,hi,t,u,sp,hs,hL⟩,@ser⟩
+  exact ⟨R,M,w,g,hw₀,he,hi,t,u,sp,hs,hL⟩
+
+theorem reduce (h : Routed P Q H z 3 4 72 27 72 27 3 1 9 2 24 ⟨72,9,[]⟩) :
+    ∃ U V R L J w, Stage U V R (GD.unitLeading (col H)) L J w ∧
+      ∀ {n p e : ℕ}, 0 < n*(4*27) → p*(3*9)+3 = n*(4*9)+e →
+        Series (Q^n) (P^p) (V^n) (U^p) (n*(4*27)) 3 1 e := by
+  obtain ⟨T,hT⟩ := h.centered.toNormal.horizontal_data
+  obtain ⟨U,V,J,g,ser⟩ := RatioMoment.right_series h.toBranch
+    (hT.minimal.horizontal_right hT.right)
+  obtain ⟨R,L,w,hw⟩ := reduce_at h.toBranch h.centered g
+    (ser (n := 1) (p := 2) (e := 21) (by decide) rfl)
+  exact ⟨U,V,R,L,J,w,hw,@ser⟩
 
 end J2.TwentyFour396
