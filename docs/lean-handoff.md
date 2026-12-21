@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`Single.no_flat` 已排除指数 11 与双因子型的 $U=0$ 方向，`Single.two` 余 `Small O plain true` 和 `Quadratic O plain`。`SingleNoFlat` 3074 项增量构建、两张 53 阶左逆及五条公理检查通过。下一步研究 $U=1,V=0,3+Z-Z^2=0$ 的二次剩余方向。根形数仍为五。
+
 一次因子三类的通用检查器 `SingleExpansion`、`SingleCollect`、`SinglePrune`、`SingleScale` 已通过构建和公理检查。$U=0$ 的 `SingleFlat` 两张 53 列表仍在分段验算，不计作排除。稀疏展开不宜用单个 `decide +kernel` 处理整表。
 
 `Single.branches` 已将指数 11 和双因子型分别归约到三类 65 行方程。详见[一次因子](lean-eleven390.md#负-49-的一次因子)。`SingleNormal` 3064 项增量构建、六个定理公理检查通过。下一步消去 `Small O plain false`，再试 `Small O plain true` 及 `Quadratic`。完整次数仍为 389，`Conditions.five` 的五型均未因此删除。

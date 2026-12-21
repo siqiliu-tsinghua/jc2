@@ -147,3 +147,11 @@ $$
 ### 多参数消元的检查器
 
 `SingleExpansion` 以 `Check.Sum` 保存小参数的整系数参考多项式，用 `Tangent.Packs` 保存共同尺度下的线性误差。`SingleCollect` 把常数项除以 7，其他系数按模 7 收集。一个单项式是某个给定生成元的真倍数时，其缩放后的余数为零，等于生成元时用相应的误差坐标。`SinglePrune` 允许在乘积中途删去零贡献项，`SingleScale` 给出非平凡的归一化向量。五个关键引理已核验公理。
+
+
+### 已排除一次因子的零首速度
+
+`Single.no_flat` 排除 `Small O plain false`，`Single.two` 把两种根形分别压到 `Small O plain true` 或 `Quadratic O plain`。设 $t=h_2,y=h_7-2D,s=u$，用素数标记 $2,3,5$ 对应这三个小参数。参考式从 $(1+(D+y/2)X^7)^2(1+X+tX^2)$ 按系数取模 7 得到。指数 11 型再加入 $t^2,t^3$ 两列修正，见 `Flat.tilt`。
+
+- 两型均使用 53 个坐标，第 0 个取 7，第 1–4 个在指数 11 型取 $s^3,t^2s,t^2y,t^4$，双因子型取 $s^3,t^2,0,0$。第 5–51 个为 $h_2$ 到 $h_{48}$ 与参考值之差，第 52 个取 $z$。第 5、10 个坐标恒零。
+- `SingleCompact` 在卷积结束时删去不贡献初式的项。`SingleFlatPair`、`SingleFlatPlain` 分段检查选中的 53 行的全部分量、矩阵左逆。可用 `python3 tools/certificates/generate390_flat.py` 重建。两次分模块编译峰值各约 1.9、3.8 GiB。`SingleFlatTrack` 将这些行接回 65 条原式，`SingleNoFlat` 得到矛盾。
