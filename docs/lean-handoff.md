@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 7 的 [`Short.Profile.solid`](../J2/ThreeNinetyOne/Eleven/ShortSolid.lean) 已证第二响应的比例常数为整元，外因子及其四次根第 1–6 项均为 7 的倍数。增量构建 3281 项通过，五个关键定理仅用标准三公理。接下来按各项次数除以速度的相应幂，证明更强的整除性。390 次仍缺矛盾。
+
 指数 7 已核验到 [`Short.Profile.bands`](../J2/ThreeNinetyOne/Eleven/ShortBlock.lean)。内因子四次根在模主理想 (7) 下每七项只有前三项可能非零，且比例固定。增量构建 3276 项通过，四个关键定理仅依赖标准三公理。接下来比较第二响应的重复列和三阶误差，见[分支记录末尾](lean-eleven390.md)。尚未排除第 11 条。
 
 指数 7 的归一化内形状已唯一。`Short.profile` 输出 `Profile`，两因子形状、$7/v^{21}$ 余 1、外偏差比 $v^5$ 更小均已核验。增量 3272 项通过，`Solve.finish`、`Full.form`、`Stage.renormalize`、`profile` 仅三个标准公理。接下来从[笔记末段](lean-eleven390.md)的七重根导数估计继续。390 次第 11 条仍开放。

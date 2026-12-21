@@ -33,37 +33,54 @@ namespace Common
 
 def diff (x y : ℕ → K) (i : ℕ) := value y y₂ i - value x a₂ i
 
+section
 variable [CharZero K] [CharP (ResidueField O) 7]
-  (s : Common O r c ε d x y T) (st : Stage O f g h r t l w v z c e δ P Q H D)
-  (sc : Zoom O δ v z ε B V Z)
-include s st sc
+  (hx : Edge.Bound O r d x) (hy : Edge.Bound O r (d*c) y) (st : Stage O f g h r t l w v z c e δ P Q H D)
+  (hs : Red O (d*7) 0)
+include hx hy st hs
 
-theorem pure (hi : i < 10) :
+theorem pure_of_seven (hi : i < 10) :
     Red O (d*(6*low2 (shell K*w).coeff 1 v z (2+i))) (diff x y i) := by
   have ht := st.roots
   have hu := sub_eq_zero.mp (st.source.sys.two i hi)
   rw [div_eq_iff (by norm_num : (37:K)*38 ≠ 0)] at hu
-  have hd := ht.high s.second st.frame st.split st.nz hi
+  have hd := ht.high hy st.frame st.split st.nz hi
   have h₇ : (7:ResidueField O) = 0 := CharP.cast_eq_zero _ 7
   have hn := (Red.ofNat O 6).mul ((Red.ofNat O 37).mul (Red.ofNat O 38))
   rw [show (6:ResidueField O)*(37*38)=1 by linear_combination 1205*h₇] at hn
   have hy : Red O (d*(6*low2 h.coeff 1 v z (2+i))) (value y y₂ i) := by
     rw [hu]
     simpa only [one_mul,← mul_assoc,mul_comm,mul_left_comm] using hn.mul hd
-  exact ((ht.aligned s.first st.frame st.split).low_2 st.vel st.gap (by omega : 2+i < 49)).extract
-    (Red.ofNat O 6) hy ((Edge.rows st.split s.first ht.l0 ht.left).low₂ i hi)
-    (Echo.shell2 (s.seven st.frame sc) (by omega))
+  exact ((ht.aligned hx st.frame st.split).low_2 st.vel st.gap (by omega : 2+i < 49)).extract
+    (Red.ofNat O 6) hy ((Edge.rows st.split hx ht.l0 ht.left).low₂ i hi)
+    (Echo.shell2 hs (by omega))
 
-theorem recurrence (hi : i < 10) :
+theorem recurrence_of_seven (hi : i < 10) :
     Red O (d*(6*(low2 w.coeff 1 v z (2+i) + 2*back 7 (low2 w.coeff 1 v z) (2+i))))
       (diff x y i) := by
   have hw := outer_unit st.frame st.roots.large st.roots.w0
   have hr := ((Echo.root hw).second st.vel.mem st.gap.mem).reduce
-    (s.seven st.frame sc) (by omega : 2+i < 14)
-  have hx := (s.pure st sc hi).sub ((Red.ofNat O 6).mul hr)
+    hs (by omega : 2+i < 14)
+  have hx := (pure_of_seven hx hy st hs hi).sub ((Red.ofNat O 6).mul hr)
   rw [mul_zero,sub_zero] at hx
   convert hx using 1
   ring
+
+end
+
+variable [CharZero K] [CharP (ResidueField O) 7]
+  (s : Common O r c ε d x y T) (st : Stage O f g h r t l w v z c e δ P Q H D)
+  (sc : Zoom O δ v z ε B V Z)
+include s st sc
+
+theorem pure (hi : i < 10) :
+    Red O (d*(6*low2 (shell K*w).coeff 1 v z (2+i))) (diff x y i) :=
+  pure_of_seven s.first s.second st (s.seven st.frame sc) hi
+
+theorem recurrence (hi : i < 10) :
+    Red O (d*(6*(low2 w.coeff 1 v z (2+i) + 2*back 7 (low2 w.coeff 1 v z) (2+i))))
+      (diff x y i) :=
+  recurrence_of_seven s.first s.second st (s.seven st.frame sc) hi
 
 theorem entry (hi : i < 5) :
     Red O (d*(6*low2 w.coeff 1 v z (2+i))) (diff x y i) := by
