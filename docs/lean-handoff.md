@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+七坐标截断读取已核验。第一、三种方向的完整试算方案见[分支笔记](lean-eleven390.md)末段，下一步做 46 维矩阵，先核对相应生成器的输出。
+
 `07fcd9de` 之后新增 `ThirteenCenter`、`ThirteenMean`、`ThirteenDirections`。`Setup.directions` 已核验指数 13 的三种剩余速度方向，见[分支笔记末段](lean-eleven390.md)。继续比较两组响应，尚未闭合指数 13。
 
 `ThirteenBeta` 已核验 `Thirteen.Window.beta_zero`，指数 13 的 $(3A+2B)Z\ne0$ 已排除。第 98 项的核验过程见[分支笔记](lean-eleven390.md)末段。下一步结合 `Window.origin` 的均值方程处理 $(3A+2B)Z=0$。完整次数仍到 389。
