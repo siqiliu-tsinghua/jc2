@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+已核验 `Model.no_mixed`。第二方程的对数导数极点和第 98 项一起排除了混合型。`Response.clear`、`Mixed.exclude` 和该定理均只用标准三公理。接着处理二次因子和纯幂型。
+
 `Conditions.lift` 通过特征 7 的射影约化得到 `Direction`，同时保留特征零的两组非零源方程。`Conditions.specialize`、`Response.scale`、`Lifted.scale` 一并通过单独构建和三公理检查。接续位置见[笔记](lean-eleven390.md)中的混合型和负 98 型。
 
 2026-12-21 [第 11 条](lean-eleven390.md)的 `conditions` 已从 `Routed` 取得均值第 5 项的缺项条件和两组方程。`Coupled.second`、`Coupled.third` 保留函数和除过整数的导数，方便同时作射影约化。与 `symmetric_mean`、`reduce_rows` 一起通过构建及标准三公理检查。下一步核验 `Direction` 的特征 7 约化。
