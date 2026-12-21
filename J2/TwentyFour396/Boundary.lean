@@ -16,9 +16,13 @@ open Polynomial
 variable {K : Type*} [Field K] {r : ℕ → K[X]} {b d l v h a c : K} {s : Units3 K}
 
 /-- Only the cubic coefficient of each translated expression is used.
-The additional value at -1 comes from the zero site. -/
+The value and the second-order condition at -1 come from the zero site.
+The latter eliminates the quadratic displacement of the reverse branches. -/
 structure Boundary (r : ℕ → K[X]) (b h d l v : K) : Prop where
-  center : d*(l+v) = l*(h-2*l)
+  center : (b-1)*d^2*(l+v) = l*((b-1)*(2*d*h-2*d*l-h*l)+(b+2)*v*h+(2*b-1)*h^2+
+    ((r 1).coeff 1-2*(r 0).coeff 1)*h+
+    ((r 0).coeff 2-(r 1).coeff 2+(r 2).coeff 2)+
+    2*(l*(r 0).coeff 1+v*((r 1).coeff 1-(r 0).coeff 1))+3*v^2)
   zero : (r 0).coeff 1-(r 1).coeff 1+(r 2).coeff 1+3*(l+b*v)+(b-1)*h = 0
   one : (r 3).coeff 1+3*(d+(1+b)*l+b*v) = 0
   two : (r 3).coeff 2+2*(d*(r 0).coeff 1+l*(r 1).coeff 1+v*(r 2).coeff 1)+
@@ -39,7 +43,10 @@ def third (s : Units3 K) (y : ℕ → K) (a c h : K) (i : ℕ) :=
 end Units3
 
 structure Conditions (s : Units3 K) (y : ℕ → K) (a c h d l v : K) : Prop where
-  center : d*(l+v) = l*(h-2*l)
+  center : (s.b-1)*d^2*(l+v) =
+    l*((s.b-1)*(2*d*h-2*d*l-h*l)+(s.b+2)*v*h+(2*s.b-1)*h^2+
+    (s.e1 1 1*y 1-2*y 1)*h+(y 2-s.e1 1 2*y 2+s.second y a 2)+
+    2*(l*y 1+v*(s.e1 1 1*y 1-y 1))+3*v^2)
   zero : y 1-s.e1 1 1*y 1+s.second y a 1+3*(l+s.b*v)+(s.b-1)*h = 0
   one : s.third y a c h 1+3*(d+(1+s.b)*l+s.b*v) = 0
   two : s.third y a c h 2+2*(d*y 1+l*(s.e1 1 1*y 1)+v*s.second y a 1)+
@@ -79,7 +86,11 @@ theorem Lift.conditions (g : Lift r s h a c) (e : Boundary r s.b h d l v) :
   obtain ⟨i,j,k⟩ := g.coefficients 1 (by decide) (by decide)
   obtain ⟨u,w,x⟩ := g.coefficients 2 (by decide) (by decide)
   obtain ⟨y,z,t⟩ := g.coefficients 4 (by decide) (by decide)
-  refine ⟨e.center,?_,?_,?_,?_,?_,?_⟩
+  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
+  · rw [Nat.cast_one] at i
+    rw [Nat.cast_ofNat] at u
+    rw [← i,← u,← w]
+    exact e.center
   · rw [Nat.cast_one] at i
     rw [← i,← j]
     exact e.zero

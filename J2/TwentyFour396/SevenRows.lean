@@ -18,7 +18,7 @@ def system (Z U : ℕ) : Check.System
   | 3, _ => [(19*U,11,-1012),(23,11,-48),(29,11,-12),(41*U^3,13,13379696)]
   | 4, _ => [(19*U,13,-5060),(23,13,-114),(29,13,-12),(31,13,-66),(37*U,13,-7062),(41*U^3,17,24200770),(41*Z*U^2,13,-376332),(19*Z,11,44)]
   | 5, _ => [(19*U,1,154),(29,1,858),(37*U,1,198),(41*U^3,5,39963),(41*Z*U^2,1,2772)]
-  | 6, _ => [(31,37,1),(31*Z*U,41,1),(37,29,-1),(37*U,37,2)]
+  | 6, _ => [(31*31*37,1,78),(31*31*41*Z*U,1,78),(29*31*37,1,-156),(31*37*37*U,1,156),(29*37*37*U,1,78),(29*37*41*Z*U^2,1,-96),(29*29*37,1,-162),(29*37*41*U^3,5,-216),(37*41*41*U^6,7,-10440),(19*37*41*U^4,5,-8),(37*37*41*U^4,5,-12),(37*41*41*Z*U^5,5,-444),(37*41*41*Z^2*U^4,1,-18)]
   | _, _ => []
 
 variable {K : Type*} [Field K] {z u t : K} {y : ℕ → K} {x : Fin 6 → K}
@@ -105,10 +105,10 @@ theorem system_ok [CharP K 43] (e : Live (units43 K) y z u x) {Z U : ℕ}
   | 6 =>
     have h := e.center
     simp only [system,rowValue,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,
-      value_mul,hz,hu,p29,p31,p37,p41]
-    simp only [assign] at h ⊢
+      value_mul,value_pow,value_one,hz,hu,p5,p7,p19,p29,p31,p37,p41]
+    simp only [assign,units43,Units3.e1,Units3.e2,Units3.l1,Units3.l2] at h ⊢
     push_cast
-    linear_combination (norm := (field_simp; ring)) h
+    linear_combination (norm := (field_simp; ring)) 6*h
   | _+7 => rfl
 
 end J2.TwentyFour396.Seven

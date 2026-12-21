@@ -150,6 +150,8 @@ theorem Live.reduce (e : Live s y z u x) (r : Reduced O s)
   have := r.b
   have := r.e1 (Red.one O)
   have := r.e2 (Red.one O)
+  have := r.e1 (Red.ofNat O 2)
+  have := r.e2 (Red.ofNat O 2)
   have := hx 0
   have := hx 2
   have := hx 3

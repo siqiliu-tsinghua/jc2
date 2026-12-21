@@ -15,6 +15,22 @@ def units(i):
     return a, Q(a*a+b,2), Q(a**3+3*a*b+2*c,6)
 
 
+
+def center_row():
+    a, _, _ = units(1)
+    r, s, _ = units(2)
+    b = 14
+    A, _, H, D, L, T = X
+    raw = [(D*D*L,0,0,1,b-1),(D*D*T,1,1,1,b-1),
+           (L*D*H,0,0,1,-2*(b-1)),(L*L*D,0,1,1,2*(b-1)),
+           (L*H*L,0,1,1,b-1),(L*H*T,1,2,1,-(b+2)),
+           (L*H*H,0,0,1,-(2*b-1)),(L*H*T,0,3,Y[1],-(a-2)),
+           (L*T*T,0,6,Y[2],-(1-r+s)),(L*A*T,0,4,Y[1],-Q(4,3)),
+           (L*L*T,0,4,Y[1],-2),(L*T*T,1,5,Y[1],-2*(a-1)),
+           (L*T*T,2,4,1,-3)]
+    return [(m,j,l,t,int(6*c)) for m,j,l,t,c in raw]
+
+
 def equations():
     # Tuples encode (first monomial, exponent of z, exponent of u,
     # second monomial, integer coefficient). Clear the three denominators.
@@ -46,8 +62,7 @@ def equations():
                  (X[5],0,3,Y[1],1-a+b),(X[5],1,2,1,42)])
     assert all(int(66*c)==66*c for r in rows for m,j,l,t,c in r)
     rows = [[(m,j,l,t,int(66*c)) for m,j,l,t,c in r if c] for r in rows]
-    rows.append([(X[3],0,0,X[4],1),(X[3],1,1,X[5],1),
-                 (X[4],0,0,X[2],-1),(X[4],0,1,X[4],2)])
+    rows.append(center_row())
     return rows
 
 
@@ -73,22 +88,30 @@ def certify(stage, inf, cap):
     space = Space(stage.H)
     for j in range(cap+1):
         for i,row in enumerate(stage.rows):
-            for x in ([1] if i==6 or inf else X):
+            if inf and i == 6:
+                continue
+            for x in ([1] if i==6 or inf else [a*b for a in X for b in X if a<=b]):
                 m = 2**j*x
                 f = {k*m:t for k,t in row.items()}
                 space.insert(f,{(i,m):space.one})
     results = []
     for x in X:
-        f,co = space.solve(x if inf else x*x)
+        f,co = space.solve(x if inf else x**3)
         if f:
             return False
-        results.append((x if inf else x*x,co))
+        results.append((x if inf else x**3,co))
     for m,co in results:
         stage.prove(m,{},co)
     return True
 
 def monomial(m, j, l, t, c):
-    v = str(m)
+    factors = []
+    for x in X:
+        while m % x == 0:
+            factors.append(str(x))
+            m //= x
+    assert m == 1
+    v = "*".join(factors)
     for a, b in [("Z", j), ("U", l)]:
         if b:
             v += "*" + a + (f"^{b}" if b>1 else "")
@@ -149,8 +172,10 @@ theorem system_ok [CharP K 43] (e : Live (units43 K) y z u x) {Z U : ℕ}
   match i with
 """
     for i, field in enumerate(["one","two","three","four","five","zero","center"]):
-        mult = "66*" if i<6 else ""
+        mult = "66*" if i<6 else "6*"
         labels = {v for m,j,l,t,c in rows[i] for v in (m,t)}
+        if i == 6:
+            labels = {1, Y[1], Y[2], X[0], *X[2:]}
         facts = ["value_mul"]
         if any(j>1 or l>1 for m,j,l,t,c in rows[i]):
             facts.append("value_pow")
@@ -177,6 +202,8 @@ theorem system_ok [CharP K 43] (e : Live (units43 K) y z u x) {Z U : ℕ}
             defs += ["Units3.l1","Units3.l2"]
             if i<5:
                 defs.append("Units3.l3")
+        if i == 6:
+            defs += ["units43","Units3.e1","Units3.e2","Units3.l1","Units3.l2"]
         text += f"""  | {i} =>
     have h := e.{field}
     simp only [system,rowValue,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,
@@ -205,7 +232,7 @@ variable {K : Type*} [Field K] [CharP K 43] {σ : ℕ → K}
 """
     for inf, tag, args in [(True,"infinite","1 43"),(False,"finite","2 1")]:
         stage = setup(rows, codes, inf)
-        assert certify(stage, inf, 0 if inf else 4)
+        assert certify(stage, inf, 0 if inf else 5)
         for i, ((m,_), (cs, extra)) in enumerate(zip(stage.fresh,stage.cert)):
             name = tag + str(i)
             text += f"""def {name} : Witness := ({lean_list(cs)},{lean_list(extra)})
@@ -225,7 +252,7 @@ theorem {name}_ok : cancel relation (equations {args}) {m} {name} = true := by
             if inf:
                 text += f"  · exact cancel_ok h he {tag}{i}_ok\n"
             else:
-                text += f"""  · have hz : value σ ({x}^2) = 0 := cancel_ok h he {tag}{i}_ok
+                text += f"""  · have hz : value σ ({x}^3) = 0 := cancel_ok h he {tag}{i}_ok
     rw [value_pow] at hz
     exact eq_zero_of_pow_eq_zero hz
 """
