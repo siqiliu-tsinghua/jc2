@@ -138,3 +138,7 @@ $$
 
 - `SingleMean` 证明缺项关于 $z$ 的二次项为 $-6t_0^4t_1$，其中 $ht= -\operatorname{drift}(6,1,u,v,h)\bmod X^6$。取 $u=da,v=db$，若 $d$ 的余数为零，先除以 $d$，再把均值式乘回 $d^4$，只剩 $6Z^2(43A)^4(44B-8A H_1)=0$。
 - `SingleThird` 的 `Single.active` 假设 $H\equiv 1+X\bmod X^6$ 且第三方程的高端首项非零、次项为零。消去第三方程比例并在特征零中约去 $d$ 后，次项给出 $BZ=0$。若 $U=V=0$，用共同尺度使 $A,B$ 至少一个非零，则 $Z\ne0,B=0$，与前式矛盾。因此 $U,V$ 至少一个非零，且 $VZ=0$。
+
+- `SingleModel` 对 $F=L_1^7 L_b^4$（$b=1,-2$）用 $H\equiv F^{37}\equiv L_1^{14} L_b$ 确定首项，再用 $h_1^{-1}$ 缩放自变量。此时 $h_1=1,H\equiv (1+D X^7)^2(1+X)\bmod X^{49}$，$D=1,3$，用布尔值 `plain=true,false` 区分。第三组高端首项为 $2D^4=2,1$，次项为零。
+- `SingleSlots` 用 $VZ=0$ 将均值条件化为 $U^5(3U^2(U-V)^2+U^2Z-Z^2)=0$。`SingleRows` 的 `equations` 共 65 个分量。从 0 起数，第 0–25 行是四次幂，第 26–46 行是五次幂，第 47 行取 $h(uX),1,v,z$ 的均值式，第 48–56 行是第二组以次项为基准的交叉乘积，第 57–64 行是第三组以首项为基准的交叉乘积。`preserve` 兼容 `Tangent.Rules`。
+- `SingleNormal` 的 `Single.branches` 已从两种 $F$ 归约到三类归一化方程。前两类 `Small O plain same` 有 $v=1,Z=0$，$U$ 按 `same` 为假、真分别取 0、1。末类 `Quadratic O plain` 有 $u=1,V=0,3+Z-Z^2=0$。尚需分别消元。

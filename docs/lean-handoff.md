@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`Single.branches` 已将指数 11 和双因子型分别归约到三类 65 行方程。详见[一次因子](lean-eleven390.md#负-49-的一次因子)。`SingleNormal` 3064 项增量构建、六个定理公理检查通过。下一步消去 `Small O plain false`，再试 `Small O plain true` 及 `Quadratic`。完整次数仍为 389，`Conditions.five` 的五型均未因此删除。
+
 `SingleMean`、`SingleThird` 已核验一次因子型所需的方向限制 `Single.active`。若根的前六项与 $1+X$ 一致，第三组高端首项非零、次项为零，则 $VZ=0$ 且 $U,V$ 至少一个非零。3060 项增量构建和三条公理检查通过。下一步把指数 11 和双因子型归一化到这些假设，计算均值缺项的限制。
 
 `Lifted.nonzero` 已补入 $u\ne0$。`TangentEnd` 重建 3058 项通过，`Conditions.five` 重查只用标准三公理。先推进 $i=11$ 及双因子型，两者均有 $F=L_1^7 L_b^4$，$b=1$ 或 $-2$。
