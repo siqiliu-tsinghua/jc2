@@ -69,31 +69,25 @@ theorem Pair.full {M : ℕ → K[X]} (h : Pair P Q m z w) (h₁ : Local P Q z w 
     (h₂ : Local P Q w z ν) (t : Minors.Table P Q D m 30 7 M)
     (hd : border D = border P) :
     X^32 ∣ (principal M 8).det ∧ (principal M 8).det.coeff 32 ≠ 0 := by
-  obtain ⟨A,ha,c,hc⟩ := t.change_scale (finSumFinEquiv : Slot ≃ Fin 8) (basis z w) (degree z w)
-  let π := (expand K 3).toRingHom
   let G := Matrix.fromBlocks (four μ) 0 0 (four ν)
   have hg : G.det ≠ 0 := by
     rw [show G = _ from rfl,Matrix.det_fromBlocks_zero₂₁]
     exact mul_ne_zero h₁.det h₂.det
-  have hw (r s : Slot) :
-      At ((9+level r)+level s) (π.mapMatrix A r s) (G r s) := by
-    rcases r with r|r <;> rcases s with s|s
-    · exact h.same h₁ h₂ hd r s (ha (.inl r) (.inl s))
-    · exact h.cross h₁ h₂ hd r s (ha (.inl r) (.inr s))
-    · exact h.symm.cross h₂ h₁ hd r s (ha (.inr r) (.inl s))
-    · exact h.symm.same h₂ h₁ hd r s (ha (.inr r) (.inr s))
-  have H := (At.det (r := fun r => 9+level r) (s := level) hw)
   have hs : (∑ r : Slot, (9+level r))+(∑ s : Slot, level s) = 32*3 := by
     simp [Fintype.sum_sum_type,Fin.sum_univ_succ,level]
-  rw [hs,← RingHom.map_det] at H
-  change At (32*3) (expand K 3 A.det) G.det at H
-  have hn := H.coeff.trans_ne hg
-  rw [coeff_expand_mul (by decide : 0 < 3),hc] at hn
-  refine ⟨X_pow_dvd_iff.mpr ?_,right_ne_zero_of_mul hn⟩
-  intro i hi
-  have he := (H.smaller (show i*3 < 32*3 by omega)).coeff
-  rw [coeff_expand_mul (by decide : 0 < 3),hc] at he
-  exact (mul_eq_zero.mp he).resolve_left (left_ne_zero_of_mul hn)
+  refine t.order_of_entries (i := 32) (j := 8) (r := fun r => 9+level r) (s := level)
+    (finSumFinEquiv : Slot ≃ Fin 8) (basis z w) (degree z w) rfl (by decide : 0 < 3) hg hs ?_
+  intro r s g ht
+  rcases r with r|r <;> rcases s with s|s
+  · exact h.same h₁ h₂ hd r s ht
+  · exact h.cross h₁ h₂ hd r s ht
+  · exact h.symm.cross h₂ h₁ hd r s ht
+  · exact h.symm.same h₂ h₁ hd r s ht
+
+-- Compare the two presentations before specializing the matrix size to eight.
+omit [CharZero K] [IsAlgClosed K] in
+private theorem block_ne {M : ℕ → K[X]} (h : (principal M n).det.coeff j ≠ 0) :
+    (block M (Fin.val : Fin n → ℕ) Fin.val).det.coeff j ≠ 0 := h
 
 theorem exclude (h : Poles.Data 2 3 3 2 27 4 P Q D f J) (hne : z ≠ w)
     (hz : f.rootMultiplicity z = 8) (hw : f.rootMultiplicity w = 8)
@@ -114,7 +108,7 @@ theorem exclude (h : Poles.Data 2 3 3 2 27 4 P Q D f J) (hne : z ≠ w)
   have hd := (hp.full h₁ h₂ (forward_table hT) rfl).2
   have hs : Source (invert 4 54 P) (invert 4 81 Q) 210 315 2 :=
     ht.source hp.source (by decide) (by decide) (by decide)
-  exact hd (ceiling ht hT (by decide) (k := 112) (by decide)
+  exact block_ne hd (ceiling ht hT (by decide) (k := 112) (by decide)
     (MomentOrder.ratio_of_source hs) (by decide)
     (I := (Fin.val : Fin 8 → ℕ)) (J := Fin.val) (d := 7)
     (fun r => by omega) (fun s => by omega)

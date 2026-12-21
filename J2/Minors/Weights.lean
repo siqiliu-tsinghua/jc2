@@ -74,4 +74,36 @@ theorem Table.change {ι : Type*} [Fintype ι] [DecidableEq ι] (t : Table P Q B
   obtain ⟨A,ha,c,hc⟩ := t.change_scale e W hW
   exact ⟨A,ha,fun i hi => by rw [hc,hi,mul_zero]⟩
 
+/-- A fixed nonzero leading coefficient after expansion and constant scaling
+determines the exact order of the original polynomial. -/
+theorem At.order_of_scale {f g : K[X]} {v a : K} (hb : 0 < b)
+    (h : At (i*b) (expand K b f) v) (hv : v ≠ 0)
+    (hc : ∀ k, f.coeff k = a*g.coeff k) :
+    X^i ∣ g ∧ g.coeff i ≠ 0 := by
+  have hn := h.coeff.trans_ne hv
+  rw [coeff_expand_mul hb,hc] at hn
+  refine ⟨X_pow_dvd_iff.mpr ?_,right_ne_zero_of_mul hn⟩
+  intro k hk
+  have he := (h.smaller (Nat.mul_lt_mul_of_pos_right hk hb)).coeff
+  rw [coeff_expand_mul hb,hc] at he
+  exact (mul_eq_zero.mp he).resolve_left (left_ne_zero_of_mul hn)
+
+/-- Read a principal determinant from the leading entries in a polynomial basis.
+Keeping the size equality explicit avoids reducing a concrete determinant when
+passing from the degree bound of the basis to the size of the minor. -/
+theorem Table.order_of_entries {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {G : Matrix ι ι K} {r s : ι → ℕ}
+    (t : Table P Q B m N d M) (e : ι ≃ Fin (d+1)) (W : ι → K[X])
+    (hW : ∀ x, (W x).natDegree ≤ d) (hj : d+1 = j) (hb : 0 < b)
+    (hg : G.det ≠ 0) (hs : (∑ x, r x) + (∑ y, s y) = i*b)
+    (hw : ∀ x y, ∀ {g : K[X]}, Read P (vertical (W x)*vertical (W y)*Q) B m N g →
+      At (r x+s y) (expand K b g) (G x y)) :
+    X^i ∣ (principal M j).det ∧ (principal M j).det.coeff i ≠ 0 := by
+  obtain ⟨A,ha,a,hd⟩ := t.change_scale e W hW
+  have H := At.det (r := r) (s := s) (G := G) (A := (expand K b).toRingHom.mapMatrix A)
+    (fun x y => hw x y (ha x y))
+  rw [hs,← RingHom.map_det] at H
+  rw [hj] at hd
+  exact At.order_of_scale hb H hg hd
+
 end J2.Minors

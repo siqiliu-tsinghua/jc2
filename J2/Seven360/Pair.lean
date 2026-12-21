@@ -51,14 +51,8 @@ theorem Grid.cross (c : Grid P Q Z {z,w}) (h : Sites b P Q f J {z,w} M)
 omit [CharZero K] [IsAlgClosed K] in
 theorem transfer {g t : K[X]} {v : K} (ha : At (i*2) (expand K 2 g) v) (hv : v ≠ 0)
     (he : ∀ j, g.coeff j = a*t.coeff j) :
-    X^i ∣ t ∧ t.coeff i ≠ 0 := by
-  have hn := ha.coeff.trans_ne hv
-  rw [coeff_expand_mul (by decide : 0 < 2),he] at hn
-  refine ⟨X_pow_dvd_iff.mpr ?_,right_ne_zero_of_mul hn⟩
-  intro j hj
-  have hh := (ha.smaller (show j*2 < i*2 by omega)).coeff
-  rw [coeff_expand_mul (by decide : 0 < 2),he] at hh
-  exact (mul_eq_zero.mp hh).resolve_left (left_ne_zero_of_mul hn)
+    X^i ∣ t ∧ t.coeff i ≠ 0 :=
+  At.order_of_scale (by decide : 0 < 2) ha hv he
 
 theorem twin (h : Sites b P Q f J {z,w} M) (hne : z ≠ w) (hn : 2*b+52 ≤ n)
     (t : Minors.Table P Q T (2*b) n 7 L') :
@@ -66,24 +60,20 @@ theorem twin (h : Sites b P Q f J {z,w} M) (hne : z ≠ w) (hn : 2*b+52 ≤ n)
   obtain ⟨Z,c⟩ := h.clear
   have hr : Sites b P Q f J {w,z} M := by rw [Finset.pair_comm]; exact h
   have cr : Grid P Q Z {w,z} := by rw [Finset.pair_comm]; exact c
-  obtain ⟨A,ha,d,hd⟩ := t.change_scale (finSumFinEquiv : Slot ≃ Fin 8) (basis z w) (degree z w)
-  let π := (expand K 2).toRingHom
   let G := Matrix.fromBlocks (four (ray Z z (z-w))) 0 0 (four (ray Z w (w-z)))
   have hg : G.det ≠ 0 := by
     rw [show G = _ from rfl,Matrix.det_fromBlocks_zero₂₁]
     exact mul_ne_zero (c.angular h (by simp) (sub_ne_zero.mpr hne)).2.2
       (cr.angular hr (by simp) (sub_ne_zero.mpr hne.symm)).2.2
-  have hw (r u : Slot) :
-      At ((8+level r)+level u) (π.mapMatrix A r u) (G r u) := by
-    rcases r with r|r <;> rcases u with u|u
-    · exact c.same h hne hn r u (ha (.inl r) (.inl u))
-    · exact c.cross h hne hn r u (ha (.inl r) (.inr u))
-    · exact cr.cross hr hne.symm hn r u (ha (.inr r) (.inl u))
-    · exact cr.same hr hne.symm hn r u (ha (.inr r) (.inr u))
-  have H := (At.det (r := fun r => 8+level r) (s := level) hw)
   have hs : (∑ r : Slot, (8+level r))+(∑ u : Slot, level u) = 44*2 := by
     simp [Fintype.sum_sum_type,Fin.sum_univ_succ,level]
-  rw [hs,← RingHom.map_det] at H
-  exact transfer (i := 44) H hg hd
+  refine t.order_of_entries (i := 44) (j := 8) (r := fun r => 8+level r) (s := level)
+    (finSumFinEquiv : Slot ≃ Fin 8) (basis z w) (degree z w) rfl (by decide : 0 < 2) hg hs ?_
+  intro r u g ht
+  rcases r with r|r <;> rcases u with u|u
+  · exact c.same h hne hn r u ht
+  · exact c.cross h hne hn r u ht
+  · exact cr.cross hr hne.symm hn r u ht
+  · exact cr.same hr hne.symm hn r u ht
 
 end J2.Seven360

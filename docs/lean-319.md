@@ -54,4 +54,6 @@ OPENBLAS_NUM_THREADS=6 python3 tools/certificates/generate_seven_ten.py /tmp/pan
 
 [任意阶矩阵子式](../J2/Minors/Bound.lean)的阶数下界与[反向次数上界](../J2/Minors/Reflect.lean)在取等时给出[质量分配的整除条件](../J2/Minors/Allocation.lean)。第 35 条中，三处八重根会迫使至少有六个单根，总次数只允许三个。
 
+第 35 条的[两处八重根](../J2/Octuple/Eight.lean)给出两个可逆的四阶对角块。用 $X^3$ 代入后，八阶行列式的首项阶数为 $8\cdot9+2\cdot2(0+1+2+3)=96$。[换基与取首项](../J2/Minors/Weights.lean)的 `Minors.Table.order_of_entries` 把它还原成原主子式在第 32 阶的非零系数，与反向上界冲突。同一引理也用于 [360 次第 117 条](lean-360.md#第-117-条的主子式)。
+
 第 36 条用[导数结式的局部阶数约束](../J2/Cusp/Terminal.lean)及[加权平方根的 GD 方程](../J2/GD/WeightedSqrt.lean)排除反向两种分裂。
