@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+390 次第 11 条，指数 7 的 `Short.Frame.nonzero` 已证，`7δ²¹` 的余数非零。3237 项构建及三处公理检查通过。下一步将 `5D_X(fg²)` 方程的七倍项除 7，利用 `Good.contract_power_euler` 和 `Good.contract_mul_power` 得压缩后的三次式方程。详见[指数 7 后续试算](lean-eleven390.md)。
+
 指数 7 已建立 [ShortScale](../J2/ThreeNinetyOne/Eleven/ShortScale.lean) 的 `Short.Frame`，见[第 11 条笔记末尾](lean-eleven390.md)。已核验共同尺度与源项系数，接着用非零根处分出的首一因子证明 $7δ^{21}$ 余数非零。后续低项消元尚在试算阶段。
 
 **390 次第 11 条现只剩指数 7。** [`ThirteenOne`](../J2/ThreeNinetyOne/Eleven/ThirteenOne.lean) 的 `Lifted.no_thirteen` 和 `Conditions.one_shape` 已通过 3298 项构建及标准三公理检查。指数 13 的双极点由第 42、43、51 行的第二阶比较排除。下一步从 `Septic.normalize (tall:=false)` 和[第 11 条笔记](lean-eleven390.md)的指数 7 段继续。
