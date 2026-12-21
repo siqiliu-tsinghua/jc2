@@ -183,3 +183,13 @@ $$
 `SingleWindow` 给出两型通用的省略规则。按 $y,t,1,s$ 展平，前两层宽度分别为 10、12；保留第 0 至第 960 位内各段的前 21 位，其余均为 $t^2$ 或 $s^8$ 的严格倍数。双因子型用相同规则保留第 0 至第 600 位内的相应项。
 
 `SingleEvenPlainProof` 核验 54 阶左逆，`SingleEvenPlainTrack` 对照数值和方程，`SingleThree` 结合 `Single.equal` 排除指数 11。重建仍用 `python3 -B tools/certificates/generate390_equal.py`，已验证另外两组生成脚本输出未变。`Conditions.three_shapes` 保留指数 7、13、21。
+
+### 第七项的归一化
+
+`SepticRoot` 同时处理 $F=L^7,L^{21}$，其中 $L=1+X$。对应的根模 $X^{49}$ 分别为 $L^{14},L^{42}$。取第七次根缩放变量，使 $h_7$ 在特征零下分别精确等于 $2,6$。缩放因子约化为 $1$，故保留 $(U,V,Z)$。
+
+`SepticLow` 和 `SepticRatios` 用稀疏多项式逐项检查。设 $q_0=1,q_7=h_7$，其余为零。缺项方程为 $2VZ(Z-4V^2)=0$，两组去低项后的响应为
+$$
+3(V^2+Z)q_j,\qquad 4V(3V^2-Z)q_j.
+$$
+`Septic.patterns` 证明当 $V\ne 0$ 时，特征零两组高项可分别写成首项乘以一列整元，整元的余数都是 $q_j$。`Septic.pattern₂` 在 $V=0, Z\ne 0$ 时仍适用。下一步先对指数 21 的两列都有上述形状时做消元，之后需另查首项退化的情形。
