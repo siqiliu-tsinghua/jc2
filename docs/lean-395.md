@@ -1,6 +1,6 @@
 # 392 至 395 次的归约
 
-[区间入口](../J2/ThreeNinetyFive/Last.lean)的 `J2.MinBad.le_three_hundred_ninety_one` 证明，若最小反例较大次数至多为 395，则至多为 391。对特征零代数闭域，`J2.jc2_395_of_391` 由 `JC₂ 391 K` 推出 `JC₂ 395 K`。前提还需解决 390 次表的[第 11 条](lean-eleven390.md)。
+[区间入口](../J2/ThreeNinetyFive/Last.lean)的 `J2.MinBad.le_three_hundred_ninety_one` 证明，若最小反例较大次数至多为 395，则至多为 391。对特征零代数闭域，`J2.jc2_395_of_391` 由 `JC₂ 391 K` 推出 `JC₂ 395 K`。[390 至 391 次](lean-391.md)的全部 15 条路径已排除。[总定理](../J2/Degree395.lean)给出 `J2.jc2_le_395` 及最小反例较大次数的下界 396。
 
 ## 路径表
 
@@ -34,4 +34,4 @@
 python3 tools/lean_memory.py --wait lake build J2.ThreeNinetyFive.Last
 ```
 
-区间入口和最小反例引理均已单独核验，公理为 `propext`、`Classical.choice` 和 `Quot.sound`。待 391 次完成后再合入总入口并运行独立题面检查。
+区间入口和最小反例引理均已单独核验，公理为 `propext`、`Classical.choice` 和 `Quot.sound`。已合入总入口，并通过 [395 次独立题面](../Checks/Degree395.lean)和全量 [1,413 项公理检查](../Checks/Axioms.lean)。

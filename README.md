@@ -2,7 +2,7 @@
 
 以[正文](docs/jc2d_1_404.md)为准，目标是证明特征零代数闭域上的 `J2.JC₂ 404 K`。次数取两分量总次数的较大者。多项式自同构用代入同态的双射性表示，已证明其等价于存在双侧多项式逆。
 
-**[新会话交接](docs/lean-handoff.md)** · 主定理已到 389 次。已证明 404 次目标等价于排除 390 次和 396 次各一条路径。
+**[新会话交接](docs/lean-handoff.md)** · 主定理已到 395 次。404 次目标只剩 396 次的一条路径。
 
 ## 构建与检查
 
@@ -13,7 +13,7 @@
 ```sh
 lake build
 lake env lean Checks/Axioms.lean
-lake env lean Checks/Degree389.lean
+lake env lean Checks/Degree395.lean
 lake env lean Checks/GD.lean
 lake env lean Checks/Paths.lean
 ```
@@ -26,7 +26,7 @@ lake env lean Checks/Paths.lean
 
 [全路径筛选](docs/lean-paths.md)从最小反例推出完整的正向分裂路径、水平行和反向首标。1 至 404 次试跑共得 1,242 个配置、6,983 个首标，列出与正文 7,040 个首标的差异和相应检查。加入反向横截距界后，保留 1,234 个配置、6,274 个首标。
 
-**[J2.jc2_le_389](J2/Degree389.lean)** 已从原假设证明了 $d\le389$ 的主定理。[外部检查](Checks/Degree389.lean)直接用两个偏导的行列式和代数自同构陈述。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
+**[J2.jc2_le_395](J2/Degree395.lean)** 已从原假设证明了 $d\le395$ 的主定理。[外部检查](Checks/Degree395.lean)直接用两个偏导的行列式和代数自同构陈述。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
 
 - [定义](J2/Basic.lean)、[链式法则](J2/Calculus.lean)、[偏导与次数](J2/Degree.lean)、[三角变换](J2/Triangular.lean)给出多项式对的基本运算、显式逆和线性分量情形。
 - [最小反例](J2/Reduction.lean)按较大、较小次数的字典序选取，证明整除时降次和任意特征零域上的 `jc2_le_2`。
@@ -126,13 +126,13 @@ lake env lean Checks/Paths.lean
 - [380 至 383 次证明导读](docs/lean-383.md)列出四条路径，说明两旋八重根的[三行方程和特征 7 的消元](docs/lean-octuple380.md)。
 - [384 次证明导读](docs/lean-384.md)列出 30 条路径，含第 25 条的[十五张图](docs/lean-atlas384.md)。
 - [385 至 389 次证明导读](docs/lean-389.md)列出五条路径，含 387 次的[三点消元](docs/lean-387-jet.md)。
+- [390 至 391 次证明导读](docs/lean-391.md)列出全部 15 条路径，含[第 11 条的两组响应](docs/lean-eleven390.md)。
+- [392 至 395 次证明导读](docs/lean-395.md)列出全部 12 条路径，含第 12 条的两处四重根消元。
 
 ## 尚未合并的分支
 
-- [390 至 391 次路径表](J2/ThreeNinetyOne/Table.lean)只余[第 11 条](docs/lean-eleven390.md)。
-- [392 至 395 次证明导读](docs/lean-395.md)列出全部 12 条路径，含第 12 条的两处四重根消元。
 - [396 至 398 次路径表](J2/ThreeNinetyEight/Table.lean)只余第 30 条。
 - [399 次证明导读](docs/lean-399.md)列出五条路径，含第 5 条的两轨道二次权证明。
 - [400 次证明导读](docs/lean-400.md)列出全部 35 条路径，含[五中心证明](docs/lean-five400.md)和[两角证明](docs/lean-pair400.md)。已合成[从 398 次到 404 次的归约](J2/FourOhFour/From398.lean)。
 
-**404 次主定理尚未完成。** [`J2.jc2_404_iff`](J2/FourOhFour/Remaining.lean) 已将目标归约到次数对 $(312,390)$ 和 $(297,396)$ 的两条具体路径。见[交接页](docs/lean-handoff.md)中的定理入口与验收步骤。
+**404 次主定理尚未完成。** [`J2.jc2_404_iff_396`](J2/FourOhFour/Only396.lean) 已将目标归约到次数对 $(297,396)$ 的第 30 条路径。见[交接页](docs/lean-handoff.md)中的定理入口与验收步骤。
