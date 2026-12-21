@@ -142,3 +142,12 @@ $$
 [JetCube](../J2/TwentyFour396/JetCube.lean) 和 [LiftCube](../J2/TwentyFour396/LiftCube.lean) 已证明可取多项式 $Q$ 满足 $t^6\mid S-Q^3$，首项为 $J$。若已吻合到 $t^{n-1}$，在上述任一平移后首项有简单零点，故 $i<n,i\le2$ 的各项也都有零点。于是 $n<6$ 时立方的第 $n$ 项至少有双零点。两处互素，余项的第 $n$ 项可除以 $3J^2$。上述结论均已编译和复核公理。
 
 [ContactRead](../J2/TwentyFour396/ContactRead.lean) 的 `root_of_sites` 已将立方根读为 `Cubic` 和 `Contact`。零位的两个平移系数是 $-h,D-3h^2$。结合一阶消元恰好给出带 $D$ 的二阶接触公式。编译和公理复核通过。余下几何条件是远端的 $T$ 次数至多 9，以及有限轴给出的五个二次界和中心关系。
+
+## 远端正则性
+
+[AtPanel](../J2/TwentyFour396/AtPanel.lean) 用有理函数域读出小表
+$P(T,\epsilon)=\mu T^9 (u/T^3)^{27} p(T^3/u,T)$，$u=a(1+\epsilon-hT-DT^2)$。
+[Outer](../J2/TwentyFour396/Outer.lean) 直接处理三次形态和一次形态。后者 $D=-z/a,h=Dc$，使 $T-zT^3/u-c$ 的次数至多 $-1$。
+[Double](../J2/TwentyFour396/Double.lean) 处理二次形态，取 $D=0,h=-z^2/a$，再代 $\epsilon=T(2zY+Y^2)/a-1$ 使 $u=T(z+Y)^2$。于是二次反向表的参数为 $(z+Y)/T,z+Y$。按权 $(1,-1)$ 用平移后的界，再沿首项传回。`Far.cap` 已将三种形态合为某组 $h,D$ 使 $P$ 的 $T$ 次数至多 9，编译和公理复核通过。
+
+下一步令 $X=d+l/\epsilon+v/\epsilon^2+W/\epsilon^3$，$d=-1/\beta$，$r=adl$。取 $d^2(l+v)=l(d(h-2l)+D)$ 后，$a(1+\beta X)((1+\epsilon)X^2-hX-D)+r$ 的 $\epsilon$ 次数至多 $-2$。由有限轴支撑界证明 $X^9P(1/X,\epsilon)$ 的 $\epsilon$ 次数至多 0。乘以 $\epsilon^6$ 得到 $S$ 的倒序表沿共同中心平移后每项次数至多 6，读出立方根的五个二次界。
