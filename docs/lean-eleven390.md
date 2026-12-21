@@ -553,3 +553,9 @@ $$
 [ShortControl](../J2/ThreeNinetyOne/Eleven/ShortControl.lean) 利用第二响应第 5 项的高列除以 7 后剩余非零，得到 $7dc/v^5\in O$，于是前述三组差的右端都消失。[ShortRefined](../J2/ThreeNinetyOne/Eleven/ShortRefined.lean) 选取使七列同时有界且至少一列非零的 $d$。若 $7d$ 剩余为零，三角消元给 $x_2=x_1,\ x_3=0$，再联立均值与前三个第二响应项得到所有 $x_i=0$。因此可取 $d=1/7$。`Fine.refined` 返回 $x_0=1$、其余六列的剩余和八行响应值，特别地 $c/v^5\in O$。
 
 下一步对第三响应的高列依次证明第 3 项在 $7O$，第 4 项除以 7 后剩余非零，第 5 项在 $7vO$。用第 4 项控制比例常数 $e/v^4$，再用第 3 项推出 $b/7$ 剩余为零，第 4 项推出 $e/v^4$ 剩余为零。最后第 5 项与前面的行混合可得矛盾。
+
+### 七次幂的第三响应高列
+
+[ShortLinear](../J2/ThreeNinetyOne/Eleven/ShortLinear.lean) 把任意满足 $7d$ 剩余为零的缩放因子用于前三项的三角关系，得到外根一次项除以 $7v$ 仍整，且 $v^{-1}h_1\equiv 2\beta\pmod 7$。[ShortSupport](../J2/ThreeNinetyOne/Eleven/ShortSupport.lean) 到 [ShortFlow](../J2/ThreeNinetyOne/Eleven/ShortFlow.lean) 把外根的径向导数和内根的修正导数相加，经乘积法则得到原根的微分方程。在下标模 7 余 1 的位置，除以 7 后仍含因子 $v$。
+
+[ShortSixth](../J2/ThreeNinetyOne/Eleven/ShortSixth.lean) 对六次幂应用同一方程，读取第 34、35、36 项。[ShortUpper](../J2/ThreeNinetyOne/Eleven/ShortUpper.lean) 的 `Short.Sixth.columns` 给出 $H_i=\operatorname{high3}(h,i)$ 的三个界，$H_0/7$ 整，$H_1/7$ 剩余为 5，$H_2/(7v)$ 整。
