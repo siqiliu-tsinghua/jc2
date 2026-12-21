@@ -26,12 +26,13 @@
 
 第二个角有四种取值，合计[八组参数](../J2/Fourteen392/Charts.lean)。[Chart](../J2/Fourteen392/Chart.lean) 对每组核验逆映射与覆盖性。[实际幅](../J2/Fourteen392/Actual.lean)满足立方关系，经过[两处局部计算](../J2/Fourteen392/LocalRows.lean)，每处给出两行。再加入五个矩，得到[九行齐次系统](../J2/Fourteen392/System.lean)。
 
-[Block](../J2/Fourteen392/Block.lean) 在一元多项式商中核验消元主元乘积和末行系数均可逆，排除非零解。[Conflict](../J2/Fourteen392/Conflict.lean) 把这八组矛盾传回位置方程。证书由 `tools/certificates/generate392_*.py` 生成，运算和证书结论均由 Lean 内核检查。
+[Eliminate](../J2/Fourteen392/Eliminate.lean) 的 `solve_rel` 只用关系保持常数一、乘法和消元步骤三个条件，归纳证明消元后主元乘积和末行仍满足该关系。`OnTable.solve` 把它用于商中的打包运算。[Block](../J2/Fourteen392/Block.lean) 在一元多项式商中核验消元主元乘积和末行系数均可逆，排除非零解。[Conflict](../J2/Fourteen392/Conflict.lean) 把这八组矛盾传回位置方程。证书由 `tools/certificates/generate392_*.py` 生成，运算和证书结论均由 Lean 内核检查。
 
 ## 复核
 
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.ThreeNinetyFive.Last
+python3 tools/lean_memory.py --wait lake env leanchecker --verbose J2.Fourteen392.Eliminate
 ```
 
 区间入口和最小反例引理均已单独核验，公理为 `propext`、`Classical.choice` 和 `Quot.sound`。合入 395 次定理时，[独立题面](../Checks/Degree395.lean)和当时的 1,413 项公理检查均已通过。合入 [404 次定理](lean-404.md)后再次复核了该题面和更新后的[公理清单](../Checks/Axioms.lean)。

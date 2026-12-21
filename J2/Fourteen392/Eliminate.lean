@@ -68,6 +68,20 @@ theorem solve_ok (h : ∀ i ≤ n, dot (n+d) (M i) v = 0) (hp : (solve n M).1 �
       rw [dot_step,he,add_zero] at hh
       exact (mul_eq_zero.mp hh).resolve_left hp₀
 
+/-- 对保持常数一、乘法和消元步骤的关系作归纳，使内核核验递推时无需展开商中的字运算。 -/
+private theorem solve_rel [Sub R] [Mul R] [NatCast R] (rel : R → K → Prop)
+    (one : rel (num 1) (num 1))
+    (mul : ∀ {u v a b}, rel u a → rel v b → rel (u*v) (a*b))
+    (step : ∀ {V : Table R} {N : Table K}, (∀ i j, rel (V i j) (N i j)) →
+      ∀ i j, rel (lower V i j) (lower N i j))
+    {V : Table R} (hv : ∀ i j, rel (V i j) (M i j)) (n : ℕ) :
+    rel (solve n V).1 (solve n M).1 ∧ ∀ j, rel ((solve n V).2 j) ((solve n M).2 j) := by
+  induction n generalizing V M with
+  | zero => exact ⟨one, hv 0⟩
+  | succ n ih =>
+    have hs := ih (step hv)
+    exact ⟨mul (hv 0 0) hs.1, hs.2⟩
+
 def OnRow (x : K) (u : Row (Elem c)) (v : Row K) := ∀ i, Rep x (u i) (v i)
 def OnTable (x : K) (U : Table (Elem c)) (M : Table K) := ∀ i, OnRow x (U i) (M i)
 
@@ -78,11 +92,8 @@ theorem OnTable.lower_ok (hu : OnTable x U M) (h : Sound c x) :
   fun i j => ((hu 0 0).mul (hu (i+1) (j+1)) h).sub ((hu (i+1) 0).mul (hu 0 (j+1)) h) h
 
 theorem OnTable.solve (hu : OnTable x U M) (h : Sound c x) (n : ℕ) :
-    Rep x (solve n U).1 (solve n M).1 ∧ OnRow x (solve n U).2 (solve n M).2 := by
-  induction n generalizing U M with
-  | zero => exact ⟨Rep.nat x 1,hu 0⟩
-  | succ n ih =>
-    obtain ⟨ha,hb⟩ := ih (hu.lower_ok h)
-    exact ⟨(hu 0 0).mul ha h,hb⟩
+    Rep x (solve n U).1 (solve n M).1 ∧ OnRow x (solve n U).2 (solve n M).2 :=
+  solve_rel (Rep (c := c) x) (Rep.nat x 1) (fun ha hb => ha.mul hb h)
+    (fun hv => OnTable.lower_ok hv h) hu n
 
 end J2.Fourteen392.Place
