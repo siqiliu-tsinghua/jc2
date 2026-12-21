@@ -20,41 +20,41 @@ open Septic Single Tangent Check.Packed Check.LinearMod Check.Box
 namespace Seven
 section Read
 variable {γ : Mode} {ξ : Point K} {x : ℕ → ResidueField O} {fr : Frame γ O ξ d n x}
-    {M : ℕ → ℕ} {r : Wide.Layer layout} {l : List Mon}
+    {M : ℕ → ℕ} {r : Narrow.Layer layout} {l : List Mon}
 
 def piece (γ : Mode) (c : Code) (m : Mon) :=
-  scaleWord ((Wide.digit c (index m) / factor γ m : ℕ):ℤ) (coord γ m)
+  scaleWord ((Narrow.digit c (index m) / factor γ m : ℕ):ℤ) (coord γ m)
 
 def pieces (γ : Mode) (c : Code) : List Mon → Word
   | [] => lit 0
   | m::l => Check.Packed.plus (piece γ c m) (pieces γ c l)
 
-def complete (γ : Mode) (r : Wide.Layer layout) := Check.Packed.plus r.lin (pieces γ r.ref slots)
+def complete (γ : Mode) (r : Narrow.Layer layout) := Check.Packed.plus r.lin (pieces γ r.ref slots)
 
-def Valid (γ : Mode) (n : ℕ) (r : Wide.Layer layout) (w : ℕ) :=
-  r.ref.mass < Wide.radix ∧ (∀ m ∈ slots, factor γ m ∣ Wide.digit r.ref (index m)) ∧
+def Valid (γ : Mode) (n : ℕ) (r : Narrow.Layer layout) (w : ℕ) :=
+  r.ref.mass < Narrow.radix ∧ (∀ m ∈ slots, factor γ m ∣ Narrow.digit r.ref (index m)) ∧
     Cut.Aligned n (complete γ r) w
 
-instance (n : ℕ) (r : Wide.Layer layout) (w : ℕ) : Decidable (Valid γ n r w) := by
+instance (n : ℕ) (r : Narrow.Layer layout) (w : ℕ) : Decidable (Valid γ n r w) := by
   unfold Valid
   infer_instance
 
 variable [CharP (ResidueField O) 7]
 
 theorem Frame.one_piece (fr : Frame γ O ξ d n x) {c : Code} {m : Mon}
-    (hm : m ∈ slots) (hd : factor γ m ∣ Wide.digit c (index m)) :
-    ∃ y, Packs n x (piece γ c m) y ∧ Red O (d*((Wide.digit c (index m):K)*ξ.value m)) y := by
+    (hm : m ∈ slots) (hd : factor γ m ∣ Narrow.digit c (index m)) :
+    ∃ y, Packs n x (piece γ c m) y ∧ Red O (d*((Narrow.digit c (index m):K)*ξ.value m)) y := by
   obtain ⟨_,ha,hb⟩ := fr.keep m hm
-  let q := Wide.digit c (index m) / factor γ m
-  have he : factor γ m * q = Wide.digit c (index m) := Nat.mul_div_cancel' hd
+  let q := Narrow.digit c (index m) / factor γ m
+  have he : factor γ m * q = Narrow.digit c (index m) := Nat.mul_div_cancel' hd
   refine ⟨_,ha.scale (q:ℤ),?_⟩
   rw [Int.cast_natCast,← he,Nat.cast_mul]
   convert (Red.nat O q).mul hb using 1
   ring
 
 theorem Frame.all_pieces (fr : Frame γ O ξ d n x) {c : Code} {P : Polynomial ℕ}
-    (hf : P.eval Wide.radix ≡ c.value [MOD layout.bank]) (hm : P.eval 1 < Wide.radix)
-    (hd : ∀ m ∈ slots, factor γ m ∣ Wide.digit c (index m)) (hl : l ⊆ slots) :
+    (hf : P.eval Narrow.radix ≡ c.value [MOD layout.bank]) (hm : P.eval 1 < Narrow.radix)
+    (hd : ∀ m ∈ slots, factor γ m ∣ Narrow.digit c (index m)) (hl : l ⊆ slots) :
     ∃ y, Packs n x (pieces γ c l) y ∧
       Red O (d*(l.map fun m => (P.coeff (index m):K)*ξ.value m).sum) y := by
   induction l with
@@ -63,7 +63,7 @@ theorem Frame.all_pieces (fr : Frame γ O ξ d n x) {c : Code} {P : Polynomial �
     have h := hl (by simp : m ∈ m::l)
     obtain ⟨_,ha,hb⟩ := fr.one_piece h (hd m h)
     obtain ⟨_,hc,he⟩ := ih (fun _ h => hl (List.mem_cons_of_mem _ h))
-    rw [Wide.read_digit hf hm (inside h)] at hb
+    rw [Narrow.read_digit hf hm (inside h)] at hb
     rw [pieces,List.map_cons,List.sum_cons,mul_add]
     exact ⟨_,ha.add hc,hb.add he⟩
 
@@ -94,20 +94,63 @@ def head : Terms → ℤ
   | [] => 0
   | (m,i)::l => (if index m = 0 then i else 0) + head l
 
-def codes : Terms → Code
-  | [] => atom 0 0
-  | (m,i)::l => Code.plus (atom m i) (codes l)
+/-- Accumulate a short interval at a time, so a long sum does not retain
+a full-width integer for every nonzero coefficient during reduction. -/
+structure Chunk where
+  start : ℕ
+  block : ℕ
+  tail : ℕ
+  mass : ℕ
 
-def input (t : Terms) (w : Word) : Wide.Layer layout := ⟨head t,codes t,w⟩
+def Chunk.total (r : Chunk) := r.block*Narrow.radix^r.start + r.tail
+
+def Chunk.push (r : Chunk) (m : Mon) (i : ℕ) :=
+  let start := index m / 384 * 384
+  let part := i*Narrow.radix^(index m % 384)
+  if start = r.start then
+    Chunk.mk start (part+r.block) r.tail (i+r.mass)
+  else Chunk.mk start part r.total (i+r.mass)
+
+def chunks : Terms → Chunk
+  | [] => ⟨0,0,0,0⟩
+  | (m,i)::l => (chunks l).push m i
+
+def codes (l : Terms) : Code := ⟨(chunks l).total,(chunks l).mass,(0,0,0)⟩
+
+theorem Chunk.total_push (r : Chunk) (m : Mon) (i : ℕ) :
+    (r.push m i).total = i*Narrow.radix^index m + r.total := by
+  have he : i*Narrow.radix^(index m % 384)*Narrow.radix^(index m/384*384) =
+      i*Narrow.radix^index m := by
+    rw [mul_assoc,← pow_add,Nat.mod_add_div' (index m) 384]
+  unfold push
+  dsimp only
+  split
+  next h =>
+    rw [total,add_mul,he,add_assoc,h]
+    rfl
+  next => rw [total,he]
+
+theorem codes_cons (l : Terms) (m : Mon) (i : ℕ) :
+    codes ((m,i)::l) = Code.plus (atom m i) (codes l) := by
+  have hm : ((chunks l).push m i).mass = i+(chunks l).mass := by
+    unfold Chunk.push
+    dsimp only
+    split <;> rfl
+  simp [codes,chunks,Chunk.total_push,hm,Code.plus,atom,Narrow.atom,Code.index,layout]
+
+def input (t : Terms) (w : Word) : Narrow.Layer layout := ⟨head t,codes t,w⟩
 
 variable {ξ : Point K} {x : ℕ → ResidueField O} {t' : Terms} {w' : Word}
     (fr : Frame γ O ξ d n x)
 
 theorem stored (ξ : Point K) (t : Terms) : Stores ξ (codes t) (coeffs ξ t) := by
   induction t with
-  | nil => simpa only [codes,coeffs,Nat.cast_zero,zero_mul] using atom_ok ξ 0 0
+  | nil =>
+    rw [show codes [] = atom 0 0 from rfl]
+    simpa only [coeffs,Nat.cast_zero,zero_mul] using atom_ok ξ 0 0
   | cons a _ ih =>
     obtain ⟨m,i⟩ := a
+    rw [codes_cons]
     exact (atom_ok ξ m i).add ih
 
 include fr

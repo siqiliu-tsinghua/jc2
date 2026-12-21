@@ -15,7 +15,7 @@ variable {K : Type*} [Field K] {O : ValuationSubring K}
     {f g h l t r w : K[X]} {a b c d e p q u v z : K} {n i j k m : ℕ}
     {F G H : Polynomial (ResidueField O)} {A B D U V Z : ResidueField O}
 
-open Single Single.Wide Check.Packed Tangent Check.Box
+open Single Narrow Check.Packed Tangent Check.Box
 namespace Seven
 
 variable {ξ : Point K} {x : ℕ → ResidueField O}
@@ -40,15 +40,15 @@ structure Frame (γ : Mode) (O : ValuationSubring K) (ξ : Point K) (d : K) (n :
 def Stores (ξ : Point K) (r : Code) (a : K) : Prop :=
   ∃ f : Polynomial ℕ, f.eval radix ≡ r.value [MOD layout.bank] ∧ f.eval 1 = r.mass ∧ Rep ξ f a
 
-def atom (m : Mon) (i : ℕ) := Wide.atom layout 0 0 0 (index m) i
+def atom (m : Mon) (i : ℕ) := Narrow.atom layout 0 0 0 (index m) i
 
 theorem atom_ok (ξ : Point K) (m : Mon) (i : ℕ) : Stores ξ (atom m i) (i*ξ.value m) := by
   refine ⟨monomial (index m) i,?_,?_,.atom _ _⟩
-  · simp [atom,Wide.atom,Code.index,layout,← C_mul_X_pow_eq_monomial,Nat.ModEq]
-  simp [atom,Wide.atom,← C_mul_X_pow_eq_monomial]
+  · simp [atom,Narrow.atom,Code.index,layout,← C_mul_X_pow_eq_monomial,Nat.ModEq]
+  simp [atom,Narrow.atom,← C_mul_X_pow_eq_monomial]
 
 theorem constant (ξ : Point K) (i : ℕ) :
-    Stores ξ (Wide.atom layout 0 0 0 0 i) i := by
+    Stores ξ (Narrow.atom layout 0 0 0 0 i) i := by
   have hv : ξ.value 0 = 1 := by simp [Point.value]
   have h := atom_ok ξ 0 i
   rw [hv,mul_one] at h
@@ -69,16 +69,16 @@ theorem Stores.mul {r s : Code} (hr : Stores ξ r a) (hs : Stores ξ s b) :
   rw [Polynomial.eval_mul]
   exact (hf.mul hg).trans (Nat.mod_modEq _ _).symm
 
-variable {fr : Frame γ O ξ d n x} {r s : Wide.Layer layout}
+variable {fr : Frame γ O ξ d n x} {r s : Narrow.Layer layout}
 
-def Tracks (_ : Frame γ O ξ d n x) (r : Wide.Layer layout) (a : K) : Prop :=
+def Tracks (_ : Frame γ O ξ d n x) (r : Narrow.Layer layout) (a : K) : Prop :=
   Red O a r.c ∧ ∃ b, Stores ξ r.ref b ∧ Red O b r.c ∧
     ∃ y, Packs n x r.lin y ∧ Red O (d*(a-b)) y
 
-theorem num (fr : Frame γ O ξ d n x) (i : ℕ) : Tracks fr (i:Wide.Layer layout) (i:K) := by
-  change Tracks fr (Wide.Layer.num i) _
-  have hv : Red O (i:K) (Wide.Layer.num (L:=layout) i).c := by
-    simpa only [Wide.Layer.num,Int.cast_natCast] using Red.nat O i
+theorem num (fr : Frame γ O ξ d n x) (i : ℕ) : Tracks fr (i:Narrow.Layer layout) (i:K) := by
+  change Tracks fr (Narrow.Layer.num i) _
+  have hv : Red O (i:K) (Narrow.Layer.num (L:=layout) i).c := by
+    simpa only [Narrow.Layer.num,Int.cast_natCast] using Red.nat O i
   exact ⟨hv,_,constant ξ i,hv,_,Packs.zero _ _,by rw [sub_self,mul_zero];exact Red.zero O⟩
 
 theorem Tracks.add (hr : Tracks fr r a) (hs : Tracks fr s b) :
@@ -86,8 +86,8 @@ theorem Tracks.add (hr : Tracks fr r a) (hs : Tracks fr s b) :
   obtain ⟨ha,u,hu,ha',_,hx,hp⟩ := hr
   obtain ⟨hb,v,hv,hb',_,hy,hq⟩ := hs
   change Tracks fr (r.add s) _
-  refine ⟨by simpa [Wide.Layer.add] using ha.add hb,_,hu.add hv,
-    by simpa [Wide.Layer.add] using ha'.add hb',_,hx.add hy,?_⟩
+  refine ⟨by simpa [Narrow.Layer.add] using ha.add hb,_,hu.add hv,
+    by simpa [Narrow.Layer.add] using ha'.add hb',_,hx.add hy,?_⟩
   convert hp.add hq using 1
   ring
 
@@ -98,8 +98,8 @@ theorem Tracks.neg (hr : Tracks fr r a) : Tracks fr r.neg (-a) := by
   have h₇ : (7:ResidueField O) = 0 := by exact_mod_cast CharP.cast_eq_zero (ResidueField O) 7
   have h₄ : (48:ResidueField O) = -1 := by
     linear_combination 7 * h₇
-  refine ⟨by simpa [Wide.Layer.neg] using ha.neg,_,(constant ξ 48).mul hu,?_,_,hx.scale (-1),?_⟩
-  · simpa only [Nat.cast_ofNat,h₄,neg_one_mul,Wide.Layer.neg,Int.cast_neg] using
+  refine ⟨by simpa [Narrow.Layer.neg] using ha.neg,_,(constant ξ 48).mul hu,?_,_,hx.scale (-1),?_⟩
+  · simpa only [Nat.cast_ofNat,h₄,neg_one_mul,Narrow.Layer.neg,Int.cast_neg] using
       (Red.nat O 48).mul ha'
   have ht := hp.neg.sub (fr.large.mul ha')
   simp only [zero_mul,sub_zero] at ht
@@ -117,8 +117,8 @@ theorem Tracks.mul (hr : Tracks fr r a) (hs : Tracks fr s b) :
   obtain ⟨ha,u,hu,ha',_,hx,hp⟩ := hr
   obtain ⟨hb,v,hv,hb',_,hy,hq⟩ := hs
   change Tracks fr (r.prod s) _
-  refine ⟨by simpa [Wide.Layer.prod] using ha.mul hb,_,hu.mul hv,
-    by simpa [Wide.Layer.prod] using ha'.mul hb',_,(hy.scale r.c).add (hx.scale s.c),?_⟩
+  refine ⟨by simpa [Narrow.Layer.prod] using ha.mul hb,_,hu.mul hv,
+    by simpa [Narrow.Layer.prod] using ha'.mul hb',_,(hy.scale r.c).add (hx.scale s.c),?_⟩
   convert (ha'.mul hq).add (hb.mul hp) using 1
   ring
 

@@ -1,6 +1,7 @@
 module
 
 public import J2.ThreeNinetyOne.Eleven.ThirteenJet
+public import J2.ThreeNinetyOne.Eleven.ThirteenSevenRadix
 
 /-! # A seven-variable truncation through weight twenty-one -/
 
@@ -32,7 +33,7 @@ def index (m : Mon) :=
   1023*m.1+1024*m.2.1+1422*m.2.2.1+1786*m.2.2.2.1+
     2060*m.2.2.2.2.1+2102*m.2.2.2.2.2.1+2120*m.2.2.2.2.2.2
 
-def layout : Wide.Layout := ⟨(1,1,1),7502⟩
+def layout : Narrow.Layout := ⟨(1,1,1),7502⟩
 
 def slots : List Mon :=
   (List.range 4).flatMap fun k =>

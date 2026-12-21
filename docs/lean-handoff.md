@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+390 第 11 条指数 13 的七坐标 46 行表已逐项核验，`ThirteenSevenApply` 构建通过，`Seven.apply_row`、`Seven.full`、`Seven.Control.frame` 只依赖三项标准公理。下一步构造真实系数的加权放大，先取前 37 行再接其余行。仍有三个速度方向，试算和已证范围见[分支笔记](lean-eleven390.md)。
+
 七坐标截断读取已核验。第一、三种方向的完整试算方案见[分支笔记](lean-eleven390.md)末段，下一步做 46 维矩阵，先核对相应生成器的输出。
 
 `07fcd9de` 之后新增 `ThirteenCenter`、`ThirteenMean`、`ThirteenDirections`。`Setup.directions` 已核验指数 13 的三种剩余速度方向，见[分支笔记末段](lean-eleven390.md)。继续比较两组响应，尚未闭合指数 13。
