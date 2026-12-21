@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [Quadratic.boundary](../J2/TwentyFour396/Quadratic.lean) 和 [Stage.forward](../J2/TwentyFour396/Forward.lean) 已核验。后者证明小表平方除以大表的第 18 项非零。接下来沿反向取第 37 项的极点，用剩余次数界限制反向分裂。
 - 第 30 条的共同中心展开补上了反向二次位移 $D$。结合零位二阶条件，将中心关系改成三次式。[Layers.exclude](../J2/TwentyFour396/SevenClose.lean) 的一般情形已重建，两个射影情形及公理复核通过。下一步先从五个二次界与零位条件提取 `Boundary`，再接入路径。
 - 第 30 条的 [Layers.exclude](../J2/TwentyFour396/SevenClose.lean) 完成模 43 消元，包括两个射影情形，编译和公理检查均已通过。剩余工作是从 [Stage.sites](../J2/TwentyFour396/Sites.lean) 提取三层行方程、立方根和中心平移后的次数条件，详见[工作笔记](lean-twentyfour396.md)。第 30 条仍未排除。
 - 第 30 条的 [Seven.parameter](../J2/TwentyFour396/SevenParameter.lean) 已证明模 43 下二次项的 56 次关系及根的前五个非常数系数，包含 23 次约消，分块编译和公理检查通过。下一步在此参数关系上核验两张射影图的消元。
