@@ -1,10 +1,10 @@
 # Lean 证明交接
 
-**主线已合并至 395 次。** 目标仍为 `J2.JC₂ 404 K`。[`J2.jc2_404_iff_396`](../J2/FourOhFour/Only396.lean) 已把该目标化为排除 [396–398 次表](../J2/ThreeNinetyEight/Table.lean)第 30 条。继续时从 [`J2.TwentyFour396.reduce`](../J2/TwentyFour396/Reduce.lean) 的三旋分布 `[7,1]` 开始，参见[该区间记录](#396398-次的进度)。按单代理、串行受限构建继续。
+**404 次目标已完成。** [总入口](../J2.lean)导出 [`J2.jc2_le_404`](../J2/Degree404.lean)。对任意特征零代数闭域，若两个二元多项式的总次数均不超过 404，且雅可比行列式为非零常数，则它们给出多项式自同构。[独立题面](../Checks/Degree404.lean)与[公理检查](../Checks/Axioms.lean)均已通过。复核命令见[页末](#复核范围和命令)。
 
 ## 进度以次数定理为准
 
-[总入口](../J2.lean)导出 [`J2.jc2_le_395`](../J2/Degree395.lean)。对特征零代数闭域，`J2.MinBad.three_hundred_ninety_six_le` 已给出 `396 ≤ Q.totalDegree`。下面的序号从各自路径表的第 1 条算起。角数取自 `cornerCases`，路径数取自 `afterNine`，同一角可以产生多条路径。
+[`J2.MinBad.four_hundred_five_le`](../J2/Degree404.lean) 给出最小反例的下界 `405 ≤ Q.totalDegree`。下面的序号从各自路径表的第 1 条算起。角数取自 `cornerCases`，路径数取自 `afterNine`，同一角可以产生多条路径。
 
 | 较大次数区间 | 候选角 | 已排除路径 / 表内路径 | 合并状态 |
 | --- | ---: | ---: | --- |
@@ -14,16 +14,16 @@
 | 385–389 | [23](../J2/ThreeEightyNine/Cases.lean) | [5 / 5](../J2/ThreeEightyNine/Table.lean) | 已并入 [389 次定理](lean-389.md) |
 | 390–391 | [35](../J2/ThreeNinetyOne/Cases.lean) | [15 / 15](../J2/ThreeNinetyOne/Table.lean) | [391 次的全部路径](lean-391.md)已并入 395 次定理 |
 | 392–395 | [15](../J2/ThreeNinetyFive/Cases.lean) | [12 / 12](../J2/ThreeNinetyFive/Table.lean) | 已并入 [395 次定理](lean-395.md) |
-| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [51 / 52](../J2/ThreeNinetyEight/Table.lean) | 已排除第 1–29、31–52 条 |
-| 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [5 / 5](../J2/ThreeNinetyNine/Table.lean) | 已核验[从 398 次到 399 次的归约](lean-399.md) |
-| 400 | [52](../J2/FourHundred/Cases.lean) | [35 / 35](../J2/FourHundred/Table.lean) | 已核验[从 399 次到 400 次的归约](lean-400.md) |
-| 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 已证明从 400 次到 404 次的归约 |
+| 396–398 | [54](../J2/ThreeNinetyEight/Cases.lean) | [52 / 52](../J2/ThreeNinetyEight/Table.lean) | 已并入 [398 次定理](../J2/ThreeNinetyEight/Last.lean) |
+| 399 | [18](../J2/ThreeNinetyNine/Cases.lean) | [5 / 5](../J2/ThreeNinetyNine/Table.lean) | 已并入 [399 次定理](lean-399.md) |
+| 400 | [52](../J2/FourHundred/Cases.lean) | [35 / 35](../J2/FourHundred/Table.lean) | 已并入 [400 次定理](lean-400.md) |
+| 401–404 | [0](../J2/FourOhFour/Cases.lean) | [0 / 0](../J2/FourOhFour/Table.lean) | 空表已并入 [404 次定理](../J2/Degree404.lean) |
 
-**404 次主定理尚未完成。** 390–400 次共 119 条路径，已排除 118 条。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。401–404 次的空表已经由内核核验，[`J2.jc2_404_of_400`](../J2/FourOhFour/Last.lean) 将 404 次目标归约到 400 次。合成后的 [`J2.jc2_404_of_398`](../J2/FourOhFour/From398.lean) 已通过 4527 项构建和标准三公理检查。
+390–400 次共排除 119 / 119 条路径。396–398 次横坐标 84 的[七个角](../J2/ThreeNinetyEight/FortyTwo.lean)用显式分裂见证核验，其余分段见 [LateCorners](../J2/Sieve/LateCorners.lean)。最后排除的是次数对 $(297,396)$ 的第 30 条，见[证明笔记](lean-twentyfour396.md)和 [`J2.ThreeNinetyEight.track30`](../J2/TwentyFour396/End.lean)。
 
-[`J2.MinBad.only_396_of_le_404`、`J2.jc2_404_iff_396` 和 `J2.jc2_404_of_396`](../J2/FourOhFour/Only396.lean) 已通过 10,361 项构建及单独的标准三公理检查。特征零代数闭域上，若最小反例的较大次数至多为 404，则次数对为 $(297,396)$，且存在第 30 条的路径见证。反过来该见证蕴含最小反例，所以 `JC₂ 404 K ↔ ¬ FourOhFour.case396 K`。下段记录排除 390 次前的中间结论。
+[前期归约](../J2/FourOhFour/Remaining.lean)先把结论化为排除 390 和 396 次的两条路径。[Only396](../J2/FourOhFour/Only396.lean) 在完成 395 次后给出 `JC₂ 404 K ↔ ¬ FourOhFour.case396 K`。最终证明由 [395 次](../J2/Degree395.lean)起依次升至 [398](../J2/ThreeNinetyEight/Last.lean)、[399](../J2/ThreeNinetyNine/Last.lean)、[400](../J2/FourHundred/Last.lean)、[404](../J2/FourOhFour/Last.lean) 次。
 
-[`J2.MinBad.remaining_404` 和 `J2.jc2_404_iff`](../J2/FourOhFour/Remaining.lean) 已将这些结论合成。对任一特征零代数闭域，`JC₂ 404 K` 等价于 `¬ FourOhFour.case390 K ∧ ¬ FourOhFour.case396 K`。2026-12-21 通过 9911 项构建。上述四个定理均已单独检查公理，只依赖 `propext`、`Classical.choice`、`Quot.sound`。在仓库的 `module` 格式下核验。省略 `module` 的临时探针会同时导入 `Minors.Borders` 和 `Minors.Augmented` 中同名的 `J2.Minors.extra`，触发导入冲突。
+以下各节保留分支推进时的记录。其中的待办指当时的进度。各区间当前结论以上表和总入口为准。
 
 ## 400 次的进度
 
@@ -112,7 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
-- 第 30 条由 [J2.ThreeNinetyEight.track30](../J2/TwentyFour396/End.lean) 排除。该定理和 `Stage.exclude` 已通过 3,039 项构建及标准三公理复核，396–398 次表已排除 52 / 52。待合并总入口及 404 次验收。
+- 第 30 条由 [J2.ThreeNinetyEight.track30](../J2/TwentyFour396/End.lean) 排除。该定理和 `Stage.exclude` 已通过 3,039 项构建及标准三公理复核，396–398 次表已排除 52 / 52。已由 [`J2.jc2_398_of_395`](../J2/ThreeNinetyEight/Last.lean) 接入 404 次主定理。
 - 第 30 条的 [read_quadratic](../J2/TwentyFour396/Degrees.lean) 已给出五个二次界，公理复核通过。局部输入齐备，接下来合并 `frame`、`prepared_layers`、`root_of_sites`、`translated_bound`、`read_quadratic`、`Quadratic.boundary` 和 `Layers.exclude`。
 - 第 30 条的 [finite_bound](../J2/TwentyFour396/Finite.lean) 已从有限轴支撑界证明共同中心关系和有理函数次数界，公理复核通过。接下来将它转成倒序表沿 `shift d l v` 平移后各项次数至多 6，并提取 `Quadratic`。
 - 第 30 条的 [Far.cap](../J2/TwentyFour396/Double.lean) 已证明可选择 `h,D` 使归一化小表的 `T` 次数至多 9，三种形态的公理复核通过。待由有限轴支撑界证明共同中心平移后的次数上界并接到 `Quadratic.boundary`。
@@ -198,7 +198,7 @@
 - [ThreeEights.End](../J2/ThreeEights/End.lean) 第 9 条已排除。母面第 51 格同时传到三处七重加单根的第 17 格，清分母后得 `3315 * D^5 * G₁₄ = -2048 * J * u`。母面第 13 格留数和为零，单点无贡献。由位置六次式和上述五次消元得矛盾。`J2.ThreeNinetyEight.track9` 通过独立构建和三公理检查。本表只余第 30 条。
 
 ## 399 次的进度
-- [区间入口](../J2/ThreeNinetyNine/Last.lean)已汇总五条路径，`J2.MinBad.le_three_hundred_ninety_eight` 和 `J2.jc2_399_of_398` 通过 2833 项构建和三公理检查。合入总入口还需 398 次定理，参见[导读](lean-399.md)。
+- [区间入口](../J2/ThreeNinetyNine/Last.lean)已汇总五条路径，`J2.MinBad.le_three_hundred_ninety_eight` 和 `J2.jc2_399_of_398` 通过 2833 项构建和三公理检查。已从 398 次定理推出 `J2.jc2_le_399`，参见[导读](lean-399.md)。
 - [Ratios](../J2/ThreeNinetyNine/Ratios.lean) 第 1–3 条由 `FullClass.ratio` 和 `read_ratio` 排除。三条分别用第 14、5、4 行，局部泰勒权次数为 2、2、1，允许重中心数为 1、3、2。前两条用一次余式，第三条用二次余式。均已单独编译和检查公理。
 - [Ten](../J2/ThreeNinetyNine/Ten.lean) 第 4 条在 `Q³/P⁴` 的第 4 行用 3 次权，得到终角五次根的第 2 项消失，和 `SevenTen.Certificate.nonzero` 的 `nu` 矛盾。已编译并检查公理。当时剩下第 5 条需处理两个四旋五重根轨道或一个五重根轨道和三个双根轨道，参见 §5.89。
 - [Five399.Balance](../J2/Five399/Balance.lean) 第 5 条的母边二次权总留数在第 8 层为零，较轻各根在这一层各自为零。对五重根用终角四次方公式，得到四旋轨道振幅和为零及显式四次方。`Five399.balance` 通过构建和三公理检查。下一步由此强制恰有两个五重轨道，并将位置关系送入母边方程。
@@ -479,11 +479,16 @@
 
 ## 复核范围和命令
 
-已通过 `J2.Degree395` 和 `J2` 共 9,873 项构建、395 次独立题面和 1,413 条 `#print axioms` 检查，公理依赖限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。新会话在仓库根目录使用[受限构建命令](lean-memory.md)，按下列顺序串行复核。
+2026-12-22 使用既有 Lake 缓存串行复核。分支合并通过 10,423 项构建，`J2.Degree404` 与 `J2` 通过 10,427 项构建。404 次独立题面、GD 和路径回归检查通过。`Checks/Axioms.lean` 的 1,525 条请求与输出逐项匹配，公理依赖均限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。主定理和 405 次下界均只用这三条公理。
+
+在仓库根目录使用[受限构建命令](lean-memory.md)，按下列顺序串行复核。新检查文件沿用仓库的 `module` 格式。
 
 ```sh
-python3 tools/lean_memory.py --wait lake build J2.ThreeNinetyOne.Remaining J2.ThreeNinetyOne.Eleven.Last J2.ThreeNinetyFive.Last
-python3 tools/lean_memory.py --wait lake build J2.Degree395 J2
-python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Degree395.lean
+python3 tools/lean_memory.py --wait lake build J2.TwentyFour396.End
+python3 tools/lean_memory.py --wait lake build J2.ThreeNinetyEight.Last J2.FourOhFour.Only396
+python3 tools/lean_memory.py --wait lake build J2.Degree404 J2
+python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Degree404.lean
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Axioms.lean
+python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/GD.lean
+python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Paths.lean
 ```
