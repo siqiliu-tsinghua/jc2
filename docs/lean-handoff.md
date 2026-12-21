@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+指数 7 的 `Short.Frame.cubic` 已证，得到 `P Q² = R⁷` 及三次式 `R` 与 `Q` 的微分方程，源项非零。3239 项构建和两处公理检查通过。接下来分离常数项为 1 的七次因子，控制第二、第三响应的高端和低端。详见[第 11 条笔记](lean-eleven390.md)。
+
 390 次第 11 条，指数 7 的 `Short.Frame.nonzero` 已证，`7δ²¹` 的余数非零。3237 项构建及三处公理检查通过。下一步将 `5D_X(fg²)` 方程的七倍项除 7，利用 `Good.contract_power_euler` 和 `Good.contract_mul_power` 得压缩后的三次式方程。详见[指数 7 后续试算](lean-eleven390.md)。
 
 指数 7 已建立 [ShortScale](../J2/ThreeNinetyOne/Eleven/ShortScale.lean) 的 `Short.Frame`，见[第 11 条笔记末尾](lean-eleven390.md)。已核验共同尺度与源项系数，接着用非零根处分出的首一因子证明 $7δ^{21}$ 余数非零。后续低项消元尚在试算阶段。
