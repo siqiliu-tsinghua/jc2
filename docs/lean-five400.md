@@ -31,9 +31,16 @@ $
  U=xy+F(y),\quad\deg F=5,\quad \operatorname{jac}(UH,UT+eH)=Jx^2,\qquad Je\ne0.
 $
 
-## 待核验的路线
+## 曲线上的矛盾
 
-1. 在 $U=0$ 上限制 $H$。取 $n,p$ 使 $y^nH\equiv p(y)\pmod U$，应有 $e y^2p(yp'-np)=Jy^{2n}F^2$。若 $p$ 有非零根，等式两侧在该根的重数分别是奇数和偶数。故 $p,F$ 都是单项式，$H$ 在 $x=-F(y)/y$ 上是四次单项式。
-2. 代入 $(x^4y,x)$，原来的 $H$ 变换后应有因子 $x^4$。两个输出分别提出 $x^9$ 与 $x^4$，比较首项的雅可比。
+[Restrict](../J2/Five400/Restrict.lean) 取 $n,p$ 使 $y^n H\equiv p(y)\pmod U$。求沿 $U$ 的雅可比，再代入 $x=-F(y)/y$，得到
+$
+ e y^2 p(yp'-np)=Jy^{2n}F^2.
+$
+[Pure](../J2/Five400/Pure.lean) 比较非零根的重数。$p$ 若在该处有 $m$ 重根，左边的重数就是 $2m-1$，右边是偶数。于是 $p$ 为单项式，进而 $F=ay^5$、$p=by^{n+4}$。
 
-这些步骤尚未给出完整矛盾。
+[Cross](../J2/Five400/Cross.lean) 代入 $(x^4y,x)$，由 $H(-ax^4,x)=b x^4$ 知 $H(x^4y,x)=x^4 W(x,y)$。两个输出提出 $x^9$、$x^4$，记 $w=W(0,y)$。雅可比的首项给出
+$
+ e w(4w-5(y+a)w')=Jy^2.
+$
+[End](../J2/Five400/End.lean) 由 $w\mid y^2$ 分别排除常数、一次、二次三种情况，得 `J2.FourHundred.track1`。分支构建和独立公理检查已通过。
