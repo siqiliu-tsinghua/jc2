@@ -76,7 +76,7 @@ python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Deg
 
 第一条列出 7,831 个模块，第二条列出 395 次之后新增的 554 个。两份清单已逐项与源码导入核对。`J2.Field404` 在此基础上增加 `J2.BaseChange` 与 `J2.Field404` 两个模块。`J2` 总入口还包含 `J2.Trace.Fiber` 与 `J2` 本身，共 7,835 个。
 
-已分批重放新增的全部 554 个模块。以 `J2.Degree389` 为起点，390–395 次另有 667 个模块重放通过。两段合计 1,221 个，成功日志与相应清单一一对应。下列命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
+380–404 次新增的 2,033 个模块已全部分批重放，成功日志与相应清单一一对应。各段计数见[交接页](lean-handoff.md#复核范围和命令)。下列命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
 
 ```sh
 python3 tools/lean_memory.py --wait lake env leanchecker --verbose J2.Degree404
@@ -92,4 +92,20 @@ python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Deg
   sed -n 's/^replaying //p' .lake/tmp/added404.log | LC_ALL=C sort | diff -u .lake/tmp/added404.txt -
 ```
 
-用于其他区间时，注意 `leanchecker` 会展开同名目录。例如，指定 `J2.TwoTwentyFour.First` 会同时重放该入口和目录中的四个模块。核对时以实际的 `replaying` 输出为准。
+复核全部模块时，`leanchecker` 会展开同名目录。例如，指定 `J2.TwoTwentyFour.First` 会同时重放该入口和目录中的四个模块。可利用清单的字典序，若已列出某个入口，就不再传入以该入口加点为前缀的名字。下例把 7,831 个模块归并为 7,662 个参数。七处同名目录展开后，已与清单逐项核对。
+
+```sh
+mkdir -p .lake/tmp
+python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Degree404 > .lake/tmp/modules404.txt &&
+  awk -F. '{
+    prefix = $1
+    for (i=2; i<=NF; i++) {
+      if (prefix in listed) next
+      prefix = prefix "." $i
+    }
+    listed[$0] = 1
+    print
+  }' .lake/tmp/modules404.txt > .lake/tmp/roots404.txt
+```
+
+将上例中的 `xargs` 输入换成 `roots404.txt`，把输出另存到新日志，最后将实际的 `replaying` 清单排序并与 `modules404.txt` 比对。若构建目录中残留同名的旧模块，差异中会显示额外条目。
