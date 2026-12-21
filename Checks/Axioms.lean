@@ -80,6 +80,8 @@ import J2.Sixteen400.End
 
 #print axioms J2.isAuto_iff_equiv
 #print axioms J2.isAuto_iff_inverse
+#print axioms J2.isAuto_map_iff
+#print axioms J2.JC₂.of_extension
 #print axioms J2.Keller.of_linear_left
 #print axioms J2.Keller.shear_drop
 #print axioms J2.jc2_of_no_minBad
@@ -1607,3 +1609,5 @@ import J2.Sixteen400.End
 #print axioms J2.jc2_404_of_396
 #print axioms J2.MinBad.four_hundred_five_le
 #print axioms J2.jc2_le_404
+#print axioms J2.jc2_le_404_field
+#print axioms J2.jc2_le_404_complex

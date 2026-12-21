@@ -2,6 +2,8 @@
 
 **404 次目标已完成。** [总入口](../J2.lean)导出 [`J2.jc2_le_404`](../J2/Degree404.lean)。对任意特征零代数闭域，若两个二元多项式的总次数均不超过 404，且雅可比行列式为非零常数，则它们给出多项式自同构。[独立题面](../Checks/Degree404.lean)与[公理检查](../Checks/Axioms.lean)均已通过。复核命令见[页末](#复核范围和命令)。
 
+进一步用[域扩张下的下降](../J2/BaseChange.lean)去掉代数闭假设。[`J2.jc2_le_404_field` 和 `J2.jc2_le_404_complex`](../J2/Field404.lean) 分别适用于任意特征零域和复数域。两者已由总入口导出。[独立检查](../Checks/Field404.lean)直接核验一般域上的双侧多项式逆和复数域上的代数自同构。
+
 ## 进度以次数定理为准
 
 [`J2.MinBad.four_hundred_five_le`](../J2/Degree404.lean) 给出最小反例的下界 `405 ≤ Q.totalDegree`。下面的序号从各自路径表的第 1 条算起。角数取自 `cornerCases`，路径数取自 `afterNine`，同一角可以产生多条路径。
@@ -485,7 +487,7 @@
 
 ## 复核范围和命令
 
-2026-12-22 使用既有 Lake 缓存串行复核。分支合并通过 10,423 项构建，`J2.Degree404` 与 `J2` 通过 10,427 项构建。389、395、404 次独立题面、GD 和路径回归检查通过。`Checks/Axioms.lean` 的 1,525 个不同声明与输出逐项匹配，公理依赖均限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。主定理和 405 次下界均只用这三条公理。
+2026-12-22 使用既有 Lake 缓存串行复核。分支合并通过 10,423 项构建，`J2.Degree404` 与 `J2` 通过 10,427 项构建。389、395、404 次独立题面、GD 和路径回归检查通过。加入域扩张引理和复数推论后，`J2.Degree404`、`J2.Field404` 与 `J2` 通过 10,441 项构建。两份 404 次独立题面均复跑通过。`Checks/Axioms.lean` 的 1,529 个不同声明与输出逐项匹配，公理依赖均限于 `propext`、`Classical.choice`、`Quot.sound` 或其子集。主定理和 405 次下界均只用这三条公理。
 
 另外分批用 `leanchecker --verbose` 逐模块重放。[编译文件清单](lean-404.md#逐模块复核)与源码递归导入相符。`J2.Degree404` 共涉及 7,831 个仓库内模块，相对 `J2.Degree395` 新增 554 个，含 [396 次第 30 条](lean-twentyfour396.md)所在的 61 个模块。逐批成功日志与这 554 个模块一一对应，无遗漏或重复。较早次数段的附加重放单独统计。`leanchecker --fresh J2.Degree404` 的单次尝试在 5 GiB 保护线处停止。分批复核使用已编译的依赖，保留了 Lake 缓存。
 
@@ -494,8 +496,10 @@
 ```sh
 python3 tools/lean_memory.py --wait lake build J2.TwentyFour396.End
 python3 tools/lean_memory.py --wait lake build J2.ThreeNinetyEight.Last J2.FourOhFour.Only396
-python3 tools/lean_memory.py --wait lake build J2.Degree404 J2
+python3 tools/lean_memory.py --wait lake build J2.BaseChange J2.Field404
+python3 tools/lean_memory.py --wait lake build J2.Degree404 J2.Field404 J2
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Degree404.lean
+python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Field404.lean
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Axioms.lean
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/GD.lean
 python3 tools/lean_memory.py --wait lean -DautoImplicit=false Checks/Paths.lean
