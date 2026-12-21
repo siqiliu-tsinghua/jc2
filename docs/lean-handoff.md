@@ -102,7 +102,7 @@
 - [Sixteen400.Exclude](../J2/Sixteen400/Exclude.lean) 已排除最后一组五旋振幅方程。轨道位置缩放后在特征 199 分别约化到 63、106、189，振幅平方为 140、144、40。和为 −1 的必要多项式却取值 73。`Sixteen400.impossible` 通过 2989 项构建和三公理检查，三个位置与平方值均由内核核验。还需从母边传递加权一次矩。
 - [Sixteen400.End](../J2/Sixteen400/End.lean) 证明母边第 23 层加权一次矩为零，传到五旋子边第 7 层。结合前面的整数分裂与三个简单轨道矛盾，`J2.FourHundred.track35` 排除第 35 条，通过 3190 项构建和三公理检查。400 次表仅余第 1、16 条。
 - [Five400.End](../J2/Five400/End.lean) 已排除第 1 条。由五个三重中心的留数矩、前三层变分和公共行，得到五点同号及两组插值余式。物理坐标中沿五次曲线读出一元方程，利用奇偶重数和最后一次放大得矛盾。详见[五中心证明](lean-five400.md)。`J2.FourHundred.track1` 分支 3024 项构建通过，公理检查仅 `propext`、`Classical.choice`、`Quot.sound`。400 次仅余第 16 条。
-- [Pair400.Unique](../J2/Pair400/Unique.lean) 第 16 条的 `J2.Pair400.same` 已证明两端首修正前十项相同则特征零的纯角相同，2776 项构建及三公理检查通过。仍缺实际的首修正相等及第二修正。接续见[两角笔记](lean-pair400.md)。
+- [Pair400.Obstruction](../J2/Pair400/Obstruction.lean) 第 16 条已排除第二修正的六行齐次系统。下一步读出第二修正的六行并比较两端。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
