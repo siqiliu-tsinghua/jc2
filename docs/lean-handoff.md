@@ -112,6 +112,7 @@
 - [Pair400.End](../J2/Pair400/End.lean) 第 16 条已排除。`Side.symmetry` 在反转固定点给出一阶导数矛盾。`track16` 的 2889 项构建和标准三公理检查通过。接续见[两角笔记](lean-pair400.md)。
 
 ## 396–398 次的进度
+- 第 30 条的 [Sites](../J2/TwentyFour396/Sites.lean) 已从 `Stage` 得到三旋双因子和轻重比 `w` 的指定约化（模 43 为 4）。`Site`、`Clock`、`Sites` 编译完成，三公理检查通过。[三阶笔记](lean-twentyfour396.md) 中的末表和行列式还在试算。
 - 第 30 条正尝试[七重位三阶比较](lean-twentyfour396.md)。已把有限根中心的平移项写入笔记，方案尚在试算，已核验的路径入口仍为 `TwentyFour396.reduce`。
 - [Parent](../J2/ThreeNinetyEight/Parent.lean) 第 10、15、20 条由内层零点单根固定父层公共指标，分别为 51、143、143。非零中心的所有首层选择都不相容。通用比较见 [SideIndex](../J2/CommonRow/SideIndex.lean)，三项均已复核公理。第 37 条见 [Index](../J2/ThreeNinetyEight/Index.lean)。
 - [Eight](../J2/ThreeNinetyEight/Eight.lean) 第 5、27 条已排除。第 5 条把外层低格归结到宽 5 的三重分裂，再用 18 份二重角的强制斜率 26/3 证消失。两条都接到八重极点等号排除，单模块和公理已核验。
