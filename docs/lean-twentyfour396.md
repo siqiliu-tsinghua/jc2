@@ -157,3 +157,7 @@ $P(T,\epsilon)=\mu T^9 (u/T^3)^{27} p(T^3/u,T)$，$u=a(1+\epsilon-hT-DT^2)$。
 ## 五个次数界已核验
 
 [Translated](../J2/TwentyFour396/Translated.lean) 令 $S$ 的次数按 $t$ 计至多 9，$L=v\epsilon+l\epsilon^2+d\epsilon^3$。倒序再平移得到 $(W+L)^9 S(1/(W+L),\epsilon)=\epsilon^6 X^9 P(1/X,\epsilon)$，故每个 $W$ 系数的次数至多 6。[Binomial](../J2/TwentyFour396/Binomial.lean) 和 [Upper](../J2/TwentyFour396/Upper.lean) 读取 $W$ 的 8 至 4 次项，只用到 $S$ 的前六项。各式为修正后立方根系数的立方卷积，第五项修正为 $a_5-La_4$。[Degrees](../J2/TwentyFour396/Degrees.lean) 逐次扣去已知次数至多 6 的项，再用 $\deg(3J^2)=4$ 得到 `Quadratic`。编译和公理复核通过。
+
+## 第 30 条已排除
+
+[End](../J2/TwentyFour396/End.lean) 先以 `frame` 提取两端支撑界，再从同一路径构造三层方程、立方关系和共同中心的边界方程。轻位的参数在剩余域中取值 4，故归一化参数取值 14。调用 `Layers.exclude` 得到矛盾。`J2.TwentyFour396.Stage.exclude` 和 `J2.ThreeNinetyEight.track30` 均已通过编译和公理复核。
