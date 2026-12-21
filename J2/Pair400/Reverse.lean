@@ -50,8 +50,8 @@ theorem Raised.weight (h : Raised f n P R) (hd : f.natDegree = 1)
   rw [wt_dir]
   omega
 
-theorem Raised.deep (h : Raised f n P R) (hf : f.eval 0 ≠ 0) (hp : Deep l m P) :
-    Deep l m R := by
+theorem Raised.inward_bound {a b : ℤ} (h : Raised f n P R) (hf : f.eval 0 ≠ 0)
+    (hb : 0 ≤ b) (hp : Bound (inward a b) P A) : Bound (inward a b) R A := by
   have hc : IsCoprime X f := by simpa using coprime_linear hf
   intro v hv
   rw [wt_inward]
@@ -63,12 +63,16 @@ theorem Raised.deep (h : Raised f n P R) (hf : f.eval 0 ≠ 0) (hp : Deep l m P)
     by_contra hn
     have := hp _ (MvPolynomial.mem_support_iff.mpr hn)
     rw [wt_inward,idx_left,idx_right] at this
-    omega
+    have h' := mul_le_mul_of_nonneg_left (show (j:ℤ) ≤ v 0 by omega) hb
+    nlinarith
   have he : X^(v 0+1) ∣ slice R (v 1) := by
     apply (hc.pow (m := v 0+1) (n := 5*v 1)).dvd_of_dvd_mul_left
     rw [pow_mul,h.slices]
     exact dvd_mul_of_dvd_right hd _
   exact slice_term hv (X_pow_dvd_iff.mp he _ (by omega))
+
+theorem Raised.deep (h : Raised f n P R) (hf : f.eval 0 ≠ 0) (hp : Deep l m P) :
+    Deep l m R := h.inward_bound hf (by decide) hp
 
 theorem reverse_factor (d : K) :
     reindex (dir 1 4) 1 1 (along (X-C d)) = along (1-C d*X) := by
