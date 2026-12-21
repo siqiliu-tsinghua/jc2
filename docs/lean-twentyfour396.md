@@ -128,3 +128,7 @@ $$
 [Raw](../J2/TwentyFour396/Raw.lean) 的 `Stage.spans` 准备 $i\le9r,3i+j\ge24r$，这里 $r$ 改指 3 或 4。`Span.cover` 给出 $R(\tau Z,Z^3)=Z^{3r}\operatorname{focus}(\tau,Z)$，$R$ 是换元后的未归一化多项式。先前的剪切在三旋坐标中为 $Z\mapsto Z+b\tau^2$。[Source](../J2/TwentyFour396/Source.lean) 的 `panel_source` 允许两张表独立乘以 $\mu,\nu$。代入 $u=a(1+\epsilon-hT-DT^2)$ 后雅可比源为 $J a^2\mu\nu T^{16}(1+\epsilon-hT-DT^2)$。
 
 [Scale](../J2/TwentyFour396/Scale.lean)、[ScaledRows](../J2/TwentyFour396/ScaledRows.lean)、[LayerRead](../J2/TwentyFour396/LayerRead.lean) 已从七重位的 $3i+j\ge7r$、首项 $\epsilon^{7r}(\mathrm{joint}\ b)^r$ 及换元后的源（$-2k=J a^2\mu\nu$）得到 `Layers`。全部编译和公理复核通过。下一步由三旋轨道首项和局部斜率证明上述两项输入，另需有限轴及远端给出的次数、零位和轻位条件。
+
+## 七重位接入三层方程
+
+[Leading](../J2/TwentyFour396/Leading.lean) 的 `Stage.childFace` 把两张表乘以非零常数 $\alpha,\gamma$ 后得到三旋子表。取 $\mu=\alpha(ea^9)^{-3}$、$\nu=\gamma(ea^9)^{-4}$ 后 $T=0$ 的首项符合要求。[Descent](../J2/TwentyFour396/Descent.lean) 用首项可逆把界传回。代 $Z=z+u$、$T=\tau Z$、$\epsilon=Z^3/a-1+hT+DT^2$ 后，$z^3=a$ 时两坐标的首项是 $z\tau,3z^2u/a$。[Heavy](../J2/TwentyFour396/Heavy.lean) 已把七重位处的界、首项、源及非零性合并为 `prepared_layers`，对任意 $h,D$ 得到 `Layers`。编译和公理复核通过。
