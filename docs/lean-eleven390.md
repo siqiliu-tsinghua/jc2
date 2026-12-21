@@ -79,7 +79,7 @@ $$
 - 设 $L_a=1+aX$。混合型取 $h=L_a^{40}L_b^{13}L_c$。对数导数 $Dh/h=q/p$ 满足 $\deg p,\deg q\le 4$，清掉 $p^2$ 后第二方程可由模 $X^{49}$ 提升为等式。$Dr=0$ 和低阶条件给出 $r=r(0)B^7$，$B$ 是 $h$ 到 5 次的截断。$BL_b=L_a^5L_c-(b-a)^5(b-c)X^6$。若 $b=c$，先由第 98 格推出矛盾。否则 $B(-1/a)\ne0$，所以方程的源非零。两处重极令 $u=v=0$。若 $c=0$，比较最高次。其余情形在各个真极处有 $r(x)=2Jzx^{39}$。代入 $B$ 可得 $b^4(2c-a-b)^7=c^4(b-a)^7=a^4(b-c)^7$。与第 98 格得到的 `Mixed.high a b c = 0` 合并，按 $b$ 归一后有 23 次的线性组合证书。`Response.clear`、`Mixed.exclude`、`Model.no_mixed` 已通过 Lean 核验。生成脚本见 `tools/certificates/generate390_mixed.py`。
 
 - 接着由 `Remnant` 处理二次因子。`Compact` 证明第二方程允许去掉七次幂单位。令 $H=L_a^k t$，$k=5,6$，$t(0)=1$，$1\le\deg t\le2$。若 $t(-1/a)\ne0$，两处极点迫使第二源非零，继而 $v=au$；最高次给出 $2z=(\deg H-2)v^2$。故可归一到 $a=u=v=1$。`Minor` 利用 $r\equiv r(0)H^7\bmod X^{42}$ 和 $\deg s\le38$，在第 39–41 项取得两个行列式条件。与均值的第 5 项联立后，用 `tools/certificates/generate390_quad.py` 生成四份消元证书，次数分别为 12、21、14、20。`QuadEval`、`QuadReject` 负责解释和使用这些证书。
-- 负跳跃型若 $t=L_aL_b$，第 49 项进一步给出 $b^4(b-a)^2(b+2a)=0$。已经核验 `Model.remnant`，它 把 $f$ 限制为 $L_a^i$，$i\in\{2,3,7,11,13,17,21,22\}$，或 $L_a^7 L_{-2a}^4$。其中 $i=2$ 已由 `Negative98` 排除。`Conditions.eight` 归一到 $a=1$ 后只余七种纯幂和一个双因子型，已单独构建并核验公理。限制模 7 后，第二、第三源均可能因射影归一化而消失，不能直接假设非零。
+- 负跳跃型若 $t=L_aL_b$，第 49 项进一步给出 $b^4(b-a)^2(b+2a)=0$。已经核验 `Model.remnant`，它把 $f$ 限制为 $L_a^i$，$i\in\{2,3,7,11,13,17,21,22\}$，或 $L_a^7 L_{-2a}^4$。其中 $i=2$ 已由 `Negative98` 排除。`Conditions.eight` 归一到 $a=1$ 后只余七种纯幂和一个双因子型，已单独构建并核验公理。限制模 7 后，第二、第三源均可能因射影归一化而消失，不能直接假设非零。
 
 ## 负 98 型已排除
 
@@ -89,7 +89,7 @@ $$
 2. 写 $B=Q^{37}$，$h\equiv B+7w$。对 $(h^6Dh-B^6DB)/7$ 取余数得到 $D(\bar B^6\bar w)$。又 $\bar B^2\equiv1+X$，故 $A(h^5-B^5)/7$ 的余数是 $5\bar B^6\bar w$。第 39、40、41 项中 $Ag$ 次数太小，$AB^5/7$ 由上面的二项式系数核验消失。故这三项的 $h^6Dh/7$ 与 $D(Q^{259})/49$ 余数相同，依次为 2、5、2。见 `BinaryDerivative`。
 3. `Visible` 从原第二方程同时减去 $r_0 h^7$ 和 $r_0 h^6Dh$，再除以 $JX^{37}$，得 $w,q$。前五格 $(i+37)w_i=7q_i$ 中，左因子都是单位。`VisibleReduce` 从 $hq-(Dh)w\equiv U$ 归纳得到 $q_i$ 为整，$w_i$ 余数为零，且 $q_2,q_3,q_4$ 的余数正比于 2、5、2。由 $\bar h\equiv(1+X)^4\bmod X^6$，$q_3+q_4=0$ 给出 $768(u-v)^2=0$，$q_2+q_3=0$ 再给出 $z=u^2$。均值缺项不允许这个方向。见 `VisibleConflict`、`Negative98`。`DoubleMinus.no_square` 已在归一后的特征零见证下证明矛盾。
 
-## 正 98 型的初式和待证步骤
+## 正 98 型已排除
 
 这是 $i=22$，首行的余数为 $A^{22},A^3$，$A=1+X$。`CubicNormal` 的 `DoublePlus.normal` 先用单位将 $g_1$ 精确归一到 3。记 $S=A^3+p AX^2+qX^3$，$p=g_2-3,\ q=g_3-1-p$，则 $X^4\mid g-S$。
 
@@ -104,9 +104,18 @@ $$
   0&6&1&4&6\\4&5&3&4&6\\0&0&2&0&0\\3&0&6&3&2\\1&6&0&3&2
   \end{pmatrix}.
   $$
-  `central_rank` 用五个显式线性组合排除非零解，`NoCentral` 的 `noncentral` 因此给出 $Q\ne0$ 和 $P=0$ 或 $Q^2=4P^3$。以下仅最后的行列式计算仍是试算。
+  `central_rank` 用五个显式线性组合排除非零解，`NoCentral` 的 `noncentral` 因此给出 $Q\ne0$ 和 $P=0$ 或 $Q^2=4P^3$。
 - 非中心型取 $S=\mathrm{cubic}(p,q)$。在前 49 项模 7 的意义下，`SeventhCongruence` 的 `root_forms` 已核验 $h=S^{59}$、$h^7=S^{70}$、$5h^6Dh=S^{69}DS$。`CubicProducts` 的 `eval_deriv` 先验证第 39 至 44 项的二项式乘积逐项被 70 整除，再在特征零中约去 70。`eval_convolution` 给出所需乘积的整系数展开。
 - `CubicArrays` 与 `CubicRows` 已将第 0 至 5 行的前四列、末列的 5 倍分别化为模 7 的整系数展开。`ProjectiveScale` 取 $d$ 使 $dp,dq$ 都整且约化 $B,D$ 至少一个非零，证明 $p^3/q^2$ 的余数 $w$ 满足 $w=0$ 或 $w=2,D=0$，并有 $7d^k/q^l$ 在 $k+l\le 6$ 时约化为零。
-- 第二方程取 $i=2,\ldots,7$，$q_0=U_0,\ q_1=U_1-(1-7/37)h_1q_0$（这里 $q_j$ 指 `Visible` 中的系数）。算四列 $Y_i=-U_i+(1-7i/37)h_iq_0+(1-7(i-1)/38)h_{i-1}q_1$ 中 $u^2,uv,v^2,z$ 的系数及末列 $Z_i=\sum_{j=0}^{i-2}h_j ((h^6Dh)_{37+i-j}-j(h^7)_{37+i-j})$。五列线性相关。在第 2 至 4 行，前三个主元取 $u^2,uv,z$。把第 $i=5,6,7$ 行和第 $v^2$ 列或末列接上，得到两组三个四阶行列式 $Y^*,Z^*$。
-- 非中心情形记 $b=p/5,c=q/5$，取 $B=b/d,C=c/d$ 为整且至少一个是单位。记 $w=b^3/c^2$ 的余数，则 $w=0$ 或 $-1$，所以 $1+w+w^2=1$。试算 $Y^*/d^2$ 的余数为 $(2B^2+4BC+C^2,6B^2+3BC+5C^2,5C^2)$。$Z^*/(d^2c^4)$ 的余数为 $(6B^2+BC+C^2,B^2+3BC+C^2,6B^2+2C^2)$。前两行和第一、三行的两个二阶子式无射影公共根。
-- 试算用过 $h_1=11/2$ 的等价归一，参数差异要核实。所有计算都需 Lean 内核验证后才能引用。
+- 对 $p^r q^s$ 写 $r=3a+r'$，$s'=s+2a$。乘以 $d^k/q^l$ 后，若 $s'\ge l$ 且 $r'+s'\ge k+l$，其约化仅在第二式取等时可能非零，值为 $w^a B^{r'}D^{k-r'}$。其余项由内核核验整系数被 7 整除。只需查 $2r+3s\le18$，更高项会多出一个 $1/d$。见 `ProjectiveTerm`、`ProjectiveMass`、`ProjectiveMatrix`。取 $e=5d/q^4$，前六行给出
+  $$
+  \begin{pmatrix}
+    0&-1&1&-3B&-2D\\
+    -3&-2&3&-B+2D&2D\\
+    0&0&2&0&0\\
+    -D&3D&-3D&B^2+BD&2B^2-2BD-D^2\\
+    -3D&D&-2D&3B^2-BD+D^2&-2B^2+BD-D^2\\
+    2D&-2D&0&0&2B^2+2D^2
+  \end{pmatrix}.
+  $$
+- `ProjectiveRank` 消去前三列。剩余的三行两列中，取第一、二行和第一、三行的两个子式，线性组合得到 $D^7$。若两式均消失，则 $D=B=0$，矛盾。`Positive98` 中 `Lifted.no_positive` 排除了 $i=22$，`Conditions.seven` 只余 $i=3,7,11,13,17,21$ 和 $L_1^7 L_{-2}^4$。
