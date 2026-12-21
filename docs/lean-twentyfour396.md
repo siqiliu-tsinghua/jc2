@@ -72,3 +72,11 @@ $$
 ## 已核验三阶换算及开立方
 
 [Units](../J2/TwentyFour396/Units.lean) 和 [Expand](../J2/TwentyFour396/Expand.lean) 直接取 $\epsilon D_*'/D_*$ 的前三个系数 $u,v,w_*$，用 $s.\mathrm{e}j(m,i)$ 表示 $[\epsilon^j]J^m D_*^i$。已证对任意 $b$ 存在三阶归一化且全部交叉项具有预期倍率。[Layers](../J2/TwentyFour396/Layers.lean) 从原坐标的三层行方程、次数及首项推出小表响应。[Root](../J2/TwentyFour396/Root.lean) 的 `Cubic.lift` 从模 $t^6$ 的四行开立方等式读出上面所需的 $Jr_i$ 模 $\epsilon^4$。这里 $p(n)$ 表示第 $n$ 层、以 $t$ 为变量的多项式，$r(n)$ 是立方根对应层，故 $(r(n))_i=[\epsilon^n]Jr_i$。这些均为条件定理，尚需从实际路径提取 `Layers`、`Cubic` 和中心平移后的次数界。
+
+## 中心方程的两次齐次化
+
+[Boundary](../J2/TwentyFour396/Boundary.lean) 已证 `Lift.conditions`。[Homogeneous](../J2/TwentyFour396/Homogeneous.lean) 已证 `Conditions.scale`。将末表变量伸缩 $\alpha$，用 $(z,u)=(\alpha\nu u,u)$ 表示平移参数，并令
+$$
+  x=\mu(\alpha u^2 b_2,\alpha u^3 b_3,\alpha u^3 h,\alpha u^3 C,\alpha u^2\lambda,1).
+$$
+此处 $\mu$ 为另选的射影倍率。六条线性式和 $x_3(x_4+zu x_5)=x_4(x_2-2u x_4)$ 在模 43 下须分别处理 $u=1$ 和 $(z,u)=(1,0)$。可直接对六个平方构造线性组合证书，避免在内核中展开行列式。待连接好约化、末表缺项及消元。
