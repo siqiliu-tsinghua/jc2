@@ -243,6 +243,8 @@
 
 ## 390–391 次的进度
 
+`SepticBlockZero` 及其依赖构建通过，核心定理仅用标准三公理。已证明高阶矩阵前 68 行及第 0、6 坐标消失，有极情形第 4 坐标也消失。下一步代入 `Joint.flat_joint` 得到 15 行尾部约束。
+
 `SepticBlockProof` 和 `SepticBlockRules` 已通过构建及公理检查。指数 21 的高阶展开表共 104 行，下一步给出实际缩放并由 `Deep` 推出矩阵关系，分第二乘子整和有极两种情况消元。
 
 `SepticSeries` 到 `SepticFrame` 已构建并查过 `Series.Control.frame`、`Series.eval` 的公理。`Septic.deep` 新增 `high2/7` 的余数。`docs/lean-eleven390.md` 末节记录了合并两次高阶消元的缩放。下一步生成并证明公共 61 列表，然后再按第二乘子有无极分支。

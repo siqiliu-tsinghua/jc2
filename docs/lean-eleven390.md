@@ -277,3 +277,5 @@ $$
 计划缩放的向量前 7 项依次是 $7p^7,7(c-6p^5),p^2s,pz,pr,7p^5b^2,7q$，其中 $b=1$（$e$ 整）或 $b=\delta$（$e$ 有极）。再加 $h_1$ 到 $h_{54}$ 的误差。两种情况共用同一个含 $C_1,\ldots,C_6$ 和 $6rX(X^{14}+4X^{21}+6X^{28}+4X^{35}+X^{42})$ 的参考列。先核验投影表，再用 $x_4^2=x_0x_5$ 和 $x_6=Yx_0$ 消元。这里 $x_i$ 代表缩放余数。
 
 `SepticBlock` 定义 104 行公共方程。前 32 行取四次幂，接着 21 行取五次幂（35 次起减去相应的 7 倍数行的倍数）。再接三条固定坐标、平均方程以及乘 $p$ 的第一响应首行。末尾 16、15、15 行依次为修正后的第一响应、第二响应低端、第二响应高端。[生成器](../tools/certificates/generate390_deep.py) 给出 `reference` 和 61 列矩阵。`Septic.Block.entries` 已核验全部 104 行，`Tangent.Rules.block` 证明该表保持输入关系。
+
+`SepticBlockTrack`、`SepticBlockRead`、`SepticBlockZero` 已把 `Deep` 的实际误差代入这张表。`Block.scale` 得到非零余向量，`Block.read` 统一读出 104 行，`Block.left_red`、`middle_red`、`right_red` 恢复三列响应。`Block.vanish` 给出前 68 行为零。第 63 行等于 $3x_0$，故 $x_0=x_6=0$。当 $e$ 有极时，`Block.fourth` 还由平方关系给出 $x_4=0$，整时 $r=0$ 可直接得到同一结论。
