@@ -64,12 +64,22 @@ theorem four (ht : (group f 3).card = 4) : 2 ≤ (group f 2).card := by
   have := h.budget (n := 8) (by omega)
   omega
 
+/-- Match the order and the degree bound before specializing the size of the minor. -/
+private theorem attain (ht : Moments P Q T) {n d i : ℕ}
+    (hn : 2*(group f 3).card+(group f 2).card = n+1)
+    (hd : n+1 = d) (hi : 15*(group f 3).card+7*(group f 2).card = i)
+    (hu : 5*d+d*d/4 ≤ i) :
+    Sharp (principalDet (forward T 40) d) i ∧
+    (principalDet (forward T 40) d).natDegree = i := by
+  subst d
+  have he := h.sharp ht hn
+  rw [hi] at he
+  exact ⟨he,le_antisymm ((bound h.toData ht n).trans hu) (le_natDegree_of_ne_zero he.2)⟩
+
 theorem ten (ht : Moments P Q T) (h₃ : (group f 3).card = 5) (h₂ : (group f 2).card = 0) :
     Sharp (principalDet (forward T 40) 10) 75 ∧
-    (principalDet (forward T 40) 10).natDegree = 75 := by
-  have he := h.sharp ht (n := 9) (by omega)
-  rw [h₃,h₂] at he
-  exact ⟨he,le_antisymm (bound h.toData ht 9) (le_natDegree_of_ne_zero he.2)⟩
+    (principalDet (forward T 40) 10).natDegree = 75 :=
+  h.attain ht (n := 9) (d := 10) (i := 75) (by omega) rfl (by omega) (by decide)
 
 end Input
 end J2.Twenty345
