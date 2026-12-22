@@ -76,7 +76,7 @@ python3 tools/lean_memory.py --wait lean --run Checks/ProjectModules.lean J2.Deg
 
 第一条列出 7,831 个模块，第二条列出 395 次之后新增的 554 个。两份清单已逐项与源码导入核对。`J2.Field404` 在此基础上增加 `J2.BaseChange` 与 `J2.Field404` 两个模块。`J2` 总入口还包含 `J2.Trace.Fiber` 与 `J2` 本身，共 7,835 个。
 
-380–404 次新增的 2,033 个模块已全部分批重放，成功日志与相应清单一一对应。各段计数见[交接页](lean-handoff.md#复核范围和命令)。下列命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
+361–404 次新增的 2,448 个模块已全部分批重放，成功日志与相应清单一一对应。各段计数见[交接页](lean-handoff.md#复核范围和命令)。下列命令分别重放主定理所在模块和第 30 条路径所在目录的 61 个模块。单独重放主定理模块时，工具会读取它的已编译依赖。
 
 ```sh
 python3 tools/lean_memory.py --wait lake env leanchecker --verbose J2.Degree404
