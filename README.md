@@ -19,7 +19,7 @@ lake env lean Checks/GD.lean
 lake env lean Checks/Paths.lean
 ```
 
-`Checks/Degree404.lean` 直接检查代数闭域上偏导行列式和代数自同构的陈述。[一般域检查](Checks/Field404.lean)核验两次多项式复合及复数域结论。`Checks/Axioms.lean` 列出关键定理的公理依赖。预期仅含 Lean 的 `propext`、`Classical.choice` 和 `Quot.sound` 或其子集。[方案](docs/lean-formalization-plan.md)中的独立小样和探索性枚举不参与证明。
+`Checks/Degree404.lean` 直接检查代数闭域上偏导行列式和代数自同构的陈述。[一般域检查](Checks/Field404.lean)核验两次多项式复合及复数域结论。已逐项核对 `Checks/Axioms.lean` 列出的 1,529 个声明，公理依赖均限于 Lean 的 `propext`、`Classical.choice`、`Quot.sound` 或其子集。`J2.Degree404` 的 7,831 个仓库内模块均已通过[分批重放](docs/lean-404.md#逐模块复核)。[方案](docs/lean-formalization-plan.md)中的独立小样和探索性枚举不参与证明。
 
 ## 已核验的进度
 
