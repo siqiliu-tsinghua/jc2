@@ -499,6 +499,7 @@
 
 | 较早入口 | 后续入口 | 新增模块重放通过 |
 | --- | --- | ---: |
+| `J2.Degree300` | `J2.Degree339` | 962 / 962 |
 | `J2.Degree339` | `J2.Degree347` | 255 / 255 |
 | `J2.Degree347` | `J2.Degree359` | 175 / 175 |
 | `J2.Degree359` | `J2.Degree360` | 627 / 627 |
@@ -509,7 +510,7 @@
 | `J2.Degree389` | `J2.Degree395` | 667 / 667 |
 | `J2.Degree395` | `J2.Degree404` | 554 / 554 |
 
-340–404 次新增的 3,505 个模块全部通过，含 [396 次第 30 条](lean-twentyfour396.md)所在的 61 个模块。`J2.Degree339` 及其依赖共 4,326 个模块，正在分批复核。总入口额外的 `J2.BaseChange`、`J2.Field404`、`J2.Trace.Fiber` 也已重放通过。`leanchecker --fresh J2.Degree404` 的单次尝试在 5 GiB 保护线处停止。分批复核使用已编译的依赖，保留了 Lake 缓存。
+301–404 次新增的 4,467 个模块全部通过，含 [396 次第 30 条](lean-twentyfour396.md)所在的 61 个模块。`J2.Degree300` 及其依赖共 3,364 个模块，正在分批复核。总入口额外的 `J2.BaseChange`、`J2.Field404`、`J2.Trace.Fiber` 也已重放通过。`leanchecker --fresh J2.Degree404` 的单次尝试在 5 GiB 保护线处停止。分批复核使用已编译的依赖，保留了 Lake 缓存。
 
 在仓库根目录使用[受限构建命令](lean-memory.md)，按下列顺序串行复核。新检查文件沿用仓库的 `module` 格式。
 
