@@ -1,135 +1,108 @@
-# 二维 Jacobian 猜想的局部微分代数形式化
+[[中文](README.md)|[English](README.en.md)]
 
-**[404 次主定理](J2/Degree404.lean)已通过 Lean 核验。** 在任意特征零域上，若两个二元多项式的总次数均不超过 404，且雅可比行列式为非零常数，则它们给出多项式自同构。先处理代数闭域，再用[域扩张下降](J2/BaseChange.lean)得到[一般域及复数域推论](J2/Field404.lean)。
+# 二维雅可比猜想的 Lean 证明（总次数 ≤ 404）
 
-[404 次证明导读](docs/lean-404.md) · [独立题面](Checks/Degree404.lean) · [交接与复核](docs/lean-handoff.md) · [数学正文](docs/jc2d_1_404.md)
+## 项目简介
 
-## 构建与检查
+一个平面多项式映射的雅可比行列式是非零常数，能否用多项式把它反解出来？本项目用 Lean 4 和 mathlib 证明，在**任意特征零域**上，只要两个分量的总次数都不超过 **404**，答案就是肯定的。
 
-工程使用 Lean 和 mathlib v4.35.0。首次使用时可用 `lake exe cache get` 获取 mathlib 编译缓存。工程构建只依赖版本清单中的包和本仓库的 Lean 源码。
-在提供用户级 systemd 和 cgroup v2 的 Linux 上，建议用 `python3 tools/lean_memory.py --wait lake build J2`。启动器默认让 Lean 使用单线程，为整组构建设置 6 GiB 硬上限并禁用交换空间，进程树的匿名内存采样达到 5 GiB 时主动停止。详见[构建内存与有限枚举](docs/lean-memory.md)。
+[证明导读](docs/lean-404.md)介绍各次数区间如何合并，[Lean 总入口](J2.lean)导出主定理及其推论。项目采用 [MIT 许可证](LICENSE)。
 
-以下通用命令直接运行 Lake。默认目标只构建 [`J2.lean`](J2.lean) 及其依赖，分支的单独构建命令见[交接页](docs/lean-handoff.md)。
+本项目在 GPT-6.X-Astra 协助下完成。
+
+## 主要数学定理
+
+设 $K$ 是特征零域，$P,Q\in K[X,Y]$，$\deg$ 表示总次数。若
+
+$$
+\max\{\deg P,\deg Q\}\le 404,\qquad
+\frac{\partial P}{\partial X}\frac{\partial Q}{\partial Y}
+-\frac{\partial P}{\partial Y}\frac{\partial Q}{\partial X}
+=c,\quad c\in K^\times,
+$$
+
+则映射 $(X,Y)\mapsto(P,Q)$ 有双侧多项式逆。也就是说，存在 $U,V\in K[X,Y]$ 满足
+
+$$
+(U(P,Q),V(P,Q))=(X,Y)=(P(U,V),Q(U,V)).
+$$
+
+例如，$(X+Y^{404},Y)$ 的两个分量总次数分别为 404 和 1，雅可比行列式为 1。它满足定理的次数界，逆映射为 $(X-Y^{404},Y)$。
+
+在 Lean 中，[`J2.JC₂ 404 K`](J2/Basic.lean) 把结论表述为代入同态 $F\mapsto F(P,Q)$ 是双射。`J2.isAuto_iff_inverse` 给出它与上述双侧逆条件的等价性。
+
+| 适用范围 | Lean 定理 |
+| --- | --- |
+| 任意特征零域 | [`J2.jc2_le_404_field`](J2/Field404.lean) |
+| 复数域 $\mathbb{C}$ | [`J2.jc2_le_404_complex`](J2/Field404.lean) |
+| 特征零代数闭域 | [`J2.jc2_le_404`](J2/Degree404.lean) |
+
+## 数学证明方法简介
+
+证明先在代数闭域上反设有反例，再把可能出现的次数和重根分布限制到有限张表中。
+
+1. **选取最小反例。** 将两个总次数从大到小排列，取次数对按字典序最小的反例。如果一个次数整除另一个次数，就能通过[降次变换](J2/Reduction.lean)得到更小的反例，与最小性矛盾。
+2. **从多项式得到有限条路径。** 沿牛顿多边形的边考察加权首式。除去常数因子后，两个首式是[同一多项式的幂](J2/CommonPower.lean)。逐层记录它的重根如何分裂，就得到一条路径。[路径完备性定理](J2/Path/Survivor.lean)保证相应区间内的最小反例必落在表中。
+3. **排除每条路径。** 通过[分数幂截断、留数和矩恒等式](docs/lean-gd.md)约束系数，推出矛盾。以[次数对 $(297,396)$ 的一条路径](docs/lean-twentyfour396.md)为例，证明从七重根处导出三层方程，结合次数界和模 43 的消元证书排除该情形。
+4. **合并次数并回到原域。** 390 至 400 次的 119 条路径全部排除，401 至 404 次的[候选表为空](J2/FourOhFour/Table.lean)。结合此前各区间的结果，[最小反例的较大次数至少为 405](J2/Degree404.lean)。最后，在 $K$ 的代数闭包上应用定理，再利用[域扩张的忠实平坦性](J2/BaseChange.lean)把代入同态的双射性降回 $K$。
+
+Lean 内核核验了路径表的完备性、每条路径的排除证明以及其中用到的计算证书。编译时无需运行外部枚举或消元程序。
+
+## Lean 编译指南
+
+安装 Git 和 [Elan](https://lean-lang.org/install/)，在仓库根目录运行以下命令。第一条下载 mathlib 的预编译缓存，可节省首次构建时间。第二条编译项目。
+
 ```sh
-lake build
-lake env lean Checks/Degree404.lean
-lake env lean Checks/Field404.lean
-lake env lean Checks/Axioms.lean
-lake env lean Checks/GD.lean
-lake env lean Checks/Paths.lean
+lake exe cache get
+lake build J2
 ```
 
-`Checks/Degree404.lean` 直接检查代数闭域上偏导行列式和代数自同构的陈述。[一般域检查](Checks/Field404.lean)核验两次多项式复合及复数域结论。已逐项核对 `Checks/Axioms.lean` 列出的 1,529 个声明，公理依赖均限于 Lean 的 `propext`、`Classical.choice`、`Quot.sound` 或其子集。`J2.Degree404` 的 7,831 个仓库内模块均已通过[分批重放](docs/lean-404.md#逐模块复核)。[方案](docs/lean-formalization-plan.md)中的独立小样和探索性枚举不参与证明。
+[`lean-toolchain`](lean-toolchain) 和 [`lakefile.toml`](lakefile.toml) 将 Lean 和 mathlib 的版本都固定为 v4.35.0，依赖的具体版本见 [`lake-manifest.json`](lake-manifest.json)。在支持用户级 systemd 和 cgroup v2 的 Linux 上，可按[内存限制说明](docs/lean-memory.md)使用 `python3 tools/lean_memory.py --wait lake build J2` 进行串行构建。
 
-## 已核验的进度
+构建完成后，可将下例保存为仓库根目录下的 `Example.lean`，运行 `lake env lean Example.lean`。
 
-[通用 GD 判据](docs/lean-gd.md)整理正负母钟、分数幂、轨道矩、两端候选筛选和任意阶有限迹，并区分已证明的通则和探索性的数量统计。
+```lean
+import J2
 
-[全路径筛选](docs/lean-paths.md)从最小反例推出完整的正向分裂路径、水平行和反向首标。1 至 404 次试跑共得 1,242 个配置、6,983 个首标，列出与正文 7,040 个首标的差异和相应检查。加入反向横截距界后，保留 1,234 个配置、6,274 个首标。
+example {K : Type*} [Field K] [CharZero K] (P Q : J2.Plane K)
+    (hdeg : max P.totalDegree Q.totalDegree ≤ 404) (hJ : J2.Keller P Q) :
+    J2.IsAuto P Q :=
+  J2.jc2_le_404_field K P Q hdeg hJ
 
-[总入口](J2.lean)导出 **[`J2.jc2_le_404`](J2/Degree404.lean)**、[`J2.jc2_le_404_field` 与 `J2.jc2_le_404_complex`](J2/Field404.lean) 以及 `J2.MinBad.four_hundred_five_le`。若存在最小反例，两分量总次数的较大者至少为 405。[基本定义](J2/Basic.lean)将多项式自同构写为代入同态的双射性，已证明其等价于存在双侧多项式逆。[64 次证明导读](docs/lean-64.md)记录局部坐标、消元次序和两条末端恒等式。
+example : J2.JC₂ 404 ℂ := J2.jc2_le_404_complex
 
-- [定义](J2/Basic.lean)、[链式法则](J2/Calculus.lean)、[偏导与次数](J2/Degree.lean)、[三角变换](J2/Triangular.lean)给出多项式对的基本运算、显式逆和线性分量情形。
-- [最小反例](J2/Reduction.lean)按较大、较小次数的字典序选取，证明整除时降次和任意特征零域上的 `jc2_le_2`。
-- [整数权](J2/Weight.lean)、[齐次首式](J2/Proportional.lean)、[因子](J2/Factors.lean)、[共同幂](J2/CommonPower.lean)证明 §1.2 的共同幂断言，条件包括已知的权比和严格括号次数间隙。普通总次数下已从最小反例推出这些条件。
-- [对数导数](J2/LogDerivative.lean)、[分母消去](J2/Clearing.lean)、[有限消元](J2/Auxiliary.lean)证明 `Keller.aux`。正首权、坐标权和非负时，首式 $A$ 有权为坐标权和的多项式 $L$ 满足 $[A,L]=A$。坐标权和非零时还得到 $A\mid L^{\deg A}$。消元只保持首式的括号为零，毋须选取原始幂根。
-- [单项式](J2/Monomial.lean)、[代换](J2/Substitution.lean)、[辅助式](J2/Eigen.lean)、[二次式](J2/Quadratic.lean)、[标准形](J2/Normal.lean)给出共同最高单项式 $X^A Y^B$，$A>B$。
-- [换权](J2/NextFace.lean)、[纯幂项](J2/Axes.lean)、[权比](J2/Ratio.lean)将普通次数比传到有正坐标的所有整数方向。`MinBad.common` 给出每个方向的共同幂分解。
-- [正权边](J2/Positive.lean)和[源剪切](J2/ShearDrop.lean)排除 $B=0$，证明最高水平行的高度并得到 `jc2_le_8`。
-- [水平行](J2/Horizontal.lean)、[重根](J2/HeavyRoot.lean)和[平移](J2/Center.lean)在一元多项式环内证明存在重数 $M>B$ 的根。
-- [混合权](J2/Mixed.lean)、[上升边](J2/Rising.lean)在辅助式右端读出 $2\le j<B$ 与 $Mj=Bi$，由此得到 $9\le M+B\le A+B$。
-- [穿越边](J2/Crossing/Branch.lean)和[一元方程](J2/Univariate/Clock.lean)将最小反例归到有限个整数参数，保留公共首式和重根的多项式见证。
-- [局部换元](J2/Local/Change.lean)、[局部表](J2/Local/Chart.lean)用非负指数的二元多项式和两个外部次数表示 Laurent 多项式对。临界并列给出[整除条件](J2/Local/Critical.lean)，严格先于临界时[消元](J2/Local/Equation.lean)给出子层的母钟方程。
-- [整数平移](J2/Local/Translate.lean)按剩余的整数斜率数终止，[真分裂](J2/Local/Child.lean)严格降低重数。[递归筛选](J2/Local/Tree.lean)和[边枚举](J2/Sieve/Search.lean)证明实际反例一定落入有限列表。用 `decide +kernel` 验算 `Sieve.search 64`，没有读入外部枚举结果。
-- [63 次定理](J2/Degree63.lean)已排除 64 次以内除 $(48,64)$ 外的全部最小反例。对剩下的直接三重边，[辅助式](J2/Triple/Auxiliary.lean)、[上界传递](J2/Local/Outer.lean)、[交换指数](J2/Local/TurnJac.lean)和[反向平移](J2/Triple/Inside.lean)导出三次、四次表。[四条方程](J2/Triple/Rows.lean)从该表的括号直接算出，最终给出矛盾。
+#print axioms J2.jc2_le_404_field
+```
 
-- [分母传递](J2/Transfer/Divisibility.lean)把局部消元中括号对各个后继权的界一并保留下来，推出[穿越边的整除限制](J2/Transfer/Branch.lean) $D\mid cg$，并约束最高水平行的每个根重数。与 64 次的排除合用，得到 [74 次定理](J2/Degree74.lean)。
-- [局部水平消元](J2/Local/Transport.lean)和[斜率下降](J2/Local/Descent.lean)适用于首列超过一个根且外部次数满足互素条件的局部表。[75 次的两条输入](J2/Double/Input.lean)都已从实际分支化为平方、立方共用边界的多项式对。
+## 本项目的 Lean 检查结果
 
-- [65 至 87 次证明导读](docs/lean-87.md)说明四条分支的换元、[有限开方](J2/Coefficients/Division.lean)、[消元](J2/Double/Reduce.lean)及[水平行筛选](J2/Sieve/Heights.lean)。[75 次](J2/Degree79.lean)和 [84 次](J2/Degree87.lean)的两条边均已闭合。
+在仓库根目录运行以下命令，可复核两份独立题面、公理依赖和两组回归测试。
 
-- [88 至 100 次证明导读](docs/lean-100.md)记录零根分支的格点限制、[有限精度留数](J2/Residue/Weight.lean)、[外侧重数传递](J2/Local/Sector.lean)，以及 $(66,99)$ 的六重根和八重根两支的消元。
+```sh
+lake env lean -DautoImplicit=false Checks/Degree404.lean
+lake env lean -DautoImplicit=false Checks/Field404.lean
+lake env lean -DautoImplicit=false Checks/Axioms.lean
+lake env lean -DautoImplicit=false Checks/GD.lean
+lake env lean -DautoImplicit=false Checks/Paths.lean
+```
 
-- [101 至 111 次证明导读](docs/lean-111.md)说明格点递归、108 次的五支排除及正文 §2.3 的转置矩消元。
+2026 年 12 月 22 日的[核验记录](docs/lean-handoff.md#复核范围和命令)使用已有 Lake 缓存。构建为增量构建，模块重放分批进行。
 
-- [112 至 124 次证明导读](docs/lean-124.md)说明直接三重边的系数消元、非恒定最高行的留数界和对角线禁边定理。
+| 检查项 | 结果 |
+| --- | --- |
+| 构建 | `lake build J2` 通过。 |
+| 独立题面 | [代数闭域](Checks/Degree404.lean)和[一般域与复数域](Checks/Field404.lean)均通过。题面从偏导数和总次数直接陈述结论，覆盖双侧多项式逆和代数自同构。 |
+| [公理依赖](Checks/Axioms.lean) | 逐项核对 1,529 个声明，只用到 `propext`、`Classical.choice` 和 `Quot.sound` 这三条公理。 |
+| 回归测试 | [Gelfand–Dickey 判据](Checks/GD.lean)和[路径筛选](Checks/Paths.lean)的测试均通过。 |
+| [逐模块重放](docs/lean-404.md#逐模块复核) | `leanchecker` 分 262 批重放 `J2.Degree404` 及其仓库内依赖，7,831 个模块全部通过。`J2.BaseChange`、`J2.Field404` 和 `J2.Trace.Fiber` 另行重放通过。 |
 
-- [125 至 131 次证明导读](docs/lean-131.md)说明指定极点的留数、24 层整数消元的内核核验和共轭三重根。
+## 参考资料
 
-- [132 至 134 次证明导读](docs/lean-134.md)说明两个三次轨道的留数不相消，以及 §2.4 如何通过精确换元和一次变分排除两根配置。
+- [数学证明全文](docs/jc2d_1_404.md)（[PDF 版](docs/jc2d_1_404.pdf)）与[分次数证明导读](docs/lean-index.md)。
+- [从最小反例到路径表](docs/lean-paths.md)与 [Gelfand–Dickey 判据](docs/lean-gd.md)。
+- [Lean 语言参考手册](https://lean-lang.org/doc/reference/latest/)与 [mathlib 使用指南](https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency)。
 
-- [135 至 139 次证明导读](docs/lean-139.md)说明同时控制两条边的消元、四重根的变分和八重根的反向整数表。
+以下文献介绍雅可比猜想的背景。
 
-- [140 至 143 次证明导读](docs/lean-143.md)说明轨道分配、二重覆盖和五次多项式的消元。
-
-- [144 至 146 次证明导读](docs/lean-146.md)记录一般母钟根矩、三重根留数、四条路径和分数分裂的整数证书。
-
-- [147 至 149 次证明导读](docs/lean-149.md)说明 GD 首变分、两个方向的次数界、整数证书和二三次表的刚性。
-
-- [150 至 155 次证明导读](docs/lean-155.md)给出零面积指数的单根结论、轻中心的整数测试、三次幂留数和有限加权开方。
-
-- [156 至 159 次证明导读](docs/lean-159.md)说明四重覆盖、GD 唯一性、奇偶性和四层整数恒等式。
-
-- [160 至 164 次证明导读](docs/lean-164.md)给出直接三重终角的参数化证书和中间边的留数传递，也记录 208、256 次已核验的两条单独分支。
-
-- [165 至 167 次证明导读](docs/lean-167.md)记录十次列的六个 GD 矩、七重角的混合行列式和三层整数恒等式。
-
-- [168 至 170 次证明导读](docs/lean-170.md)说明循环覆盖的留数、三个连续矩和六重根的三种分裂。
-- [171 至 174 次证明导读](docs/lean-174.md)说明八重根的精确平方恒等式和一般外侧斜率的处理。
-- [175 至 179 次证明导读](docs/lean-179.md)给出任意幂次的近似根提升和 $s=2r-1$ 的双根留数恒等式。
-- [180 至 188 次证明导读](docs/lean-188.md)列出 11 条路径，并给出十一重角的模 19 约化和两个分支共用的局部三次式估计。
-- [189 至 191 次证明导读](docs/lean-191.md)用有限精度的迹共振和反向次数界，合并最高行两个重中心的信息。
-- [192 至 195 次证明导读](docs/lean-195.md)说明两个七重中心的共同换元、指定剩余域及八层系数消元。
-- [196 至 199 次证明导读](docs/lean-199.md)说明二重覆盖、四七次反向表的好约化和九层消元。
-- [200 至 206 次证明导读](docs/lean-206.md)说明三对单根的留数、共轭七重根的多项式交换，以及在模 29 约化中保持次数的一般引理。
-- [207 至 209 次证明导读](docs/lean-209.md)说明八重角的两种标记、母钟排除相消、通用轴界和多个八重根的共同平方恒等式。
-- [210 至 215 次证明导读](docs/lean-215.md)说明九重根的二次测试、十重根的有限换元和模 37 的分层消元证书。
-- [216 至 219 次证明导读](docs/lean-219.md)说明有理原函数的极点计数、临界衰减时的共同平移和两种留数的联合检验。
-- [220 至 223 次证明导读](docs/lean-223.md)说明九重母的标量方程、特征 31 的约化、一阶变分和四组消元证书。
-- [224 次证明导读](docs/lean-224.md)列出六个次数对的八条路径，说明加权留数、七重角和整列不相消定理的用途。
-- [225 至 227 次证明导读](docs/lean-227.md)列出十条路径，说明两点近似开方、30 次纯角多项式和六层消元。
-- [228 至 230 次证明导读](docs/lean-230.md)说明十一重根的三阶矩和两个七重根的十七次根代数检验。
-- [231 至 233 次证明导读](docs/lean-233.md)说明外边界的有理留数、双四重根的符号和母钟相容条件。
-
-- [234 至 239 次证明导读](docs/lean-239.md)说明跨边八重根、十七重根的混合项判据和两阶变分。
-- [240 至 242 次证明导读](docs/lean-242.md)列出十六条路径，说明高阶矩、十五重根的判别式和模 101 的幂次证书。
-- [243 至 244 次证明导读](docs/lean-244.md)说明双八重根的径向母钟、六种端点比值和五轻平方条件。
-- [245 至 249 次证明导读](docs/lean-249.md)说明交换三次留数、两个二重根的比值四次式和三个二重根的模 97 检验。
-- [250 至 251 次证明导读](docs/lean-251.md)说明二重覆盖的留数、反向双端幂逼近和八重角的三套模 103 证书。
-- [252 至 254 次证明导读](docs/lean-254.md)列出 21 条路径，说明二次谱的两个留数、二十次母列的七重角及整数证书。
-- [255 次证明导读](docs/lean-255.md)给出九重角的四个矩、模 11 两种余型及十五次列的三重根检验。
-- [256 至 259 次证明导读](docs/lean-259.md)说明两个水平极点的联合上界和十二重根的两张分裂图。
-- [260 至 263 次证明导读](docs/lean-263.md)说明四个二重根上的反向留数和[整轴角的三阶变分](docs/lean-integral-axis.md)。
-- [264 至 269 次证明导读](docs/lean-269.md)说明五重整轴角和四旋七重路径的两端临界根乘积。
-- [270 至 272 次证明导读](docs/lean-272.md)覆盖三种五旋读数、二十一重根、二重覆盖的六重根和十七重根的九阶留数差。
-- [273 至 278 次证明导读](docs/lean-278.md)说明二重根的统一判据、四重根的三条终角留数和九重根的模 31 证书。
-- [279 次证明导读](docs/lean-279.md)说明双八重根留数不相消以及八个单根的四次因子障碍。
-- [280 至 284 次证明导读](docs/lean-284.md)说明七条路径、十一重根的加权二阶初式和第三中心系数检验。
-- [285 至 287 次证明导读](docs/lean-287.md)说明七重、十四重和八重路径，以及六次余式的消元证书。
-- [288 至 293 次证明导读](docs/lean-293.md)列出 29 条路径，说明双七重角的三阶矩、端点导数和六次微分方程的消元。
-- [294 次证明导读](docs/lean-294.md)说明四重角的反向五次幂留数和两个五重根的端点矛盾。
-- [295 至 299 次证明导读](docs/lean-299.md)说明八组三旋的 Frobenius 检验和双八重角的加权约化。
-- [300 次证明导读](docs/lean-300.md)列出六个次数对的 38 条路径，详述十六重中心的七个矩、十一行消元和临界支检验。
-- [301 至 311 次证明导读](docs/lean-311.md)列出四个次数对的九条路径，说明双七重角的二次权、十六次列与十七重角的系数检验。
-- [312 至 314 次证明导读](docs/lean-314.md)说明二十三重角的系数检验、四旋内两三重的共同截断和立方矛盾。
-- [315 至 319 次证明导读](docs/lean-319.md)整理 315 次的 36 条路径、五七比十重根的二阶变分、模 73 证书和任意阶子式的分配约束。
-- [320 至 323 次证明导读](docs/lean-323.md)整理 320 次的 14 条路径、四次权的构造、两处角常数的约束与七八比的模 47 证书。
-- [324 至 329 次证明导读](docs/lean-329.md)整理 34 条路径、双四重根的四次模型和单八重根的模 53 迹。
-- [330 至 335 次证明导读](docs/lean-335.md)整理 7 条路径、六重根的共同平方截断和十四重角的母钟。
-- [336 至 339 次证明导读](docs/lean-339.md)列出 41 条路径，详述[二十六重分支](docs/lean-mother26.md)的五个权重和模 37 的消元证书。
-- [340 至 344 次证明导读](docs/lean-344.md)给出六条路径的排除，涵盖奇偶分块、公共行指数和模 59 的六次根检验。
-- [345 至 347 次证明导读](docs/lean-347.md)说明怎样在五个三重根和两个外侧分支上读取同一组矩，并由三次项得到矛盾。
-- [348 至 359 次证明导读](docs/lean-359.md)说明两种七重根分布的排除，并列出其后十条路径的核验方法。
-- [360 次证明导读](docs/lean-360.md)列出 120 条路径的五步归并和最后四条路径的排除依据。
-- [361 至 374 次证明导读](docs/lean-374.md)逐条对应两张路径表中的十条记录及其排除定理。
-- [375 至 377 次证明导读](docs/lean-377.md)列出 23 条路径，说明十重根和十五重根如何共用逐阶矩估计。
-- [378 至 379 次证明导读](docs/lean-379.md)列出 32 条路径，说明四旋五重根的散度计算。
-- [380 至 383 次证明导读](docs/lean-383.md)列出四条路径，说明两旋八重根的[三行方程和特征 7 的消元](docs/lean-octuple380.md)。
-- [384 次证明导读](docs/lean-384.md)列出 30 条路径，含第 25 条的[十五张图](docs/lean-atlas384.md)。
-- [385 至 389 次证明导读](docs/lean-389.md)列出五条路径，含 387 次的[三点消元](docs/lean-387-jet.md)。
-- [390 至 391 次证明导读](docs/lean-391.md)列出全部 15 条路径，含[第 11 条的两组响应](docs/lean-eleven390.md)。
-- [392 至 395 次证明导读](docs/lean-395.md)列出全部 12 条路径，含第 12 条的两处四重根消元。
-- [396 至 398 次证明导读](docs/lean-398.md)列出全部 52 条路径，含[第 30 条的三层方程和模 43 消元](docs/lean-twentyfour396.md)。
-- [399 次证明导读](docs/lean-399.md)列出五条路径，含第 5 条的两轨道二次权证明。
-- [400 次证明导读](docs/lean-400.md)列出全部 35 条路径，含[五中心证明](docs/lean-five400.md)和[两角证明](docs/lean-pair400.md)。
-- [404 次证明导读](docs/lean-404.md)汇总 390 至 400 次的 119 条路径、[401 至 404 次空表](J2/FourOhFour/Table.lean)和最后的次数合并。
+- O. H. Keller, [*Ganze Cremona-Transformationen*](https://link.springer.com/article/10.1007/BF01695502), *Monatshefte für Mathematik und Physik* **47** (1939), 299–306.
+- H. Bass, E. H. Connell, D. Wright, [*The Jacobian conjecture: Reduction of degree and formal expansion of the inverse*](https://doi.org/10.1090/S0273-0979-1982-15032-7), *Bulletin of the American Mathematical Society* **7** (1982), 287–330.
