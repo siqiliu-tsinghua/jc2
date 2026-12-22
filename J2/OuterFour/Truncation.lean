@@ -43,16 +43,12 @@ theorem weight_row (l : K) (f u v : K[X]) (z : K) {j : ℕ} (hj : j ≤ 3) (i : 
 
 theorem Contacts.weight (g : Contacts z f u v r a b c d k w) (l : K) :
     Contacts z f (C l*u) (C (l^2)*v) r a (l*b) c (l*d) (l*k) w := by
-  have hl (i : ℕ) : lin z f (C l*u) i = l * lin z f u i := by
-    have h := weight_row l f u v z (by decide : 1 ≤ 3) (9+i)
-    rw [pow_one] at h
-    exact h
+  have h₁ (i : ℕ) := weight_row l f u 0 z (by decide : 1 ≤ 3) i
+  simp only [mul_zero,pow_one] at h₁
+  have hl (i : ℕ) : lin z f (C l*u) i = l * lin z f u i := h₁ (9+i)
   have hq (i : ℕ) : quad z f (C l*u) (C (l^2)*v) i = l^2*quad z f u v i :=
     weight_row l f u v z (by decide : 2 ≤ 3) (6+i)
-  have hu : low z f (C l*u) = l * low z f u := by
-    have h := weight_row l f u v z (by decide : 1 ≤ 3) 8
-    rw [pow_one] at h
-    exact h
+  have hu : low z f (C l*u) = l * low z f u := h₁ 8
   refine ⟨g.base,by rw [hu,g.small,mul_zero],⟨?_,?_,?_,?_⟩,⟨?_,?_,?_,?_⟩,g.angle⟩
   all_goals simp only [hl,hq]
   · linear_combination l*g.first.zero

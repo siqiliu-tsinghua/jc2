@@ -59,11 +59,10 @@ theorem complete [CharZero K] (g : Test f u v h z J k) :
     ∃ r a b c d w, Local z f u v h r a b c d k w := by
   obtain ⟨p,e,d',t,l,hi,hl⟩ := g.angle.first
   obtain ⟨r,a,b,c,d,hc⟩ := g.angle.rows
-  let V := OuterFour.read z f u v h
-  have ht (i : ℕ) : top z f i = V 0 i := rfl
-  have hv (i : ℕ) : quad z f u v i = V 2 i := rfl
-  refine ⟨r,a,b,c,d,ratio p e,g.of_initial hi hl hc,g.low 3 (by decide),?_,?_,?_,?_⟩
-  all_goals simp only [ht,hv,V,last]
+  refine ⟨r,a,b,c,d,ratio p e,g.of_initial hi hl hc,g.low 3 (by decide),?_⟩
+  rw [top_read z f u v h,quad_read z f u v h]
+  constructor
+  all_goals simp only [last]
   · rw [hi.three,hi.zero,← hl]
     linear_combination (Variation.leading z (expand K 2 f))^3*l^3*ratio_three hi.data
   · have := hc.one 3 (by decide); norm_num [baseDegree] at this; exact this

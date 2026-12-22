@@ -18,6 +18,22 @@ def low (z : K) (f u : K[X]) := (atRoot z (row f u 0 0 1)).coeff 8
 def lin (z : K) (f u : K[X]) (i : ℕ) := read z f u 0 0 1 i
 def quad (z : K) (f u v : K[X]) (i : ℕ) := read z f u v 0 2 i
 
+/-- Reading a diagonal only depends on its row polynomial. -/
+private theorem read_congr {u' v' h' : K[X]} {j : ℕ}
+    (he : row f u v h j = row f u' v' h' j) :
+    read z f u v h j = read z f u' v' h' j := by
+  funext i
+  rw [read,read,he]
+
+theorem top_read (z : K) (f u v h : K[X]) : top z f = read z f u v h 0 :=
+  read_congr (u := 0) (v := 0) (h := 0) (j := 0) (by rw [row,row])
+
+theorem lin_read (z : K) (f u v h : K[X]) : lin z f u = read z f u v h 1 :=
+  read_congr (v := 0) (h := 0) (j := 1) (by rw [row,row])
+
+theorem quad_read (z : K) (f u v h : K[X]) : quad z f u v = read z f u v h 2 :=
+  read_congr (h := 0) (j := 2) (by rw [row,row])
+
 structure Base (S : ℕ → K) (r a c : K) : Prop where
   one : S 1 = r*144*S 0
   two : 2*S 2 = r*159*S 1+a*126*S 0
@@ -46,21 +62,22 @@ theorem Test.of_initial [CharZero K] {d' : K} (h₁ : Test f u v h z J k)
     (hi : Initial (read z f u v h) (Variation.leading z (expand K 2 f)) J p e d' t l)
     (hl : l*p = k) (hc : Chain (read z f u v h) r a b c d) :
     Contacts z f u v r a b c d k (ratio p e) := by
-  let V := read z f u v h
-  have ht (i : ℕ) : top z f i = V 0 i := rfl
-  have hu (i : ℕ) : lin z f u i = V 1 i := rfl
-  have hv (i : ℕ) : quad z f u v i = V 2 i := rfl
-  have h₂ := initial_second hi hl
-  refine ⟨⟨?_,?_,?_⟩,h₁.low 1 (by decide) 8 (by decide),
-    ⟨?_,?_,?_,?_⟩,⟨h₂,?_,?_,?_⟩,ratio_eq hi.data⟩
-  all_goals simp only [ht,hu,hv,V]
-  · have := hc.one 0 (by decide); norm_num [baseDegree,above] at this; exact this
-  · have := hc.two 0 (by decide); norm_num [baseDegree,above] at this; exact this
-  · have := hc.three 0 (by decide); norm_num [baseDegree,above] at this; exact this
-  · rw [hi.one,hi.zero,← hl]; ring
-  · have := hc.one 1 (by decide); norm_num [baseDegree,above] at this; exact this
-  · have := hc.two 1 (by decide); norm_num [baseDegree,above] at this; exact this
-  · have := hc.three 1 (by decide); norm_num [baseDegree,above] at this; exact this
+  have hlow := h₁.low 1 (by decide) 8 (by decide)
+  rw [row] at hlow
+  refine ⟨?_,by rw [OuterFour.low,row]; exact hlow,?_,?_,ratio_eq hi.data⟩
+  · rw [top_read z f u v h]
+    constructor
+    · have := hc.one 0 (by decide); norm_num [baseDegree,above] at this; exact this
+    · have := hc.two 0 (by decide); norm_num [baseDegree,above] at this; exact this
+    have := hc.three 0 (by decide); norm_num [baseDegree,above] at this; exact this
+  · rw [top_read z f u v h,lin_read z f u v h]
+    constructor
+    · rw [hi.one,hi.zero,← hl]; ring
+    · have := hc.one 1 (by decide); norm_num [baseDegree,above] at this; exact this
+    · have := hc.two 1 (by decide); norm_num [baseDegree,above] at this; exact this
+    have := hc.three 1 (by decide); norm_num [baseDegree,above] at this; exact this
+  rw [top_read z f u v h,lin_read z f u v h,quad_read z f u v h]
+  refine ⟨initial_second hi hl,?_,?_,?_⟩
   · have := hc.one 2 (by decide); norm_num [baseDegree,above] at this; exact this
   · have := hc.two 2 (by decide); norm_num [baseDegree,above] at this; exact this
   have := hc.three 2 (by decide); norm_num [baseDegree,above] at this; exact this
